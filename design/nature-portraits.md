@@ -1,0 +1,19 @@
+# Nature portraits — US edition
+
+Each of the 60 existing day pillars keeps its identifier, order and calculation. The presentation follows five elements → ten yin/yang families → six distinct portraits per family. Yin/yang are complementary expressions, not genders, rankings or measured personality traits. Portrait descriptions are creative reflection prompts.
+
+| Element | Yang family | Yin family |
+| --- | --- | --- |
+| Wood | Tree | Vine |
+| Fire | Sun | Candlelight |
+| Earth | Mountain | Garden |
+| Metal | Steel | Jewel |
+| Water | Ocean | Rain & Dew |
+
+The birthday reveal presents the actual calculated portrait, a plain-English family explanation, daily preview and existing actions. Below, six family members can be compared without changing the user’s identity or birth information. All 60 are browsable by element in the atlas. Today shows the user’s portrait separately from the selected day’s portrait and preserves scores, daily suggestions, date navigation, hours and existing actions.
+
+`public/us/content.json` is the content source. `natureArt` replaces the old US reference to Chinese pillar illustrations. Browser images, generated share cards, link metadata and wallpaper read this path. All 60 WebP images retain native 1536 × 1024 dimensions; no contact-sheet crops or embedded text. Built-in image generation produced one independent watercolor illustration per role. Generation prompts for the added Wood, Fire, Metal and Water portraits are in `nature-portraits-prompts.json`; Earth uses the previously approved mountain/garden set.
+
+Run `npm test` for API/engine coverage and the 60-image mapping check. Run `test/e2e/nature.mjs` with `PLAYWRIGHT_MODULE` and `CHROME` to verify desktop/mobile birthday reveal, comparison, share preview, Today, day switching, hours, every portrait, all family filters and dark mode. This targeted check uses guest calculation endpoints and intercepts analytics; it does not register accounts, send messages or modify user records.
+
+This change belongs only to `us-mvp`. Deploy with the US deployment script; do not merge the branches, modify Chinese assets or migrate live data.

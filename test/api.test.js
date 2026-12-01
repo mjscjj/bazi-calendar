@@ -953,7 +953,7 @@ test('美国版（/us/）：页面能打开；英文内容和插画齐全；网�
   const us = JSON.parse(fs.readFileSync(new URL('../public/us/content.json', import.meta.url)));
   assert.equal(us.pillars.length, 60);
   const art = (dir, f) => fs.existsSync(new URL(`../public/art/${dir}/${f}`, import.meta.url));
-  for (const p of us.pillars) assert.ok(p.name && p.intro && art('pillars', p.art), p.cn);
+  for (const p of us.pillars) assert.ok(p.name && p.intro && fs.existsSync(new URL(`../public/us/${p.natureArt}`, import.meta.url)), p.cn);
   assert.equal(Object.keys(us.pairs).length, 55);
   for (const [k, p] of Object.entries(us.pairs)) assert.ok(p.name && art('pairs', p.art), k);
   for (const k of Object.keys(us.tenGods)) for (const tone of ['xi', 'ji']) { assert.equal(us.themes[k][tone].length, 3, k); assert.ok(us.themes[k][tone].every((v) => v.title && v.line && v.do.length === 2 && v.dont.length === 2), k); }
@@ -1028,7 +1028,7 @@ test('美国版站点：不满 13 岁不能注册；按浏览器时区切天；�
     assert.equal((await fetch(`${B}/api/us/wallpaper/nope-nope-nope-nope-nope.jpg`)).status, 404);
     // 分享链接
     const s = await call('GET', '/s/guimao');
-    assert.equal(s.status, 200); assert.match(s.data, /og:title" content="Water Rabbit — Spring Dew/); assert.match(s.data, /og:image" content="https:\/\/example.com\/sixty\/art\/pillars\/40-guimao.webp/); assert.match(s.data, /#\/sign\/guimao/);
+    assert.equal(s.status, 200); assert.match(s.data, /og:title" content="Morning Dew/); assert.match(s.data, /og:image" content="https:\/\/example.com\/sixty\/us\/art\/nature\/guimao-v1.webp/); assert.match(s.data, /#\/sign\/guimao/);
     assert.equal((await call('GET', '/s/nope')).status, 404);
     const code = (await call('GET', '/api/me/invite')).data.code;
     const inv = await call('GET', '/i/' + code.toLowerCase());
@@ -1040,7 +1040,7 @@ test('美国版站点：不满 13 岁不能注册；按浏览器时区切天；�
     assert.equal(fl[0].today.them.score, undefined); assert.equal(fl[0].sign, undefined); assert.equal(fl[0].birth, undefined); // 不给精确分数、日柱和生日
     const brief = (await call('GET', '/api/friends?brief=1')).data.list; assert.equal(brief[0].pair.best, undefined);
     cookie = amyCookie;
-    assert.match(inv.data, /Amy is an Earth Ox\. What do you two make\?/); assert.match(inv.data, new RegExp(`#/i/${code}`));
+    assert.match(inv.data, /Amy is a Winter Garden\. What do you two make\?/); assert.match(inv.data, new RegExp(`#/i/${code}`));
     // 重设密码
     assert.equal((await call('POST', '/api/auth/reset-request', { email: 'nobody@example.com' })).status, 200);
     assert.equal((await call('POST', '/api/auth/reset-request', { email: 'AMY@example.com' })).status, 200);

@@ -29,7 +29,7 @@ function makeMailer(env, log) {
 export function registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access }) {
   const C = JSON.parse(fs.readFileSync(path.join(HERE, '../public/us/content.json'), 'utf8'));
   const pillar = (gz) => C.pillars.find((p) => p.cn === gz);
-  const signName = (p) => `${C.stems[p.stem].element} ${p.animal}`;
+  const signName = (p) => p.name;
   const mailer = makeMailer(env, log);
 
   // ----- 重设密码：先发一封带链接的邮件，链接里的 token 1 小时有效、只能用一次 -----
@@ -125,7 +125,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
     const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = C.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length];
     const h12 = (h) => h % 12 || 12, ap = (h) => (h < 12 ? 'AM' : 'PM');
     const best = bestHours(x).top.map((h) => { const a = (h.i * 2 + 23) % 24, b = (a + 2) % 24; return ap(a) === ap(b) && b ? `${h12(a)}–${h12(b)} ${ap(b)}` : `${h12(a)} ${ap(a)}–${h12(b)} ${ap(b)}`; });
-    const img = await loadImage(path.join(HERE, '../public/art/pillars', p.art));
+    const img = await loadImage(path.join(HERE, '../public/us', p.natureArt));
     const cv = createCanvas(W, H), ctx = cv.getContext('2d');
     // 背景：同一张画放大、虚化、压暗，铺满整屏
     ctx.filter = 'blur(48px)'; const sc = Math.max(W, H) / 720 * 1.15; ctx.drawImage(img, (W - 720 * sc) / 2, (H - 720 * sc) / 2, 720 * sc, 720 * sc); ctx.filter = 'none';
@@ -137,7 +137,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
     const S = Math.round(Math.min(W * 0.72, H - top - bottom - textH)), X = (W - S) / 2;
     const Y = top + Math.max(0, Math.round((H - top - bottom - textH - S) / 2));
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; ctx.beginPath(); ctx.roundRect(X, Y, S, S, 44); ctx.fillStyle = '#222'; ctx.fill(); ctx.restore();
-    ctx.save(); ctx.beginPath(); ctx.roundRect(X, Y, S, S, 44); ctx.clip(); ctx.drawImage(img, X, Y, S, S); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(X, Y, S, S, 44); ctx.clip(); const ih = S * img.height / img.width; ctx.fillStyle = "#fff8ed"; ctx.fillRect(X, Y, S, S); ctx.drawImage(img, X, Y + (S - ih) / 2, S, ih); ctx.restore();
     const k = W / 1179, cx = W / 2; let ty = Y + S + 96 * k;
     ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = `600 ${30 * k}px Inter`;
     ctx.fillText(`${new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}  ·  ${signName(p).toUpperCase()}`, cx, ty);
@@ -200,15 +200,15 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
       if (m) {
         const x = C.pillars.find((y) => y.slug === m[1]);
         if (!x) return null;
-        return sharePage(req, `${signName(x)} — ${x.name} · Flow Day`, `${x.intro} There are 60 kinds of people. Which one are you?`, `/art/pillars/${x.art}`, `/us/#/sign/${x.slug}`);
+        return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, `/us/${x.natureArt}`, `/us/#/sign/${x.slug}`);
       }
       m = p.match(/^\/i\/([A-Za-z0-9]{4,12})\/?$/);
       if (m) {
         const inv = db.get("SELECT * FROM users WHERE invite_code = ? AND status = 'active'", m[1].toUpperCase());
         const x = inv && inv.birth_date ? pillar(chartOf(inv).pillars[2]) : null;
         const who = inv?.nickname && !/[一-鿿]/.test(inv.nickname) ? inv.nickname : 'A friend';
-        return sharePage(req, x ? `${who} is a${/^[AEIOU]/.test(C.stems[x.stem].element) ? 'n' : ''} ${signName(x)}. What do you two make?` : 'You are invited to Flow Day',
-          'Every pair of signs makes a painting of its own. Add your birthday to see yours.', x ? `/art/pillars/${x.art}` : '/us/og.jpg', `/us/#/i/${m[1].toUpperCase()}`);
+        return sharePage(req, x ? `${who} is a${/^[AEIOU]/.test(signName(x)) ? 'n' : ''} ${signName(x)}. What do you two make?` : 'You are invited to Flow Day',
+          'Every pair of signs makes a painting of its own. Add your birthday to see yours.', x ? `/us/${x.natureArt}` : '/us/og.jpg', `/us/#/i/${m[1].toUpperCase()}`);
       }
       return null;
     },

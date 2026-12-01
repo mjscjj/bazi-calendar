@@ -1,17 +1,19 @@
 {
- "_about": "Flow Day (US) copy — edit freely, keep the keys. pillars: the 60 day signs; stems: element, image, traits; themes: what a day means, by its Ten God and tone (xi = the day's element fuels you, ji = it drains you; neutral uses xi), 3 variants each, rotated by date; oracle: the Daily Oracle (100 lots, toss texts, 9 topics × 1–5 stars); tenGods: [friendly name, classical name]; levels: the five day levels; seasons: the 24 solar terms; pairKinds/pairs: friend paintings; elements: colors and what fuels you. Art lives in ../art/.",
+ "_about": "Flow Day (US) copy — edit freely, keep the keys. pillars: the 60 day signs; stems: element, image, traits; themes: what a day means, by its Ten God and tone (xi = the day's element fuels you, ji = it drains you; neutral uses xi), 3 variants each, rotated by date; oracle: the Daily Oracle (100 lots, toss texts, 9 topics × 1–5 stars); tenGods: [friendly name, classical name]; levels: the five day levels; seasons: the 24 solar terms; pairKinds/pairs: friend paintings; elements: colors and what fuels you. Nature portrait art lives in us/art/nature; other art lives in ../art/.",
  "stems": {
   "jia": {
    "cn": "甲",
    "py": "Jiǎ",
    "element": "Wood",
    "polarity": "Yang",
-   "image": "Oak",
+   "image": "Tree",
    "traits": [
     "Upright",
     "Self-directed",
     "Always growing"
-   ]
+   ],
+   "familyPlural": "Trees",
+   "familyIntro": "Growth through steady roots, curiosity and reaching outward."
   },
   "yi": {
    "cn": "乙",
@@ -23,7 +25,9 @@
     "Adaptable",
     "Graceful",
     "Quietly persistent"
-   ]
+   ],
+   "familyPlural": "Vines",
+   "familyIntro": "Growth through flexibility, creativity and connection."
   },
   "bing": {
    "cn": "丙",
@@ -35,19 +39,23 @@
     "Warm",
     "Generous",
     "Hard to ignore"
-   ]
+   ],
+   "familyPlural": "Suns",
+   "familyIntro": "Warmth through openness, enthusiasm and shared expression."
   },
   "ding": {
    "cn": "丁",
    "py": "Dīng",
    "element": "Fire",
    "polarity": "Yin",
-   "image": "Candle",
+   "image": "Candlelight",
    "traits": [
     "Attentive",
     "Intuitive",
     "A steady glow"
-   ]
+   ],
+   "familyPlural": "Lights",
+   "familyIntro": "Warmth through focused attention, small gestures and steady care."
   },
   "wu": {
    "cn": "戊",
@@ -59,31 +67,37 @@
     "Steady",
     "Dependable",
     "Big-hearted"
-   ]
+   ],
+   "familyPlural": "Mountains",
+   "familyIntro": "Care through steady support, perspective and protection."
   },
   "ji": {
    "cn": "己",
    "py": "Jǐ",
    "element": "Earth",
    "polarity": "Yin",
-   "image": "Field",
+   "image": "Garden",
    "traits": [
     "Nurturing",
     "Practical",
     "Patient"
-   ]
+   ],
+   "familyPlural": "Gardens",
+   "familyIntro": "Care through nurturing, patience and helping things grow."
   },
   "geng": {
    "cn": "庚",
    "py": "Gēng",
    "element": "Metal",
    "polarity": "Yang",
-   "image": "Sword",
+   "image": "Steel",
    "traits": [
     "Decisive",
     "Principled",
     "Brave"
-   ]
+   ],
+   "familyPlural": "Steel portraits",
+   "familyIntro": "Clarity through practical action, resilience and shaping what matters."
   },
   "xin": {
    "cn": "辛",
@@ -95,7 +109,9 @@
     "Refined",
     "Discerning",
     "Quietly proud"
-   ]
+   ],
+   "familyPlural": "Jewels",
+   "familyIntro": "Clarity through sensitivity, discernment and attention to detail."
   },
   "ren": {
    "cn": "壬",
@@ -107,19 +123,23 @@
     "Bold",
     "Free-thinking",
     "Restless"
-   ]
+   ],
+   "familyPlural": "Waterscapes",
+   "familyIntro": "Flow through exploration, movement and a wider perspective."
   },
   "gui": {
    "cn": "癸",
    "py": "Guǐ",
    "element": "Water",
    "polarity": "Yin",
-   "image": "Rain",
+   "image": "Rain & Dew",
    "traits": [
     "Gentle",
     "Perceptive",
     "Deep"
-   ]
+   ],
+   "familyPlural": "Raindrops",
+   "familyIntro": "Flow through attentiveness, imagination and quiet renewal."
   }
  },
  "pillars": [
@@ -130,9 +150,10 @@
    "py": "Jiǎ Zǐ",
    "stem": "jia",
    "animal": "Rat",
-   "name": "Oak by Winter Water",
-   "intro": "Bookish and easy to like. Every new thing you learn makes you surer of yourself.",
-   "art": "01-jiazi.webp"
+   "name": "Riverside Tree",
+   "intro": "Steady roots and an open mind: your growth begins with listening and learning.",
+   "focus": "Grow through curiosity",
+   "natureArt": "art/nature/jiazi-v1.webp"
   },
   {
    "no": 2,
@@ -141,9 +162,10 @@
    "py": "Yǐ Chǒu",
    "stem": "yi",
    "animal": "Ox",
-   "name": "Plum Blossom in Snow",
-   "intro": "Tough, patient and practical. You bloom in the cold, when everyone else has gone quiet.",
-   "art": "02-yichou.webp"
+   "name": "Winter Sprout",
+   "intro": "Some growth happens out of sight. Your strength is the patience to keep going gently.",
+   "focus": "Trust quiet progress",
+   "natureArt": "art/nature/yichou-v1.webp"
   },
   {
    "no": 3,
@@ -152,9 +174,10 @@
    "py": "Bǐng Yín",
    "stem": "bing",
    "animal": "Tiger",
-   "name": "Sunrise in the Spring Woods",
-   "intro": "Curious, upbeat and full of energy. You bring the morning with you wherever you go.",
-   "art": "03-bingyin.webp"
+   "name": "Forest Sunrise",
+   "intro": "You bring optimism and initiative, helping possibilities feel ready to begin.",
+   "focus": "Bring a fresh start",
+   "natureArt": "art/nature/bingyin-v1.webp"
   },
   {
    "no": 4,
@@ -163,9 +186,10 @@
    "py": "Dīng Mǎo",
    "stem": "ding",
    "animal": "Rabbit",
-   "name": "Lantern on a Flowering Branch",
-   "intro": "Imaginative, with a look all your own. Even when you're quiet, you give off light.",
-   "art": "04-dingmao.webp"
+   "name": "Garden Lantern",
+   "intro": "Sensitivity and creativity help you make an ordinary moment feel warm and welcoming.",
+   "focus": "Help people feel welcome",
+   "natureArt": "art/nature/dingmao-v1.webp"
   },
   {
    "no": 5,
@@ -174,9 +198,10 @@
    "py": "Wù Chén",
    "stem": "wu",
    "animal": "Dragon",
-   "name": "Mountain with a Hidden Spring",
-   "intro": "Steady and generous. You can hold a lot — problems, secrets, people — and keep it all safe.",
-   "art": "05-wuchen.webp"
+   "name": "Wide Earth",
+   "intro": "You hold space for plans that take time.",
+   "focus": "Room for the long view",
+   "natureArt": "art/nature/wuchen-v1.webp"
   },
   {
    "no": 6,
@@ -185,9 +210,10 @@
    "py": "Jǐ Sì",
    "stem": "ji",
    "animal": "Snake",
-   "name": "Sunny Fields in Early Summer",
-   "intro": "Warm, lively and resourceful. You meet things head-on and usually find a way.",
-   "art": "06-jisi.webp"
+   "name": "Sun-Warmed Garden",
+   "intro": "Your care turns enthusiasm into something useful and tangible.",
+   "focus": "Make care practical",
+   "natureArt": "art/nature/jisi-v1.webp"
   },
   {
    "no": 7,
@@ -196,9 +222,10 @@
    "py": "Gēng Wǔ",
    "stem": "geng",
    "animal": "Horse",
-   "name": "Sword Tempered in Summer Fire",
-   "intro": "Polished and principled. You keep your standards, and pressure only makes you sharper.",
-   "art": "07-gengwu.webp"
+   "name": "Forged Steel",
+   "intro": "Your determination grows through practice, especially when you allow yourself to learn.",
+   "focus": "Practice your strength",
+   "natureArt": "art/nature/gengwu-v1.webp"
   },
   {
    "no": 8,
@@ -207,9 +234,10 @@
    "py": "Xīn Wèi",
    "stem": "xin",
    "animal": "Goat",
-   "name": "Gem in the Sand",
-   "intro": "Calm and seasoned on the outside, finely tuned on the inside. You notice everything.",
-   "art": "08-xinwei.webp"
+   "name": "Gem in Warm Earth",
+   "intro": "Your understated beauty has room to shine when you let yourself be supported.",
+   "focus": "Receive support",
+   "natureArt": "art/nature/xinwei-v1.webp"
   },
   {
    "no": 9,
@@ -218,9 +246,10 @@
    "py": "Rén Shēn",
    "stem": "ren",
    "animal": "Monkey",
-   "name": "River Rushing from Autumn Hills",
-   "intro": "Quick-minded with real staying power. You learn fast, and your world keeps getting wider.",
-   "art": "09-renshen.webp"
+   "name": "River Through the Rocks",
+   "intro": "Your resourcefulness helps you adapt and find a path around obstacles.",
+   "focus": "Find another way",
+   "natureArt": "art/nature/renshen-v1.webp"
   },
   {
    "no": 10,
@@ -229,9 +258,10 @@
    "py": "Guǐ Yǒu",
    "stem": "gui",
    "animal": "Rooster",
-   "name": "Dew on an Autumn Morning",
-   "intro": "Clear-headed with sharp instincts. You get things done cleanly, without fuss.",
-   "art": "10-guiyou.webp"
+   "name": "Dew on Silver",
+   "intro": "You pick up small details and quiet changes that others may pass by.",
+   "focus": "Notice the subtle things",
+   "natureArt": "art/nature/guiyou-v1.webp"
   },
   {
    "no": 11,
@@ -240,9 +270,10 @@
    "py": "Jiǎ Xū",
    "stem": "jia",
    "animal": "Dog",
-   "name": "Tree on an Autumn Ridge",
-   "intro": "Down-to-earth and low-key, with deep reserves. People feel safe around you.",
-   "art": "11-jiaxu.webp"
+   "name": "Autumn Oak",
+   "intro": "You bring endurance and care to the people and commitments you choose to stand beside.",
+   "focus": "Protect what matters",
+   "natureArt": "art/nature/jiaxu-v1.webp"
   },
   {
    "no": 12,
@@ -251,9 +282,10 @@
    "py": "Yǐ Hài",
    "stem": "yi",
    "animal": "Pig",
-   "name": "Blossoms on a Winter Lake",
-   "intro": "Kind, intuitive and calm inside. You never push, and you still carry weight.",
-   "art": "12-yihai.webp"
+   "name": "Rainforest Vine",
+   "intro": "You find new possibilities through imagination, adaptability and connection.",
+   "focus": "Grow through connection",
+   "natureArt": "art/nature/yihai-v1.webp"
   },
   {
    "no": 13,
@@ -262,9 +294,10 @@
    "py": "Bǐng Zǐ",
    "stem": "bing",
    "animal": "Rat",
-   "name": "Sunrise over a Frozen Lake",
-   "intro": "Upright and gracious. You play fair — and you can warm up the coldest room.",
-   "art": "13-bingzi.webp"
+   "name": "Sunlight on Water",
+   "intro": "Your warmth invites connection while leaving space for a thoughtful inner world.",
+   "focus": "Meet with openness",
+   "natureArt": "art/nature/bingzi-v1.webp"
   },
   {
    "no": 14,
@@ -273,9 +306,10 @@
    "py": "Dīng Chǒu",
    "stem": "ding",
    "animal": "Ox",
-   "name": "Lamplight in a Snowy Window",
-   "intro": "Unflashy, with a plan you keep to yourself. Your life runs on quiet good judgment.",
-   "art": "14-dingchou.webp"
+   "name": "Winter Hearth",
+   "intro": "Your quiet warmth offers dependable care without needing to be the center of attention.",
+   "focus": "Offer steady comfort",
+   "natureArt": "art/nature/dingchou-v1.webp"
   },
   {
    "no": 15,
@@ -284,9 +318,10 @@
    "py": "Wù Yín",
    "stem": "wu",
    "animal": "Tiger",
-   "name": "Mountain in the Spring Forest",
-   "intro": "A commanding presence, born to lead. When it counts, you make the call.",
-   "art": "15-wuyin.webp"
+   "name": "Forested Mountain",
+   "intro": "You give new ideas a dependable place to grow.",
+   "focus": "Strength that supports",
+   "natureArt": "art/nature/wuyin-v1.webp"
   },
   {
    "no": 16,
@@ -295,9 +330,10 @@
    "py": "Jǐ Mǎo",
    "stem": "ji",
    "animal": "Rabbit",
-   "name": "Field of Spring Sprouts",
-   "intro": "Busy on the surface, calm underneath. The more there is to do, the more organized you get.",
-   "art": "16-jimao.webp"
+   "name": "Blooming Garden",
+   "intro": "Your care offers encouragement, helping people and ideas open up.",
+   "focus": "Help it bloom",
+   "natureArt": "art/nature/jimao-v1.webp"
   },
   {
    "no": 17,
@@ -306,9 +342,10 @@
    "py": "Gēng Chén",
    "stem": "geng",
    "animal": "Dragon",
-   "name": "Sword Rising from a Spring Lake",
-   "intro": "Strong presence, a mind of your own. The harder it gets, the more you want to win.",
-   "art": "17-gengchen.webp"
+   "name": "Ore in the Earth",
+   "intro": "Patient work helps you turn hidden ability into something useful and real.",
+   "focus": "Bring potential to life",
+   "natureArt": "art/nature/gengchen-v1.webp"
   },
   {
    "no": 18,
@@ -317,9 +354,10 @@
    "py": "Xīn Sì",
    "stem": "xin",
    "animal": "Snake",
-   "name": "Gem on a Sun-Warmed Stone",
-   "intro": "Gracious and easy to like. You weigh things carefully — sometimes twice, sometimes ten times.",
-   "art": "18-xinsi.webp"
+   "name": "Gold in the Making",
+   "intro": "You develop your craft while holding on to the qualities that make it your own.",
+   "focus": "Refine without losing yourself",
+   "natureArt": "art/nature/xinsi-v1.webp"
   },
   {
    "no": 19,
@@ -328,9 +366,10 @@
    "py": "Rén Wǔ",
    "stem": "ren",
    "animal": "Horse",
-   "name": "Lake Holding the Summer Sky",
-   "intro": "Bright and easygoing. You know how to build a good life, and everyone around you feels it.",
-   "art": "19-renwu.webp"
+   "name": "Sunlit Coast",
+   "intro": "You enjoy open exchange and fresh energy, with moments of calm to keep you centered.",
+   "focus": "Find a lively balance",
+   "natureArt": "art/nature/renwu-v1.webp"
   },
   {
    "no": 20,
@@ -339,9 +378,10 @@
    "py": "Guǐ Wèi",
    "stem": "gui",
    "animal": "Goat",
-   "name": "Rain on Dry Ground",
-   "intro": "Big-hearted and giving. When you help, you help exactly where it matters.",
-   "art": "20-guiwei.webp"
+   "name": "Rain on the Fields",
+   "intro": "Your kindness becomes practical when you notice where help will make a difference.",
+   "focus": "Support what needs you",
+   "natureArt": "art/nature/guiwei-v1.webp"
   },
   {
    "no": 21,
@@ -350,9 +390,10 @@
    "py": "Jiǎ Shēn",
    "stem": "jia",
    "animal": "Monkey",
-   "name": "Tree on a Windy Cliff",
-   "intro": "Disciplined and decisive. Pressure makes you better — you stand tall and hold your ground.",
-   "art": "21-jiashen.webp"
+   "name": "Tree in the Wind",
+   "intro": "You can hold your direction while adapting your approach when life changes.",
+   "focus": "Bend and keep growing",
+   "natureArt": "art/nature/jiashen-v1.webp"
   },
   {
    "no": 22,
@@ -361,9 +402,10 @@
    "py": "Yǐ Yǒu",
    "stem": "yi",
    "animal": "Rooster",
-   "name": "Osmanthus under the Autumn Moon",
-   "intro": "Precise and composed. Your craft shows in the details.",
-   "art": "22-yiyou.webp"
+   "name": "Pruned Blossom",
+   "intro": "Thoughtful boundaries help you give your attention to what you most want to nurture.",
+   "focus": "Choose your focus",
+   "natureArt": "art/nature/yiyou-v1.webp"
   },
   {
    "no": 23,
@@ -372,9 +414,10 @@
    "py": "Bǐng Xū",
    "stem": "bing",
    "animal": "Dog",
-   "name": "Sun Setting into Autumn Hills",
-   "intro": "Grounded and deep. Your warmth shows up in what you do, not in what you say.",
-   "art": "23-bingxu.webp"
+   "name": "Mountain Sunset",
+   "intro": "Your generosity shows through lasting commitment and bringing things to a thoughtful close.",
+   "focus": "Finish with care",
+   "natureArt": "art/nature/bingxu-v1.webp"
   },
   {
    "no": 24,
@@ -383,9 +426,10 @@
    "py": "Dīng Hài",
    "stem": "ding",
    "animal": "Pig",
-   "name": "Lantern on a Winter River",
-   "intro": "Honest and reserved. You're quiet, and people trust you anyway — instantly.",
-   "art": "24-dinghai.webp"
+   "name": "Lantern by the Water",
+   "intro": "Reflection and imagination help you offer a little light when the way ahead is unclear.",
+   "focus": "Light the next step",
+   "natureArt": "art/nature/dinghai-v1.webp"
   },
   {
    "no": 25,
@@ -394,9 +438,10 @@
    "py": "Wù Zǐ",
    "stem": "wu",
    "animal": "Rat",
-   "name": "Mountain on a Snowy Night",
-   "intro": "Practical, steady, smart with money. The higher the stakes, the more reliable you get.",
-   "art": "25-wuzi.webp"
+   "name": "Mountain by the River",
+   "intro": "You make room for change without losing your footing.",
+   "focus": "Grounded, yet open",
+   "natureArt": "art/nature/wuzi-v1.webp"
   },
   {
    "no": 26,
@@ -405,9 +450,10 @@
    "py": "Jǐ Chǒu",
    "stem": "ji",
    "animal": "Ox",
-   "name": "Field Resting in Winter",
-   "intro": "Humble and practical, a natural at living well. You know what's worth keeping.",
-   "art": "26-jichou.webp"
+   "name": "Winter Garden",
+   "intro": "Your care makes room for rest, preparation and quiet progress.",
+   "focus": "Give it time",
+   "natureArt": "art/nature/jichou-v1.webp"
   },
   {
    "no": 27,
@@ -416,9 +462,10 @@
    "py": "Gēng Yín",
    "stem": "geng",
    "animal": "Tiger",
-   "name": "Sword in Stone, Spring Woods",
-   "intro": "A sharp eye for opportunity. Once you see it, you move.",
-   "art": "27-gengyin.webp"
+   "name": "Forest Tools",
+   "intro": "Your initiative helps turn a big challenge into something practical you can work on.",
+   "focus": "Turn an idea into a step",
+   "natureArt": "art/nature/gengyin-v1.webp"
   },
   {
    "no": 28,
@@ -427,9 +474,10 @@
    "py": "Xīn Mǎo",
    "stem": "xin",
    "animal": "Rabbit",
-   "name": "Jade Hairpin among Flowers",
-   "intro": "Elegant and nimble-minded. You're always first to spot an opening.",
-   "art": "28-xinmao.webp"
+   "name": "Jewel Among Blossoms",
+   "intro": "Your sensitivity and individuality help you bring a personal touch to what you create.",
+   "focus": "Express your own beauty",
+   "natureArt": "art/nature/xinmao-v1.webp"
   },
   {
    "no": 29,
@@ -438,9 +486,10 @@
    "py": "Rén Chén",
    "stem": "ren",
    "animal": "Dragon",
-   "name": "Ocean at Spring Tide",
-   "intro": "Big presence, big ambitions. Rough water just gets you going.",
-   "art": "29-renchen.webp"
+   "name": "Deep Lake",
+   "intro": "Your depth gives you reserves of strength and space to consider when to act.",
+   "focus": "Keep your perspective",
+   "natureArt": "art/nature/renchen-v1.webp"
   },
   {
    "no": 30,
@@ -449,9 +498,10 @@
    "py": "Guǐ Sì",
    "stem": "gui",
    "animal": "Snake",
-   "name": "Sunshower in Early Summer",
-   "intro": "Gentle and thoughtful. People are drawn to you, and you're easy to be around.",
-   "art": "30-guisi.webp"
+   "name": "Summer Shower",
+   "intro": "You can ease intensity with a fresh perspective while keeping a little momentum.",
+   "focus": "Refresh your perspective",
+   "natureArt": "art/nature/guisi-v1.webp"
   },
   {
    "no": 31,
@@ -460,9 +510,10 @@
    "py": "Jiǎ Wǔ",
    "stem": "jia",
    "animal": "Horse",
-   "name": "Tree on a Summer Plain",
-   "intro": "Clever and magnetic. People notice you, and your ideas are usually a step ahead.",
-   "art": "31-jiawu.webp"
+   "name": "Sunlit Tree",
+   "intro": "Like a tree reaching for light, you find growth through expression and sharing what you know.",
+   "focus": "Share your gifts",
+   "natureArt": "art/nature/jiawu-v1.webp"
   },
   {
    "no": 32,
@@ -471,9 +522,10 @@
    "py": "Yǐ Wèi",
    "stem": "yi",
    "animal": "Goat",
-   "name": "Vine on Late-Summer Earth",
-   "intro": "Grounded and results-minded. You can put down roots anywhere.",
-   "art": "32-yiwei.webp"
+   "name": "Summer Meadow",
+   "intro": "Your gentle strength creates space for other people and ideas to grow alongside you.",
+   "focus": "Leave room for others",
+   "natureArt": "art/nature/yiwei-v1.webp"
   },
   {
    "no": 33,
@@ -482,9 +534,10 @@
    "py": "Bǐng Shēn",
    "stem": "bing",
    "animal": "Monkey",
-   "name": "Sun on an Autumn Evening",
-   "intro": "Quick and perceptive. You read the room, and you're funny without overstepping.",
-   "art": "33-bingshen.webp"
+   "name": "Autumn Sun",
+   "intro": "You bring warmth and focus together, giving your energy a clear direction.",
+   "focus": "Warmth with purpose",
+   "natureArt": "art/nature/bingshen-v1.webp"
   },
   {
    "no": 34,
@@ -493,9 +546,10 @@
    "py": "Dīng Yǒu",
    "stem": "ding",
    "animal": "Rooster",
-   "name": "Candle in an Autumn Window",
-   "intro": "Refined taste and a nose for opportunity. You know how to live.",
-   "art": "34-dingyou.webp"
+   "name": "Silver Candlelight",
+   "intro": "You bring care to the details, finding beauty in thoughtful work and small rituals.",
+   "focus": "Notice the beautiful details",
+   "natureArt": "art/nature/dingyou-v1.webp"
   },
   {
    "no": 35,
@@ -504,9 +558,10 @@
    "py": "Wù Xū",
    "stem": "wu",
    "animal": "Dog",
-   "name": "Mountain in Late Autumn",
-   "intro": "Solid and quiet. You keep your word — you're the one everyone counts on.",
-   "art": "35-wuxu.webp"
+   "name": "Stone Fortress",
+   "intro": "You offer protection while choosing what to let in.",
+   "focus": "Care with boundaries",
+   "natureArt": "art/nature/wuxu-v1.webp"
   },
   {
    "no": 36,
@@ -515,9 +570,10 @@
    "py": "Jǐ Hài",
    "stem": "ji",
    "animal": "Pig",
-   "name": "Field by Early Winter Water",
-   "intro": "Steady and fair, with a fine sense of proportion. You can adapt to almost anything.",
-   "art": "36-jihai.webp"
+   "name": "Rain-Nourished Garden",
+   "intro": "Your care is generous, with space to receive support too.",
+   "focus": "Let care flow both ways",
+   "natureArt": "art/nature/jihai-v1.webp"
   },
   {
    "no": 37,
@@ -526,9 +582,10 @@
    "py": "Gēng Zǐ",
    "stem": "geng",
    "animal": "Rat",
-   "name": "Sword in a Cold Spring",
-   "intro": "Bright and lively. There's a spark in how you talk and work, and new ideas keep coming.",
-   "art": "37-gengzi.webp"
+   "name": "Tempered Steel",
+   "intro": "You find resilience through experience, taking what you learn into your next decision.",
+   "focus": "Learn and stay clear",
+   "natureArt": "art/nature/gengzi-v1.webp"
   },
   {
    "no": 38,
@@ -537,9 +594,10 @@
    "py": "Xīn Chǒu",
    "stem": "xin",
    "animal": "Ox",
-   "name": "Uncut Jade in Winter Earth",
-   "intro": "You don't say much, but you see deep — into people, and into things.",
-   "art": "38-xinchou.webp"
+   "name": "Hidden Gem",
+   "intro": "Your quiet strengths may reveal themselves with time, patience and care.",
+   "focus": "Let worth emerge",
+   "natureArt": "art/nature/xinchou-v1.webp"
   },
   {
    "no": 39,
@@ -548,9 +606,10 @@
    "py": "Rén Yín",
    "stem": "ren",
    "animal": "Tiger",
-   "name": "River through the Spring Woods",
-   "intro": "Talented and fun-loving. You know how to enjoy life, and the ideas never stop.",
-   "art": "39-renyin.webp"
+   "name": "Forest River",
+   "intro": "You bring ideas to life by following curiosity and sharing what you discover.",
+   "focus": "Put curiosity in motion",
+   "natureArt": "art/nature/renyin-v1.webp"
   },
   {
    "no": 40,
@@ -559,9 +618,10 @@
    "py": "Guǐ Mǎo",
    "stem": "gui",
    "animal": "Rabbit",
-   "name": "Spring Dew",
-   "intro": "Fresh and quick-witted. Your talent hides in the details, and you always know where the line is.",
-   "art": "40-guimao.webp"
+   "name": "Morning Dew",
+   "intro": "Your attentiveness makes small acts of care feel meaningful.",
+   "focus": "Care in small ways",
+   "natureArt": "art/nature/guimao-v1.webp"
   },
   {
    "no": 41,
@@ -570,9 +630,10 @@
    "py": "Jiǎ Chén",
    "stem": "jia",
    "animal": "Dragon",
-   "name": "Oak on a Rainy Riverbank",
-   "intro": "You think big and give freely. Every year, you stand on firmer ground.",
-   "art": "41-jiachen.webp"
+   "name": "Deep Roots",
+   "intro": "You give ideas a strong foundation, knowing that lasting growth takes time.",
+   "focus": "Build a foundation",
+   "natureArt": "art/nature/jiachen-v1.webp"
   },
   {
    "no": 42,
@@ -581,9 +642,10 @@
    "py": "Yǐ Sì",
    "stem": "yi",
    "animal": "Snake",
-   "name": "Flower Climbing the Rocks",
-   "intro": "Bright and expressive. Walk into a room, and you're seen.",
-   "art": "42-yisi.webp"
+   "name": "Sunlit Vine",
+   "intro": "You turn inspiration into growth by finding a resourceful next step.",
+   "focus": "Reach for possibility",
+   "natureArt": "art/nature/yisi-v1.webp"
   },
   {
    "no": 43,
@@ -592,9 +654,10 @@
    "py": "Bǐng Wǔ",
    "stem": "bing",
    "animal": "Horse",
-   "name": "Midsummer Noon Sun",
-   "intro": "Warm, bold and quick to act. Your energy fills the place.",
-   "art": "43-bingwu.webp"
+   "name": "Summer Sun",
+   "intro": "Your enthusiasm makes room for expression and joy. Rest helps keep that warmth alive.",
+   "focus": "Let yourself shine",
+   "natureArt": "art/nature/bingwu-v1.webp"
   },
   {
    "no": 44,
@@ -603,9 +666,10 @@
    "py": "Dīng Wèi",
    "stem": "ding",
    "animal": "Goat",
-   "name": "Lamp on a Country Path",
-   "intro": "Reliable and steady. If you say it, you'll do it.",
-   "art": "44-dingwei.webp"
+   "name": "Evening Hearth",
+   "intro": "Small thoughtful acts are your way of creating comfort and a sense of belonging.",
+   "focus": "Make kindness tangible",
+   "natureArt": "art/nature/dingwei-v1.webp"
   },
   {
    "no": 45,
@@ -614,9 +678,10 @@
    "py": "Wù Shēn",
    "stem": "wu",
    "animal": "Monkey",
-   "name": "Autumn Hill with a Clear Spring",
-   "intro": "Witty and playful, with a real gift for enjoying life.",
-   "art": "45-wushen.webp"
+   "name": "Mountain of Hidden Gems",
+   "intro": "You notice resources and possibilities beneath the surface.",
+   "focus": "See the potential",
+   "natureArt": "art/nature/wushen-v1.webp"
   },
   {
    "no": 46,
@@ -625,9 +690,10 @@
    "py": "Jǐ Yǒu",
    "stem": "ji",
    "animal": "Rooster",
-   "name": "Fields at Harvest",
-   "intro": "You know good things when you see them. Your life has real flavor.",
-   "art": "46-jiyou.webp"
+   "name": "Garden Treasure",
+   "intro": "Your care finds value in details that others may miss.",
+   "focus": "Notice what is precious",
+   "natureArt": "art/nature/jiyou-v1.webp"
   },
   {
    "no": 47,
@@ -636,9 +702,10 @@
    "py": "Gēng Xū",
    "stem": "geng",
    "animal": "Dog",
-   "name": "Old Sword in the Autumn Hills",
-   "intro": "Plain-spoken and quiet, with principles you won't bend. People rely on you.",
-   "art": "47-gengxu.webp"
+   "name": "Iron Gate",
+   "intro": "Your integrity helps you protect what matters while choosing when to open the gate.",
+   "focus": "Keep clear boundaries",
+   "natureArt": "art/nature/gengxu-v1.webp"
   },
   {
    "no": 48,
@@ -647,9 +714,10 @@
    "py": "Xīn Hài",
    "stem": "xin",
    "animal": "Pig",
-   "name": "Pearl in a Winter Lake",
-   "intro": "Graceful and perceptive, with a real creative streak.",
-   "art": "48-xinhai.webp"
+   "name": "Jewel in Clear Water",
+   "intro": "A little reflection helps you notice what matters beneath the surface.",
+   "focus": "See with fresh eyes",
+   "natureArt": "art/nature/xinhai-v1.webp"
   },
   {
    "no": 49,
@@ -658,9 +726,10 @@
    "py": "Rén Zǐ",
    "stem": "ren",
    "animal": "Rat",
-   "name": "Ocean Rising on a Winter Night",
-   "intro": "Bold and fearless, and loyal to the core.",
-   "art": "49-renzi.webp"
+   "name": "Open Ocean",
+   "intro": "Your independence opens up possibilities. A chosen direction helps you enjoy that freedom.",
+   "focus": "Explore with direction",
+   "natureArt": "art/nature/renzi-v1.webp"
   },
   {
    "no": 50,
@@ -669,9 +738,10 @@
    "py": "Guǐ Chǒu",
    "stem": "gui",
    "animal": "Ox",
-   "name": "Drizzle on Winter Fields",
-   "intro": "Quiet and low-key, with a mind firmly your own. You carry weight without making noise.",
-   "art": "50-guichou.webp"
+   "name": "Winter Frost",
+   "intro": "Quiet observation helps you notice what needs patience before it is ready to unfold.",
+   "focus": "Give things time",
+   "natureArt": "art/nature/guichou-v1.webp"
   },
   {
    "no": 51,
@@ -680,9 +750,10 @@
    "py": "Jiǎ Yín",
    "stem": "jia",
    "animal": "Tiger",
-   "name": "Great Tree in the Early Spring Forest",
-   "intro": "Confident and sure of yourself. You were made to grow upward.",
-   "art": "51-jiayin.webp"
+   "name": "Spring Forest",
+   "intro": "Fresh beginnings give your energy somewhere to grow. You help new ideas take root.",
+   "focus": "Begin again",
+   "natureArt": "art/nature/jiayin-v1.webp"
   },
   {
    "no": 52,
@@ -691,9 +762,10 @@
    "py": "Yǐ Mǎo",
    "stem": "yi",
    "animal": "Rabbit",
-   "name": "Orchid after Spring Rain",
-   "intro": "Fresh, lovely and easy to be around. People are simply drawn to you.",
-   "art": "52-yimao.webp"
+   "name": "Spring Garden",
+   "intro": "Creativity and connection help you find a way to flourish that feels like your own.",
+   "focus": "Find your own way",
+   "natureArt": "art/nature/yimao-v1.webp"
   },
   {
    "no": 53,
@@ -702,9 +774,10 @@
    "py": "Bǐng Chén",
    "stem": "bing",
    "animal": "Dragon",
-   "name": "Sun Breaking through Rain Clouds",
-   "intro": "Gentle and cultured, with a head full of wonderful ideas.",
-   "art": "53-bingchen.webp"
+   "name": "Sun After Rain",
+   "intro": "A fresh perspective can help you find hope and a next step after a difficult moment.",
+   "focus": "Look for renewal",
+   "natureArt": "art/nature/bingchen-v1.webp"
   },
   {
    "no": 54,
@@ -713,9 +786,10 @@
    "py": "Dīng Sì",
    "stem": "ding",
    "animal": "Snake",
-   "name": "Kiln Fire in Early Summer",
-   "intro": "You don't give up, and your drive is contagious.",
-   "art": "54-dingsi.webp"
+   "name": "Summer Flame",
+   "intro": "Your passion becomes a steady light when you give focused care to what matters.",
+   "focus": "Care with focus",
+   "natureArt": "art/nature/dingsi-v1.webp"
   },
   {
    "no": 55,
@@ -724,9 +798,10 @@
    "py": "Wù Wǔ",
    "stem": "wu",
    "animal": "Horse",
-   "name": "High Mountain under Blazing Sun",
-   "intro": "Passionate and strong under pressure. You stand out wherever you go.",
-   "art": "55-wuwu.webp"
+   "name": "Sunlit Mountain",
+   "intro": "Your support takes the shape of clear conviction.",
+   "focus": "Stand for what matters",
+   "natureArt": "art/nature/wuwu-v1.webp"
   },
   {
    "no": 56,
@@ -735,9 +810,10 @@
    "py": "Jǐ Wèi",
    "stem": "ji",
    "animal": "Goat",
-   "name": "Golden Wheat in Late Summer",
-   "intro": "Hardworking and never one to quit. Step by step, you build a full life.",
-   "art": "56-jiwei.webp"
+   "name": "Harvest Field",
+   "intro": "Your care is consistency: tending small things until they bear fruit.",
+   "focus": "Keep showing up",
+   "natureArt": "art/nature/jiwei-v1.webp"
   },
   {
    "no": 57,
@@ -746,9 +822,10 @@
    "py": "Gēng Shēn",
    "stem": "geng",
    "animal": "Monkey",
-   "name": "Sword on an Autumn Cliff",
-   "intro": "Direct, unbreakable, and fiercely loyal.",
-   "art": "57-gengshen.webp"
+   "name": "The Metal Workshop",
+   "intro": "You enjoy bringing skill and direct action together to make ideas useful.",
+   "focus": "Make it work",
+   "natureArt": "art/nature/gengshen-v1.webp"
   },
   {
    "no": 58,
@@ -757,9 +834,10 @@
    "py": "Xīn Yǒu",
    "stem": "xin",
    "animal": "Rooster",
-   "name": "Diamond under the Autumn Moon",
-   "intro": "Exacting, with high standards — and fiercely loyal to your people.",
-   "art": "58-xinyou.webp"
+   "name": "Polished Jewel",
+   "intro": "You notice quality and detail, while learning to leave room for being human.",
+   "focus": "Value quality, allow ease",
+   "natureArt": "art/nature/xinyou-v1.webp"
   },
   {
    "no": 59,
@@ -768,9 +846,10 @@
    "py": "Rén Xū",
    "stem": "ren",
    "animal": "Dog",
-   "name": "Lake Ringed by Autumn Hills",
-   "intro": "Kind-hearted, intuitive, and very good with money.",
-   "art": "59-renxu.webp"
+   "name": "Canyon River",
+   "intro": "Your steady movement can create change over time, one patient step at a time.",
+   "focus": "Let persistence shape things",
+   "natureArt": "art/nature/renxu-v1.webp"
   },
   {
    "no": 60,
@@ -779,9 +858,10 @@
    "py": "Guǐ Hài",
    "stem": "gui",
    "animal": "Pig",
-   "name": "Fine Rain on a Winter Lake",
-   "intro": "Calm on the surface, with real depth of heart and vision.",
-   "art": "60-guihai.webp"
+   "name": "Mist over Water",
+   "intro": "Your imagination leaves room for possibilities while you wait for things to become clearer.",
+   "focus": "Allow clarity to arrive",
+   "natureArt": "art/nature/guihai-v1.webp"
   }
  ],
  "levels": {

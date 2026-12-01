@@ -1,3 +1,4 @@
+import { portraitIdentity, familyExplorer, wireFamily } from './portraits.js';
 // First visit: landing → birthday (on a wheel) → the short "reading your chart" sequence → one reveal screen with
 // today for you → use the app as a guest. An account is asked for only when something needs saving.
 // Also sign in, password reset, a friend's invite link, and the "add your birthday" step.
@@ -24,7 +25,7 @@ export function pageLanding() {
         <h1 class="display">There are 60 kinds of days. <em>And 60 kinds of people.</em></h1>
         <p class="lede">An ancient calendar gives every day — and everyone — one of 60 signs. Find yours, then plan your days around it.</p>
         <form class="card ask" id="birthForm"><label class="label" for="bday" style="display:block;margin-bottom:8px">Your birthday</label>
-          <div class="row">${dateField('bday')}<button class="btn" type="submit">Find my sign</button></div>
+          <div class="row">${dateField('bday')}<button class="btn" type="submit">Find my portrait</button></div>
           <p class="err"></p><p class="hint">Free · no sign-up needed · <a href="#/signin">I have an account</a></p></form>
       </div>
       <div class="art hero"><img src="${art(t)}" alt="" width="720" height="720"><div class="tag"><span class="tagchip">Today · ${signName(t)}</span></div></div>
@@ -113,16 +114,17 @@ export function pageReveal() {
   view().innerHTML = `<div class="page revealpage split reveal" style="${elStyle(elOf(p))}">
     <div class="art"><img src="${art(p)}" alt="${esc(p.name)}" width="720" height="720"></div>
     <div class="after">
-      <div class="who"><p class="label">Your sign · born ${fmt(r.birth.date, 'long')}</p><h1 class="display">${signName(p)}</h1><p class="poetic">${esc(p.name)}</p></div>
-      <p class="intro">${esc(p.intro)}</p>
+      <div class="who"><p class="label">Your nature portrait · born ${fmt(r.birth.date, 'long')}</p><h1 class="display">${esc(p.name)}</h1><p class="poetic">${esc(p.focus)}</p></div>
+      ${portraitIdentity(p)}<p class="intro">${esc(p.intro)}</p>
       <div class="chips">${chipEl(elOf(p), `${s.polarity} ${elOf(p)}`)}${s.traits.map((t) => `<span class="chip">${t}</span>`).join('')}</div>
       ${young ? `<div class="card foryou"><p class="muted" style="margin:0">Flow Day accounts and daily readings are for ages 13 and up. You can still explore all 60 signs.</p></div>
-        <div class="btns"><a class="btn block" href="#/sixty">See all 60 signs</a><button class="btn ghost block" id="shareMine">Share my sign</button></div>`
+        <div class="btns"><a class="btn block" href="#/sixty">See all 60 signs</a><button class="btn ghost block" id="shareMine">Share my portrait</button></div>`
       : `<div class="card foryou" id="forYou">${'<div class="skeleton" style="height:92px"></div>'}</div>
         <button class="addtime" id="addTime">${r.birth.time ? `<span>Born at <b>${timeLabel(r.birth.time)}</b>${r.birth.city ? ` in <b>${esc(r.birth.city)}</b>` : ''}</span><span>Edit</span>` : '<span><b>Add your birth time</b> for a sharper reading — optional</span><span class="go">›</span>'}</button>
-        <div class="btns"><a class="btn block" href="#/today" id="toToday">See my full day</a><button class="btn ghost block" id="shareMine">Share my sign</button></div>
+        <div class="btns"><a class="btn block" href="#/today" id="toToday">See my full day</a><button class="btn ghost block" id="shareMine">Share my portrait</button></div>
         <p class="hint" style="text-align:center">Already have an account? <a href="#/signin">Sign in</a></p>`}
-    </div></div>`;
+    </div>${familyExplorer(p)}</div>`;
+  wireFamily(view(), p);
   $('#shareMine').addEventListener('click', () => shareSign(p));
   if (young) return;
   $('#toToday').addEventListener('click', () => track('us_reveal_today'));

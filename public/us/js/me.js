@@ -1,3 +1,4 @@
+import { portraitIdentity, familyExplorer, wireFamily } from './portraits.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
 // with what this one means. Also the collection of 60, all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
@@ -27,9 +28,9 @@ export async function pageMe() {
       <div class="sec-h"><h2 class="h3">Your elements</h2></div>
       <div class="card" id="elemsCard">${loading(220)}</div>
       <div class="card linklist" style="margin-top:12px">
-        <a href="#/sign/${p.slug}">Your sign page <small>›</small></a>
+        <a href="#/sign/${p.slug}">Your nature portrait <small>›</small></a>
         ${S.me ? '<a href="#/collection">Your 60 paintings <small>›</small></a>' : ''}
-        <a href="#/sixty">All 60 signs <small>›</small></a>
+        <a href="#/sixty">All 60 portraits <small>›</small></a>
         ${S.me ? '<a href="#/lockscreen">Living lock screen <small>›</small></a>' : ''}
         <a href="#/how">How Flow Day works <small>›</small></a>
         <a href="#/settings">Settings <small>›</small></a>
@@ -97,11 +98,13 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 
 // ---------- all 60 signs ----------
 export function pageSixty() {
-  const t = pillarOf(localDay()), mine = you();
-  view().innerHTML = `<div class="page wide"><h1 class="display" style="margin-top:6px;font-size:clamp(36px,9vw,52px)">All 60 signs</h1>
-    <p class="lede">One for every day in the cycle — and one for everyone. ${mine ? 'Yours is outlined.' : 'Which one is yours?'}</p>
-    <div class="grid">${S.C.pillars.map((x) => `<a href="#/sign/${x.slug}"${mine?.slug === x.slug ? ' class="mine"' : ''}><img src="${art(x)}" alt="" loading="lazy" width="180" height="180">
-      <div class="nm">${signName(x)}</div><div class="sub">${x.slug === t.slug ? 'Today' : mine?.slug === x.slug ? 'You' : esc(x.name)}</div></a>`).join('')}</div></div>`;
+  const mine = you();
+  view().innerHTML = `<div class="page wide nature-atlas"><p class="label">Five elements · ten families · sixty portraits</p><h1 class="display">Find a little of yourself in nature.</h1><p class="lede">Explore each element’s yin and yang expressions. ${mine ? 'Your portrait is marked.' : 'Your birthday reveals your own portrait.'}</p><div class="nature-filters" aria-label="Filter by element"><button aria-pressed="true" data-element="all">All 60</button>${EL.map(e => `<button aria-pressed="false" data-element="${e}">${e}</button>`).join('')}</div><div id="natureFamilies"></div></div>`;
+  const draw = element => {
+    $('#natureFamilies').innerHTML = Object.entries(S.C.stems).filter(([, s]) => element === 'all' || s.element === element).map(([key, s]) => `<section class="nature-atlas-family"><p class="label">${s.element} · ${s.polarity}</p><h2 class="h1">${esc(s.polarity)} ${esc(s.element)} · ${esc(s.image)}</h2><p class="muted">${esc(s.familyIntro)}</p><div class="grid">${S.C.pillars.filter(x => x.stem === key).map(x => `<a href="#/sign/${x.slug}"${mine?.slug === x.slug ? ' class="mine"' : ''}><img src="${art(x)}" alt="${esc(x.name)}" loading="lazy" width="1536" height="1024"><div class="nm">${esc(x.name)}</div><div class="sub">${mine?.slug === x.slug ? 'Your portrait · ' : ''}${esc(x.focus)}</div></a>`).join('')}</div></section>`).join('');
+  };
+  $$('[data-element]').forEach(b => b.addEventListener('click', () => { $$('[data-element]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(b.dataset.element); }));
+  draw('all');
 }
 
 // ---------- your collection of 60 ----------
@@ -126,13 +129,14 @@ export function pageSign(slug, reveal) {
   const mine = you()?.slug === slug, s = stemOf(p), today = pillarOf(localDay()), has = !!you();
   view().innerHTML = `<div class="page wide sign${reveal ? ' reveal' : ''}" style="${elStyle(elOf(p))}">
     <div class="left"><div class="art"><img src="${art(p)}" alt="${esc(p.name)}" width="720" height="720"></div></div>
-    <div class="right after"><div class="sign-name" style="margin-top:16px"><p class="label">${mine ? 'Your sign' : today.slug === slug ? 'Today’s sign' : `Sign ${p.no} of 60`}</p>
-        <h1 class="display">${signName(p)}</h1><p class="poetic">${esc(p.name)}</p>
-        <div class="chips">${chipEl(elOf(p), `${s.polarity} ${elOf(p)}`)}<span class="chip">${p.animal}</span><span class="chip">No. ${p.no} of 60</span></div></div>
-      <p class="intro">${esc(p.intro)}</p>
+    <div class="right after"><div class="sign-name" style="margin-top:16px"><p class="label">${mine ? 'Your nature portrait' : today.slug === slug ? 'Today’s nature portrait' : `Portrait ${p.no} of 60`}</p>
+        <h1 class="display">${esc(p.name)}</h1><p class="poetic">${esc(p.focus)}</p>
+        <div class="chips">${chipEl(elOf(p), `${s.polarity} ${elOf(p)}`)}<span class="chip">No. ${p.no} of 60</span></div></div>
+      ${portraitIdentity(p)}<p class="intro">${esc(p.intro)}</p>
       <div class="chips" style="margin-top:14px">${s.traits.map((t) => `<span class="chip">${t}</span>`).join('')}</div>
-      <p class="cn-note">In the Chinese calendar this sign is <span class="cjk">${p.cn}</span> (${p.py}) — ${fullName(p)}.</p>
-      <div class="btns">${mine ? '<button class="btn block" id="shareSign">Share my sign</button><a class="btn ghost block" href="#/today">Back to my day</a>' : `<a class="btn block" href="${has ? '#/today' : '#/'}">${has ? 'Back to my day' : 'Find your sign'}</a>`}</div></div></div>`;
+
+      <div class="btns">${mine ? '<button class="btn block" id="shareSign">Share my portrait</button><a class="btn ghost block" href="#/today">Back to my day</a>' : `<a class="btn block" href="${has ? '#/today' : '#/'}">${has ? 'Back to my day' : 'Find your sign'}</a>`}</div></div>${familyExplorer(p)}</div>`;
+  wireFamily(view(), p);
   $('#shareSign')?.addEventListener('click', () => shareSign(p));
 }
 

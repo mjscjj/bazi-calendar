@@ -1,3 +1,4 @@
+import { familyName } from './portraits.js';
 // Today: the week strip and a swipeable card for the selected day. The first screen answers "how is today for me":
 // today's sign meeting yours, the level and score (and where it sits in the week), best and easy hours, lucky colors,
 // a 24-hour band (tap for the full dial), do and skip. Below: tonight's check-in, mood, your people, one tip, what's ahead.
@@ -18,7 +19,7 @@ export async function pageToday(want) {
     <div class="cols"><div class="sticky">
       <div class="tdhead"><div><p class="label" id="tdKicker">Today</p><h1 class="h1" id="tdTitle">${fmt(sel, 'full')}</h1></div>
         <button class="collect" id="collect" aria-label="Your collection"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--soft)" stroke-width="3.5"/><circle id="colArc" cx="18" cy="18" r="15" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 95" transform="rotate(-90 18 18)"/></svg><b id="colN">${S.me ? '·' : '0'}</b><span>/60</span></button></div>
-      <div id="leafSlot"></div>
+      <a class="nature-you" href="#/sign/${me.slug}"><img src="${art(me)}" alt="" width="96" height="64"><span><small>Your nature · ${esc(familyName(me))}</small><b>${esc(me.name)}</b></span><span aria-hidden="true">↗</span></a><div id="leafSlot"></div>
       <div class="week" id="week">${loading(56)}</div>
       <div class="daywrap"><article class="daycard" id="daycard">${loading(460)}</article></div>
     </div>
@@ -88,25 +89,25 @@ function renderDay(animate, dir = 1) {
   const glow = now ? (now.level.k >= 4 ? ' glow' : now.level.k <= 2 ? ' dim' : '') : '';
   const card = $('#daycard');
   card.innerHTML = `
-    <div class="dc-art${glow}"><img src="${art(dp)}" alt="" width="720" height="720"><div class="tag"><span class="tagchip">${isToday ? 'Today' : fmt(sel, 'md')} · ${signName(dp)}</span></div>
+    <div class="dc-art${glow}"><img src="${art(dp)}" alt="${esc(dp.name)}" width="1536" height="1024"><div class="tag"><span class="tagchip">${isToday ? 'Today' : fmt(sel, 'md')} · ${signName(dp)}</span></div>
       ${now ? `<span class="tagchip nowchip lv${now.level.k}"><i class="lvdot"></i>Now · ${level(now.level.k).word.toLowerCase()} hour</span>` : ''}</div>
-    <div class="dc-body">
+    <div class="dc-body"><p class="label nature-day-family">${esc(familyName(dp))}</p><p class="nature-day-title">${esc(dp.name)}</p>
       <div class="scoreline lv${k}">${ring(d.score)}<div><div class="word">${lv.word}</div><div class="title">${esc(th.title)}</div><div class="rank">${weekRank(strip.days, sel)}</div></div></div>
       <button class="iconbtn share-day" id="shareDay" aria-label="Share this day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
       <p class="dc-line">${esc(th.line)}</p>
       <div class="div meet"><div class="pair"><img src="${art(dp)}" alt=""><img src="${art(me)}" alt=""></div>
-        <p><b>${signName(dp)}</b> meets your <b>${signName(me)}</b>: ${tenName(d.ssG)}, ${toneWord(tone)}.</p>
+        <p><b>${signName(dp)}</b> meets your <b>${signName(me)}</b>: the theme for you is ${esc(tenName(d.ssG)).toLowerCase()}.</p>
         <button class="why-btn" aria-expanded="false">Why</button></div>
-      <div class="why" hidden>${why.map((y) => `<div class="wrow"><b class="${y.v >= 0 ? 'up' : 'down'}">${y.v >= 0 ? '+' : '−'}${Math.abs(y.v)}</b><div><p>${esc(y.en)}</p><small>${esc(y.t)}</small></div></div>`).join('')}
-        <p class="hint">Scored from how the day's stem and branch meet your four pillars — the classical Ten Gods method. <a href="#/how">How Flow Day works</a></p></div>
+      <div class="why" hidden>${why.map((y) => `<div class="wrow"><b class="${y.v >= 0 ? 'up' : 'down'}">${y.v >= 0 ? '+' : '−'}${Math.abs(y.v)}</b><div><p>${esc(y.en)}</p></div></div>`).join('')}
+        <p class="hint">A traditional calendar reading based on how this day relates to your birth chart. Use it as a prompt for reflection, not a prediction. <a href="#/how">How Flow Day works</a></p></div>
       <div class="div glance">
         <button data-h="${b.i}"><span class="label">Best hours</span><b>${hourRange(b.i)}</b></button>
         <button data-h="${w.i}"><span class="label">Go easy</span><b>${hourRange(w.i)}</b></button>
         <button data-luck><span class="label">Lucky colors</span><span class="swatches">${(x.luck || []).map((c) => `<i style="background:${c.hex}"></i>`).join('')}</span></button>
       </div>
       ${bandHtml(d.hours, isToday)}
-      <div class="div dodont"><div><p class="label">Do</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
-        <div class="no"><p class="label">Skip</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
+      <div class="div dodont"><div><p class="label">Make room for</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
+        <div class="no"><p class="label">Go gently with</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
     </div>`;
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
@@ -116,7 +117,7 @@ function renderDay(animate, dir = 1) {
     if (open) track('us_why');
   });
   $$('[data-h]', card).forEach((x2) => x2.addEventListener('click', () => dialSheet(d.hours, isToday, +x2.dataset.h)));
-  card.querySelector('[data-luck]').addEventListener('click', () => toast('Wear or carry one of these colors to tune the day in your favor.'));
+  card.querySelector('[data-luck]').addEventListener('click', () => toast('A color palette inspired by today’s reading — wear what feels good to you.'));
   card.querySelector('.band').addEventListener('click', () => dialSheet(d.hours, isToday));
   swipe(card);
   card.querySelector('#shareDay').addEventListener('click', () => shareDay(x, th, lv));
