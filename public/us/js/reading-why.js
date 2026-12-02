@@ -40,11 +40,22 @@ export function readingWhy(d, chart, me, dp) {
   if(delta===4){source=b;target=a;}
   const relationship=delta===0 ? `${EL[a]} meets ${EL[b]} · the same element` : `${EL[source]} ${kind==='shape'?'shapes':'nourishes'} ${EL[target]}`;
   const node=(el,i)=>`<section class="five-node ${i===a||i===b?'active':''}" style="left:${positions[i][0]/5}%;top:${positions[i][1]/5.4}%" aria-label="${el} roles relative to you"><div class="node-heading"><svg viewBox="-23 -30 46 48" aria-hidden="true">${icon(i)}</svg><div><b>${el}</b>${i===a||i===b?`<small>${i===a&&i===b?'You + day':i===a?'You':'Day'}</small>`:''}</div></div>${[0,1].map(p=>{const key=shishen(chart.dm,GAN[i*2+p]),current=key===d.ssG;return `<button type="button" class="map-role ${current?'is-current':''}" data-map-stem="${GAN[i*2+p]}" data-role-key="${key}" aria-pressed="${current}" aria-controls="selected-role" aria-label="${p?'Yin':'Yang'} ${el}: ${esc(S.C.relationshipRoles[key].title)}${current?', this day’s role':''}"><span>${p?'Yin':'Yang'}${current?' · Day':''}</span><b>${esc(S.C.relationshipRoles[key].short)}</b></button>`;}).join('')}</section>`;
+  const role=S.C.relationshipRoles[d.ssG], traditional=S.C.tenGods[d.ssG][1];
+  const nature=stem=>`${GAN.indexOf(stem)%2?'Yin':'Yang'} ${EL[GAN.indexOf(stem)>>1]}`;
   const names=list=>list.map(i=>EL[i]).join(', ') || 'None';
   const total=d.breakdown;
   const raw=total?.raw, clamp=total ? total.final-total.raw : 0;
-  return `<section class="reading-explainer"><h3>1. The day meets your nature</h3>
-    <p class="hint">You stay ${esc(EL[a])}. This day brings ${esc(EL[b])}.</p>
+  return `<section class="reading-explainer"><h3>1. What this day means for you</h3>
+    <section class="day-story" data-day-role="${esc(d.ssG)}">
+      <div class="story-nature"><svg viewBox="-23 -30 46 48" aria-hidden="true">${icon(a)}</svg><div><span class="label">You · stays the same</span><b>${esc(nature(chart.dm))}</b></div></div>
+      <p class="story-connection">${esc(relationship)}</p>
+      <div class="story-nature"><svg viewBox="-23 -30 46 48" aria-hidden="true">${icon(b)}</svg><div><span class="label">This calendar day</span><b>${esc(nature(d.gz[0]))}</b></div></div>
+      <p class="label story-theme">The theme for you</p><h4>${esc(S.C.dailyRelationshipSummaries[d.ssG].title)}</h4>
+      <p class="hint">${esc(traditional)} · ${esc(d.ssG)}</p><p>${esc(role.meaning)}</p>
+      <details class="role-origin"><summary>Why ${esc(traditional)}?</summary>${roleDetail(chart.dm,d.gz[0],d.ssG)}</details>
+    </section>
+    <details class="role-explore"><summary>Explore other roles</summary>
+    <p class="hint">This is a reference map of possible roles on different days, not ten things happening today. Each node’s Yin / Yang labels describe that element. Your own nature stays ${esc(nature(chart.dm))}.</p>
     <div class="five-map"><svg class="five-lines" viewBox="0 0 500 540" preserveAspectRatio="none" role="img" aria-label="${esc(relationship)}. Solid arrows nourish; dashed arrows shape.">
       <defs>${['nourish','shape'].map(k=>`<marker id="five-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${k==='shape'?'#b08063':'#68855d'}"/></marker>`).join('')}</defs>
       <g class="all-cycles">${EL.map((_,i)=>link(i,(i+1)%5,'nourish')+link(i,(i+2)%5,'shape')).join('')}</g>
@@ -55,6 +66,7 @@ export function readingWhy(d, chart, me, dp) {
     <p class="hint">Tap any Yin / Yang role to explore it. “Day” marks the actual calendar role; browsing does not change your reading.</p>
     <section class="current-role" id="selected-role" data-current-role="${esc(d.ssG)}" aria-live="polite">${roleDetail(chart.dm,d.gz[0],d.ssG)}</section>
     <p class="hint">These roles are relative to your Day Master, not fixed personality types. The same yin–yang expression means both Yin or both Yang; opposite means one of each. A role alone does not determine whether points are added or subtracted.</p>
+    </details>
     <h3>2. Why it helps or asks more of you</h3>
     <p>${chart.xiCustom ? 'Your chart uses your saved custom element preferences.' : `The model estimates ${Math.round(chart.selfPct*100)}% of your birth-chart element strength in your own element and the one that nourishes it. ${chart.strong ? 'At 50% or more, it favors elements that channel or balance that strength.' : 'Below 50%, it favors your own element and the one that nourishes it.'}`}</p>
     <div class="element-lists"><p><b>Supportive · adds points</b>${esc(names(chart.xi))}</p><p><b>Demanding · subtracts points</b>${esc(names(chart.ji))}</p></div>

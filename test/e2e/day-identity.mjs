@@ -22,11 +22,15 @@ try {
    await page.waitForFunction(()=>[...document.querySelectorAll('#daycard img')].every(i=>i.complete&&i.naturalWidth>0));
   };
   await validate();await page.locator('#daycard').screenshot({path:`${out}/${label}-identity.png`});
-  await page.click('.why-btn');await page.locator('.five-map').screenshot({path:`${out}/${label}-relation-map.png`});await page.click('.why-btn');
+  await page.click('.day-relationship .why-btn');assert(!(await page.locator('.five-map').isVisible()));await page.locator('.day-story').screenshot({path:`${out}/${label}-relation-map.png`});await page.click('.day-relationship .why-btn');
   const other=await page.locator('#week button:not(.on)').first().getAttribute('data-d');await page.click(`#week [data-d="${other}"]`);await validate();
   assert.notEqual(await page.locator('[data-role=calendar-nature] b').innerText(),initialDay);
   assert(!(await page.locator('[data-role=calendar-nature] .day-role').innerText()).includes('Today'));
-  await page.click('.why-btn');assert(await page.locator('.why').isVisible());
+  await page.click('.day-relationship .why-btn');assert(await page.locator('.why').isVisible());
+  assert(!(await page.locator('.five-map').isVisible()));
+  const storyText=await page.locator('.day-story').innerText();
+  await page.click('.role-origin>summary');assert(await page.locator('.role-origin .role-steps').isVisible());await page.click('.role-origin>summary');
+  await page.click('.role-explore>summary');assert(await page.locator('.five-map').isVisible());
   assert.equal(await page.locator('.five-node').count(),5);
   const role=await page.evaluate(async()=>{const {S}=await import('./js/core.js');const date=document.querySelector('#week .on').dataset.d;return S.today.strip.days.find(x=>x.date===date).day.ssG;});
   assert.equal(await page.locator('.current-role').getAttribute('data-current-role'),role);
@@ -39,6 +43,7 @@ try {
    assert.equal(await page.locator('#selected-role').getAttribute('data-selected-role'),button.key);
    assert.equal(await page.locator('.map-role[aria-pressed=true]').count(),1);
    assert.equal(await page.locator('.ledger-row.total').innerText(),scoreText);
+   assert.equal(await page.locator('.day-story').innerText(),storyText);
   }
   if(await page.locator('.return-day-role').count())await page.click('.return-day-role');
   assert.equal(await page.locator('.map-role[aria-pressed=true]').getAttribute('data-role-key'),role);
@@ -53,7 +58,8 @@ try {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.uncheck('.show-cycles');await page.addStyleTag({content:'.tabs{visibility:hidden!important}'});
   await page.locator('.reading-explainer').screenshot({path:`${out}/${label}-why.png`});
-  await page.click('.why-btn');
+  await page.click('.role-explore>summary');assert(!(await page.locator('.five-map').isVisible()));
+  await page.click('.day-relationship .why-btn');
   await page.click('.band');await page.waitForSelector('#dial');await page.click('#sheet .x');
   await page.click('#shareDay');await page.waitForSelector('.shot');await page.click('#sheet .x');
   await page.evaluate(()=>localStorage.setItem('sixty.theme','"dark"'));await page.reload();await page.waitForSelector('.day-relationship');await validate();

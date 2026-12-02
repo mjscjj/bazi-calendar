@@ -75,3 +75,9 @@
 
 .current-role { margin:18px 0; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--soft); }
 .current-role h4 { font-size:20px; line-height:1.25; margin:5px 0; }.role-steps { padding-left:20px; }.role-steps li { margin:6px 0; }.role-prompt { font-weight:600; }
+
+.day-story { margin:12px 0; padding:16px; background:var(--soft); border-radius:16px; }
+.story-nature { display:flex; align-items:center; gap:10px; }.story-nature svg { width:38px; height:40px; flex:none; }.story-nature b { display:block; font-size:18px; }.story-nature .label { font-size:11px; }
+.story-connection { margin:8px 0 8px 19px; padding:6px 0 6px 28px; border-left:2px dashed var(--ink-3); font-size:13px; font-weight:600; }
+.day-story .story-theme { margin:18px 0 4px; }.day-story h4 { font-size:21px; line-height:1.25; margin:0; }.role-origin { border-top:1px solid var(--line); margin-top:14px; padding-top:10px; }.role-origin summary { font-weight:700; cursor:pointer; }.role-origin h4 { font-size:17px; margin-top:6px; }
+.role-explore { margin:16px 0; }.role-explore>summary { padding:12px; border:1px solid var(--line); border-radius:12px; cursor:pointer; font-weight:700; }
