@@ -17,3 +17,8 @@ The birthday reveal presents the actual calculated portrait, a plain-English fam
 Run `npm test` for API/engine coverage and the 60-image mapping check. Run `test/e2e/nature.mjs` with `PLAYWRIGHT_MODULE` and `CHROME` to verify desktop/mobile birthday reveal, comparison, share preview, Today, day switching, hours, every portrait, all family filters and dark mode. This targeted check uses guest calculation endpoints and intercepts analytics; it does not register accounts, send messages or modify user records.
 
 This change belongs only to `us-mvp`. Deploy with the US deployment script; do not merge the branches, modify Chinese assets or migrate live data.
+
+
+## Fixed identity and changing calendar
+
+Today pairs a fixed birth portrait/core nature with the selected calendar day, with explicit fixed/daily labels. The relationship heading and explanation use the engine's `ssG` (day stem relative to the user's Day Master); the score still reflects the full birth chart. The birth portrait is the full day pillar, while the core family is its day stem. Browsing dates changes only the calendar side and the personal reading. `content.json` owns the ten relationship explanations. Run `test/e2e/day-identity.mjs` to check these distinctions against real guest calculations at desktop, mobile and 320px widths, including dark mode.

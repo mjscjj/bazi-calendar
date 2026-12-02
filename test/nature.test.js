@@ -22,3 +22,11 @@ test('60 nature portraits retain the sexagenary order, ten families and unique c
   assert(stem.image && stem.familyPlural && stem.familyIntro);
  }
 });
+
+test('every engine relationship has plain-English daily copy', () => {
+ assert.deepEqual(Object.keys(c.dailyRelationships).sort(), Object.keys(c.tenGods).sort());
+ for (const text of Object.values(c.dailyRelationships)) {
+  assert(text.includes('{dayElement}'));
+  assert(text.includes('In BaZi'));
+ }
+});

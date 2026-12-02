@@ -31,7 +31,7 @@ await p.click('#addTime'); await p.waitForSelector('#ptOk'); await shot(p, 'c2-t
 await p.waitForSelector('#pcQ'); await p.fill('#pcQ', 'new y'); await p.waitForTimeout(200); await shot(p, 'c3-city'); await p.click('#pcList [data-c]');
 await p.waitForFunction(() => /Born at/.test(document.querySelector('#addTime')?.textContent || '')); console.log('birth time added:', (await p.textContent('#addTime')).trim().replace(/\s+/g, ' '));
 step('guest today'); await p.click('#toToday'); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900); await shot(p, 'd1-today'); await shot(p, 'd1-today-full', true);
-console.log('guest today: score', await p.textContent('#daycard .ring b'), '·', (await p.textContent('.meet p')).trim());
+console.log('guest today: score', await p.textContent('#daycard .ring b'), '·', (await p.textContent('.day-relationship p:not(.label)')).trim());
 await p.click('.why-btn'); await p.waitForTimeout(300); console.log('why rows:', (await p.$$('.why .wrow')).length); await shot(p, 'd2-why', true);
 await p.click('.band'); await p.waitForSelector('#dial'); await p.waitForTimeout(800);
 { const dl = await (await p.$('#dial svg')).boundingBox(); await p.mouse.move(dl.x + dl.width * 0.85, dl.y + dl.height * 0.5); await p.mouse.down(); await p.mouse.move(dl.x + dl.width * 0.5, dl.y + dl.height * 0.92, { steps: 6 }); await p.mouse.up(); }

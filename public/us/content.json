@@ -3620,5 +3620,17 @@
   "move": "出行",
   "dispute": "谈判",
   "health": "休息"
+ },
+ "dailyRelationships": {
+  "比肩": "The day brings {dayElement}, the same element and yin/yang expression as your core nature. In BaZi, this highlights peers, shared effort and standing alongside others.",
+  "劫财": "The day brings {dayElement}, the same element as your core nature in its other yin/yang expression. In BaZi, this highlights sharing resources, competition and personal boundaries.",
+  "食神": "Your {yourElement} core nourishes the day’s {dayElement} element. In BaZi, this highlights creating, enjoying the process and expressing yourself with ease.",
+  "伤官": "Your {yourElement} core nourishes the day’s {dayElement} element. In BaZi, this highlights speaking up, original ideas and finding your own way to express them.",
+  "正财": "Your {yourElement} core shapes the day’s {dayElement} element. In BaZi, this highlights practical effort, managing resources and tending to steady results.",
+  "偏财": "Your {yourElement} core shapes the day’s {dayElement} element. In BaZi, this highlights noticing opportunities, flexible thinking and deciding what is worth pursuing.",
+  "正官": "The day’s {dayElement} element gives structure to your {yourElement} core. In BaZi, this highlights responsibilities, clear boundaries and working within expectations.",
+  "七杀": "The day’s {dayElement} element challenges your {yourElement} core. In BaZi, this highlights pressure, courage and choosing which demands deserve your energy.",
+  "正印": "The day’s {dayElement} element nourishes your {yourElement} core. In BaZi, this highlights receiving support, learning and giving yourself time to restore.",
+  "偏印": "The day’s {dayElement} element nourishes your {yourElement} core. In BaZi, this highlights fresh insight, reflection and learning in a way that suits you."
  }
 }
