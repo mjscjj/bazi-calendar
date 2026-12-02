@@ -71,3 +71,16 @@ test('规则 v2：五档比例大致是 10% / 20% / 35% / 25% / 10%', async () =
   }
   [0.10, 0.20, 0.35, 0.25, 0.10].forEach((want, i) => assert.ok(Math.abs(cnt[i] / n - want) < 0.07, `第 ${i + 1} 档 ${(cnt[i] / n * 100).toFixed(1)}%`));
 });
+
+test('daily score ledgers include every adjustment and reproduce the displayed score', () => {
+  for (const engine of ['v1','v2']) {
+    for (const date of ['1992-03-14','1990-10-19','1984-01-01']) {
+      const c=chart({date,time:'10:00',gender:'女'},null,engine);
+      for (const month of [1,4,8,12]) for (const d of calendar(c,2026,month).days) {
+        assert.equal(d.breakdown.raw,d.breakdown.base+d.why.reduce((sum,w)=>sum+w.v,0));
+        assert.equal(d.score,Math.max(d.breakdown.min,Math.min(d.breakdown.max,d.breakdown.raw)));
+        assert.equal(d.breakdown.final,d.score);
+      }
+    }
+  }
+});

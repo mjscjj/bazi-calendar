@@ -96,13 +96,17 @@ function level(s) {
   return { k: 1, n: '凶', p: '低调' };
 }
 
+const DAY_BASE = 60;
+const DAY_MIN = 15, DAY_MAX = 98;
+const dayBreakdown = (why, score) => ({ base: DAY_BASE, raw: DAY_BASE + why.reduce((sum, w) => sum + w.v, 0), min: DAY_MIN, max: DAY_MAX, final: score });
+
 // 流日评分
 function scoreDay(c, y, m, d) {
   if (c.engine === 'v2') return scoreDayV2(c, y, m, d);
   const l = Solar.fromYmd(y, m, d).getLunar();
   const gz = l.getDayInGanZhiExact(), g = gz[0], z = gz[1];
   const mgz = l.getMonthInGanZhiExact(), ygz = l.getYearInGanZhiExact();
-  let sc = 60;
+  let sc = DAY_BASE;
   const why = [];
   const add = (v, t, pl) => { if (v) { sc += v; why.push({ v, t, p: pl || t }); } };
   const ssG = shishen(c.dm, g), ssZ = shishen(c.dm, HIDE[z][0]);
@@ -125,10 +129,10 @@ function scoreDay(c, y, m, d) {
   const tags = [];
   if (taohua(c.natalZhi[0]) === z || taohua(c.natalZhi[2]) === z) tags.push('桃花');
   if (yima(c.natalZhi[0]) === z || yima(c.natalZhi[2]) === z) tags.push('驿马');
-  sc = Math.max(15, Math.min(98, sc));
+  sc = Math.max(DAY_MIN, Math.min(DAY_MAX, sc));
   const s = l.getSolar();
   return {
-    y, m, d, gz, mgz, ygz, ssG, ssZ, score: sc, level: level(sc), why, tags,
+    y, m, d, gz, mgz, ygz, ssG, ssZ, score: sc, breakdown: dayBreakdown(why, sc), level: level(sc), why, tags,
     chongDay: rel(z, c.natalZhi[2]) === '冲',
     lunar: {
       month: l.getMonth(), day: l.getDay(), monthCn: l.getMonthInChinese(), dayCn: l.getDayInChinese(),
@@ -156,7 +160,7 @@ export function rawDayV2(c, y, m, d) {
   const l = Solar.fromYmd(y, m, d).getLunar();
   const gz = l.getDayInGanZhiExact(), g = gz[0], z = gz[1];
   const mgz = l.getMonthInGanZhiExact(), ygz = l.getYearInGanZhiExact();
-  let sc = 60;
+  let sc = DAY_BASE;
   const why = [];
   const add = (v, t, pl) => { if (v) { sc += v; why.push({ v, t, p: pl || t }); } };
   const ssG = shishen(c.dm, g), ssZ = shishen(c.dm, HIDE[z][0]);
@@ -199,10 +203,10 @@ export function rawDayV2(c, y, m, d) {
 }
 function scoreDayV2(c, y, m, d) {
   const r = rawDayV2(c, y, m, d);
-  const sc = Math.max(15, Math.min(98, r.score));
+  const sc = Math.max(DAY_MIN, Math.min(DAY_MAX, r.score));
   const l = r.l, s = l.getSolar();
   return {
-    y, m, d, gz: r.gz, mgz: r.mgz, ygz: r.ygz, ssG: r.ssG, ssZ: r.ssZ, score: sc, level: levelV2(sc), why: r.why, tags: r.tags,
+    y, m, d, gz: r.gz, mgz: r.mgz, ygz: r.ygz, ssG: r.ssG, ssZ: r.ssZ, score: sc, breakdown: dayBreakdown(r.why, sc), level: levelV2(sc), why: r.why, tags: r.tags,
     chongDay: r.chongBad,
     lunar: {
       month: l.getMonth(), day: l.getDay(), monthCn: l.getMonthInChinese(), dayCn: l.getDayInChinese(),

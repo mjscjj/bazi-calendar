@@ -56,3 +56,15 @@
 @media(max-width:359px) { .day-nature-pair { padding:12px 12px 0; gap:16px; }.day-nature-pair img { width:36px; height:36px; }.day-nature-pair>div,.day-nature-pair>a { gap:5px; }.day-nature-pair b { font-size:13px; }.day-nature-pair::after { top:24px; } }
 .day-reading-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:16px 0 10px; }
 .day-reading-head .share-day { position:static; flex:none; }.day-hour-status { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-2); }
+
+.reading-explainer { font-size:13px; line-height:1.55; padding:4px 0 16px; }
+.reading-explainer h3 { font-size:16px; line-height:1.4; margin:22px 0 8px; }
+.five-map { max-width:340px; margin:10px auto 0; }.five-map svg { width:100%; height:auto; display:block; }
+.five-map line { stroke-width:1.5; stroke:#68855d; }.five-map .shape { stroke:#b08063; stroke-dasharray:5 4; }.five-map .selected { stroke-width:3; }
+.all-cycles { display:none; opacity:.55; }.reading-explainer:has(.show-cycles:checked) .all-cycles { display:block; }
+.five-node { opacity:.45; }.five-node.active { opacity:1; }.five-node circle { fill:var(--soft); stroke:var(--line); }.five-node.active circle { stroke:var(--ink-3); stroke-width:1.5; }
+.five-node text { text-anchor:middle; fill:var(--ink); font:700 11px var(--sans); }.five-node .five-icon { font-size:21px; }.five-node .five-owner { font-size:11px; }
+.five-caption { text-align:center; font-weight:700; font-size:16px; }.cycle-toggle { display:flex; align-items:center; gap:8px; justify-content:center; cursor:pointer; }.cycle-toggle input { accent-color:var(--wood); width:16px; height:16px; }
+.element-lists { display:grid; grid-template-columns:1fr 1fr; gap:8px; }.element-lists p { background:var(--soft); border-radius:12px; padding:10px; margin:0; }.element-lists b { display:block; font-size:12px; margin-bottom:5px; }
+.score-ledger { border:1px solid var(--line); border-radius:14px; overflow:hidden; }.ledger-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:12px; border-bottom:1px solid var(--line); }.ledger-row b { white-space:nowrap; font-variant-numeric:tabular-nums; }.ledger-row.total { border:0; background:var(--soft); font-size:16px; font-weight:700; }.ledger-row.subtotal { font-weight:700; }
+.reading-terms { margin:18px 0 12px; }.reading-terms summary { cursor:pointer; font-weight:700; }
