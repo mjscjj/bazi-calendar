@@ -59,11 +59,15 @@
 
 .reading-explainer { font-size:13px; line-height:1.55; padding:4px 0 16px; }
 .reading-explainer h3 { font-size:16px; line-height:1.4; margin:22px 0 8px; }
-.five-map { max-width:340px; margin:10px auto 0; }.five-map svg { width:100%; height:auto; display:block; }
+/* Native buttons around the graph keep role labels legible and keyboard accessible. */
+.five-map { width:100%; max-width:520px; height:540px; margin:12px auto; position:relative; }
+.five-map .five-lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .five-map line { stroke-width:1.5; stroke:#68855d; }.five-map .shape { stroke:#b08063; stroke-dasharray:5 4; }.five-map .selected { stroke-width:3; }
 .all-cycles { display:none; opacity:.55; }.reading-explainer:has(.show-cycles:checked) .all-cycles { display:block; }
-.five-node { opacity:.45; }.five-node.active { opacity:1; }.five-node circle { fill:var(--soft); stroke:var(--line); }.five-node.active circle { stroke:var(--ink-3); stroke-width:1.5; }
-.five-node text { text-anchor:middle; fill:var(--ink); font:700 11px var(--sans); }.five-node .five-icon { font-size:21px; }.five-node .five-owner { font-size:11px; }
+.five-node { position:absolute; transform:translate(-50%,-50%); width:42%; max-width:176px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:6px; }
+.five-node.active { border-color:var(--ink-3); }.node-heading { display:flex; align-items:center; justify-content:center; gap:5px; min-height:38px; margin-bottom:3px; }.node-heading svg { width:28px; height:32px; flex:none; }.node-heading b { font-size:12px; }.node-heading small { display:block; font-size:10px; color:var(--ink-2); }
+.map-role { display:block; width:100%; min-height:44px; padding:4px; margin:3px 0 0; border:1px solid transparent; border-radius:8px; text-align:left; background:var(--soft); cursor:pointer; line-height:1.15; }
+.map-role span { display:block; font-size:10px; color:var(--ink-2); }.map-role b { display:block; font-size:11px; margin-top:3px; overflow-wrap:anywhere; }.map-role.is-current { border-color:var(--wood); }.map-role[aria-pressed=true] { outline:2px solid var(--ink-3); outline-offset:1px; }.map-role:focus-visible { outline:3px solid var(--wood); }
 .five-caption { text-align:center; font-weight:700; font-size:16px; }.cycle-toggle { display:flex; align-items:center; gap:8px; justify-content:center; cursor:pointer; }.cycle-toggle input { accent-color:var(--wood); width:16px; height:16px; }
 .element-lists { display:grid; grid-template-columns:1fr 1fr; gap:8px; }.element-lists p { background:var(--soft); border-radius:12px; padding:10px; margin:0; }.element-lists b { display:block; font-size:12px; margin-bottom:5px; }
 .score-ledger { border:1px solid var(--line); border-radius:14px; overflow:hidden; }.ledger-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:12px; border-bottom:1px solid var(--line); }.ledger-row b { white-space:nowrap; font-variant-numeric:tabular-nums; }.ledger-row.total { border:0; background:var(--soft); font-size:16px; font-weight:700; }.ledger-row.subtotal { font-weight:700; }
@@ -71,6 +75,3 @@
 
 .current-role { margin:18px 0; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--soft); }
 .current-role h4 { font-size:20px; line-height:1.25; margin:5px 0; }.role-steps { padding-left:20px; }.role-steps li { margin:6px 0; }.role-prompt { font-weight:600; }
-.role-atlas { margin:18px 0; }.role-atlas>summary { cursor:pointer; padding:12px; border:1px solid var(--line); border-radius:12px; font-weight:700; }
-.role-group { margin:20px 0; }.role-group h4 { font-size:15px; margin:0 0 8px; }.role-options { display:grid; gap:8px; }.role-option { padding:12px; border:1px solid var(--line); border-radius:12px; }.role-option.is-current { background:var(--soft); border-color:var(--ink-3); }.role-option h5 { font-size:15px; line-height:1.3; margin:5px 0; }.role-option p:last-child { margin-bottom:0; }
-@media(min-width:700px) { .role-options { grid-template-columns:repeat(2,minmax(0,1fr)); } }

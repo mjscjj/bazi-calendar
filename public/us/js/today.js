@@ -1,4 +1,4 @@
-import { readingWhy } from './reading-why.js';
+import { readingWhy, bindRoleMap } from './reading-why.js';
 // Today: the week strip and a swipeable card for the selected day. The first screen answers "how is today for me":
 // today's sign meeting yours, the level and score (and where it sits in the week), best and easy hours, lucky colors,
 // a 24-hour band (tap for the full dial), do and skip. Below: tonight's check-in, mood, your people, one tip, what's ahead.
@@ -123,6 +123,7 @@ function renderDay(animate, dir = 1) {
     </div>`;
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
+  bindRoleMap(card, S.today.chart, d);
   card.querySelector('.why-btn').addEventListener('click', (e) => {
     const btn = e.currentTarget, open = btn.getAttribute('aria-expanded') !== 'true';
     btn.setAttribute('aria-expanded', String(open)); card.querySelector('.why').hidden = !open; buzz(5);

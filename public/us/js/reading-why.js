@@ -1,4 +1,4 @@
-import { esc, EL, WX, elOf, S, stemOf } from './core.js';
+import { esc, EL, WX, elOf, S, GAN, shishen } from './core.js';
 
 // Translate every scored row; never filter or truncate the server's ledger.
 export function scoreReason(w) {
@@ -27,9 +27,9 @@ const elementIcons = [
   '<path d="M0-19C-5-10-15-3-13 5C-10 20 14 17 14 4C14-5 4-12 0-19Z" fill="#a6cfdc" stroke="#6d9fb4" stroke-width="1.5"/>'
 ];
 const icon = i => `<g transform="translate(0,-7)">${elementIcons[i]}<circle cx="-4" cy="0" r="1.2" fill="#625245"/><circle cx="4" cy="0" r="1.2" fill="#625245"/><path d="M-2 4Q0 6 2 4" fill="none" stroke="#625245" stroke-width="1"/></g>`;
-const positions = [[160,38],[276,122],[232,258],[88,258],[44,122]];
+const positions = [[250,75],[390,240],[370,450],[130,450],[110,240]];
 function link(a,b,kind,active=false) {
-  const [x,y]=positions[a],[u,v]=positions[b],length=Math.hypot(u-x,v-y),pad=33;
+  const [x,y]=positions[a],[u,v]=positions[b],length=Math.hypot(u-x,v-y),pad=Math.min(110/(Math.abs(u-x)/length),82/(Math.abs(v-y)/length))+4;
   return `<line x1="${x+(u-x)*pad/length}" y1="${y+(v-y)*pad/length}" x2="${u-(u-x)*pad/length}" y2="${v-(v-y)*pad/length}" class="${kind}${active?' selected':''}" marker-end="url(#five-${kind})"/>`;
 }
 export function readingWhy(d, chart, me, dp) {
@@ -39,35 +39,22 @@ export function readingWhy(d, chart, me, dp) {
   if(delta===3){source=b;target=a;kind='shape';}
   if(delta===4){source=b;target=a;}
   const relationship=delta===0 ? `${EL[a]} meets ${EL[b]} · the same element` : `${EL[source]} ${kind==='shape'?'shapes':'nourishes'} ${EL[target]}`;
-  const role=S.C.relationshipRoles[d.ssG];
-  const samePolarity=stemOf(me).polarity===stemOf(dp).polarity;
-  const tradition=key=>`${S.C.tenGods[key][1]} · ${key}`;
-  const roleCard=(key,same)=>{const item=S.C.relationshipRoles[key];return `<article class="role-option ${key===d.ssG?'is-current':''}" data-role-key="${esc(key)}"><p class="label">${same?'Same':'Opposite'} yin–yang${key===d.ssG?' · This day’s role':''}</p><h5>${esc(item.title)}</h5><p class="hint">${esc(tradition(key))}</p><p>${esc(item.meaning)}</p></article>`;};
+  const node=(el,i)=>`<section class="five-node ${i===a||i===b?'active':''}" style="left:${positions[i][0]/5}%;top:${positions[i][1]/5.4}%" aria-label="${el} roles relative to you"><div class="node-heading"><svg viewBox="-23 -30 46 48" aria-hidden="true">${icon(i)}</svg><div><b>${el}</b>${i===a||i===b?`<small>${i===a&&i===b?'You + day':i===a?'You':'Day'}</small>`:''}</div></div>${[0,1].map(p=>{const key=shishen(chart.dm,GAN[i*2+p]),current=key===d.ssG;return `<button type="button" class="map-role ${current?'is-current':''}" data-map-stem="${GAN[i*2+p]}" data-role-key="${key}" aria-pressed="${current}" aria-controls="selected-role" aria-label="${p?'Yin':'Yang'} ${el}: ${esc(S.C.relationshipRoles[key].title)}${current?', this day’s role':''}"><span>${p?'Yin':'Yang'}${current?' · Day':''}</span><b>${esc(S.C.relationshipRoles[key].short)}</b></button>`;}).join('')}</section>`;
   const names=list=>list.map(i=>EL[i]).join(', ') || 'None';
   const total=d.breakdown;
   const raw=total?.raw, clamp=total ? total.final-total.raw : 0;
   return `<section class="reading-explainer"><h3>1. The day meets your nature</h3>
     <p class="hint">You stay ${esc(EL[a])}. This day brings ${esc(EL[b])}.</p>
-    <div class="five-map"><svg viewBox="0 0 320 306" role="img" aria-label="${esc(relationship)}. Solid arrows nourish; dashed arrows shape.">
+    <div class="five-map"><svg class="five-lines" viewBox="0 0 500 540" preserveAspectRatio="none" role="img" aria-label="${esc(relationship)}. Solid arrows nourish; dashed arrows shape.">
       <defs>${['nourish','shape'].map(k=>`<marker id="five-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${k==='shape'?'#b08063':'#68855d'}"/></marker>`).join('')}</defs>
       <g class="all-cycles">${EL.map((_,i)=>link(i,(i+1)%5,'nourish')+link(i,(i+2)%5,'shape')).join('')}</g>
       ${delta ? link(source,target,kind,true):''}
-      ${EL.map((el,i)=>`<g class="five-node ${i===a||i===b?'active':''}" transform="translate(${positions[i]})"><circle r="29"/>${icon(i)}<text y="17">${el}</text>${i===a||i===b?`<text class="five-owner" y="44">${i===a&&i===b?'You + day':i===a?'You':'Day'}</text>`:''}</g>`).join('')}
-    </svg></div><p class="five-caption">${esc(relationship)}</p>
+    </svg>${EL.map(node).join('')}</div><p class="five-caption">${esc(relationship)}</p>
     <label class="cycle-toggle"><input type="checkbox" class="show-cycles"> Show all relationships</label>
     <p class="hint">Solid → nourishes · Dashed ⇢ shapes / regulates. Neither means “good” or “bad” by itself.</p>
-    <section class="current-role" data-current-role="${esc(d.ssG)}">
-      <p class="label">This day’s role for you</p><h4>${esc(role.title)}</h4>
-      <p class="hint">${esc(tradition(d.ssG))}</p>
-      <p>You are <b>${esc(stemOf(me).polarity)} ${esc(EL[a])}</b>; this day is <b>${esc(stemOf(dp).polarity)} ${esc(EL[b])}</b>.</p>
-      <ol class="role-steps"><li>${esc(relationship)}.</li><li>Your yin–yang expressions are <b>${samePolarity?'the same':'opposite'}</b>.</li><li>In BaZi, this combination is called <b>${esc(tradition(d.ssG))}</b>.</li></ol>
-      <p>${esc(role.meaning)}</p><p class="role-prompt">Try reflecting: ${esc(role.prompt)}</p>
-    </section>
-    <details class="role-atlas"><summary>Explore all 10 roles</summary>
-      <p>Five element relationships, each with two yin–yang expressions. “Same” means both Yin or both Yang; “opposite” means one of each.</p>
-      <p>These are roles relative to your Day Master, not fixed personality types. Your core nature stays the same as the calendar day changes. A role alone does not determine whether points are added or subtracted.</p>
-      ${S.C.relationshipRoleGroups.map(group=>`<section class="role-group"><h4>${esc(group.title)}</h4><div class="role-options">${roleCard(group.same,true)}${roleCard(group.opposite,false)}</div></section>`).join('')}
-    </details>
+    <p class="hint">Tap any Yin / Yang role to explore it. “Day” marks the actual calendar role; browsing does not change your reading.</p>
+    <section class="current-role" id="selected-role" data-current-role="${esc(d.ssG)}" aria-live="polite">${roleDetail(chart.dm,d.gz[0],d.ssG)}</section>
+    <p class="hint">These roles are relative to your Day Master, not fixed personality types. The same yin–yang expression means both Yin or both Yang; opposite means one of each. A role alone does not determine whether points are added or subtracted.</p>
     <h3>2. Why it helps or asks more of you</h3>
     <p>${chart.xiCustom ? 'Your chart uses your saved custom element preferences.' : `The model estimates ${Math.round(chart.selfPct*100)}% of your birth-chart element strength in your own element and the one that nourishes it. ${chart.strong ? 'At 50% or more, it favors elements that channel or balance that strength.' : 'Below 50%, it favors your own element and the one that nourishes it.'}`}</p>
     <div class="element-lists"><p><b>Supportive · adds points</b>${esc(names(chart.xi))}</p><p><b>Demanding · subtracts points</b>${esc(names(chart.ji))}</p></div>
@@ -77,4 +64,24 @@ export function readingWhy(d, chart, me, dp) {
     <div class="ledger-row subtotal"><span>Subtotal</span><b>${raw}</b></div>${clamp?`<div class="ledger-row"><span>Range limit (${total.min}–${total.max})</span><b>${clamp>0?'+':'−'}${Math.abs(clamp)}</b></div>`:''}<div class="ledger-row total"><span>Final score</span><b>${total.final} / 100</b></div></div><p class="hint">Scores are limited to ${total.min}–${total.max}. ${clamp?'The range adjustment is shown above.':'No range adjustment was needed.'}</p>`:'<p class="hint">Reload this page to load the full score breakdown.</p>'}
     <details class="reading-terms"><summary>Portrait names</summary><p>Your birth portrait: ${esc(me.name)}. Day portrait: ${esc(dp.name)}.</p></details>
     <a class="hint" href="#/how">How Flow Day works</a></section>`;
+}
+
+function roleDetail(dm, stem, current) {
+  const key=shishen(dm,stem), item=S.C.relationshipRoles[key], a=GAN.indexOf(dm), b=GAN.indexOf(stem), delta=((b>>1)-(a>>1)+5)%5;
+  const me=`${a%2?'Yin':'Yang'} ${EL[a>>1]}`, other=`${b%2?'Yin':'Yang'} ${EL[b>>1]}`;
+  const relations=[`${EL[a>>1]} and ${EL[b>>1]} are the same element`,`${EL[a>>1]} nourishes ${EL[b>>1]}`,`${EL[a>>1]} shapes ${EL[b>>1]}`,`${EL[b>>1]} shapes ${EL[a>>1]}`,`${EL[b>>1]} nourishes ${EL[a>>1]}`];
+  return `<p class="label">${key===current?'This day’s role for you':'Exploring another role'}</p><h4>${esc(item.title)}</h4><p class="hint">${esc(S.C.tenGods[key][1])} · ${key}</p><p>Your <b>${me}</b> meets <b>${other}</b>.</p><ol class="role-steps"><li>${relations[delta]}.</li><li>The yin–yang expressions are <b>${a%2===b%2?'the same':'opposite'}</b>.</li><li>This combination is <b>${esc(S.C.tenGods[key][1])} · ${key}</b>.</li></ol><p>${esc(item.meaning)}</p><p class="role-prompt">Try reflecting: ${esc(item.prompt)}</p>${key!==current?'<button type="button" class="why-btn return-day-role">Back to this day’s role</button>':''}`;
+}
+export function bindRoleMap(root, chart, d) {
+  const panel=root.querySelector('#selected-role');
+  function select(stem) {
+    panel.innerHTML=roleDetail(chart.dm,stem,d.ssG);
+    panel.dataset.selectedRole=shishen(chart.dm,stem);
+    root.querySelectorAll('[data-map-stem]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.mapStem===stem)));
+    panel.querySelector('.return-day-role')?.addEventListener('click',()=>select(d.gz[0]));
+  }
+  root.querySelectorAll('[data-map-stem]').forEach(btn=>btn.addEventListener('click',()=>{
+    select(btn.dataset.mapStem);
+    panel.scrollIntoView({behavior:'instant',block:'nearest'});
+  }));
 }

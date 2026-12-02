@@ -30,9 +30,23 @@ try {
   assert.equal(await page.locator('.five-node').count(),5);
   const role=await page.evaluate(async()=>{const {S}=await import('./js/core.js');const date=document.querySelector('#week .on').dataset.d;return S.today.strip.days.find(x=>x.date===date).day.ssG;});
   assert.equal(await page.locator('.current-role').getAttribute('data-current-role'),role);
-  await page.click('.role-atlas>summary');assert.equal(await page.locator('.role-option').count(),10);assert.equal(await page.locator('.role-option.is-current').count(),1);assert.equal(await page.locator('.role-option.is-current').getAttribute('data-role-key'),role);
+  assert.equal(await page.locator('.map-role').count(),10);assert.equal(await page.locator('.map-role.is-current').count(),1);
+  assert.equal(await page.locator('.map-role.is-current').getAttribute('data-role-key'),role);
+  const scoreText=await page.locator('.ledger-row.total').innerText();
+  const buttons=await page.locator('.map-role').evaluateAll(nodes=>nodes.map(n=>({stem:n.dataset.mapStem,key:n.dataset.roleKey})));
+  for(const button of buttons){
+   await page.click(`[data-map-stem="${button.stem}"]`);
+   assert.equal(await page.locator('#selected-role').getAttribute('data-selected-role'),button.key);
+   assert.equal(await page.locator('.map-role[aria-pressed=true]').count(),1);
+   assert.equal(await page.locator('.ledger-row.total').innerText(),scoreText);
+  }
+  if(await page.locator('.return-day-role').count())await page.click('.return-day-role');
+  assert.equal(await page.locator('.map-role[aria-pressed=true]').getAttribute('data-role-key'),role);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await page.locator('.role-atlas').screenshot({path:`${out}/${label}-roles.png`});await page.click('.role-atlas>summary');
+  const boxes=await page.locator('.five-node').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
+  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert(a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y,'overlapping element nodes');}
+  await page.addStyleTag({content:'.tabs{visibility:hidden!important}'});
+  await page.locator('.five-map').screenshot({path:`${out}/${label}-roles.png`});
   await page.check('.show-cycles');assert(await page.locator('.all-cycles').isVisible());
   const ledger=await page.evaluate(async()=>{const {S}=await import('./js/core.js');const date=document.querySelector('#week .on').dataset.d;const d=S.today.strip.days.find(x=>x.date===date).day;return {rows:d.why.length,raw:d.breakdown.base+d.why.reduce((s,w)=>s+w.v,0),breakdown:d.breakdown,score:d.score};});
   assert.equal(await page.locator('[data-adjustment]').count(),ledger.rows);assert.equal(ledger.raw,ledger.breakdown.raw);assert.equal(ledger.breakdown.final,ledger.score);

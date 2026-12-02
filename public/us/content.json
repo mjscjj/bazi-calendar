@@ -3706,52 +3706,62 @@
   "比肩": {
    "title": "Peers & Independence",
    "meaning": "A role of standing alongside others: companionship, teamwork and keeping your own voice.",
-   "prompt": "Where could you collaborate without losing your independence?"
+   "prompt": "Where could you collaborate without losing your independence?",
+   "short": "Peers"
   },
   "劫财": {
    "title": "Sharing & Boundaries",
    "meaning": "A role of shared resources and competing needs: generosity works best with clear limits.",
-   "prompt": "What are you happy to share, and what do you need to protect?"
+   "prompt": "What are you happy to share, and what do you need to protect?",
+   "short": "Sharing"
   },
   "食神": {
    "title": "Creativity & Enjoyment",
    "meaning": "A role of natural expression: making, caring and enjoying the process without forcing a result.",
-   "prompt": "What could you create simply for the pleasure of it?"
+   "prompt": "What could you create simply for the pleasure of it?",
+   "short": "Creativity"
   },
   "伤官": {
    "title": "Expression & Innovation",
    "meaning": "A role of fresh ideas and questioning conventions: speak honestly while leaving room to listen.",
-   "prompt": "How could you offer a new idea with care?"
+   "prompt": "How could you offer a new idea with care?",
+   "short": "Expression"
   },
   "正财": {
    "title": "Steady Effort & Resources",
    "meaning": "A role of consistent effort, practical resource management and tending to results over time. It is not a promise of money arriving.",
-   "prompt": "What small task or spending decision deserves your attention?"
+   "prompt": "What small task or spending decision deserves your attention?",
+   "short": "Steady Resources"
   },
   "偏财": {
    "title": "Opportunity & Initiative",
    "meaning": "A role of noticing possibilities and taking initiative: weigh the resources an opportunity would need. It does not predict a windfall.",
-   "prompt": "Which possibility is worth exploring before you commit?"
+   "prompt": "Which possibility is worth exploring before you commit?",
+   "short": "Opportunity"
   },
   "正官": {
    "title": "Structure & Responsibility",
    "meaning": "A role of commitments, clear expectations and dependable action within a structure.",
-   "prompt": "Which promise or responsibility could you handle one step at a time?"
+   "prompt": "Which promise or responsibility could you handle one step at a time?",
+   "short": "Responsibility"
   },
   "七杀": {
    "title": "Challenge & Courage",
    "meaning": "A role of pressure and decisive action: choose your challenges and set limits around demands. The traditional name is not a warning of danger.",
-   "prompt": "Which challenge matters, and which can you decline?"
+   "prompt": "Which challenge matters, and which can you decline?",
+   "short": "Challenge"
   },
   "正印": {
    "title": "Support & Learning",
    "meaning": "A role of receiving care, learning from experience and making room to restore your energy.",
-   "prompt": "What support or guidance could you let yourself receive?"
+   "prompt": "What support or guidance could you let yourself receive?",
+   "short": "Support"
   },
   "偏印": {
    "title": "Insight & Exploration",
    "meaning": "A role of independent reflection, intuition and learning through less conventional paths.",
-   "prompt": "What might a different perspective help you notice?"
+   "prompt": "What might a different perspective help you notice?",
+   "short": "Insight"
   }
  }
 }
