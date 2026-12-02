@@ -3632,5 +3632,47 @@
   "七杀": "The day’s {dayElement} element challenges your {yourElement} core. In BaZi, this highlights pressure, courage and choosing which demands deserve your energy.",
   "正印": "The day’s {dayElement} element nourishes your {yourElement} core. In BaZi, this highlights receiving support, learning and giving yourself time to restore.",
   "偏印": "The day’s {dayElement} element nourishes your {yourElement} core. In BaZi, this highlights fresh insight, reflection and learning in a way that suits you."
+ },
+ "dailyRelationshipSummaries": {
+  "比肩": {
+   "title": "Find your people",
+   "line": "Today’s {dayElement} meets your {yourElement}. Make room for teamwork while keeping your own voice."
+  },
+  "劫财": {
+   "title": "Share with boundaries",
+   "line": "Today’s {dayElement} meets your {yourElement}. Be generous with others, and clear about your time and resources."
+  },
+  "食神": {
+   "title": "Make room to create",
+   "line": "Today’s {dayElement} meets your {yourElement}. Enjoy making something without rushing the result."
+  },
+  "伤官": {
+   "title": "Express with care",
+   "line": "Today’s {dayElement} meets your {yourElement}. Give your ideas a voice, and leave room to listen."
+  },
+  "正财": {
+   "title": "Make your effort count",
+   "line": "Today’s {dayElement} meets your {yourElement}. Focus on practical tasks and thoughtful spending."
+  },
+  "偏财": {
+   "title": "Explore what’s possible",
+   "line": "Today’s {dayElement} meets your {yourElement}. Notice opportunities, then choose what deserves your energy."
+  },
+  "正官": {
+   "title": "Keep things steady",
+   "line": "Today’s {dayElement} meets your {yourElement}. Work through responsibilities one manageable step at a time."
+  },
+  "七杀": {
+   "title": "Choose your challenges",
+   "line": "Today’s {dayElement} meets your {yourElement}. Pause before taking on more, and focus on what matters."
+  },
+  "正印": {
+   "title": "Let yourself recharge",
+   "line": "Today’s {dayElement} meets your {yourElement}. Accept support and give yourself room to learn or rest."
+  },
+  "偏印": {
+   "title": "Follow your curiosity",
+   "line": "Today’s {dayElement} meets your {yourElement}. Make space for reflection and a fresh perspective."
+  }
  }
 }

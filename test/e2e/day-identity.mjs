@@ -15,7 +15,7 @@ try {
   const initial=await page.locator('[data-role=birth-nature]').innerText();
   const initialDay=await page.locator('[data-role=calendar-nature] b').innerText();
   const validate=async()=>{
-   const expected=await page.evaluate(async()=>{const m=await import('./js/core.js');const selected=document.querySelector('#week .on').dataset.d;const day=m.S.today.strip.days.find(x=>x.date===selected).day;const birth=m.you();return {relation:m.tenName(day.ssG),dayFamily:`${m.stemOf(m.byGz(day.gz)).polarity} ${m.elOf(m.byGz(day.gz))}`,birthFamily:`${m.stemOf(birth).polarity} ${m.elOf(birth)}`,matchesDayMaster:m.stemOf(birth).cn===m.S.today.chart.dm};});
+   const expected=await page.evaluate(async()=>{const m=await import('./js/core.js');const selected=document.querySelector('#week .on').dataset.d;const day=m.S.today.strip.days.find(x=>x.date===selected).day;const birth=m.you();return {relation:m.S.C.dailyRelationshipSummaries[day.ssG].title,dayFamily:`${m.stemOf(m.byGz(day.gz)).polarity} ${m.elOf(m.byGz(day.gz))}`,birthFamily:`${m.stemOf(birth).polarity} ${m.elOf(birth)}`,matchesDayMaster:m.stemOf(birth).cn===m.S.today.chart.dm};});
    assert(expected.matchesDayMaster);assert.equal(await page.locator('[data-role=birth-nature] b').innerText(),expected.birthFamily);assert.equal(await page.locator('[data-role=calendar-nature] b').innerText(),expected.dayFamily);assert.equal(await page.locator('.day-relationship h2').innerText(),expected.relation);
    assert.equal(await page.locator('[data-role=birth-nature]').innerText(),initial);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');

@@ -1,4 +1,3 @@
-import { familyName } from './portraits.js';
 // Today: the week strip and a swipeable card for the selected day. The first screen answers "how is today for me":
 // today's sign meeting yours, the level and score (and where it sits in the week), best and easy hours, lucky colors,
 // a 24-hour band (tap for the full dial), do and skip. Below: tonight's check-in, mood, your people, one tip, what's ahead.
@@ -87,26 +86,27 @@ function renderDay(animate, dir = 1) {
   const now = isToday ? nowHour(d) : null;
   const dayLabel = isToday ? 'Today' : fmt(sel, 'md');
   const relation = S.C.dailyRelationships[d.ssG].replaceAll('{dayElement}', elOf(dp)).replaceAll('{yourElement}', elOf(me));
+  const summary = S.C.dailyRelationshipSummaries[d.ssG];
+  const summaryLine = summary.line.replace('Today’s', isToday ? 'Today’s' : 'This day’s').replaceAll('{dayElement}', elOf(dp)).replaceAll('{yourElement}', elOf(me));
   const card = $('#daycard');
   card.innerHTML = `
     <div class="day-nature-pair">
       <a class="day-nature-person" href="#/sign/${me.slug}" data-role="birth-nature">
-        <span class="day-role">You · fixed</span><img src="${art(me)}" alt="Your birth portrait: ${esc(me.name)}" width="1536" height="1024">
-        <b>${esc(stemOf(me).polarity)} ${esc(elOf(me))}</b><span class="day-nature-family">${esc(stemOf(me).image)} · your core nature</span><small>${esc(me.name)}</small>
+        <img src="${art(me)}" alt="Your birth portrait: ${esc(me.name)}" width="1536" height="1024">
+        <span><span class="day-role">You · fixed</span><b>${esc(stemOf(me).polarity)} ${esc(elOf(me))}</b></span>
       </a>
       <div class="day-nature-visitor" data-role="calendar-nature">
-        <span class="day-role">${esc(dayLabel)} · changes daily</span><img src="${art(dp)}" alt="Calendar day portrait: ${esc(dp.name)}" width="1536" height="1024">
-        <b>${esc(stemOf(dp).polarity)} ${esc(elOf(dp))}</b><span class="day-nature-family">${esc(stemOf(dp).image)} · this day’s nature</span><small>${esc(dp.name)}</small>
+        <img src="${art(dp)}" alt="Calendar day portrait: ${esc(dp.name)}" width="1536" height="1024">
+        <span><span class="day-role">${esc(dayLabel)} · daily</span><b>${esc(stemOf(dp).polarity)} ${esc(elOf(dp))}</b></span>
       </div>
     </div>
-    <p class="day-identity-note">Your core nature stays the same. The calendar day changes.</p>
     <div class="dc-body">
       <section class="day-relationship">
-        <p class="label">How this day relates to you</p><h2 class="h1">${esc(tenName(d.ssG))}</h2>
-        <p>${esc(relation)}</p>
-        <button class="why-btn" aria-expanded="false">Why this reading?</button>
+        <h2 class="h1">${esc(summary.title)}</h2>
+        <p>${esc(summaryLine)}</p>
+        <button class="why-btn" aria-expanded="false">Why?</button>
       </section>
-      <div class="why" hidden>${why.map((y) => `<div class="wrow"><b class="${y.v >= 0 ? 'up' : 'down'}">${y.v >= 0 ? '+' : '−'}${Math.abs(y.v)}</b><div><p>${esc(y.en)}</p></div></div>`).join('')}
+      <div class="why" hidden><p class="hint">Your core nature stays the same. The calendar day changes.</p><p class="hint">Your birth portrait: ${esc(me.name)} · ${esc(stemOf(me).image)}. Calendar portrait: ${esc(dp.name)} · ${esc(stemOf(dp).image)}.</p><p class="hint">${esc(relation)}</p>${why.map((y) => `<div class="wrow"><b class="${y.v >= 0 ? 'up' : 'down'}">${y.v >= 0 ? '+' : '−'}${Math.abs(y.v)}</b><div><p>${esc(y.en)}</p></div></div>`).join('')}
         <p class="hint">The relationship above compares the day’s element with your birth day’s core element (your Day Master). The score and suggestions also consider the rest of your birth chart. Your birth portrait comes from your full birth day pillar and does not change when you browse dates. <a href="#/how">How Flow Day works</a></p></div>
       <div class="day-reading-head"><p class="label">Your personal reading · ${esc(dayLabel)}</p>
         <button class="iconbtn share-day" id="shareDay" aria-label="Share this day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
