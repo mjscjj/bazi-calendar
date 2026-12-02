@@ -208,12 +208,12 @@ async function posterOf() {
   const W = 1200, cols = 6, cell = 180, gap = 12, top = 190, cv = document.createElement('canvas');
   cv.width = W; cv.height = top + 10 * (cell + gap) + 150;
   const ctx = cv.getContext('2d'); ctx.fillStyle = '#F6F5F1'; ctx.fillRect(0, 0, cv.width, cv.height);
-  await document.fonts.load("400 80px 'Instrument Serif'");
-  ctx.fillStyle = '#16151A'; ctx.font = "400 84px 'Instrument Serif'"; ctx.fillText('My 60', 60, 120);
-  ctx.font = "italic 400 40px 'Instrument Serif'"; ctx.fillStyle = '#57545A'; ctx.fillText('The full cycle, one painting a day', 420, 118);
+  await document.fonts.load("400 80px 'Nunito'");
+  ctx.fillStyle = '#16151A'; ctx.font = "400 84px 'Nunito'"; ctx.fillText('My 60', 60, 120);
+  ctx.font = "400 40px 'Nunito'"; ctx.fillStyle = '#57545A'; ctx.fillText('The full cycle, one painting a day', 420, 118);
   const x0 = (W - cols * cell - (cols - 1) * gap) / 2;
   await Promise.all(S.C.pillars.map((p, i) => new Promise((ok) => { const im = new Image(); im.onload = () => { const x = x0 + (i % cols) * (cell + gap), y = top + Math.floor(i / cols) * (cell + gap); ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, cell, cell, 14); ctx.clip(); ctx.drawImage(im, x, y, cell, cell); ctx.restore(); ok(); }; im.onerror = ok; im.src = art(p); })));
-  ctx.fillStyle = '#16151A'; ctx.font = '600 26px Inter'; ctx.fillText('mindflow.zone/sixty', 60, cv.height - 60);
+  ctx.fillStyle = '#16151A'; ctx.font = '600 26px Nunito'; ctx.fillText('mindflow.zone/sixty', 60, cv.height - 60);
   return cv;
 }
 
