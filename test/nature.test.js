@@ -30,3 +30,16 @@ test('every engine relationship has plain-English daily copy', () => {
   assert(text.includes('In BaZi'));
  }
 });
+
+test('English role atlas matches all 100 engine stem relationships', async () => {
+ const {shishen}=await import('../server/engine.js');
+ const stems='甲乙丙丁戊己庚辛壬癸';
+ assert.equal(c.relationshipRoleGroups.length,5);
+ assert.deepEqual(Object.keys(c.relationshipRoles).sort(),Object.keys(c.tenGods).sort());
+ for(let a=0;a<10;a++)for(let b=0;b<10;b++){
+  const group=c.relationshipRoleGroups[((b>>1)-(a>>1)+5)%5];
+  const key=group[a%2===b%2?'same':'opposite'];
+  assert.equal(key,shishen(stems[a],stems[b]));
+  for(const field of ['title','meaning','prompt'])assert(c.relationshipRoles[key][field]);
+ }
+});

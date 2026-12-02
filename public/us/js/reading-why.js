@@ -1,4 +1,4 @@
-import { esc, EL, WX, elOf, S, tenFull } from './core.js';
+import { esc, EL, WX, elOf, S, stemOf } from './core.js';
 
 // Translate every scored row; never filter or truncate the server's ledger.
 export function scoreReason(w) {
@@ -39,7 +39,10 @@ export function readingWhy(d, chart, me, dp) {
   if(delta===3){source=b;target=a;kind='shape';}
   if(delta===4){source=b;target=a;}
   const relationship=delta===0 ? `${EL[a]} meets ${EL[b]} · the same element` : `${EL[source]} ${kind==='shape'?'shapes':'nourishes'} ${EL[target]}`;
-  const detail=S.C.dailyRelationships[d.ssG].replaceAll('{dayElement}',EL[b]).replaceAll('{yourElement}',EL[a]);
+  const role=S.C.relationshipRoles[d.ssG];
+  const samePolarity=stemOf(me).polarity===stemOf(dp).polarity;
+  const tradition=key=>`${S.C.tenGods[key][1]} · ${key}`;
+  const roleCard=(key,same)=>{const item=S.C.relationshipRoles[key];return `<article class="role-option ${key===d.ssG?'is-current':''}" data-role-key="${esc(key)}"><p class="label">${same?'Same':'Opposite'} yin–yang${key===d.ssG?' · This day’s role':''}</p><h5>${esc(item.title)}</h5><p class="hint">${esc(tradition(key))}</p><p>${esc(item.meaning)}</p></article>`;};
   const names=list=>list.map(i=>EL[i]).join(', ') || 'None';
   const total=d.breakdown;
   const raw=total?.raw, clamp=total ? total.final-total.raw : 0;
@@ -53,7 +56,18 @@ export function readingWhy(d, chart, me, dp) {
     </svg></div><p class="five-caption">${esc(relationship)}</p>
     <label class="cycle-toggle"><input type="checkbox" class="show-cycles"> Show all relationships</label>
     <p class="hint">Solid → nourishes · Dashed ⇢ shapes / regulates. Neither means “good” or “bad” by itself.</p>
-    <p>${esc(detail)}</p>
+    <section class="current-role" data-current-role="${esc(d.ssG)}">
+      <p class="label">This day’s role for you</p><h4>${esc(role.title)}</h4>
+      <p class="hint">${esc(tradition(d.ssG))}</p>
+      <p>You are <b>${esc(stemOf(me).polarity)} ${esc(EL[a])}</b>; this day is <b>${esc(stemOf(dp).polarity)} ${esc(EL[b])}</b>.</p>
+      <ol class="role-steps"><li>${esc(relationship)}.</li><li>Your yin–yang expressions are <b>${samePolarity?'the same':'opposite'}</b>.</li><li>In BaZi, this combination is called <b>${esc(tradition(d.ssG))}</b>.</li></ol>
+      <p>${esc(role.meaning)}</p><p class="role-prompt">Try reflecting: ${esc(role.prompt)}</p>
+    </section>
+    <details class="role-atlas"><summary>Explore all 10 roles</summary>
+      <p>Five element relationships, each with two yin–yang expressions. “Same” means both Yin or both Yang; “opposite” means one of each.</p>
+      <p>These are roles relative to your Day Master, not fixed personality types. Your core nature stays the same as the calendar day changes. A role alone does not determine whether points are added or subtracted.</p>
+      ${S.C.relationshipRoleGroups.map(group=>`<section class="role-group"><h4>${esc(group.title)}</h4><div class="role-options">${roleCard(group.same,true)}${roleCard(group.opposite,false)}</div></section>`).join('')}
+    </details>
     <h3>2. Why it helps or asks more of you</h3>
     <p>${chart.xiCustom ? 'Your chart uses your saved custom element preferences.' : `The model estimates ${Math.round(chart.selfPct*100)}% of your birth-chart element strength in your own element and the one that nourishes it. ${chart.strong ? 'At 50% or more, it favors elements that channel or balance that strength.' : 'Below 50%, it favors your own element and the one that nourishes it.'}`}</p>
     <div class="element-lists"><p><b>Supportive · adds points</b>${esc(names(chart.xi))}</p><p><b>Demanding · subtracts points</b>${esc(names(chart.ji))}</p></div>
@@ -61,6 +75,6 @@ export function readingWhy(d, chart, me, dp) {
     <h3>3. Your score, step by step</h3>
     ${total ? `<div class="score-ledger"><div class="ledger-row"><span>Starting score</span><b>${total.base}</b></div>${d.why.map(w=>`<div class="ledger-row" data-adjustment="${w.v}"><span>${esc(scoreReason(w))}</span><b class="${w.v>0?'up':'down'}">${w.v>0?'+':'−'}${Math.abs(w.v)}</b></div>`).join('')}
     <div class="ledger-row subtotal"><span>Subtotal</span><b>${raw}</b></div>${clamp?`<div class="ledger-row"><span>Range limit (${total.min}–${total.max})</span><b>${clamp>0?'+':'−'}${Math.abs(clamp)}</b></div>`:''}<div class="ledger-row total"><span>Final score</span><b>${total.final} / 100</b></div></div><p class="hint">Scores are limited to ${total.min}–${total.max}. ${clamp?'The range adjustment is shown above.':'No range adjustment was needed.'}</p>`:'<p class="hint">Reload this page to load the full score breakdown.</p>'}
-    <details class="reading-terms"><summary>Traditional names & portraits</summary><p>${esc(tenFull(d.ssG))}</p><p>Your birth portrait: ${esc(me.name)}. Day portrait: ${esc(dp.name)}.</p></details>
+    <details class="reading-terms"><summary>Portrait names</summary><p>Your birth portrait: ${esc(me.name)}. Day portrait: ${esc(dp.name)}.</p></details>
     <a class="hint" href="#/how">How Flow Day works</a></section>`;
 }

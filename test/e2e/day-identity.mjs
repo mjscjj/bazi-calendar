@@ -28,6 +28,11 @@ try {
   assert(!(await page.locator('[data-role=calendar-nature] .day-role').innerText()).includes('Today'));
   await page.click('.why-btn');assert(await page.locator('.why').isVisible());
   assert.equal(await page.locator('.five-node').count(),5);
+  const role=await page.evaluate(async()=>{const {S}=await import('./js/core.js');const date=document.querySelector('#week .on').dataset.d;return S.today.strip.days.find(x=>x.date===date).day.ssG;});
+  assert.equal(await page.locator('.current-role').getAttribute('data-current-role'),role);
+  await page.click('.role-atlas>summary');assert.equal(await page.locator('.role-option').count(),10);assert.equal(await page.locator('.role-option.is-current').count(),1);assert.equal(await page.locator('.role-option.is-current').getAttribute('data-role-key'),role);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.locator('.role-atlas').screenshot({path:`${out}/${label}-roles.png`});await page.click('.role-atlas>summary');
   await page.check('.show-cycles');assert(await page.locator('.all-cycles').isVisible());
   const ledger=await page.evaluate(async()=>{const {S}=await import('./js/core.js');const date=document.querySelector('#week .on').dataset.d;const d=S.today.strip.days.find(x=>x.date===date).day;return {rows:d.why.length,raw:d.breakdown.base+d.why.reduce((s,w)=>s+w.v,0),breakdown:d.breakdown,score:d.score};});
   assert.equal(await page.locator('[data-adjustment]').count(),ledger.rows);assert.equal(ledger.raw,ledger.breakdown.raw);assert.equal(ledger.breakdown.final,ledger.score);
