@@ -139,7 +139,7 @@ function renderDay(animate, dir = 1) {
         <button data-h="${w.i}"><span class="label">~ Go easy</span><b>${hourRange(w.i)}</b></button>
       </div>
       ${bandHtml(d.hours, isToday)}
-      ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>Right now for you · ${level(now.level.k).word.toLowerCase()} hour</p>` : ''}
+      ${now ? `<p class="day-hour-status lv${now.level.k}"><img src="${cup(cupOf(now.level.k)).art}" alt="" width="22" height="22">Right now for you · ${level(now.level.k).word.toLowerCase()} hour</p>` : ''}
     </div>`;
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
@@ -199,10 +199,10 @@ function arc(a0, a1) {
   return `M${x1} ${y1} A${R1} ${R1} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${R0} ${R0} 0 0 0 ${x4} ${y4}Z`;
 }
 function dialSheet(hours, isToday, start) {
-  const segs = hours.map((h) => { const a = ((h.i * 2 - 1 + 24) % 24) * 15; return `<path class="seg lv${h.level.k}${h.night ? ' night' : ''}" data-i="${h.i}" d="${arc(a + 1, a + 29)}"/>`; }).join('');
+  const segs = hours.map((h) => { const a = ((h.i * 2 - 1 + 24) % 24) * 15; return `<path class="seg lv${h.level.k} cup-${cupOf(h.level.k)}${h.night ? ' night' : ''}" data-i="${h.i}" d="${arc(a + 1, a + 29)}"/>`; }).join('');
   const labels = [[0, '12a'], [6, '6a'], [12, '12p'], [18, '6p']].map(([h, l]) => { const [x, y] = pt(h * 15, 74); return `<text x="${x}" y="${y + 4}">${l}</text>`; }).join('');
   openSheet(`<button class="x" aria-label="Close">×</button><h2 class="h1">Your hours</h2><p class="muted" style="margin:0">Drag the hand around the day.</p>
-    <div class="dial" id="dial"><svg viewBox="0 0 260 260">${segs}${labels}<g id="hand"><line x1="${CX}" y1="${CX}" x2="${CX}" y2="${CX - R1 - 4}"/><circle cx="${CX}" cy="${CX - R1 - 4}" r="9"/></g><circle cx="${CX}" cy="${CX}" r="4" class="pivot"/></svg></div>
+    <div class="dial" id="dial"><svg viewBox="0 0 260 260"><defs><pattern id="dialRefill" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" class="refill-a"/><rect width="4" height="8" class="refill-b"/></pattern></defs>${segs}${labels}<image id="dialCup" x="${CX - 30}" y="${CX - 30}" width="60" height="60" href="${cup('half').art}"/><g id="hand"><line x1="${CX}" y1="${CX - 36}" x2="${CX}" y2="${CX - R1 - 4}"/><circle cx="${CX}" cy="${CX - R1 - 4}" r="9"/></g></svg></div>
     <div class="dial-read" id="dialRead"></div>`);
   track('us_dial');
   const svg = $('#dial svg'), hand = $('#hand');
@@ -213,7 +213,8 @@ function dialSheet(hours, isToday, start) {
     const h = (deg / 15 + 24) % 24, i = Math.floor(((h + 1) % 24) / 2);
     if (i === cur) return; cur = i;
     const x = hours.find((y) => y.i === i), w = (x.why || []).find((y) => /^时干/.test(y.t || '')) || null;
-    $('#dialRead').innerHTML = `<b>${hourRange(i)}</b><span class="lv${x.level.k}" style="color:var(--lv)">${level(x.level.k).word} hour</span>${x.ss ? `<p>${tenName(x.ss)} · ${w && w.v >= 0 ? 'fuels you' : 'drains you a little'}</p>` : ''}`;
+    const hc = cupOf(x.level.k); $('#dialCup').setAttribute('href', cup(hc).art);
+    $('#dialRead').innerHTML = `<b>${hourRange(i)}</b><span class="dial-cup">${esc(cup(hc).name)} · ${level(x.level.k).word} hour</span>${x.ss ? `<p>${tenName(x.ss)} · ${w && w.v >= 0 ? 'fuels you' : 'drains you a little'}</p>` : ''}`;
     $$('#dial .seg').forEach((s) => s.classList.toggle('on', +s.dataset.i === i));
     if (fromUser) buzz(4);
   };
@@ -238,7 +239,7 @@ function renderBelow(x) {
     ${isToday ? moodHtml(t) : ''}
     <div id="peopleSlot"></div><div id="promoSlot"></div>
     <div class="ahead">
-      ${isToday && tm ? `<button class="card" id="tmr"><p class="label">Tomorrow</p><h3 class="h3"><span class="lvdot lv${tm.level.k}"></span> ${level(tm.level.k).word} · ${tm.score}</h3><p>${esc(theme(tm.ssG, toneOf(t.chart, tmP.cn), ymd(tm)).title)}</p></button>`
+      ${isToday && tm ? `<button class="card" id="tmr"><p class="label">Tomorrow</p><h3 class="h3 tm-cup"><img src="${cup(cupOf(tm.level.k)).art}" alt="${esc(cup(cupOf(tm.level.k)).name)}" width="26" height="26"> ${level(tm.level.k).word} · ${tm.score}</h3><p>${esc(theme(tm.ssG, toneOf(t.chart, tmP.cn), ymd(tm)).title)}</p></button>`
         : `<button class="card" id="backToday"><p class="label">Back to</p><h3 class="h3">Today</h3><p>${fmt(today, 'md')}</p></button>`}
       <a class="card" href="#/calendar"><p class="label">Plan something</p><h3 class="h3">Find your best day</h3><p>Interview, date, launch…</p></a>
     </div>`;

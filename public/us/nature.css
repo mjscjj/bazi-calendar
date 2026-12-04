@@ -125,6 +125,16 @@
 .today .band .segs i.lv1, .today .band .segs i.lv2 { background:repeating-linear-gradient(-45deg,#f3d3d9 0 5px,#fbeaed 5px 10px); }
 [data-theme=dark] .today .band .segs i.lv1, [data-theme=dark] .today .band .segs i.lv2 { background:repeating-linear-gradient(-45deg,rgba(220,120,140,.35) 0 5px,rgba(220,120,140,.15) 5px 10px); }
 @media(max-width:480px) { .cup-legend small { display:none; } }
+/* the 24-hour dial speaks the same three cups as the band; the center cup follows the hand */
+.dial .seg { opacity:.9; }.dial .seg.night { opacity:.5; }.dial .seg.on { opacity:1; stroke:var(--ink); stroke-width:1.5; }
+.dial .seg.cup-full { fill:#e9bf5a; }.dial .seg.lv5 { fill:#d9a63a; }
+.dial .seg.cup-half { fill:#e8e1d3; }
+.dial .seg.cup-low { fill:url(#dialRefill); }
+.dial .refill-a { fill:#fbeaed; }.dial .refill-b { fill:#f0c6ce; }
+[data-theme=dark] .dial .seg.cup-half { fill:#4a5146; }[data-theme=dark] .dial .refill-a { fill:#4a3438; }[data-theme=dark] .dial .refill-b { fill:#7a4a55; }
+.dial-read .dial-cup { color:var(--ink-2); font-weight:700; }
+.tm-cup { display:flex; align-items:center; gap:4px; }.tm-cup img { width:26px; height:26px; }
+.today .day-hour-status img { width:22px; height:22px; }
 @media(max-width:359px) { .week button img { width:26px; height:26px; }.week button b { font-size:16px; }.day-nature-pair { grid-template-columns:48px minmax(0,1fr) 48px; }.day-nature-pair img { width:36px; height:36px; }.today .dodont { grid-template-columns:1fr; }.eq { flex-direction:column; }.eq>span { display:none; } }
 
 .reading-explainer { font-size:13px; line-height:1.55; padding:4px 0 16px; }
