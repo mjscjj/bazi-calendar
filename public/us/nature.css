@@ -40,22 +40,92 @@
 @media(min-width:700px) { .nature-family-grid,.nature-atlas .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(min-width:960px) { .revealpage.split { align-items:start; }.nature-path { justify-content:flex-start; }.nature-family-line { text-align:left; }.nature-explorer { margin-top:48px; }.today .dc-art { aspect-ratio:2/1; }.nature-atlas .grid { grid-template-columns:repeat(6,minmax(0,1fr)); }.nature-atlas .grid .nm { font-size:20px; } }
 
-/* Separate a fixed birth identity from the moving calendar before giving a personal reading. */
-/* Compact identity strip: full portrait names and explanations live in Why. */
-.day-nature-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; padding:16px 16px 0; position:relative; }
-.day-nature-pair::after { content:'↔'; position:absolute; left:50%; top:32px; transform:translateX(-50%); color:var(--ink-3); font-size:14px; }
-.day-nature-pair>div,.day-nature-pair>a { display:flex; align-items:center; gap:8px; min-width:0; text-decoration:none; }
-.day-nature-pair img { width:48px; height:48px; flex:none; object-fit:contain; border-radius:50%; background:#fff8ed; }
-.day-nature-pair>*>span { min-width:0; }
-.day-role { display:block; font-size:10px; line-height:1.4; font-weight:600; color:var(--ink-2); }
-.day-nature-pair b { display:block; font:700 14px/1.35 var(--sans); }
-.day-relationship { padding-bottom:12px; border-bottom:1px solid var(--line); }
-.day-relationship h2 { font-size:22px; line-height:1.2; margin:0 0 6px; }
-.day-relationship>p { color:var(--ink-2); font-size:14px; line-height:1.5; margin:0 0 8px; }
-.day-relationship .why-btn { font-size:12px; padding:6px 12px; }
-@media(max-width:359px) { .day-nature-pair { padding:12px 12px 0; gap:16px; }.day-nature-pair img { width:36px; height:36px; }.day-nature-pair>div,.day-nature-pair>a { gap:5px; }.day-nature-pair b { font-size:13px; }.day-nature-pair::after { top:24px; } }
-.day-reading-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:16px 0 10px; }
-.day-reading-head .share-day { position:static; flex:none; }.day-hour-status { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-2); }
+/* Today: a tea-cup week, a lucky-color day card (fixed you → moving day → theme), then score, advice and hours.
+   --luck is the day's first lucky color; every tint is mixed from it so 30 palette colors all stay legible. */
+.today { --luck:#e8c86a; }
+.nature-you { display:inline-flex; align-items:center; gap:8px; margin:10px 0 2px; padding:4px 12px 4px 4px; border:0; border-radius:99px; box-shadow:0 0 0 1px var(--line); max-width:100%; }
+.nature-you img { width:34px; height:34px; border-radius:50%; object-fit:cover; background:#fff3e3; }
+.nature-you small { font-size:10px; }.nature-you b { font:800 15px/1.2 var(--sans); }
+.week { gap:5px; margin:14px 0 6px; }
+.week button { --luck:var(--soft); position:relative; border-radius:18px; padding:8px 0 7px; gap:1px; box-shadow:0 0 0 1px var(--line); background:var(--card); color:var(--ink); }
+.week button span { font:800 10px/1.4 var(--sans); letter-spacing:.04em; text-transform:uppercase; }
+.week button b { font:800 18px/1.25 var(--sans); }
+.week button img { width:34px; height:34px; object-fit:contain; margin:1px 0; }
+.week button em { font:800 10.5px/1 var(--sans); font-style:normal; color:var(--ink-3); }
+.week button.today b { text-decoration:none; }
+.week button.today::after { content:''; position:absolute; bottom:-8px; left:50%; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--ink); }
+.week button.on { background:color-mix(in srgb,var(--luck) 42%,var(--card)); color:var(--ink); box-shadow:0 0 0 2px color-mix(in srgb,var(--luck) 70%,var(--ink)),0 8px 18px -8px color-mix(in srgb,var(--luck) 80%,transparent); transform:translateY(-3px); }
+.week button.on span, .week button.on em { color:var(--ink); opacity:.8; }
+.cup-legend { display:flex; justify-content:center; flex-wrap:wrap; gap:6px 14px; margin:12px 0 14px; font:700 12px/1.2 var(--sans); color:var(--ink-2); }
+.cup-legend span { display:inline-flex; align-items:center; gap:4px; }.cup-legend img { width:24px; height:24px; }
+.cup-legend small { font-weight:600; color:var(--ink-3); font-size:11px; }.cup-legend small::before { content:'· '; }
+
+.today .daycard { border:0; border-radius:28px; box-shadow:0 0 0 1px var(--line),0 16px 34px -26px rgba(90,60,30,.45); }
+.dc-hero { position:relative; padding:14px 16px 16px; background:color-mix(in srgb,var(--luck) 22%,var(--card)); overflow:hidden; }
+.dc-hero::before { content:''; position:absolute; right:-50px; bottom:-60px; width:190px; height:190px; border-radius:50%; background:color-mix(in srgb,var(--luck) 22%,transparent); pointer-events:none; }
+.dc-hero>* { position:relative; }
+.luck-tape { display:inline-flex; align-items:center; gap:4px; padding:5px 12px 5px 6px; border:0; border-radius:99px; background:var(--card); box-shadow:0 2px 8px rgba(0,0,0,.06); font:800 12px/1.2 var(--sans); color:var(--ink); cursor:pointer; }
+.luck-tape i { width:16px; height:16px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
+.luck-tape i + i { margin-left:-8px; }.luck-tape span { margin-left:4px; }
+.dc-hero-art { width:100%; aspect-ratio:3/2; height:auto; object-fit:cover; border-radius:20px; margin-top:8px; mix-blend-mode:multiply; }
+[data-theme=dark] .dc-hero-art { mix-blend-mode:normal; background:#fff8ed; }
+.dc-hero-name { text-align:center; margin-top:-2px; }
+.dc-hero-name .label { font:800 11px/1.4 var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
+.dc-hero-name h2 { font:800 25px/1.2 var(--sans); margin:0; }.dc-hero-name p { margin:0; font:700 13px/1.4 var(--sans); color:var(--ink-2); }
+.day-nature-pair { display:grid; grid-template-columns:58px minmax(0,1fr) 58px; align-items:center; gap:6px; margin-top:14px; padding:10px; border-radius:20px; background:color-mix(in srgb,var(--card) 80%,transparent); }
+.day-nature-pair>a,.day-nature-pair>div:not(.day-bond) { display:flex; flex-direction:column; align-items:center; text-align:center; text-decoration:none; min-width:0; }
+.day-nature-pair img { width:44px; height:44px; border-radius:50%; object-fit:cover; background:#fff8ed; box-shadow:0 0 0 3px var(--card),0 3px 8px rgba(0,0,0,.1); }
+.day-role { display:block; margin-top:4px; font:800 11px/1.2 var(--sans); color:var(--ink); }
+.day-nature-pair b { display:block; font:700 10.5px/1.25 var(--sans); color:var(--ink-2); }
+.day-bond { text-align:center; font:700 12px/1.35 var(--sans); color:var(--ink-2); min-width:0; }
+.day-bond svg { display:block; width:100%; height:14px; margin:2px 0; color:var(--ink-3); }
+.day-bond b { display:block; font:800 12.5px/1.25 var(--sans); color:var(--ink); }
+.day-relationship { margin-top:16px; padding:0; border:0; }
+.day-relationship .label { font:800 11px/1.4 var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
+.day-relationship h2 { font:800 23px/1.2 var(--sans); margin:2px 0 6px; }
+.day-relationship>p { color:var(--ink-2); font-size:14.5px; line-height:1.5; margin:0 0 12px; }
+.day-relationship .why-btn { background:var(--card); box-shadow:0 2px 6px rgba(0,0,0,.06); padding:8px 14px; font-size:12.5px; }
+.dc-hero .why { background:var(--card); border-radius:18px; padding:4px 12px; margin-top:12px; }
+.today .dc-body { padding:16px 16px 18px; }
+.day-reading-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
+.day-reading-head .share-day { position:static; flex:none; }
+.sec-title { display:flex; align-items:center; gap:7px; margin:0; font:800 13.5px/1.3 var(--sans); color:var(--ink-2); }
+.sec-title span { color:#e79aa8; font-size:16px; }.sec-title.moments { margin:20px 0 10px; }.sec-title.moments span { color:#c99a3a; }
+.eq { display:flex; align-items:stretch; gap:6px; }
+.eq>span { align-self:center; font-weight:800; color:var(--ink-3); }
+.eq>div { flex:1; min-width:0; border-radius:16px; padding:9px 11px; }
+.eq small { display:block; font:800 10px/1.4 var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); }
+.eq b { display:block; font:800 13px/1.3 var(--sans); }
+.eq-theme { background:color-mix(in srgb,var(--luck) 20%,var(--card)); }
+.eq-energy { display:flex; align-items:center; gap:6px; background:var(--soft); }.eq-energy img { width:40px; height:40px; flex:none; }
+.today .scoreline { margin-top:14px; padding-right:0; }
+.today .scoreline .label { font:800 11px/1.4 var(--sans); letter-spacing:.08em; text-transform:uppercase; }
+.today .scoreline .title { font:800 20px/1.25 var(--sans); margin-top:0; }
+.today .dc-line { font-size:14px; }
+.today .dodont { grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+.today .dodont>div { border-radius:18px; padding:11px 12px; background:#eef6e8; color:#3f5a35; }
+.today .dodont>.no { background:#fcecee; color:#7c3f4a; }
+.today .dodont .label { font:800 11px/1.3 var(--sans); letter-spacing:.05em; text-transform:uppercase; color:inherit; }
+.today .dodont ul { font-weight:600; font-size:13.5px; }.today .dodont li { display:block; }.today .dodont li::before { content:none; }
+[data-theme=dark] .today .dodont>div { background:rgba(120,170,100,.16); color:#cfe5c4; }[data-theme=dark] .today .dodont>.no { background:rgba(220,120,140,.15); color:#f2c6cf; }
+.today .glance { grid-template-columns:1fr 1fr; gap:8px; }
+.today .glance>* { padding:10px 12px; border:0; border-radius:16px; background:var(--soft); }
+.today .glance>.best { background:color-mix(in srgb,#e9bf5a 30%,var(--card)); }
+.today .glance .label { font:800 11px/1.3 var(--sans); letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2); }
+.today .glance b { font:800 16px/1.25 var(--sans); }
+.today .band .segs { height:30px; gap:3px; }
+.today .band .segs i { border-radius:7px; opacity:.85; }.today .band .segs i:first-child { border-radius:12px 7px 7px 12px; }.today .band .segs i:last-child { border-radius:7px 12px 12px 7px; }
+.today .band .segs i.night { opacity:.4; }
+.today .day-hour-status { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-2); margin:10px 0 0; }
+.today .scoreline { --lv:#d4a63c; }
+/* hours band in the same three cups: full = honey, half = soft, refill = soft rose stripes */
+.today .band .segs i.lv4, .today .band .segs i.lv5 { background:#e9bf5a; }
+.today .band .segs i.lv5 { background:#d9a63a; }
+.today .band .segs i.lv3 { background:var(--soft); }
+.today .band .segs i.lv1, .today .band .segs i.lv2 { background:repeating-linear-gradient(-45deg,#f3d3d9 0 5px,#fbeaed 5px 10px); }
+[data-theme=dark] .today .band .segs i.lv1, [data-theme=dark] .today .band .segs i.lv2 { background:repeating-linear-gradient(-45deg,rgba(220,120,140,.35) 0 5px,rgba(220,120,140,.15) 5px 10px); }
+@media(max-width:480px) { .cup-legend small { display:none; } }
+@media(max-width:359px) { .week button img { width:26px; height:26px; }.week button b { font-size:16px; }.day-nature-pair { grid-template-columns:48px minmax(0,1fr) 48px; }.day-nature-pair img { width:36px; height:36px; }.today .dodont { grid-template-columns:1fr; }.eq { flex-direction:column; }.eq>span { display:none; } }
 
 .reading-explainer { font-size:13px; line-height:1.55; padding:4px 0 16px; }
 .reading-explainer h3 { font-size:16px; line-height:1.4; margin:22px 0 8px; }

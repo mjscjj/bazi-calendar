@@ -28,3 +28,9 @@ The expanded Why view diagrams the five-element relationship, shows the chart’
 The role panel explains the selected engine `ssG` through element direction and stem polarity. `content.json` owns the ten English roles and five same/opposite-polarity groups. The diagram places two native Yin/Yang role buttons on every element node, mapped from the user’s Day Master. Day highlighting persists while users explore other roles; the detail panel changes without changing the score. The diagram replaces the separate long atlas. A 100-stem-pair test checks all mappings against the engine.
 
 Why opens with a single-day story: fixed user nature, selected calendar nature, their relationship and the day’s theme. The polarity explanation is under “Why [traditional role]?”; the complete interactive map is collapsed under “Explore other roles”. Exploring never replaces the day story or changes the score.
+
+## Today page: tea-cup energy and lucky-color card
+
+- The week strip shows each day's energy as a watercolor tea cup instead of a colored bar: **Full cup** (levels 4–5), **Half cup** (level 3), **Refill** (levels 1–2). The mapping, names and art paths live in `public/us/content.json` → `energyCups`; art is in `public/us/art/energy/`. Weather-style icons were rejected because they read as the real forecast.
+- The day card is tinted with the day's first lucky color (`--luck`). `content.json` → `luckyColors` gives English names for every hex in `content/outfit.json`; add a name there whenever a color is added.
+- Card order: lucky color → day portrait → you → relationship → day (Ten God role) → theme and Why → "What it means for you" (theme + energy → score and advice) → best moments (best / go-easy hours and the hour band, which uses the same three cup tones). Scores and level rules are unchanged.

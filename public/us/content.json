@@ -3763,5 +3763,67 @@
    "prompt": "What might a different perspective help you notice?",
    "short": "Insight"
   }
+ },
+ "energyCups": {
+  "_about": "Today page energy icons. Each day level (1–5) maps to one tea cup; images live in art/energy/.",
+  "full": {
+   "name": "Full cup",
+   "note": "Good or excellent",
+   "levels": [
+    4,
+    5
+   ],
+   "art": "art/energy/cup-full.webp"
+  },
+  "half": {
+   "name": "Half cup",
+   "note": "Steady",
+   "levels": [
+    3
+   ],
+   "art": "art/energy/cup-half.webp"
+  },
+  "low": {
+   "name": "Refill",
+   "note": "Go gently",
+   "levels": [
+    1,
+    2
+   ],
+   "art": "art/energy/cup-low.webp"
+  }
+ },
+ "luckyColors": {
+  "_about": "English names for the lucky colors served by content/outfit.json, keyed by hex.",
+  "#789262": "Bamboo Green",
+  "#A4E2C6": "Mint Mist",
+  "#21A675": "Pine Green",
+  "#9ED048": "Pea Green",
+  "#4F6F46": "Moss",
+  "#48C0A3": "Jade",
+  "#C8463D": "Cinnabar",
+  "#DB5A6B": "Begonia Pink",
+  "#9D2933": "Rouge",
+  "#CCA4E3": "Lilac",
+  "#8C4356": "Plum",
+  "#F9906F": "Peach Blush",
+  "#B08A5B": "Camel",
+  "#EEDEB0": "Ivory",
+  "#CA6924": "Amber",
+  "#F0C239": "Honey Gold",
+  "#845A33": "Ochre",
+  "#D9B611": "Autumn Gold",
+  "#D6ECF0": "Moon White",
+  "#A3A8B0": "Silver Grey",
+  "#F2ECDE": "Linen",
+  "#75878A": "Slate",
+  "#E9F1F6": "Frost",
+  "#EACD76": "Soft Gold",
+  "#50616D": "Ink Grey",
+  "#4C8DAE": "Ultramarine",
+  "#3D3B4F": "Midnight",
+  "#5AA4AE": "Sky Teal",
+  "#2E4E7E": "Navy",
+  "#177CB0": "Indigo"
  }
 }

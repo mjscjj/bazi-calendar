@@ -5,7 +5,7 @@ import { readingWhy, bindRoleMap } from './reading-why.js';
 // Yesterday's page waits at the top to be torn off — or ignored.
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, byGz, signName, art, elStyle, elOf, stemOf,
-  level, theme, toneOf, toneWord, tenName, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, weekRank, openSheet } from './core.js';
+  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, weekRank, openSheet } from './core.js';
 import { needAccount } from './onboard.js';
 
 const view = () => $('#view');
@@ -19,8 +19,9 @@ export async function pageToday(want) {
     <div class="cols"><div class="sticky">
       <div class="tdhead"><div><p class="label" id="tdKicker">Today</p><h1 class="h1" id="tdTitle">${fmt(sel, 'full')}</h1></div>
         <button class="collect" id="collect" aria-label="Your collection"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--soft)" stroke-width="3.5"/><circle id="colArc" cx="18" cy="18" r="15" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 95" transform="rotate(-90 18 18)"/></svg><b id="colN">${S.me ? '·' : '0'}</b><span>/60</span></button></div>
-      <a class="nature-you" href="#/sign/${me.slug}"><img src="${art(me)}" alt="" width="96" height="64"><span><small>Your birth portrait · stays the same</small><b>${esc(me.name)}</b></span><span aria-hidden="true">↗</span></a><div id="leafSlot"></div>
+      <a class="nature-you" href="#/sign/${me.slug}"><img src="${art(me)}" alt="" width="96" height="64"><span><small>You · always the same</small><b>${esc(me.name)}</b></span><span aria-hidden="true">↗</span></a><div id="leafSlot"></div>
       <div class="week" id="week">${loading(56)}</div>
+      <div class="cup-legend" aria-label="What the tea cups mean">${CUPS.map((c) => `<span><img src="${cup(c).art}" alt="" width="24" height="24">${esc(cup(c).name)}<small>${esc(cup(c).note)}</small></span>`).join('')}</div>
       <div class="daywrap"><article class="daycard" id="daycard">${loading(460)}</article></div>
     </div>
     <div id="below" class="stack"></div></div>
@@ -54,11 +55,18 @@ function renderCollect(j) {
 }
 
 const dayOf = (date) => strip?.days.find((x) => x.date === date);
+// energy as a tea cup: full (good days), half (steady), refill (go gently); copy and art in content.json
+const CUPS = ['full', 'half', 'low'];
+const cup = (c) => S.C.energyCups[c];
+const cupOf = (k) => CUPS.find((c) => cup(c).levels.includes(k)) || 'half';
+// the day's lucky color tints its card; English names come from content.json
+const luckStyle = (x) => { const h = x.luck?.[0]?.hex; return h ? `--luck:${h}` : ''; };
+const luckName = (c) => S.C.luckyColors[c.hex.toUpperCase()] || 'Lucky color';
 function renderWeek() {
   if (!$('#week')) return;
   const today = localDay();
-  $('#week').innerHTML = strip.days.map((x) => { const t = parse(x.date); return `<button data-d="${x.date}" class="lv${x.day.level.k}${x.date === sel ? ' on' : ''}${x.date === today ? ' today' : ''}" aria-label="${fmt(x.date)}: ${level(x.day.level.k).word}">
-    <span>${WEEK[t.getDay()][0]}</span><b>${t.getDate()}</b><i></i></button>`; }).join('');
+  $('#week').innerHTML = strip.days.map((x) => { const t = parse(x.date), c = cupOf(x.day.level.k); return `<button data-d="${x.date}" class="lv${x.day.level.k} cup-${c}${x.date === sel ? ' on' : ''}${x.date === today ? ' today' : ''}" style="${luckStyle(x)}" aria-label="${fmt(x.date)}: ${cup(c).name}, ${level(x.day.level.k).word}, ${x.day.score} of 100">
+    <span>${WEEK[t.getDay()].slice(0, 3)}</span><b>${t.getDate()}</b><img src="${cup(c).art}" alt="" width="34" height="34"><em>${x.day.score}</em></button>`; }).join('');
   $$('#week button').forEach((b) => b.addEventListener('click', () => go(b.dataset.d, b.dataset.d > sel ? 1 : -1)));
 }
 
@@ -85,41 +93,53 @@ function renderDay(animate, dir = 1) {
   $('#tdTitle').textContent = fmt(sel, 'full');
   const b = bestHour(d), w = worstHour(d);
   const now = isToday ? nowHour(d) : null;
-  const dayLabel = isToday ? 'Today' : fmt(sel, 'md');
   const summary = S.C.dailyRelationshipSummaries[d.ssG];
   const summaryLine = summary.line.replace('Today’s', isToday ? 'Today’s' : 'This day’s').replaceAll('{dayElement}', elOf(dp)).replaceAll('{yourElement}', elOf(me));
+  const ea = EL.indexOf(elOf(me)), eb = EL.indexOf(elOf(dp)), delta = (eb - ea + 5) % 5, de = elOf(dp), ye = elOf(me);
+  const bond = [`Same element as your ${ye}`, `Your ${ye} feeds ${de}`, `Your ${ye} shapes ${de}`, `${de} shapes your ${ye}`, `${de} feeds your ${ye}`][delta];
+  const c = cupOf(k), luck = x.luck || [];
   const card = $('#daycard');
+  card.style.cssText = luckStyle(x);
   card.innerHTML = `
-    <div class="day-nature-pair">
-      <a class="day-nature-person" href="#/sign/${me.slug}" data-role="birth-nature">
-        <img src="${art(me)}" alt="Your birth portrait: ${esc(me.name)}" width="1536" height="1024">
-        <span><span class="day-role">You · fixed</span><b>${esc(stemOf(me).polarity)} ${esc(elOf(me))}</b></span>
-      </a>
-      <div class="day-nature-visitor" data-role="calendar-nature">
-        <img src="${art(dp)}" alt="Calendar day portrait: ${esc(dp.name)}" width="1536" height="1024">
-        <span><span class="day-role">${esc(dayLabel)} · daily</span><b>${esc(stemOf(dp).polarity)} ${esc(elOf(dp))}</b></span>
+    <div class="dc-hero">
+      <button class="luck-tape" data-luck aria-label="Lucky colors: ${luck.map((v) => esc(luckName(v))).join(', ')}">${luck.map((v) => `<i style="background:${v.hex}"></i>`).join('')}<span>Lucky color · ${esc(luck[0] ? luckName(luck[0]) : '')}</span></button>
+      <img class="dc-hero-art" src="${art(dp)}" alt="Calendar day portrait: ${esc(dp.name)}" width="1536" height="1024">
+      <div class="dc-hero-name"><p class="label">${isToday ? 'Today’s energy' : 'This day’s energy'}</p><h2>${esc(stemOf(dp).polarity)} ${esc(de)}</h2><p>${esc(dp.name)}</p></div>
+      <div class="day-nature-pair">
+        <a class="day-nature-person" href="#/sign/${me.slug}" data-role="birth-nature">
+          <img src="${art(me)}" alt="Your birth portrait: ${esc(me.name)}" width="1536" height="1024">
+          <span><span class="day-role">You</span><b>${esc(stemOf(me).polarity)} ${esc(ye)}</b></span>
+        </a>
+        <div class="day-bond"><span>${esc(bond)}</span><svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 7Q60-2 112 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 4"/><path d="M107 3l7 4-7 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b>${esc(tenName(d.ssG))}</b></div>
+        <div class="day-nature-visitor" data-role="calendar-nature">
+          <img src="${art(dp)}" alt="" width="1536" height="1024">
+          <span><span class="day-role">${esc(isToday ? 'Today' : fmt(sel, 'md'))}</span><b>${esc(stemOf(dp).polarity)} ${esc(de)}</b></span>
+        </div>
       </div>
-    </div>
-    <div class="dc-body">
       <section class="day-relationship">
+        <p class="label">Theme of the day</p>
         <h2 class="h1">${esc(summary.title)}</h2>
         <p>${esc(summaryLine)}</p>
-        <button class="why-btn" aria-expanded="false">Why?</button>
+        <button class="why-btn" aria-expanded="false">Why this theme?</button>
       </section>
       <div class="why" hidden>${readingWhy(d, S.today.chart, me, dp)}</div>
-      <div class="day-reading-head"><p class="label">Your personal reading · ${esc(dayLabel)}</p>
+    </div>
+    <div class="dc-body">
+      <div class="day-reading-head"><p class="sec-title"><span aria-hidden="true">♡</span> What it means for you</p>
         <button class="iconbtn share-day" id="shareDay" aria-label="Share this day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
-      <div class="scoreline lv${k}">${ring(d.score)}<div><div class="word">${lv.word}</div><div class="title">${esc(th.title)}</div><div class="rank">${weekRank(strip.days, sel)}</div></div></div>
+      <div class="eq"><div class="eq-theme"><small>Theme</small><b>${esc(summary.title)}</b></div><span aria-hidden="true">+</span>
+        <div class="eq-energy"><img src="${cup(c).art}" alt="" width="40" height="40"><div><small>Energy</small><b>${lv.word} · ${d.score}</b></div></div></div>
+      <div class="scoreline lv${k}">${ring(d.score, 72, 7)}<div><p class="label">So ${isToday ? 'today' : 'this day'}</p><div class="title">${esc(th.title)}</div><div class="rank">${weekRank(strip.days, sel)}</div></div></div>
       <p class="dc-line">${esc(th.line)}</p>
-      ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>Right now for you · ${level(now.level.k).word.toLowerCase()} hour</p>` : ''}
-      <div class="div glance">
-        <button data-h="${b.i}"><span class="label">Best hours</span><b>${hourRange(b.i)}</b></button>
-        <button data-h="${w.i}"><span class="label">Go easy</span><b>${hourRange(w.i)}</b></button>
-        <button data-luck><span class="label">Lucky colors</span><span class="swatches">${(x.luck || []).map((c) => `<i style="background:${c.hex}"></i>`).join('')}</span></button>
+      <div class="dodont"><div><p class="label">✓ Make room for</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
+        <div class="no"><p class="label">~ Go gently with</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
+      <p class="sec-title moments"><span aria-hidden="true">◷</span> Your best moments</p>
+      <div class="glance">
+        <button data-h="${b.i}" class="best"><span class="label">✦ Best hours</span><b>${hourRange(b.i)}</b></button>
+        <button data-h="${w.i}"><span class="label">~ Go easy</span><b>${hourRange(w.i)}</b></button>
       </div>
       ${bandHtml(d.hours, isToday)}
-      <div class="div dodont"><div><p class="label">Make room for</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
-        <div class="no"><p class="label">Go gently with</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
+      ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>Right now for you · ${level(now.level.k).word.toLowerCase()} hour</p>` : ''}
     </div>`;
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
