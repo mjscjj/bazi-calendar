@@ -5,7 +5,7 @@ import { readingWhy, bindRoleMap } from './reading-why.js';
 // Yesterday's page waits at the top to be torn off — or ignored.
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, byGz, signName, art, elStyle, elOf, stemOf,
-  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, weekRank, openSheet } from './core.js';
+  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet } from './core.js';
 import { needAccount } from './onboard.js';
 
 const view = () => $('#view');
@@ -108,7 +108,7 @@ function renderDay(animate, dir = 1) {
       </section>
       <section class="dc-step day-relationship scoreline lv${k}">
         <div class="focus-top">${ring(d.score, 76, 7)}
-          <div><p class="label">${isToday ? 'Today’s focus' : 'Focus for this day'}</p><h2 class="h1">${esc(summary.title)}</h2><p class="focus-meta">${lv.word} · <span class="rank">${weekRank(strip.days, sel)}</span></p></div></div>
+          <div><p class="label">${isToday ? 'Today’s focus' : 'Focus for this day'}</p><h2 class="h1">${esc(summary.title)}</h2></div></div>
         <p class="focus-line">${esc(focusLine)}</p>
         <div class="dodont"><div><p class="label">✓ Make room for</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
           <div class="no"><p class="label">~ Go gently with</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
