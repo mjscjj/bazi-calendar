@@ -35,7 +35,7 @@ try {
   await page.click('#toToday');
   await page.waitForSelector('#daycard .scoreline');
   await page.waitForFunction(() => [...document.querySelectorAll('#daycard img')].every(i => i.complete && i.naturalWidth > 0));
-  assert.equal(await page.locator('.nature-you b').innerText(), c.pillars.find(p => p.cn === own).name);
+  assert((await page.locator('.top .me-chip').innerText()).includes(c.pillars.find(p => p.cn === own).name));
   await page.click('.why-btn'); assert(await page.locator('.why').isVisible()); await page.click('.why-btn');
   await page.screenshot({ path: `${out}/${label}-today.png`, fullPage: true });
   await page.locator('#week button').last().click();

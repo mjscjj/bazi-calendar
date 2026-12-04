@@ -1,7 +1,7 @@
 // Flow Day — entry and routing. Same backend and features as the Chinese edition (流日历), in English.
 // Tabs: Today / Calendar / Oracle / Friends; You and Settings open from the avatar. Without an account the app still
 // works on a birthday kept on this phone; saving things asks for a free account.
-import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you } from './js/core.js';
+import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc } from './js/core.js';
 import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth } from './js/onboard.js';
 import { pageToday } from './js/today.js';
 import { pageCalendar } from './js/calendar.js';
@@ -75,7 +75,7 @@ function render() {
 function topRight(page) {
   const p = you(), mine = ['me', 'settings', 'collection', 'recap', 'lockscreen'].includes(page);
   $('#topRight').innerHTML = `${!S.me && !['signin', 'reveal'].includes(page) ? '<a class="toplink" href="#/signin">Sign in</a>' : ''}
-    ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar" href="#/me" aria-label="You"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""></a>` : ''}`;
+    ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip" href="#/me" aria-label="You · ${esc(p.name)} — your energy card"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>You</small>${esc(p.name)}</span></a>` : ''}`;
 }
 addEventListener('hashchange', render);
 // tapping the tab you're already on refreshes it (back to today on Today)

@@ -18,16 +18,13 @@ export async function pageToday(want) {
   view().innerHTML = `<div class="page split today" style="${elStyle(elOf(me))}">
     <div class="cols"><div class="sticky">
       <div class="tdhead"><div><p class="label" id="tdKicker">Today</p><h1 class="h1" id="tdTitle">${fmt(sel, 'full')}</h1></div>
-        <button class="collect" id="collect" aria-label="Your collection"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--soft)" stroke-width="3.5"/><circle id="colArc" cx="18" cy="18" r="15" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 95" transform="rotate(-90 18 18)"/></svg><b id="colN">${S.me ? '·' : '0'}</b><span>/60</span></button></div>
-      <a class="nature-you" href="#/sign/${me.slug}"><img src="${art(me)}" alt="" width="96" height="64"><span><small>You · always the same</small><b>${esc(me.name)}</b></span><span aria-hidden="true">↗</span></a><div id="leafSlot"></div>
+</div><div id="leafSlot"></div>
       <div class="week" id="week">${loading(56)}</div>
       <div class="cup-legend" aria-label="What the tea cups mean">${CUPS.map((c) => `<span><img src="${cup(c).art}" alt="" width="24" height="24">${esc(cup(c).name)}<small>${esc(cup(c).note)}</small></span>`).join('')}</div>
       <div class="daywrap"><article class="daycard" id="daycard">${loading(460)}</article></div>
     </div>
     <div id="below" class="stack"></div></div>
   </div>`;
-  if (!S.me) $('#colArc').remove(); // nothing collected without an account
-  $('#collect').addEventListener('click', () => { if (!needAccount("Create a free account to collect today's painting — there are 60 to find, one a day.")) location.hash = '#/collection'; });
   try {
     const t = await data.today(localDay());
     if (!$('#daycard')) return; // left the page while loading
@@ -36,7 +33,7 @@ export async function pageToday(want) {
     if (!dayOf(sel)) { try { strip = await data.week(sel); } catch { sel = localDay(); strip = t.strip; } }
     renderWeek(); renderDay(false);
     if (S.me) {
-      renderCollect(t.jiazi); accuracyChip(t.rate?.summary);
+      accuracyChip(t.rate?.summary);
       const firstDay = new Date(S.me.user.createdAt).toDateString() === new Date().toDateString(); // nothing to tear on the day you joined
       if (t.jiazi?.fresh && t.prev && !firstDay && store.get('torn') !== t.date && !reduced()) leaf(t);
       else if (t.jiazi?.fresh) setTimeout(() => flyIn(t.jiazi.n), 500);
@@ -48,11 +45,6 @@ export async function pageToday(want) {
   }
 }
 
-function renderCollect(j) {
-  if (!j) return;
-  countUp($('#colN'), j.n, 700);
-  requestAnimationFrame(() => { const c = 2 * Math.PI * 15; $('#colArc')?.setAttribute('stroke-dasharray', `${(c * Math.min(60, j.n)) / 60} ${c}`); });
-}
 
 const dayOf = (date) => strip?.days.find((x) => x.date === date);
 // energy as a tea cup: full (good days), half (steady), refill (go gently); copy and art in content.json
@@ -314,9 +306,11 @@ function leaf(t) {
 
 // ---------- collecting: today's painting flies into the ring ----------
 function flyIn(n) {
-  const from = $('#daycard .dc-art img'), to = $('#collect');
+  // the progress lives in You → collection; here it only shows up the moment a new painting arrives
+  const from = $('#daycard .dc-hero-art'), to = $('.top .avatar');
+  const g = dayOf(localDay())?.day.gz, dp = g ? byGz(g) : null;
+  toast(`New painting collected${dp ? ` · ${dp.name}` : ''} · ${n} of 60`);
   if (!from || !to) return;
-  toast(`Collected today's painting · ${n} / 60`);
   if (reduced()) return;
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), img = from.cloneNode();
   img.className = 'flyer'; Object.assign(img.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
@@ -354,7 +348,7 @@ async function extras() {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const off = store.get('tipOff') || {};
   const tips = [
-    [!S.me, 'save', `<div class="card promo dark" data-tip="save"><button class="x" aria-label="Dismiss">×</button><h3 class="h3">Keep your days</h3><p class="muted" style="margin:4px 0 12px;font-size:14px">Create a free account to collect today's painting, log your mood and come back to your plans on any device.</p><button class="btn sm" id="tipSave" style="background:#F2F1EE;color:#16151A;border-color:#F2F1EE">Create a free account</button></div>`],
+    [!S.me, 'save', `<div class="card promo dark" data-tip="save"><button class="x" aria-label="Dismiss">×</button><h3 class="h3">Keep your days</h3><p class="muted" style="margin:4px 0 12px;font-size:14px">Create a free account to collect today's painting, log your mood and come back to your plans on any device.</p><div class="btnrow"><button class="btn sm" id="tipSave" style="background:#F2F1EE;color:#16151A;border-color:#F2F1EE">Create a free account</button><a class="promo-signin" href="#/signin">Sign in</a></div></div>`],
     [S.me && !standalone && days.size >= 2, 'a2hs', `<div class="card promo" data-tip="a2hs"><button class="x" aria-label="Dismiss">×</button><h3 class="h3">Add Flow Day to your Home Screen</h3><p class="muted" style="margin:4px 0 0;font-size:14px">Open your day in one tap, like an app.</p>
       ${installEvt ? '<button class="btn sm" id="doInstall" style="margin-top:10px">Add to Home Screen</button>' : ios ? '<ol class="steps"><li>Tap <b>Share</b> in Safari</li><li>Choose <b>Add to Home Screen</b></li></ol>' : '<p class="small" style="margin:6px 0 0">Browser menu → <b>Install app</b> or <b>Add to Home screen</b>.</p>'}</div>`],
     [S.me && days.size >= 3 && !store.get('lsPromo'), 'lock', `<a class="card promo dark" data-tip="lock" href="#/lockscreen"><button class="x" aria-label="Dismiss">×</button><h3 class="h3">Your lock screen, repainted every morning</h3><p class="muted" style="margin:4px 0 0;font-size:14px">Set it once — your phone wakes up to the day's painting and your best hours.</p></a>`],
