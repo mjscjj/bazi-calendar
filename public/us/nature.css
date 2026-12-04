@@ -305,3 +305,5 @@
 .planopt > div { flex:1; min-width:0; } .planopt b { display:block; font:800 14px/1.3 var(--sans); } .planopt small { display:block; font-size:12px; color:var(--ink-3); margin-top:2px; }
 @media(min-width:960px) { .calpage .duo { margin-top:6px; } }
 .plansheet .eyebrow { font:900 11px/1.3 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin:0; }
+.calpage .cal-cups { margin-top:10px; }
+.plansheet .plan-group { margin:12px 0 6px; font-size:12px; }

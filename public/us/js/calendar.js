@@ -14,7 +14,6 @@ const cupOf = (k) => CUPS.find((c) => cup(c).levels.includes(k)) || 'half';
 const short = (v) => { const s = v.replace(/^(A|An) /, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
 const lower = (v) => v.charAt(0).toLowerCase() + v.slice(1);
 const iso3 = (p) => `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
-const QUICK = ['面试', '汇报', '谈判', '发布'];
 
 // #/calendar?t=面试 opens Plan with an activity already chosen (from the Oracle or Today)
 export function pageCalendar(want) {
@@ -27,8 +26,7 @@ export function pageCalendar(want) {
       <div class="calhead"><div><p class="eyebrow">Your month, at a glance</p></div><button class="btn sm" id="planBtn">＋ Plan</button></div>
       <div class="monthbar"><button class="navbtn" aria-label="Previous month" data-mv="-1">‹</button><h1 class="h1" id="mTitle"></h1><button class="navbtn" aria-label="Next month" data-mv="1">›</button></div>
       <div class="cal" id="cal"></div>
-      <div class="cal-cups" aria-label="What the colors mean">${CUPS.map((c) => `<span class="k-${c}"><img src="${cup(c).art}" alt="" width="26" height="26">${esc(cup(c).note)}</span>`).join('')}</div>
-      <div class="calsel" id="calSel"></div>
+      <div class="calsel" id="calSel"></div><div class="cal-cups" aria-label="What the colors mean">${CUPS.map((c) => `<span class="k-${c}"><img src="${cup(c).art}" alt="" width="26" height="26">${esc(cup(c).note)}</span>`).join('')}</div>
     </div>
     <div class="stack"><div id="duo"></div><div id="planCta"></div><div id="plans"></div><p class="small cal-note">Colors show how each day treats you, not lucky colors.</p></div></div>
   </div>`;
@@ -94,7 +92,7 @@ function duoBox() {
 function ctaBox() {
   const box = $('#planCta'); if (!box) return;
   box.innerHTML = `<div class="plancta"><b>Something big coming up?</b><span>Pick one. We'll find your shine day and best hour.</span>
-    <div class="ctachips">${QUICK.filter((k) => S.C.pickTypes[k]).map((k) => `<button data-q="${k}">${esc(short(S.C.pickTypes[k]))}</button>`).join('')}</div>
+    <div class="ctachips">${S.C.pickGroups.quick.filter((k) => S.C.pickTypes[k]).map((k) => `<button data-q="${k}">${esc(short(S.C.pickTypes[k]))}</button>`).join('')}</div>
     <button class="btn block" id="ctaPlan">＋ Plan something</button></div>`;
   $$('[data-q]', box).forEach((b) => b.addEventListener('click', () => planSheet(null, b.dataset.q)));
   $('#ctaPlan').addEventListener('click', () => planSheet());
@@ -109,13 +107,12 @@ function plansBox() {
 
 // ---------- Plan: what → three days to choose from (or one fixed day) → save ----------
 function planSheet(date = null, type = null) {
-  const types = Object.entries(S.C.pickTypes);
   const x = date && dayData(date), low = x && x.level.k <= 2;
   openSheet(`<button class="x" aria-label="Close">×</button><p class="eyebrow">Plan something</p>
     <h2 class="h1">${date ? `What's on ${fmt(date, 'md')}?` : 'What are you planning?'}</h2>
     ${date ? `<p class="muted plan-note">${x ? `${level(x.level.k).word} ${x.score} · best ${hourRange(bestHour(x).i)}. ` : ''}${low ? 'A cozy day: keep the plan simple and leave extra room.' : 'Pick one and it goes on your calendar.'}</p>`
       : `<div class="seg plan-range">${[['1m', 'Next 30 days'], ['3m', 'Next 3 months']].map(([k, v]) => `<button data-r="${k}" aria-pressed="${range === k}">${v}</button>`).join('')}</div>`}
-    <div class="chips plan-types">${types.map(([k, v]) => `<button class="pill" data-pt="${k}" aria-pressed="${type === k}">${esc(short(v))}</button>`).join('')}</div>
+    ${S.C.pickGroups.groups.map(([g, ks]) => `<p class="label plan-group">${esc(g)}</p><div class="chips plan-types">${ks.filter((k) => S.C.pickTypes[k]).map((k) => `<button class="pill" data-pt="${k}" aria-pressed="${type === k}">${esc(short(S.C.pickTypes[k]))}</button>`).join('')}</div>`).join('')}
     <div id="planOpts"></div>`, 'plansheet');
   $$('#sheet [data-r]').forEach((b) => b.addEventListener('click', () => { range = b.dataset.r; $$('#sheet [data-r]').forEach((y) => y.setAttribute('aria-pressed', String(y === b))); const on = $('#sheet [data-pt][aria-pressed=true]'); if (on) findDays(on.dataset.pt); }));
   $$('#sheet [data-pt]').forEach((b) => b.addEventListener('click', () => {

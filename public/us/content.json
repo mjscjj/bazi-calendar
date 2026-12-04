@@ -1824,15 +1824,23 @@
   "残月": "Waning crescent"
  },
  "pickTypes": {
+  "结婚": "A wedding",
+  "订婚": "An engagement or proposal",
+  "约会": "A date",
+  "聚会": "A party or get-together",
   "面试": "A job interview",
   "汇报": "A presentation",
-  "谈判": "A negotiation",
+  "谈判": "A negotiation or raise talk",
   "签约": "Signing a contract",
   "发布": "A launch or big post",
-  "约会": "A date",
-  "出行": "A trip",
-  "搬家": "Moving house",
   "开业": "Opening a business",
+  "搬家": "Moving house",
+  "买房": "Buying a home",
+  "买车": "Buying a car",
+  "出行": "A trip",
+  "露营": "Camping",
+  "入学": "Starting a class or course",
+  "理发": "A haircut or new look",
   "休息": "A day off"
  },
  "strength": {
@@ -3825,5 +3833,55 @@
   "#5AA4AE": "Sky Teal",
   "#2E4E7E": "Navy",
   "#177CB0": "Indigo"
+ },
+ "pickGroups": {
+  "_about": "Plan sheet: activity groups (keys from pickTypes). quick: the chips on the Calendar Plan card.",
+  "groups": [
+   [
+    "Love & family",
+    [
+     "结婚",
+     "订婚",
+     "约会",
+     "聚会"
+    ]
+   ],
+   [
+    "Work & money",
+    [
+     "面试",
+     "汇报",
+     "谈判",
+     "签约",
+     "发布",
+     "开业"
+    ]
+   ],
+   [
+    "Home",
+    [
+     "搬家",
+     "买房",
+     "买车"
+    ]
+   ],
+   [
+    "Fun & self-care",
+    [
+     "出行",
+     "露营",
+     "入学",
+     "理发",
+     "休息"
+    ]
+   ]
+  ],
+  "quick": [
+   "结婚",
+   "面试",
+   "露营",
+   "搬家",
+   "约会"
+  ]
  }
 }
