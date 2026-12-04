@@ -64,14 +64,15 @@ export const level = (k) => S.C.levels[k];
 // three wordings each, rotated by date so the same day always reads the same (the calendar feed uses the same rule)
 export const theme = (ten, tone, date) => { const a = S.C.themes[ten][tone === 'ji' ? 'ji' : 'xi']; return a[date ? cycleIndex(date) % a.length : 0]; };
 export const toneOf = (chart, gz) => { const e = GAN.indexOf(gz[0]) >> 1; return chart?.xi?.includes(e) ? 'xi' : chart?.ji?.includes(e) ? 'ji' : 'neutral'; };
-export const tenName = (ten) => S.C.tenGods[ten]?.[0] || ten;
+// one plain-English role name per relationship (content.json relationshipRoles.short); traditional names live only on How it works
+export const tenName = (ten) => S.C.relationshipRoles[ten]?.short || ten;
 // the Ten Gods relation of a stem to your day stem (same rule as the server's shishen)
 export function shishen(dm, g) {
   const a = GAN.indexOf(dm), b = GAN.indexOf(g), r = ((b >> 1) - (a >> 1) + 5) % 5, same = a % 2 === b % 2;
   return [['比肩', '劫财'], ['食神', '伤官'], ['偏财', '正财'], ['七杀', '正官'], ['偏印', '正印']][r][same ? 0 : 1];
 }
 export const toneWord = (tone) => (tone === 'xi' ? 'fuels you' : tone === 'ji' ? 'drains you a little' : 'keeps things even');
-export const tenFull = (ten) => (S.C.tenGods[ten] ? `${S.C.tenGods[ten][0]} (${S.C.tenGods[ten][1]} · ${ten})` : ten);
+export const tenFull = (ten) => tenName(ten);
 
 // One reason from the engine, in English. The engine's own note ("t") stays as the small print.
 const SLOT = { 年: 'birth year', 月: 'birth month', 日: 'birth day', 时: 'birth hour' };

@@ -100,7 +100,7 @@ function renderDay(animate, dir = 1) {
         <div class="dc-step-head"><p class="label">${isToday ? 'Today' : esc(fmt(sel, 'md'))} × You</p>
           <button class="luck-tape" data-luck aria-label="Lucky colors: ${luck.map((v) => esc(luckName(v))).join(', ')}">${luck.map((v) => `<i style="background:${v.hex}"></i>`).join('')}<span>${esc(luck[0] ? luckName(luck[0]) : '')}</span></button></div>
         <div class="meet-row">
-          <a class="meet-who" href="#/sign/${dp.slug}"><img class="dc-hero-art" src="${art(dp)}" alt="" width="1536" height="1024"><span><small>${isToday ? 'Today' : esc(fmt(sel, 'md'))}</small><b>${esc(dp.name)}</b></span></a>
+          <a class="meet-who" href="#/sign/${dp.slug}" data-role="calendar-nature"><img class="dc-hero-art" src="${art(dp)}" alt="" width="1536" height="1024"><span><small>${isToday ? 'Today' : esc(fmt(sel, 'md'))}</small><b>${esc(dp.name)}</b></span></a>
           <span class="meet-arrow" aria-hidden="true">→</span>
           <a class="meet-who" href="#/sign/${me.slug}" data-role="birth-nature"><img src="${art(me)}" alt="" width="1536" height="1024"><span><small>You</small><b>${esc(me.name)}</b></span></a>
         </div>
@@ -116,9 +116,7 @@ function renderDay(animate, dir = 1) {
       <div class="dc-hero-foot"><button class="why-btn" aria-expanded="false">Why this score and focus?</button>
         <button class="iconbtn share-day" id="shareDay" aria-label="Share this day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
       <div class="why" hidden>
-        <p class="why-lead">In BaZi, ${isToday ? 'today' : 'this day'} is <b>${esc(stemOf(dp).polarity)} ${esc(de)}</b> (${esc(dp.name)}) and you are <b>${esc(stemOf(me).polarity)} ${esc(ye)}</b> (${esc(me.name)}). ${esc(bond)}: ${esc(role.meaning.charAt(0).toLowerCase() + role.meaning.slice(1))}</p>
-        <p class="why-lead">Your score (${d.score} of 100) shows how much this relationship supports you today, based on your birth chart. The focus suggests how to use the day.</p>
-        ${readingWhy(d, S.today.chart, me, dp)}
+        ${readingWhy(d, S.today.chart, me, dp, isToday)}
       </div>
     </div>
     <div class="dc-body">
