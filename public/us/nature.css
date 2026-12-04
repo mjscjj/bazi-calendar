@@ -67,11 +67,13 @@
 .luck-tape { display:inline-flex; align-items:center; gap:4px; padding:5px 12px 5px 6px; border:0; border-radius:99px; background:var(--card); box-shadow:0 2px 8px rgba(0,0,0,.06); font:800 12px/1.2 var(--sans); color:var(--ink); cursor:pointer; }
 .luck-tape i { width:16px; height:16px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
 .luck-tape i + i { margin-left:-8px; }.luck-tape span { margin-left:4px; }
-.dc-hero-art { width:100%; aspect-ratio:3/2; height:auto; object-fit:cover; border-radius:20px; margin-top:8px; mix-blend-mode:multiply; }
-[data-theme=dark] .dc-hero-art { mix-blend-mode:normal; background:#fff8ed; }
-.dc-hero-name { text-align:center; margin-top:-2px; }
+.dc-hero-top { display:flex; align-items:center; gap:14px; }
+.dc-hero-pic { flex:none; display:block; width:84px; height:84px; border-radius:50%; overflow:hidden; background:#fff8ed; box-shadow:0 0 0 3px var(--card),0 6px 14px -6px rgba(0,0,0,.25); }
+.dc-hero-art { width:100%; height:100%; object-fit:cover; }
+.dc-hero-name { min-width:0; }
+.dc-hero-name .luck-tape { margin-top:6px; max-width:100%; }.luck-tape span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .dc-hero-name .label { font:800 11px/1.4 var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
-.dc-hero-name h2 { font:800 25px/1.2 var(--sans); margin:0; }.dc-hero-name p { margin:0; font:700 13px/1.4 var(--sans); color:var(--ink-2); }
+.dc-hero-name h2 { font:800 23px/1.15 var(--sans); margin:0; }.dc-hero-name p { margin:0; font:700 13px/1.4 var(--sans); color:var(--ink-2); }
 .day-nature-pair { display:grid; grid-template-columns:58px minmax(0,1fr) 58px; align-items:center; gap:6px; margin-top:14px; padding:10px; border-radius:20px; background:color-mix(in srgb,var(--card) 80%,transparent); }
 .day-nature-pair>a,.day-nature-pair>div:not(.day-bond) { display:flex; flex-direction:column; align-items:center; text-align:center; text-decoration:none; min-width:0; }
 .day-nature-pair img { width:44px; height:44px; border-radius:50%; object-fit:cover; background:#fff8ed; box-shadow:0 0 0 3px var(--card),0 3px 8px rgba(0,0,0,.1); }
@@ -145,6 +147,48 @@
 .brand .word { white-space:nowrap; }
 .promo-signin { align-self:center; font:700 13px/1.3 var(--sans); color:#E9E6F5; text-underline-offset:3px; }
 @media(max-width:480px) { .brand .word { font-size:26px; }.top .toplink:has(+ .me-chip) { display:none; }.top .me-chip { max-width:48vw; } }
+.dc-hero .day-relationship { margin-top:0; }
+.dc-hero .day-relationship h2 { font:800 27px/1.15 var(--sans); margin:4px 0 8px; }
+.dc-hero .day-relationship>p { font-size:15px; color:var(--ink); margin:0; }
+.dc-hero-top { margin-top:14px; padding:10px 12px; border-radius:20px; background:color-mix(in srgb,var(--card) 70%,transparent); }
+.dc-hero-pic { width:64px; height:64px; }
+.dc-hero-name .label { font:700 11.5px/1.3 var(--sans); letter-spacing:0; text-transform:none; color:var(--ink-2); }
+.dc-hero-name h3 { font:800 18px/1.25 var(--sans); margin:0; }
+.dc-hero>.why-btn { margin-top:12px; background:var(--card); box-shadow:0 2px 6px rgba(0,0,0,.06); padding:8px 14px; font-size:12.5px; }
+.dc-hero .why .day-nature-pair { margin:8px 0 4px; background:var(--soft); }
+.why-lead { font-size:14px; color:var(--ink-2); margin:10px 0 0; }
+.eq-energy small { letter-spacing:.03em; }
+/* the day card reads top to bottom: ① today × you → ② your score → ③ what to focus on */
+.dc-step { padding:14px 0; border-top:1px dashed color-mix(in srgb,var(--ink) 18%,transparent); }
+.dc-step:first-child { padding-top:0; border-top:0; }
+.dc-step .label { font:800 11px/1.4 var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); margin:0; }
+.dc-step-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.dc-step-head .luck-tape { padding:4px 10px 4px 5px; font-size:11px; }
+.meet-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
+.meet-who { flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:6px 10px 6px 6px; border-radius:99px; background:color-mix(in srgb,var(--card) 75%,transparent); text-decoration:none; }
+.meet-who img { width:40px; height:40px; flex:none; border-radius:50%; object-fit:cover; background:#fff8ed; }
+.meet-who span { min-width:0; }.meet-who small { display:block; font:700 10.5px/1.2 var(--sans); color:var(--ink-3); }
+.meet-who b { display:block; font:800 13px/1.2 var(--sans); overflow-wrap:anywhere; }
+.meet-arrow { flex:none; font-weight:800; color:var(--ink-3); }
+.meet-bond { font:800 17px/1.3 var(--sans); margin:12px 0 2px; }
+.meet-meaning { font-size:13.5px; line-height:1.45; color:var(--ink-2); margin:0; }
+.today .dc-score { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; margin:0; padding-right:0; }
+.today .dc-score .title { font:800 21px/1.2 var(--sans); margin:2px 0 3px; }
+.today .dc-score .rank { color:var(--ink-3); white-space:nowrap; }
+.dc-hero .dc-step.day-relationship h2 { font:800 27px/1.15 var(--sans); margin:4px 0 6px; }
+.dc-hero .dc-step.day-relationship>p { font-size:15px; color:var(--ink); margin:0; }
+.dc-hero .dodont>div { background:color-mix(in srgb,var(--card) 80%,#eef6e8); }
+.dc-hero .dodont>.no { background:color-mix(in srgb,var(--card) 80%,#fcecee); }
+.dc-hero-foot { display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+.dc-hero-foot .why-btn { background:var(--card); box-shadow:0 2px 6px rgba(0,0,0,.06); padding:8px 14px; font-size:12.5px; }
+.dc-hero-foot .share-day { position:static; }
+.today .dc-body .sec-title.moments { margin-top:0; }
+.today .dc-step.day-relationship.scoreline { display:block; padding-right:0; }
+.focus-top { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; }
+.today .focus-top .ring b { font-size:30px !important; }
+.dc-hero .dc-step.day-relationship .focus-top h2 { font:800 25px/1.15 var(--sans); margin:2px 0 3px; }
+.focus-meta { margin:0; font:700 12.5px/1.3 var(--sans); color:var(--ink-2); }.focus-meta .rank { color:var(--ink-3); }
+.dc-hero .dc-step.day-relationship>p.focus-line { margin-top:12px; }
 @media(max-width:359px) { .top .me-chip span { display:none; }.top .me-chip { padding:3px; } }
 @media(max-width:359px) { .week button img { width:26px; height:26px; }.week button b { font-size:16px; }.day-nature-pair { grid-template-columns:48px minmax(0,1fr) 48px; }.day-nature-pair img { width:36px; height:36px; }.today .dodont { grid-template-columns:1fr; }.eq { flex-direction:column; }.eq>span { display:none; } }
 

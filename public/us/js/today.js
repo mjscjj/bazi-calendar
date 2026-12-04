@@ -86,52 +86,49 @@ function renderDay(animate, dir = 1) {
   const b = bestHour(d), w = worstHour(d);
   const now = isToday ? nowHour(d) : null;
   const summary = S.C.dailyRelationshipSummaries[d.ssG];
-  const summaryLine = summary.line.replace('Today’s', isToday ? 'Today’s' : 'This day’s').replaceAll('{dayElement}', elOf(dp)).replaceAll('{yourElement}', elOf(me));
-  const ea = EL.indexOf(elOf(me)), eb = EL.indexOf(elOf(dp)), delta = (eb - ea + 5) % 5, de = elOf(dp), ye = elOf(me);
-  const bond = [`Same element as your ${ye}`, `Your ${ye} feeds ${de}`, `Your ${ye} shapes ${de}`, `${de} shapes your ${ye}`, `${de} feeds your ${ye}`][delta];
+  // the focus speaks plainly; which elements meet is explained under Why
+  const focusLine = summary.line.replace(/^Today’s \{dayElement\} meets your \{yourElement\}\.\s*/, '').replaceAll('{dayElement}', elOf(dp)).replaceAll('{yourElement}', elOf(me));
+  const de = elOf(dp), ye = elOf(me), delta = (EL.indexOf(de) - EL.indexOf(ye) + 5) % 5;
+  const bond = [`Same element as your ${ye}`, `Your ${ye} feeds the ${de}`, `Your ${ye} shapes the ${de}`, `${de} shapes your ${ye}`, `${de} feeds your ${ye}`][delta];
+  const role = S.C.relationshipRoles[d.ssG];
   const c = cupOf(k), luck = x.luck || [];
   const card = $('#daycard');
   card.style.cssText = luckStyle(x);
   card.innerHTML = `
     <div class="dc-hero">
-      <button class="luck-tape" data-luck aria-label="Lucky colors: ${luck.map((v) => esc(luckName(v))).join(', ')}">${luck.map((v) => `<i style="background:${v.hex}"></i>`).join('')}<span>Lucky color · ${esc(luck[0] ? luckName(luck[0]) : '')}</span></button>
-      <img class="dc-hero-art" src="${art(dp)}" alt="Calendar day portrait: ${esc(dp.name)}" width="1536" height="1024">
-      <div class="dc-hero-name"><p class="label">${isToday ? 'Today’s energy' : 'This day’s energy'}</p><h2>${esc(stemOf(dp).polarity)} ${esc(de)}</h2><p>${esc(dp.name)}</p></div>
-      <div class="day-nature-pair">
-        <a class="day-nature-person" href="#/sign/${me.slug}" data-role="birth-nature">
-          <img src="${art(me)}" alt="Your birth portrait: ${esc(me.name)}" width="1536" height="1024">
-          <span><span class="day-role">You</span><b>${esc(stemOf(me).polarity)} ${esc(ye)}</b></span>
-        </a>
-        <div class="day-bond"><span>${esc(bond)}</span><svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 7Q60-2 112 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 4"/><path d="M107 3l7 4-7 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b>${esc(tenName(d.ssG))}</b></div>
-        <div class="day-nature-visitor" data-role="calendar-nature">
-          <img src="${art(dp)}" alt="" width="1536" height="1024">
-          <span><span class="day-role">${esc(isToday ? 'Today' : fmt(sel, 'md'))}</span><b>${esc(stemOf(dp).polarity)} ${esc(de)}</b></span>
+      <section class="dc-step dc-meet">
+        <div class="dc-step-head"><p class="label">${isToday ? 'Today' : esc(fmt(sel, 'md'))} × You</p>
+          <button class="luck-tape" data-luck aria-label="Lucky colors: ${luck.map((v) => esc(luckName(v))).join(', ')}">${luck.map((v) => `<i style="background:${v.hex}"></i>`).join('')}<span>${esc(luck[0] ? luckName(luck[0]) : '')}</span></button></div>
+        <div class="meet-row">
+          <a class="meet-who" href="#/sign/${dp.slug}"><img class="dc-hero-art" src="${art(dp)}" alt="" width="1536" height="1024"><span><small>${isToday ? 'Today' : esc(fmt(sel, 'md'))}</small><b>${esc(dp.name)}</b></span></a>
+          <span class="meet-arrow" aria-hidden="true">→</span>
+          <a class="meet-who" href="#/sign/${me.slug}" data-role="birth-nature"><img src="${art(me)}" alt="" width="1536" height="1024"><span><small>You</small><b>${esc(me.name)}</b></span></a>
         </div>
-      </div>
-      <section class="day-relationship">
-        <p class="label">Theme of the day</p>
-        <h2 class="h1">${esc(summary.title)}</h2>
-        <p>${esc(summaryLine)}</p>
-        <button class="why-btn" aria-expanded="false">Why this theme?</button>
+        <h3 class="meet-bond">${esc(bond)} · ${esc(tenName(d.ssG))}</h3>
       </section>
-      <div class="why" hidden>${readingWhy(d, S.today.chart, me, dp)}</div>
+      <section class="dc-step day-relationship scoreline lv${k}">
+        <div class="focus-top">${ring(d.score, 76, 7)}
+          <div><p class="label">${isToday ? 'Today’s focus' : 'Focus for this day'}</p><h2 class="h1">${esc(summary.title)}</h2><p class="focus-meta">${lv.word} · <span class="rank">${weekRank(strip.days, sel)}</span></p></div></div>
+        <p class="focus-line">${esc(focusLine)}</p>
+        <div class="dodont"><div><p class="label">✓ Make room for</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
+          <div class="no"><p class="label">~ Go gently with</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
+      </section>
+      <div class="dc-hero-foot"><button class="why-btn" aria-expanded="false">Why this score and focus?</button>
+        <button class="iconbtn share-day" id="shareDay" aria-label="Share this day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
+      <div class="why" hidden>
+        <p class="why-lead">In BaZi, ${isToday ? 'today' : 'this day'} is <b>${esc(stemOf(dp).polarity)} ${esc(de)}</b> (${esc(dp.name)}) and you are <b>${esc(stemOf(me).polarity)} ${esc(ye)}</b> (${esc(me.name)}). ${esc(bond)}: ${esc(role.meaning.charAt(0).toLowerCase() + role.meaning.slice(1))}</p>
+        <p class="why-lead">Your score (${d.score} of 100) shows how much this relationship supports you today, based on your birth chart. The focus suggests how to use the day.</p>
+        ${readingWhy(d, S.today.chart, me, dp)}
+      </div>
     </div>
     <div class="dc-body">
-      <div class="day-reading-head"><p class="sec-title"><span aria-hidden="true">♡</span> What it means for you</p>
-        <button class="iconbtn share-day" id="shareDay" aria-label="Share this day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
-      <div class="eq"><div class="eq-theme"><small>Theme</small><b>${esc(summary.title)}</b></div><span aria-hidden="true">+</span>
-        <div class="eq-energy"><img src="${cup(c).art}" alt="" width="40" height="40"><div><small>Energy</small><b>${lv.word} · ${d.score}</b></div></div></div>
-      <div class="scoreline lv${k}">${ring(d.score, 72, 7)}<div><p class="label">So ${isToday ? 'today' : 'this day'}</p><div class="title">${esc(th.title)}</div><div class="rank">${weekRank(strip.days, sel)}</div></div></div>
-      <p class="dc-line">${esc(th.line)}</p>
-      <div class="dodont"><div><p class="label">✓ Make room for</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
-        <div class="no"><p class="label">~ Go gently with</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
       <p class="sec-title moments"><span aria-hidden="true">◷</span> Your best moments</p>
       <div class="glance">
         <button data-h="${b.i}" class="best"><span class="label">✦ Best hours</span><b>${hourRange(b.i)}</b></button>
         <button data-h="${w.i}"><span class="label">~ Go easy</span><b>${hourRange(w.i)}</b></button>
       </div>
       ${bandHtml(d.hours, isToday)}
-      ${now ? `<p class="day-hour-status lv${now.level.k}"><img src="${cup(cupOf(now.level.k)).art}" alt="" width="22" height="22">Right now for you · ${level(now.level.k).word.toLowerCase()} hour</p>` : ''}
+      ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>Right now for you · ${level(now.level.k).word.toLowerCase()} hour</p>` : ''}
     </div>`;
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
