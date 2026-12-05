@@ -81,7 +81,7 @@ check(!!(await p.waitForSelector('#plans .sticker', { timeout: 8000 }).catch(() 
 { const n = (await p.$$('#plans .sticker')).length; await p.click('#plans .sticker .unplan'); await p.click('#plans .sticker.asking .no'); check((await p.$$('#plans .sticker .unplan')).length === n, 'keep leaves the plan');
   await p.click('#plans .sticker .unplan'); await shot(p, 'e4-remove-ask'); await p.click('#plans .sticker.asking .yes'); await p.waitForFunction((k) => document.querySelectorAll('#plans .sticker').length === k - 1, n); await p.goto(base + '#/calendar'); await p.reload(); await p.waitForSelector('.duo'); await p.waitForTimeout(800); check((await p.$$('#plans .sticker')).length === n - 1, 'plan removed and stays removed after reload');
   await p.click('#sheet .x').catch(() => {}); }
-step('oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); await p.fill('#q', 'Should I take the new job?'); await p.click('.topics .pill[data-k=work]'); await shot(p, 'o1-ask');
+step('oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); check(await p.$eval('#begin', (x) => x.disabled), 'Begin waits for a question'); check(!(await p.$('.topics')), 'no topic chips: the server reads the topic from the question'); await p.fill('#q', 'Should I take the new job?'); await shot(p, 'o1-ask');
 await p.click('#begin'); await p.waitForSelector('#ritual #hold'); await shot(p, 'o1b-ritual');
 { const h = await (await p.$('#hold')).boundingBox(); await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.waitForTimeout(1500); await p.mouse.up(); }
 await p.waitForSelector('#ritual #toss', { timeout: 15000 }); check(/No\. \d+/.test(await p.textContent('#rtHint')), 'a lot jumped out'); await shot(p, 'o2-lot');
@@ -94,8 +94,25 @@ for (let i = 0; i < 4; i++) {
   await p.click('#toss');
 }
 await p.waitForFunction(() => !document.querySelector('#ritual'), null, { timeout: 15000 }); await p.waitForTimeout(1500); await shot(p, 'o4-result', true);
-if (await p.$('.reading')) { await p.waitForFunction(() => /Best day to act:/.test(document.querySelector('#actDay')?.textContent || '') || document.querySelector('#actCard')?.hidden, null, { timeout: 8000 }).catch(() => {}); console.log('oracle reading:', (await p.textContent('.rd-title')).trim(), '· answer:', (await p.textContent('.answer2 .astars span')).trim(), '· act:', (await p.textContent('#actDay')).trim(), (await p.textContent('#actMeta')).trim());
-  check((await p.getAttribute('#actLink', 'href')).startsWith('#/calendar?t='), 'reading links Plan it to the calendar'); }
+if (await p.$('.reading')) {
+  console.log('oracle reading:', (await p.textContent('.rd-title')).trim(), '· answer:', (await p.textContent('.answer2 .eyebrow')).trim());
+  check(!(await p.$('#actCard, #actLink')), 'no Plan it on the reading');
+  check(/Work/.test(await p.textContent('.answer2 .eyebrow')), 'the topic read from the question leads the answer');
+  await p.waitForSelector('#lotRow .slip'); check(/Today/.test(await p.textContent('#lotRow .slip .sd')), 'today\'s lot is first in My lots'); await shot(p, 'o5-mylots', true); await p.click('#lotRow .slip'); await p.waitForSelector('#sheet .lotpanel .rd-title'); await p.waitForTimeout(500); check((await p.textContent('#sheet .lotpanel .rd-title')).trim() === (await p.textContent('#orc .rd-title')).trim(), 'a lot in My lots opens to read again'); await shot(p, 'o5b-lot'); await p.click('#sheet .x');
+  // 烧签：本地给了数据库时，把今天这支签换成下签，走一遍签文卡上的 Burn it
+  if (dbPath) {
+    const fs = await import('node:fs'); const lower = JSON.parse(fs.readFileSync(new URL('../../content/lots.json', import.meta.url))).lots.find((l) => l.grade === '下签').no;
+    const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(dbPath); const u = db.prepare('SELECT id FROM users WHERE username = ?').get(AMY);
+    db.prepare("UPDATE draws SET lot_no = ? WHERE user_id = ? AND status = 'done'").run(lower, u.id); db.close();
+    await p.reload(); await p.waitForSelector('#burnToday'); await shot(p, 'o6-lower', true);
+    await p.click('#burnToday'); await p.waitForSelector('#bw.burning'); await p.waitForTimeout(1200); await shot(p, 'o7-burning');
+    await p.waitForSelector('#bw.done', { timeout: 8000 }); await p.waitForTimeout(1400); await shot(p, 'o8-sent-away');
+    check(/Bad luck, sent away!/.test((await p.textContent('.burned .sent')).replace(/\s+/g, ' ')), 'burning shows "Bad luck, sent away!"');
+    await p.click('#bDone'); await p.waitForTimeout(300);
+    check(/Bad luck, sent away/.test(await p.textContent('#orc .rd-title')), 'today\'s card turns into the burned card');
+    check(!(await p.$$eval('#lotRow .slip .sd', (x) => x.some((e) => /Today/.test(e.textContent)))), 'the burned lot leaves My lots');
+    await p.reload(); await p.waitForSelector('#orc .rd-title'); check(/Bad luck, sent away/.test(await p.textContent('#orc .rd-title')), 'still burned after a reload'); await shot(p, 'o9-burned', true);
+  } }
 else console.log('oracle ended in:', (await p.$('#begin')) ? 'rephrase' : 'closed for today');
 step('lockscreen'); await p.goto(base + '#/lockscreen'); await p.waitForFunction(() => document.querySelector('.phone img')?.naturalWidth > 0, null, { timeout: 20000 }); await shot(p, 'f5-lockscreen', true); console.log('lock screen preview loaded');
 step('recap'); await p.goto(base + '#/recap'); await p.waitForSelector('.recap h1'); await p.waitForTimeout(900); await shot(p, 'f3-recap', true);

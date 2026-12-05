@@ -763,7 +763,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     }
     // 最好的一支签：上签 > 中签 > 下签，同档取最近的
     const RANK = { 上签: 3, 中签: 2, 下签: 1 };
-    const lots = db.all("SELECT day, lot_no, question FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' ORDER BY day DESC", u.id, like).map((r) => ({ day: r.day, question: r.question, ...C.lot(r.lot_no, 0) }));
+    const lots = db.all("SELECT day, lot_no, question FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' AND burned_at IS NULL ORDER BY day DESC", u.id, like).map((r) => ({ day: r.day, question: r.question, ...C.lot(r.lot_no, 0) }));
     const bestLot = lots.slice().sort((a, b) => (RANK[b.grade] || 0) - (RANK[a.grade] || 0))[0] || null;
     return {
       month, y: yy, m: mm, inProgress: month === cur, name: u.nickname, card: C.energyCard(c),
@@ -838,7 +838,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   function drawOut(r, level) {
     if (!r) return null;
     const tosses = JSON.parse(r.tosses || '[]');
-    if (r.status === 'done') return { status: 'done', ...C.lot(r.lot_no, level, topicOf(r)), question: r.question, tosses, round: r.rounds };
+    if (r.status === 'done') return { status: 'done', ...C.lot(r.lot_no, level, topicOf(r)), question: r.question, tosses, round: r.rounds, burned: !!r.burned_at };
     return { status: r.status, no: r.lot_no, question: r.question, tosses, round: r.rounds, roundsLeft: Math.max(0, J.max_rounds - r.rounds) };
   }
   // 问的是哪类事：从问题里认，认出来的那类在解签里排第一
@@ -889,7 +889,18 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 签谱：抽过的签都在这里，可以回看
   route('GET', '/api/draws', async ({ req }) => {
     const u = requireUser(req);
-    return { list: db.all("SELECT day, lot_no, question FROM draws WHERE user_id = ? AND status = 'done' ORDER BY day DESC LIMIT 200", u.id).map((r) => ({ day: r.day, question: r.question, ...C.lot(r.lot_no, 0, topicOf(r)) })) };
+    return { list: db.all("SELECT day, lot_no, question FROM draws WHERE user_id = ? AND status = 'done' AND burned_at IS NULL ORDER BY day DESC LIMIT 200", u.id).map((r) => ({ day: r.day, question: r.question, ...C.lot(r.lot_no, 0, topicOf(r)) })) };
+  });
+  // 烧签：只烧自己的下签。不删记录，只记下烧掉的时间，签谱和月度回顾里就不再出现
+  route('POST', '/api/draws/burn', async ({ req, body }) => {
+    const u = requireUser(req);
+    const day = String(body.day || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw bad('Invalid date');
+    const r = db.get("SELECT * FROM draws WHERE user_id = ? AND day = ? AND status = 'done'", u.id, day);
+    if (!r) throw new HttpError(404, 'Lot not found');
+    if (C.lot(r.lot_no, 0).grade !== '下签') throw bad('Only a Lower lot can be burned');
+    if (!r.burned_at) db.run('UPDATE draws SET burned_at = ? WHERE user_id = ? AND day = ?', nowIso(), u.id, day);
+    return { ok: true, day };
   });
 
   // 埋点：批量上报，失败不影响使用

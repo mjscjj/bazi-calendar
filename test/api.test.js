@@ -272,6 +272,22 @@ test('今天页：大家的今天、今日一句、幸运色、签当天固定',
   assert.equal(tz.data.draw.poem.length, 4);
   assert.ok(tz.data.draw.hint);
   assert.equal((await c('POST', '/api/draws/today/toss', { date: today })).data.toss, null, '确认过就不再掷');
+  // 签谱里有今天这支签；烧签只烧下签，烧掉后签谱里不再出现，今天页标记 burned，重复烧不报错
+  const lotsNow = (await c('GET', '/api/draws')).data.list;
+  assert.equal(lotsNow[0].day, today);
+  assert.equal((await c('POST', '/api/draws/burn', { day: 'x' })).status, 400);
+  assert.equal((await c('POST', '/api/draws/burn', { day: '2001-01-01' })).status, 404);
+  const LOT_GRADE = JSON.parse(fs.readFileSync(new URL('../content/lots.json', import.meta.url))).lots;
+  const lowerNo = LOT_GRADE.find((l) => l.grade === '下签').no, upperNo = LOT_GRADE.find((l) => l.grade === '上签').no;
+  db.run('UPDATE draws SET lot_no = ? WHERE user_id = ? AND day = ?', upperNo, uid0, today);
+  assert.equal((await c('POST', '/api/draws/burn', { day: today })).status, 400, '上签不能烧');
+  db.run('UPDATE draws SET lot_no = ? WHERE user_id = ? AND day = ?', lowerNo, uid0, today);
+  assert.equal((await c('POST', '/api/draws/burn', { day: today })).status, 200);
+  assert.equal((await c('POST', '/api/draws/burn', { day: today })).status, 200, '重复烧不报错');
+  assert.ok(!(await c('GET', '/api/draws')).data.list.some((x) => x.day === today), '烧掉的签不在签谱里');
+  assert.equal((await c('GET', '/api/today?date=' + today)).data.draw.burned, true);
+  assert.ok(db.get('SELECT burned_at FROM draws WHERE user_id = ? AND day = ?', uid0, today).burned_at, '只做标记，不删记录');
+  db.run('UPDATE draws SET lot_no = ?, burned_at = NULL WHERE user_id = ? AND day = ?', d1.data.draw.no, uid0, today);
   const t2 = await c('GET', '/api/today?date=' + today);
   assert.equal(t2.data.draw.no, d1.data.draw.no);
   assert.equal((await c('GET', '/api/today?date=1999-01-01')).status, 400, '只接受前后两天');

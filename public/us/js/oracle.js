@@ -1,8 +1,9 @@
 // Oracle: the Daily Oracle (the English Guanyin oracle), in three steps. Same rules as the Chinese edition's 每日一签:
-// 1. write what's on your mind and pick what it's about → 2. a full-screen ritual: hold to shake the tube, a lot jumps out,
+// 1. write what's on your mind (the server works out what it's about) → 2. a full-screen ritual: hold to shake the tube, a lot jumps out,
 // then toss the moon blocks to confirm (one up one down = yes; both up = ask more clearly; both down = not yet;
-// three "not yet" = rephrase) → 3. the reading, with the best day to act on it and a Plan it link into the Calendar.
-import { $, $$, esc, S, api, store, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, artOf, pillarOf, you, data, MONTHS, WEEK, parse, level, hourRange } from './core.js';
+// three "not yet" = rephrase) → 3. the reading. Every lot is kept in My lots to read again; a Lower lot can be burned
+// (an old temple custom), which hides it from My lots and the monthly recap.
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, artOf, pillarOf, you, data, openSheet, closeSheet } from './core.js';
 import { needAccount } from './onboard.js';
 import { shareImage } from './share.js';
 
@@ -11,18 +12,19 @@ const view = () => $('#view');
 const O = () => S.C.oracle;
 const lotEn = (no) => O().lots[String(no)];
 let drawDay = null; // the day today's lot was drawn (a toss right after midnight still belongs to it)
-const topicKey = () => store.get('oracleTopic')?.day === localDay() ? store.get('oracleTopic').key : null;
+let lots = []; // My lots, newest first
+const LOWER = '下签';
+const gcls = (g) => (g === '上签' ? 1 : g === LOWER ? 3 : 2);
 
 export async function pageOracle() {
-  view().innerHTML = `<div class="page split oracle oracle2" style="${elStyle(elOf(you()))}">
-    <div class="cols"><div>
+  view().innerHTML = `<div class="page oracle oracle2" style="${elStyle(elOf(you()))}">
+    <div class="orc-col">
       <p class="eyebrow">One question a day</p>
       <h1 class="h1" style="margin-top:2px">Daily Oracle</h1>
       <p class="muted" style="margin:4px 0 14px">Draw a lot, then toss the moon blocks to confirm it. An old ritual from Chinese temples, for reflection, not prediction.</p>
       <section class="card orc" id="orc">${loading(260)}</section>
+      <section class="mylots"><h2 class="h3">My lots</h2><p class="muted">${S.me ? 'Every lot you draw is kept here. Tap one to read it again.' : 'Every lot you draw is kept here once you have a free account.'}</p><div class="lotrow" id="lotRow"></div></section>
     </div>
-    <div id="orcSide">${S.me ? `<div class="card"><div class="sec-h"><h2 class="h3">Your oracle journal</h2></div><div id="journal">${loading(70)}</div></div>`
-      : `<div class="card"><p class="eyebrow">How it works</p><ol class="steps" style="margin-top:8px"><li>Write your question and pick what it's about.</li><li>Hold to shake the tube. One of 100 lots jumps out.</li><li>Toss the moon blocks. One up, one down means yes, the lot is yours.</li></ol><p class="hint">Every lot you draw is kept in your journal once you have a free account.</p></div>`}</div></div>
   </div>`;
   try {
     const t = S.today && S.today.date === localDay() ? S.today : await data.today(localDay());
@@ -30,21 +32,20 @@ export async function pageOracle() {
     S.today = t; drawDay = t.date;
     render(t.draw);
   } catch (e) { $('#orc') && ($('#orc').innerHTML = failed(e.message)); }
-  if (S.me) loadJournal();
+  if (S.me) loadLots();
 }
 
 function render(d, fresh) {
   closeRitual();
   if (!d) return askView();
   if (d.status === 'pending') return waitingView(d);
-  if (d.status === 'done') return readingView(d, fresh);
+  if (d.status === 'done') return d.burned ? burnedView() : readingView(d, fresh);
   if (d.status === 'reask') return askView(d, 'Three times "not yet". Put your question another way, then draw again.');
   return closedView(d);
 }
 
 // ---- 1. what's on your mind ----
 function askView(d, note) {
-  const topics = Object.entries(O().topics);
   $('#orc').innerHTML = `
     ${note ? `<p class="orc-note">${esc(note)}</p>` : ''}
     <div class="orc-hero"><img src="${TUBE}" alt="" width="64" height="64"><p>Hold to shake the tube, then toss the moon blocks to confirm your lot.</p></div>
@@ -52,18 +53,13 @@ function askView(d, note) {
     <label class="h3 orc-h" for="q">What's on your mind?</label>
     <textarea class="input q" id="q" rows="2" maxlength="80" placeholder="Ask about one thing">${esc(d?.question || '')}</textarea>
     <div class="ideas">${S.C.questions.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div>
-    <p class="label orc-lab">It's about</p>
-    <div class="chips topics">${topics.map(([k, t]) => `<button type="button" class="pill" data-k="${k}" aria-pressed="${topicKey() === k}">${t.name}</button>`).join('')}</div>
     <button class="btn block orc-begin" id="begin">Begin ›</button>`;
-  const ready = () => { $('#begin').disabled = !($('#q').value.trim() || $('.topics .pill[aria-pressed=true]')); };
+  const ready = () => { $('#begin').disabled = !$('#q').value.trim(); };
   $$('.ideas button').forEach((b) => b.addEventListener('click', () => { $('#q').value = b.textContent; buzz(4); ready(); }));
-  $$('.topics .pill').forEach((b) => b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('.topics .pill').forEach((x) => x.setAttribute('aria-pressed', String(x === b && on))); buzz(4); ready(); }));
   $('#q').addEventListener('input', ready); ready();
   $('#begin').addEventListener('click', () => {
-    if (needAccount('Create a free account to draw your lot. Your journal keeps every reading.')) return;
-    const q = $('#q').value.trim(), k = $('.topics .pill[aria-pressed=true]')?.dataset.k || null;
-    store.set('oracleTopic', { day: localDay(), key: k });
-    shakeStep(q, k);
+    if (needAccount('Create a free account to draw your lot. My lots keeps every reading.')) return;
+    shakeStep($('#q').value.trim());
   });
 }
 // a lot is drawn but not confirmed yet (left mid-ritual): pick up where you left off
@@ -85,7 +81,7 @@ function openRitual(q) {
   $('#rtClose').addEventListener('click', () => { closeRitual(); if (S.today?.draw) render(S.today.draw); });
 }
 function closeRitual() { $('#ritual')?.remove(); document.body.style.overflow = ''; }
-function shakeStep(q, k) {
+function shakeStep(q) {
   openRitual(q);
   $('#rtHint').textContent = 'Keep your question in mind and hold the button.';
   $('#rtStage').innerHTML = `<img class="rt-tube" id="rtTube" src="${TUBE}" alt="Fortune tube"><div class="rt-stick" id="rtStick"></div>`;
@@ -98,7 +94,7 @@ function shakeStep(q, k) {
     try {
       drawDay = localDay();
       const r = await api('POST', 'draws/today', { date: drawDay, question: q || undefined });
-      track('us_oracle_draw', { topic: k, q: !!q });
+      track('us_oracle_draw', { q: !!q });
       await wait(reduced() ? 0 : 900);
       if (!$('#ritual')) return;
       $('#rtTube').classList.remove('shake');
@@ -140,31 +136,30 @@ function tossStep(d) {
   $('#tossArea').addEventListener('click', go);
 }
 
-// ---- 3. the reading: the answer first, then the verse, every topic, and a day to act on it ----
+// ---- 3. the reading: the verse, the answer to your question, every topic; a Lower lot can be burned ----
 function readingView(d, fresh) {
-  const en = lotEn(d.no), g = O().grades[d.grade] || d.grade, asked = topicKey();
-  const tops = (d.topics || []).slice().sort((a, b) => (b.key === asked) - (a.key === asked));
-  const main = tops.find((t) => t.key === asked) || tops.find((t) => t.key === 'self') || tops[0];
+  const en = lotEn(d.no), g = O().grades[d.grade] || d.grade;
+  const tops = topicsOf(d);
+  const main = mainTopic(d);
   const tt = O().topics[main?.key], adv = tt?.advice[String(main?.stars)];
   const stars = (n) => `<b class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></b>`;
   $('#orc').innerHTML = `
-    <div class="reading reading2${fresh ? ' fresh' : ''}">
-      <div class="rd-head"><span class="eyebrow">Today's lot · No. ${d.no}</span><span class="chip grade g${d.grade === '上签' ? 1 : d.grade === '下签' ? 3 : 2}">${g}</span></div>
+    <div class="reading reading2${d.grade === LOWER ? ' low' : ''}${fresh ? ' fresh' : ''}">
+      <div class="rd-head"><span class="eyebrow">Today's lot · No. ${d.no}</span><span class="chip grade g${gcls(d.grade)}">${g}</span></div>
       <h2 class="rd-title">${esc(en.title)}</h2>
       <div class="verse">${en.verse.map((l, i) => `<p style="--i:${i}">${esc(l)}</p>`).join('')}</div>
       <div class="answer2"><p class="eyebrow">For your question${tt ? ` · ${tt.name}` : ''}</p>${d.question ? `<p class="aq">${esc(d.question)}</p>` : ''}
         <p>${esc(en.reading)}</p>
         ${main && tt ? `<div class="h3 astars"><span>${tt.name}</span>${stars(main.stars)}</div>${adv ? `<p>${esc(adv.say)}</p><ul>${adv.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}` : ''}</div>
       <div class="chips" style="margin-top:12px"><span class="chip kw">${esc(en.keyword)}</span></div>
-      <div class="actcard" id="actCard"${S.C.pickFor[main?.key] ? '' : ' hidden'}><img id="actCup" src="${S.C.energyCups.full.art}" alt="" width="40" height="40"><div><b id="actDay">Best day to act on this</b><small id="actMeta">Finding it on your calendar…</small></div>
-        <a class="btn sm" id="actLink" href="#/calendar${S.C.pickFor[main?.key] ? `?t=${encodeURIComponent(S.C.pickFor[main.key])}` : ''}">Plan it ›</a></div>
+      ${d.grade === LOWER ? `<div class="burnrow"><div><b>Don't want to carry this one?</b><small>An old temple custom: burn the lot and let it go.</small></div><button class="btn sm" id="burnToday">Burn it</button></div>` : ''}
       <p class="label" style="margin:18px 0 0">Every topic</p>
       <div class="tgrid">${tops.filter((t) => t !== main).map((t) => `<button data-k="${t.key}" aria-expanded="false"><span>${O().topics[t.key]?.name || t.key}</span>${stars(t.stars)}</button>`).join('')}</div>
       <div id="tdetail"></div>
       <button class="btn ghost block" id="shareLot" style="margin-top:14px">Share this reading</button>
-      <p class="hint" style="text-align:center">One lot a day. Come back tomorrow for a new one.</p>
+      <p class="hint" style="text-align:center">Saved to My lots. One lot a day, come back tomorrow for a new one.</p>
     </div>`;
-  if (fresh) { buzz([10, 40, 10]); setTimeout(() => sfx('chime'), 400); track('us_oracle_read', { no: d.no, grade: d.grade }); if (S.me) loadJournal(); }
+  if (fresh) { buzz([10, 40, 10]); setTimeout(() => sfx('chime'), 400); track('us_oracle_read', { no: d.no, grade: d.grade }); if (S.me) loadLots(); }
   $$('.tgrid button').forEach((b) => b.addEventListener('click', () => {
     const open = b.getAttribute('aria-expanded') !== 'true';
     $$('.tgrid button').forEach((x) => x.setAttribute('aria-expanded', String(x === b && open)));
@@ -172,39 +167,74 @@ function readingView(d, fresh) {
     $('#tdetail').innerHTML = open && a ? `<div class="tdetail"><p><b>${O().topics[t.key].name}:</b> ${esc(a.say)}</p><ul>${a.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
     buzz(4);
   }));
-  actDay(main?.key);
+  $('#burnToday')?.addEventListener('click', () => burn(drawDay || localDay()));
   $('#shareLot').addEventListener('click', () => {
     const p = pillarOf(localDay());
     shareImage(() => import('./share.js').then((m) => m.drawCardPublic({ art: artOf(p.cn), el: elOf(you()), kicker: `Daily Oracle · ${g}`, title: en.title, sub: en.keyword, meta: `Lot No. ${d.no} · ${fmt(localDay(), 'long')}`, body: en.verse.join(' / ') })), `flowday-oracle-${d.no}.jpg`, 'oracle');
   });
-}
-// the oracle says "act" or "wait" — this finds when: the best day ahead for that kind of thing
-async function actDay(key) {
-  const type = S.C.pickFor[key];
-  if (!type) return;
-  try {
-    const r = await data.pick(type, '1m'), p = r.picks[0];
-    if (!$('#actDay')) return;
-    if (!p) { $('#actMeta').textContent = 'Pick the day that suits you on your calendar'; return; }
-    const t = new Date(p.y, p.m - 1, p.d), cups = S.C.energyCups, c = Object.keys(cups).find((k) => cups[k].levels?.includes(p.level.k));
-    $('#actDay').textContent = `Best day to act: ${WEEK[t.getDay()]}, ${MONTHS[t.getMonth()].slice(0, 3)} ${t.getDate()}`;
-    $('#actMeta').textContent = `${p.hours?.[0] != null ? `${hourRange(p.hours[0])} · ` : ''}${level(p.level.k).word} ${p.score} · for ${S.C.pickTypes[type].charAt(0).toLowerCase() + S.C.pickTypes[type].slice(1)}`;
-    if (c) $('#actCup').src = cups[c].art;
-  } catch { $('#actMeta') && ($('#actMeta').textContent = 'Find it on your calendar'); }
 }
 function closedView(d) {
   $('#orc').innerHTML = `<div class="orc-hero"><img src="${BLOCKS}" alt="" width="64" height="64"><p>Lot <b>No. ${d.no}</b>${d.question ? ` · “${esc(d.question)}”` : ''}</p></div>
     <p class="orc-note" style="text-align:center;margin:0">${O().jiao.closed}</p>`;
 }
 
-async function loadJournal() {
+function burnedView() {
+  $('#orc').innerHTML = `<div class="reading reading2 ash"><p class="eyebrow">Today's lot</p><h2 class="rd-title">Bad luck, sent away ✦</h2>
+    <p class="muted" style="margin:6px 0 0;line-height:1.6">Today's lot is gone, and so is the worry that came with it. Come back tomorrow for a new one.</p></div>`;
+}
+// topics with English text only; the one the server read from the question first, else Overall
+const topicsOf = (x) => (x.topics || []).filter((t) => O().topics[t.key]);
+const mainTopic = (x) => topicsOf(x).find((t) => t.asked) || topicsOf(x).find((t) => t.key === 'self') || topicsOf(x)[0];
+
+// ---- My lots: every lot you drew, newest first; tap to read it again ----
+async function loadLots() {
   try {
-    const { list } = await api('GET', 'draws');
-    if (!$('#journal')) return;
-    $('#journal').innerHTML = list.length ? list.slice(0, 30).map((x) => { const en = lotEn(x.no); return `<div class="jrow"><div class="jd"><b>${fmt(x.day, 'md')}</b><span>No. ${x.no}</span></div>
-      <div><h3>${esc(en?.title || '')}</h3><p>${esc(en?.keyword || '')}${x.question ? ` · “${esc(x.question)}”` : ''}</p></div></div>`; }).join('')
-      : '<p class="small" style="margin:0">Every lot you draw is kept here.</p>';
-  } catch { $('#journal') && ($('#journal').innerHTML = ''); }
+    ({ list: lots } = await api('GET', 'draws'));
+    drawLots();
+  } catch { $('#lotRow') && ($('#lotRow').innerHTML = ''); }
+}
+function drawLots() {
+  if (!$('#lotRow')) return;
+  $('#lotRow').innerHTML = lots.map((x, i) => { const en = lotEn(x.no); return `<button class="slip g${gcls(x.grade)}" data-i="${i}">
+    <span class="sd">${x.day === localDay() ? 'Today' : fmt(x.day, 'md')} · No. ${x.no}</span><span class="chip grade g${gcls(x.grade)}">${O().grades[x.grade] || x.grade}</span>
+    <b>${esc(en?.title || '')}</b>${x.question ? `<q>“${esc(x.question)}”</q>` : ''}</button>`; }).join('');
+  $$('#lotRow .slip').forEach((b) => b.addEventListener('click', () => openLot(lots[+b.dataset.i])));
+}
+function openLot(x) {
+  const en = lotEn(x.no), m = mainTopic(x), tt = O().topics[m?.key], adv = tt?.advice[String(m?.stars)];
+  openSheet(`<button class="x" aria-label="Close">×</button><p class="eyebrow">${x.day === localDay() ? 'Today' : fmt(x.day, 'long')} · Lot No. ${x.no}</p>
+    <div class="lotsheet"><div class="rd-head"><h2 class="rd-title">${esc(en.title)}</h2><span class="chip grade g${gcls(x.grade)}">${O().grades[x.grade] || x.grade}</span></div>
+    <div class="verse">${en.verse.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
+    <div class="answer2"><p class="eyebrow">For your question${tt ? ` · ${tt.name}` : ''}</p>${x.question ? `<p class="aq">${esc(x.question)}</p>` : ''}<p>${esc(en.reading)}</p>
+      ${adv ? `<p>${esc(adv.say)}</p><ul>${adv.do.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}</div>
+    ${x.grade === LOWER ? `<button class="btn block burnbtn" id="burnLot">Burn this lot</button><p class="hint" style="text-align:center">An old temple custom: burn a lot you don't want to carry, and let it go.</p>` : ''}</div>`, 'lotpanel');
+  $('#burnLot')?.addEventListener('click', () => burn(x.day));
+}
+
+// ---- burning a Lower lot: the paper burns, a little grey cloud of bad luck flies off, "Bad luck, sent away!" ----
+async function burn(day) {
+  const x = lots.find((l) => l.day === day) || (S.today?.draw?.status === 'done' && day === (drawDay || localDay()) ? S.today.draw : null);
+  if (!x) return;
+  const en = lotEn(x.no);
+  const sparks = Array.from({ length: 14 }, (_, k) => { const a = (k / 14) * 6.283, r = 95 + (k % 3) * 28; return `<i class="spark" style="--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r * 0.8)}px;--d:${(k % 4) * 0.06}s;--s:${20 + (k % 3) * 8}px">${k % 2 ? '✦' : '✧'}</i>`; }).join('');
+  openSheet(`<button class="x" aria-label="Close">×</button><p class="eyebrow" id="bwLabel">Burning…</p>
+    <div class="burnwrap" id="bw"><div class="paper"><b>${esc(en.title)}</b>${en.verse.map(esc).join('<br>')}</div>${[-40, -10, 20, 45, 5].map((dx, k) => `<i class="ember" style="left:${30 + k * 15}%;--x:${dx}px;animation-delay:${0.4 + k * 0.25}s"></i>`).join('')}</div>
+    <div class="burned"><i class="glow"></i>${sparks}${[-50, -15, 20, 55].map((dx, k) => `<i class="puff" style="--x:${dx}px;--d:${k * 0.18}s"></i>`).join('')}
+      <i class="cloud"><svg viewBox="0 0 80 52" width="76" height="50"><path d="M20 46a14 14 0 0 1-2-28 18 18 0 0 1 34-6 13 13 0 0 1 12 20 10 10 0 0 1-4 14z" fill="#8e8798"/><circle cx="31" cy="29" r="2.4" fill="#fff"/><circle cx="47" cy="29" r="2.4" fill="#fff"/><path d="M33 38q6-5 12 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></i>
+      <div class="sent">${['Bad', 'luck,', 'sent', 'away!'].map((w, k) => `<span class="w" style="animation-delay:${0.15 + k * 0.16}s">${w}</span>`).join(' ')}</div>
+      <div class="sub2">You don't have to carry it.<br>Tomorrow brings a new lot.</div></div>
+    <button class="btn block" id="bDone" style="visibility:hidden">Done</button>`, 'burnpanel');
+  buzz([20, 80, 20]);
+  const anim = wait(reduced() ? 0 : 2700);
+  requestAnimationFrame(() => $('#bw')?.classList.add('burning'));
+  try { await api('POST', 'draws/burn', { day }); } catch (e) { closeSheet(); toast(e.message); return; }
+  track('us_oracle_burn', { no: x.no });
+  lots = lots.filter((l) => l.day !== day); drawLots();
+  if (S.today?.draw && day === (drawDay || S.today.date)) { S.today.draw.burned = true; burnedView(); }
+  await anim;
+  if (!$('#bw')) return;
+  $('#bw').classList.add('done'); $('#bwLabel').textContent = 'Let it go'; buzz([15, 40, 15, 40, 30]); sfx('chime');
+  $('#bDone').style.visibility = 'visible'; $('#bDone').addEventListener('click', () => closeSheet());
 }
 
 // ---- helpers ----

@@ -215,13 +215,15 @@ export function makeContent(c) {
       return (h.readUInt32BE(0) % 100) + 1;
     },
     // 从问题里认出问的是哪类事：命中最长关键词的那类；「整体运势」的词（最近、今年）只在别的都没命中时用
+    // 英文关键词按整词认（date 不认 update、job 认 jobs 要单独列）；中文按包含
     lotTopicOf(question) {
+      const hit = (q, w) => (/^[a-z ]+$/.test(w) ? new RegExp(`\\b${w}\\b`).test(q) : q.includes(w));
       let best = '', len = 0;
       const q = String(question || '').toLowerCase();
       for (const t of c.lotTopics.topics) {
         for (const w of t.words) {
           const score = w.length - (t.key === 'self' ? 0.5 : 0);
-          if (score > len && q.includes(w.toLowerCase())) { best = t.key; len = score; }
+          if (score > len && hit(q, w.toLowerCase())) { best = t.key; len = score; }
         }
       }
       return best;

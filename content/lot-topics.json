@@ -84,7 +84,12 @@
         "本月",
         "自己",
         "状态",
-        "整体"
+        "整体",
+        "overall",
+        "in general",
+        "my luck",
+        "my life",
+        "my future"
       ],
       "advice": {
         "1": {
@@ -165,7 +170,31 @@
         "找工作",
         "方案",
         "比赛",
-        "申请"
+        "申请",
+        "job",
+        "jobs",
+        "career",
+        "work",
+        "boss",
+        "coworker",
+        "coworkers",
+        "colleague",
+        "interview",
+        "promotion",
+        "raise",
+        "office",
+        "project",
+        "client",
+        "clients",
+        "business",
+        "startup",
+        "start my own",
+        "quit",
+        "hired",
+        "resume",
+        "manager",
+        "company",
+        "team"
       ],
       "advice": {
         "1": {
@@ -229,7 +258,28 @@
         "还钱",
         "工资",
         "报酬",
-        "回款"
+        "回款",
+        "money",
+        "invest",
+        "investment",
+        "investing",
+        "stock",
+        "stocks",
+        "crypto",
+        "debt",
+        "loan",
+        "savings",
+        "budget",
+        "spend",
+        "spending",
+        "salary",
+        "income",
+        "finances",
+        "financial",
+        "buy",
+        "sell",
+        "price",
+        "deal"
       ],
       "advice": {
         "1": {
@@ -302,7 +352,29 @@
         "婚姻",
         "婚事",
         "喜欢的人",
-        "回我消息"
+        "回我消息",
+        "love",
+        "relationship",
+        "boyfriend",
+        "girlfriend",
+        "partner",
+        "husband",
+        "wife",
+        "crush",
+        "date",
+        "dating",
+        "marry",
+        "marriage",
+        "wedding",
+        "my ex",
+        "breakup",
+        "break up",
+        "propose",
+        "proposal",
+        "engaged",
+        "engagement",
+        "romance",
+        "soulmate"
       ],
       "advice": {
         "1": {
@@ -364,7 +436,26 @@
         "痛",
         "生病",
         "住院",
-        "恢复"
+        "恢复",
+        "health",
+        "healthy",
+        "sick",
+        "illness",
+        "doctor",
+        "surgery",
+        "pain",
+        "sleep",
+        "diet",
+        "weight",
+        "pregnant",
+        "pregnancy",
+        "hospital",
+        "recover",
+        "recovery",
+        "therapy",
+        "anxiety",
+        "workout",
+        "body"
       ],
       "advice": {
         "1": {
@@ -423,7 +514,24 @@
         "孩子",
         "租房",
         "室友",
-        "长辈"
+        "长辈",
+        "family",
+        "home",
+        "mom",
+        "dad",
+        "mother",
+        "father",
+        "parents",
+        "kids",
+        "child",
+        "children",
+        "son",
+        "daughter",
+        "sister",
+        "brother",
+        "house",
+        "renovate",
+        "renovation"
       ],
       "advice": {
         "1": {
@@ -487,7 +595,19 @@
         "换城市",
         "留学",
         "外派",
-        "调动"
+        "调动",
+        "move",
+        "moving",
+        "relocate",
+        "relocation",
+        "travel",
+        "trip",
+        "abroad",
+        "flight",
+        "visa",
+        "vacation",
+        "new city",
+        "apartment"
       ],
       "advice": {
         "1": {
@@ -545,7 +665,18 @@
         "矛盾",
         "争执",
         "赔偿",
-        "律师"
+        "律师",
+        "lawsuit",
+        "court",
+        "legal",
+        "lawyer",
+        "fight",
+        "argument",
+        "conflict",
+        "dispute",
+        "sue",
+        "mend things",
+        "make up with"
       ],
       "advice": {
         "1": {
@@ -603,7 +734,12 @@
         "联系不上",
         "失联",
         "不见了",
-        "落下"
+        "落下",
+        "lost",
+        "missing",
+        "find",
+        "where did i",
+        "where is my"
       ],
       "advice": {
         "1": {
