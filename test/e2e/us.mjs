@@ -37,7 +37,7 @@ await p.click('.band'); await p.waitForSelector('#dial'); await p.waitForTimeout
 { const dl = await (await p.$('#dial svg')).boundingBox(); await p.mouse.move(dl.x + dl.width * 0.85, dl.y + dl.height * 0.5); await p.mouse.down(); await p.mouse.move(dl.x + dl.width * 0.5, dl.y + dl.height * 0.92, { steps: 6 }); await p.mouse.up(); }
 await shot(p, 'd3-dial'); await p.click('#sheet .x');
 await p.click('#week button:nth-child(6)'); await p.waitForTimeout(600); await shot(p, 'd4-otherday');
-await p.click('.moodrow button, #backToday').catch(() => {}); await p.goto(base + '#/today'); await p.waitForSelector('.moodrow'); await p.click('.moodrow button');
+await p.click('.moodrow button, #backToday').catch(() => {}); await p.goto(base + '#/today'); if (await p.isVisible('#sheet .x')) await p.click('#sheet .x'); await p.waitForSelector('.moodrow'); await p.click('.moodrow button');
 check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest mood asks for an account'); await shot(p, 'd5-gate'); await p.click('#sheet .x');
 step('guest calendar'); await p.click('.tabs a[data-tab=calendar]'); await p.waitForSelector('#cal button.lv1, #cal button.lv2, #cal button.lv3, #cal button.lv4, #cal button.lv5'); await p.waitForTimeout(1000); await shot(p, 'e1-cal', true);
 await p.click('#cal button[data-d$="-20"]'); await p.waitForTimeout(300); console.log('selected:', (await p.textContent('#calSel')).replace(/\s+/g, ' ').trim()); check(!(await p.$('.dayp')), 'the month does not repeat the Today card');
@@ -71,6 +71,9 @@ if (dbPath) {
 await shot(p, 'h2-today-signed', true);
 step('plan'); await p.goto(base + '#/calendar?t=' + encodeURIComponent('面试')); await p.waitForSelector('#planOpts [data-save]'); await p.click('#planOpts [data-save="0"]');
 check(!!(await p.waitForSelector('#plans .sticker', { timeout: 8000 }).catch(() => null)), 'plan saved'); await shot(p, 'e3-plans', true);
+{ const n = (await p.$$('#plans .sticker')).length; await p.click('#plans .sticker .unplan'); await p.click('#plans .sticker.asking .no'); check((await p.$$('#plans .sticker .unplan')).length === n, 'keep leaves the plan');
+  await p.click('#plans .sticker .unplan'); await shot(p, 'e4-remove-ask'); await p.click('#plans .sticker.asking .yes'); await p.waitForFunction((k) => document.querySelectorAll('#plans .sticker').length === k - 1, n); await p.goto(base + '#/calendar'); await p.reload(); await p.waitForSelector('.duo'); await p.waitForTimeout(800); check((await p.$$('#plans .sticker')).length === n - 1, 'plan removed and stays removed after reload');
+  await p.click('#sheet .x').catch(() => {}); }
 step('oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#hold'); await p.fill('#q', 'Should I take the new job?'); await p.click('.topics .pill[data-k=work]'); await shot(p, 'o1-ask');
 { const h = await (await p.$('#hold')).boundingBox(); await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.waitForTimeout(1500); await p.mouse.up(); }
 await p.waitForSelector('#toss', { timeout: 15000 }); await shot(p, 'o2-lot');

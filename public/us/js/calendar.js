@@ -102,7 +102,24 @@ function plansBox() {
   const box = $('#plans'); if (!box) return;
   const mine = (cal?.plans || []).filter((pl) => pl.date && pl.date >= localDay()).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
   box.innerHTML = mine.length ? `<h2 class="h3 plans-h">Your plans</h2><div class="stickers">${mine.map((pl) => `
-    <a class="sticker" href="#/today?d=${pl.date}"><small>${fmt(pl.date, 'md')} · ${pl.hour != null ? hourRange(pl.hour) : 'All day'}</small><b>${esc(short(S.C.pickTypes[pl.type] || pl.name))}</b></a>`).join('')}</div>` : '';
+    <div class="sticker" data-pid="${pl.id}"><a href="#/today?d=${pl.date}"><small>${fmt(pl.date, 'md')} · ${pl.hour != null ? hourRange(pl.hour) : 'All day'}</small><b>${esc(short(S.C.pickTypes[pl.type] || pl.name))}</b></a>
+      ${pl.id != null ? `<button class="unplan" aria-label="Remove ${esc(short(S.C.pickTypes[pl.type] || pl.name))} on ${fmt(pl.date, 'md')}">×</button>` : ''}</div>`).join('')}</div>` : '';
+  $$('.unplan', box).forEach((b) => b.addEventListener('click', () => confirmRemove(b.closest('.sticker'))));
+}
+// tap × → the sticker asks "Remove this plan?" in place; Remove deletes it, Keep puts it back
+function confirmRemove(el) {
+  const id = +el.dataset.pid, pl = cal?.plans?.find((x) => x.id === id); if (!pl) return;
+  buzz(5);
+  el.classList.add('asking');
+  el.innerHTML = `<small>Remove this plan?</small><b>${esc(short(S.C.pickTypes[pl.type] || pl.name))}</b><span class="ask"><button class="yes">Remove</button><button class="no">Keep</button></span>`;
+  $('.no', el).addEventListener('click', plansBox);
+  $('.yes', el).addEventListener('click', async () => {
+    try { await api('DELETE', `plans/${id}`); } catch (e) { toast(e.message); return; }
+    cal.plans = cal.plans.filter((x) => x.id !== id);
+    track('us_plan_remove', { type: pl.type }); buzz(8); toast('Plan removed');
+    markPlans(); duoBox(); plansBox();
+  });
+  $('.yes', el).focus();
 }
 
 // ---------- Plan: what → three days to choose from (or one fixed day) → save ----------
@@ -142,9 +159,9 @@ async function findDays(type) {
 async function savePlan(type, date, hour) {
   if (needAccount('Create a free account to save plans. They show here and in your phone calendar.')) return;
   try {
-    await api('POST', 'plans', { name: S.C.pickTypes[type], type, date, hour, reason: '' });
+    const r = await api('POST', 'plans', { name: S.C.pickTypes[type], type, date, hour, reason: '' });
     closeSheet(); buzz(10); track('us_plan_save', { type }); toast(`Saved · ${short(S.C.pickTypes[type])}, ${fmt(date, 'md')}${hour != null ? `, ${hourRange(hour)}` : ''}`);
-    if (cal) cal.plans = [...(cal.plans || []), { name: S.C.pickTypes[type], type, date, hour }];
+    if (cal) cal.plans = [...(cal.plans || []), r?.plan || { name: S.C.pickTypes[type], type, date, hour }];
     if (!date.startsWith(month)) { month = date.slice(0, 7); selDay = date; await loadMonth(); return; }
     selDay = date; markPlans(); markSel(); duoBox(); plansBox();
   } catch (e) { toast(e.message); }
