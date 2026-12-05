@@ -52,7 +52,8 @@ const server = await p.evaluate(async () => { const g = JSON.parse(localStorage.
 const after = await picksOf();
 check(!!server && after !== before, 'best days recalculated after the birthday changed');
 await p.goto(base + '#/settings'); await p.click('[data-e=date]'); await wheelTo(p, 1992, 3, 14); await p.waitForTimeout(1500);
-step('guest oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#hold'); await p.click('.suggest button'); await shot(p, 'o0-guest', true);
+step('guest oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); await p.click('.ideas button'); await shot(p, 'o0-guest', true);
+await p.click('#begin'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest drawing a lot asks for an account'); await p.click('#sheet .x');
 step('guest friends'); await p.click('.tabs a[data-tab=friends]'); await p.waitForSelector('.sample'); await shot(p, 'g0-guest');
 step('guest you'); await p.click('.avatar'); await p.waitForSelector('.pillars'); await p.waitForTimeout(800); await shot(p, 'f0-guest', true);
 await p.goto(base + '#/settings'); await p.waitForSelector('[data-e=date]'); await shot(p, 'f0-settings', true);
@@ -80,20 +81,22 @@ check(!!(await p.waitForSelector('#plans .sticker', { timeout: 8000 }).catch(() 
 { const n = (await p.$$('#plans .sticker')).length; await p.click('#plans .sticker .unplan'); await p.click('#plans .sticker.asking .no'); check((await p.$$('#plans .sticker .unplan')).length === n, 'keep leaves the plan');
   await p.click('#plans .sticker .unplan'); await shot(p, 'e4-remove-ask'); await p.click('#plans .sticker.asking .yes'); await p.waitForFunction((k) => document.querySelectorAll('#plans .sticker').length === k - 1, n); await p.goto(base + '#/calendar'); await p.reload(); await p.waitForSelector('.duo'); await p.waitForTimeout(800); check((await p.$$('#plans .sticker')).length === n - 1, 'plan removed and stays removed after reload');
   await p.click('#sheet .x').catch(() => {}); }
-step('oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#hold'); await p.fill('#q', 'Should I take the new job?'); await p.click('.topics .pill[data-k=work]'); await shot(p, 'o1-ask');
+step('oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); await p.fill('#q', 'Should I take the new job?'); await p.click('.topics .pill[data-k=work]'); await shot(p, 'o1-ask');
+await p.click('#begin'); await p.waitForSelector('#ritual #hold'); await shot(p, 'o1b-ritual');
 { const h = await (await p.$('#hold')).boundingBox(); await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.waitForTimeout(1500); await p.mouse.up(); }
-await p.waitForSelector('#toss', { timeout: 15000 }); await shot(p, 'o2-lot');
+await p.waitForSelector('#ritual #toss', { timeout: 15000 }); check(/No\. \d+/.test(await p.textContent('#rtHint')), 'a lot jumped out'); await shot(p, 'o2-lot');
 await p.click('#toss'); await p.waitForTimeout(500); await shot(p, 'o3-flying');
 // 本地 JIAO_FAKE=xiao,sheng 时先笑杯再圣杯；线上随机，一直掷到出结果（解签 / 换个问题 / 今天不再求）
 for (let i = 0; i < 4; i++) {
-  await p.waitForFunction(() => document.querySelector('.reading, #hold, .orc-note') || (document.querySelector('#toss') && !document.querySelector('.toss-area.fly')), null, { timeout: 15000 });
-  await p.waitForTimeout(1500);
-  if (!(await p.$('#toss')) || (await p.$('.reading'))) break;
+  await p.waitForFunction(() => !document.querySelector('#ritual') || (document.querySelector('#toss') && !document.querySelector('#toss').disabled), null, { timeout: 15000 });
+  await p.waitForTimeout(300);
+  if (!(await p.$('#ritual'))) break;
   await p.click('#toss');
 }
-await p.waitForTimeout(2600); await shot(p, 'o4-result', true);
-if (await p.$('.reading')) { await p.waitForFunction(() => /—/.test(document.querySelector('#actDay')?.textContent || ''), null, { timeout: 8000 }).catch(() => {}); console.log('oracle reading:', (await p.textContent('.rd-title')).trim(), '· answer:', (await p.textContent('.answer .h3 span')).trim(), '· act:', (await p.textContent('#actDay')).trim()); }
-else console.log('oracle ended in:', (await p.$('#hold')) ? 'rephrase' : 'closed for today');
+await p.waitForFunction(() => !document.querySelector('#ritual'), null, { timeout: 15000 }); await p.waitForTimeout(1500); await shot(p, 'o4-result', true);
+if (await p.$('.reading')) { await p.waitForFunction(() => /Best day to act:/.test(document.querySelector('#actDay')?.textContent || '') || document.querySelector('#actCard')?.hidden, null, { timeout: 8000 }).catch(() => {}); console.log('oracle reading:', (await p.textContent('.rd-title')).trim(), '· answer:', (await p.textContent('.answer2 .astars span')).trim(), '· act:', (await p.textContent('#actDay')).trim(), (await p.textContent('#actMeta')).trim());
+  check((await p.getAttribute('#actLink', 'href')).startsWith('#/calendar?t='), 'reading links Plan it to the calendar'); }
+else console.log('oracle ended in:', (await p.$('#begin')) ? 'rephrase' : 'closed for today');
 step('lockscreen'); await p.goto(base + '#/lockscreen'); await p.waitForFunction(() => document.querySelector('.phone img')?.naturalWidth > 0, null, { timeout: 20000 }); await shot(p, 'f5-lockscreen', true); console.log('lock screen preview loaded');
 step('recap'); await p.goto(base + '#/recap'); await p.waitForSelector('.recap h1'); await p.waitForTimeout(900); await shot(p, 'f3-recap', true);
 await p.goto(base + '#/collection'); await p.waitForSelector('.wall a'); await p.waitForTimeout(800); await shot(p, 'f2-collection');

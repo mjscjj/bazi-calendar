@@ -1,10 +1,12 @@
-// Oracle: the Daily Oracle (the English Guanyin oracle). Same rules as the Chinese edition's 每日一签:
-// write what's on your mind → hold to focus → a lot jumps out of the tube → toss the moon blocks to confirm
-// (one up one down = yes; both up = ask more clearly; both down = not yet; three "not yet" = rephrase) → the reading.
-import { $, $$, esc, S, api, store, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, artOf, pillarOf, you, data, MONTHS, WEEK, parse } from './core.js';
+// Oracle: the Daily Oracle (the English Guanyin oracle), in three steps. Same rules as the Chinese edition's 每日一签:
+// 1. write what's on your mind and pick what it's about → 2. a full-screen ritual: hold to shake the tube, a lot jumps out,
+// then toss the moon blocks to confirm (one up one down = yes; both up = ask more clearly; both down = not yet;
+// three "not yet" = rephrase) → 3. the reading, with the best day to act on it and a Plan it link into the Calendar.
+import { $, $$, esc, S, api, store, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, artOf, pillarOf, you, data, MONTHS, WEEK, parse, level, hourRange } from './core.js';
 import { needAccount } from './onboard.js';
 import { shareImage } from './share.js';
 
+const TUBE = 'art/luck/oracle-tube.webp', BLOCKS = 'art/luck/moon-blocks.webp';
 const view = () => $('#view');
 const O = () => S.C.oracle;
 const lotEn = (no) => O().lots[String(no)];
@@ -12,14 +14,15 @@ let drawDay = null; // the day today's lot was drawn (a toss right after midnigh
 const topicKey = () => store.get('oracleTopic')?.day === localDay() ? store.get('oracleTopic').key : null;
 
 export async function pageOracle() {
-  view().innerHTML = `<div class="page split oracle" style="${elStyle(elOf(you()))}">
+  view().innerHTML = `<div class="page split oracle oracle2" style="${elStyle(elOf(you()))}">
     <div class="cols"><div>
-      <h1 class="h1" style="margin-top:4px">Daily Oracle</h1>
-      <p class="muted" style="margin:4px 0 14px">One question a day. Draw a lot, then toss the moon blocks to confirm it — an old ritual from Chinese temples.</p>
+      <p class="eyebrow">One question a day</p>
+      <h1 class="h1" style="margin-top:2px">Daily Oracle</h1>
+      <p class="muted" style="margin:4px 0 14px">Draw a lot, then toss the moon blocks to confirm it. An old ritual from Chinese temples, for reflection, not prediction.</p>
       <section class="card orc" id="orc">${loading(260)}</section>
     </div>
-    <div>${S.me ? `<div class="card"><div class="sec-h"><h2 class="h3">Your oracle journal</h2></div><div id="journal">${loading(70)}</div></div>`
-      : `<div class="card"><h2 class="h3">How it works</h2><ol class="steps" style="margin-top:8px"><li>Ask about one thing, and keep it in mind.</li><li>Hold the button: one of 100 lots jumps out of the tube.</li><li>Toss the moon blocks. One up and one down means yes — the lot is yours to read.</li></ol><p class="hint">Every lot you draw is kept in your journal once you have a free account.</p></div>`}</div></div>
+    <div id="orcSide">${S.me ? `<div class="card"><div class="sec-h"><h2 class="h3">Your oracle journal</h2></div><div id="journal">${loading(70)}</div></div>`
+      : `<div class="card"><p class="eyebrow">How it works</p><ol class="steps" style="margin-top:8px"><li>Write your question and pick what it's about.</li><li>Hold to shake the tube. One of 100 lots jumps out.</li><li>Toss the moon blocks. One up, one down means yes, the lot is yours.</li></ol><p class="hint">Every lot you draw is kept in your journal once you have a free account.</p></div>`}</div></div>
   </div>`;
   try {
     const t = S.today && S.today.date === localDay() ? S.today : await data.today(localDay());
@@ -31,81 +34,110 @@ export async function pageOracle() {
 }
 
 function render(d, fresh) {
+  closeRitual();
   if (!d) return askView();
-  if (d.status === 'pending') return tossView(d, fresh);
+  if (d.status === 'pending') return waitingView(d);
   if (d.status === 'done') return readingView(d, fresh);
   if (d.status === 'reask') return askView(d, 'Three times "not yet". Put your question another way, then draw again.');
   return closedView(d);
 }
 
-// ---- 1. ask ----
+// ---- 1. what's on your mind ----
 function askView(d, note) {
   const topics = Object.entries(O().topics);
   $('#orc').innerHTML = `
     ${note ? `<p class="orc-note">${esc(note)}</p>` : ''}
-    <label class="h3" for="q">What's on your mind?</label>
-    <textarea class="input q" id="q" rows="2" maxlength="80" placeholder="Ask about one thing" style="margin-top:8px">${esc(d?.question || '')}</textarea>
-    <div class="suggest">${S.C.questions.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div>
-    <p class="label" style="margin:14px 0 0">It's about</p>
-    <div class="scrollrow topics">${topics.map(([k, t]) => `<button type="button" class="pill" data-k="${k}" aria-pressed="${topicKey() === k}">${t.name}</button>`).join('')}</div>
-    <div class="tube-wrap"><div class="tube" id="tube">${'<i></i>'.repeat(9)}</div></div>
-    <button class="hold" id="hold"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="trk"/><circle cx="50" cy="50" r="46" class="fill" id="holdArc"/></svg><span>Hold to ask</span></button>
-    <p class="hint" style="text-align:center">Keep your question in mind while you hold.</p>`;
-  $$('.suggest button').forEach((b) => b.addEventListener('click', () => { $('#q').value = b.textContent; buzz(4); }));
-  $$('.topics .pill').forEach((b) => b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('.topics .pill').forEach((x) => x.setAttribute('aria-pressed', String(x === b && on))); buzz(4); }));
-  holdButton($('#hold'), 1300, async () => {
-    if (needAccount('Create a free account to draw your lot — your journal keeps every reading.')) return false;
-    const q = $('#q').value.trim();
-    const k = $('.topics .pill[aria-pressed=true]')?.dataset.k || null;
+    <div class="orc-hero"><img src="${TUBE}" alt="" width="64" height="64"><p>Hold to shake the tube, then toss the moon blocks to confirm your lot.</p></div>
+    <p class="orc-step">Step 1 of 3</p>
+    <label class="h3 orc-h" for="q">What's on your mind?</label>
+    <textarea class="input q" id="q" rows="2" maxlength="80" placeholder="Ask about one thing">${esc(d?.question || '')}</textarea>
+    <div class="ideas">${S.C.questions.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div>
+    <p class="label orc-lab">It's about</p>
+    <div class="chips topics">${topics.map(([k, t]) => `<button type="button" class="pill" data-k="${k}" aria-pressed="${topicKey() === k}">${t.name}</button>`).join('')}</div>
+    <button class="btn block orc-begin" id="begin">Begin ›</button>`;
+  const ready = () => { $('#begin').disabled = !($('#q').value.trim() || $('.topics .pill[aria-pressed=true]')); };
+  $$('.ideas button').forEach((b) => b.addEventListener('click', () => { $('#q').value = b.textContent; buzz(4); ready(); }));
+  $$('.topics .pill').forEach((b) => b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('.topics .pill').forEach((x) => x.setAttribute('aria-pressed', String(x === b && on))); buzz(4); ready(); }));
+  $('#q').addEventListener('input', ready); ready();
+  $('#begin').addEventListener('click', () => {
+    if (needAccount('Create a free account to draw your lot. Your journal keeps every reading.')) return;
+    const q = $('#q').value.trim(), k = $('.topics .pill[aria-pressed=true]')?.dataset.k || null;
     store.set('oracleTopic', { day: localDay(), key: k });
-    $('#tube').classList.add('shake'); buzz(30);
+    shakeStep(q, k);
+  });
+}
+// a lot is drawn but not confirmed yet (left mid-ritual): pick up where you left off
+function waitingView(d) {
+  $('#orc').innerHTML = `<div class="orc-hero"><img src="${BLOCKS}" alt="" width="64" height="64"><p>Lot <b>No. ${d.no}</b> is waiting${d.question ? ` for “${esc(d.question)}”` : ''}. Toss the moon blocks to confirm it.</p></div>
+    <button class="btn block" id="resume">Toss the moon blocks ›</button>`;
+  $('#resume').addEventListener('click', () => { openRitual(d.question); tossStep(d); });
+}
+
+// ---- 2. the ritual: full screen, hold to shake, then toss ----
+function openRitual(q) {
+  closeRitual();
+  document.body.insertAdjacentHTML('beforeend', `<div class="ritual" id="ritual" role="dialog" aria-modal="true" aria-label="Draw your lot">
+    <div class="rt-bar"><div class="rt-dots"><i class="on"></i><i class="on"></i><i id="rtDot3"></i></div><button class="rt-x" id="rtClose" aria-label="Close">×</button></div>
+    <div class="rt-top"><p class="rt-q">${q ? `“${esc(q)}”` : 'Your question'}</p><p class="rt-hint" id="rtHint"></p></div>
+    <div class="rt-stage" id="rtStage"></div>
+    <div class="rt-act" id="rtAct"></div></div>`);
+  document.body.style.overflow = 'hidden';
+  $('#rtClose').addEventListener('click', () => { closeRitual(); if (S.today?.draw) render(S.today.draw); });
+}
+function closeRitual() { $('#ritual')?.remove(); document.body.style.overflow = ''; }
+function shakeStep(q, k) {
+  openRitual(q);
+  $('#rtHint').textContent = 'Keep your question in mind and hold the button.';
+  $('#rtStage').innerHTML = `<img class="rt-tube" id="rtTube" src="${TUBE}" alt="Fortune tube"><div class="rt-stick" id="rtStick"></div>`;
+  $('#rtAct').innerHTML = `<button class="hold rt-hold" id="hold"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="trk"/><circle cx="50" cy="50" r="46" class="fill" id="holdArc"/></svg><span>Hold to shake</span></button>`;
+  let shaking = false;
+  $('#hold').addEventListener('pointerdown', () => { shaking = true; $('#rtTube').classList.add('shake'); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('#hold').addEventListener(ev, () => { if (shaking) $('#rtTube')?.classList.remove('shake'); }));
+  holdButton($('#hold'), 1300, async () => {
+    shaking = false; $('#rtTube').classList.add('shake'); buzz(30);
     try {
       drawDay = localDay();
       const r = await api('POST', 'draws/today', { date: drawDay, question: q || undefined });
       track('us_oracle_draw', { topic: k, q: !!q });
-      await wait(reduced() ? 0 : 1300);
-      if (!$('#orc')) return;
-      S.today.draw = r.draw; render(r.draw, true);
-    } catch (e) { $('#tube')?.classList.remove('shake'); toast(e.message); return false; } // false: the hold button resets
+      await wait(reduced() ? 0 : 900);
+      if (!$('#ritual')) return;
+      $('#rtTube').classList.remove('shake');
+      const st = $('#rtStick'); st.textContent = `No. ${r.draw.no}`; st.classList.add('out'); sfx('clack'); buzz([20, 40, 20]);
+      $('#rtHint').textContent = `Lot No. ${r.draw.no} jumped out. Now ask the moon blocks if it is yours.`;
+      S.today.draw = r.draw;
+      await wait(reduced() ? 0 : 1400);
+      if ($('#ritual')) tossStep(r.draw);
+    } catch (e) { $('#rtTube')?.classList.remove('shake'); toast(e.message); return false; } // false: the hold button resets
   });
 }
-
-// ---- 2. toss the moon blocks ----
-function blocks(faces = ['flat', 'round']) {
-  return `<div class="blocks">${faces.map((f, i) => `<i class="blk ${f}" style="--i:${i}"><svg viewBox="0 0 100 60"><path d="M4 44 C 14 6, 86 6, 96 44 C 78 26, 22 26, 4 44Z"/></svg></i>`).join('')}</div>`;
-}
-const FACES = { sheng: ['flat', 'round'], xiao: ['flat', 'flat'], yin: ['round', 'round'] };
-function tossView(d, fresh) {
+const FACE = { sheng: 'yes', xiao: 'ask', yin: 'no' };
+function tossStep(d) {
   const L = O().jiao, tries = d.tosses || [];
-  $('#orc').innerHTML = `
-    <div class="lotno${fresh ? ' pop' : ''}"><span>Lot</span><b>No. ${d.no}</b></div>
-    <p class="orc-q">${d.question ? `“${esc(d.question)}”` : 'Your question'}</p>
-    <p class="muted" style="text-align:center;margin:6px 0 0">${L.ask}</p>
-    <div class="toss-area" id="tossArea">${blocks(tries.length ? FACES[tries[tries.length - 1]] : ['flat', 'round'])}</div>
-    <p class="orc-res" id="tossRes">${tries.length ? esc(L[tries[tries.length - 1]].line) : ''}</p>
-    <div class="tries">${[0, 1, 2].map((i) => `<i class="${tries[i] || ''}"></i>`).join('')}<span>${3 - tries.length} toss${3 - tries.length === 1 ? '' : 'es'} left</span></div>
-    <button class="btn block" id="toss">Toss the blocks</button>
-    <p class="hint" style="text-align:center">${L.rules}</p>`;
+  $('#rtDot3').classList.add('on');
+  $('#rtHint').textContent = tries.length ? L[tries[tries.length - 1]].line : `Lot No. ${d.no}. ${L.ask}`;
+  $('#rtStage').innerHTML = `<button class="rt-blocks" id="tossArea" aria-label="Toss the moon blocks"><img src="${BLOCKS}" alt=""></button>`;
+  $('#rtAct').innerHTML = `<div class="rt-tries" id="rtTries">${[0, 1, 2].map((i) => `<i class="${FACE[tries[i]] || ''}"></i>`).join('')}</div>
+    <button class="btn block" id="toss">Toss the blocks</button><p class="rt-rules">${esc(L.rules)}</p>`;
   let busy = false;
   const go = async () => {
-    if (busy) return; busy = true;
-    const area = $('#tossArea'); area.innerHTML = blocks(['flat', 'round']); area.classList.remove('land'); void area.offsetWidth; area.classList.add('fly');
-    buzz(15);
+    if (busy) return; busy = true; $('#toss').disabled = true;
+    const area = $('#tossArea'); area.classList.remove('fly'); void area.offsetWidth; area.classList.add('fly'); buzz(15);
     let r;
-    try { r = await api('POST', 'draws/today/toss', { date: drawDay || localDay() }); } catch (e) { toast(e.message); busy = false; return; }
-    await wait(reduced() ? 0 : 900);
-    area.classList.remove('fly'); area.innerHTML = blocks(FACES[r.toss] || ['flat', 'round']); area.classList.add('land'); sfx('clack'); buzz(r.toss === 'sheng' ? [20, 60, 20] : 25);
-    $('#tossRes').textContent = r.toss ? `${L[r.toss].name} — ${L[r.toss].line}` : '';
+    try { r = await api('POST', 'draws/today/toss', { date: drawDay || localDay() }); } catch (e) { toast(e.message); busy = false; $('#toss').disabled = false; return; }
+    await wait(reduced() ? 0 : 950);
+    if (!$('#ritual')) return;
+    area.classList.remove('fly'); sfx('clack'); buzz(r.toss === 'sheng' ? [20, 60, 20] : 25);
+    const all = r.draw.tosses || [];
+    $$('#rtTries i').forEach((x, i) => { x.className = FACE[all[i]] || ''; });
+    $('#rtHint').textContent = r.toss ? `${L[r.toss].name}: ${L[r.toss].line}` : '';
     track('us_oracle_toss', { r: r.toss });
     S.today.draw = r.draw;
-    await wait(reduced() ? 0 : 1300);
-    if ($('#orc')) render(r.draw, true);
+    if (r.draw.status === 'pending') { busy = false; $('#toss').disabled = false; $('#toss').textContent = 'Toss again'; return; }
+    await wait(reduced() ? 0 : 1500);
+    if ($('#ritual')) render(r.draw, true);
   };
   $('#toss').addEventListener('click', go);
-  // flick up on the blocks to toss
-  let y0 = null;
-  $('#tossArea').addEventListener('pointerdown', (e) => { y0 = e.clientY; });
-  $('#tossArea').addEventListener('pointerup', (e) => { if (y0 != null && y0 - e.clientY > 40) go(); y0 = null; });
+  $('#tossArea').addEventListener('click', go);
 }
 
 // ---- 3. the reading: the answer first, then the verse, every topic, and a day to act on it ----
@@ -116,21 +148,21 @@ function readingView(d, fresh) {
   const tt = O().topics[main?.key], adv = tt?.advice[String(main?.stars)];
   const stars = (n) => `<b class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></b>`;
   $('#orc').innerHTML = `
-    <div class="reading${fresh ? ' fresh' : ''}">
-      <div class="rd-head"><span class="chip grade g${d.grade === '上签' ? 1 : d.grade === '下签' ? 3 : 2}">${g}</span><span class="small">Lot No. ${d.no}</span></div>
+    <div class="reading reading2${fresh ? ' fresh' : ''}">
+      <div class="rd-head"><span class="eyebrow">Today's lot · No. ${d.no}</span><span class="chip grade g${d.grade === '上签' ? 1 : d.grade === '下签' ? 3 : 2}">${g}</span></div>
       <h2 class="rd-title">${esc(en.title)}</h2>
-      ${d.question ? `<p class="orc-q left">“${esc(d.question)}”</p>` : ''}
-      <p class="rd-read">${esc(en.reading)}</p>
-      ${main && tt ? `<div class="answer"><p class="label">${asked ? 'What you asked about' : 'Overall'}</p><div class="h3"><span>${tt.name}</span>${stars(main.stars)}</div>
-        ${adv ? `<p>${esc(adv.say)}</p><ul>${adv.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>` : ''}
       <div class="verse">${en.verse.map((l, i) => `<p style="--i:${i}">${esc(l)}</p>`).join('')}</div>
+      <div class="answer2"><p class="eyebrow">For your question${tt ? ` · ${tt.name}` : ''}</p>${d.question ? `<p class="aq">${esc(d.question)}</p>` : ''}
+        <p>${esc(en.reading)}</p>
+        ${main && tt ? `<div class="h3 astars"><span>${tt.name}</span>${stars(main.stars)}</div>${adv ? `<p>${esc(adv.say)}</p><ul>${adv.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}` : ''}</div>
       <div class="chips" style="margin-top:12px"><span class="chip kw">${esc(en.keyword)}</span></div>
+      <div class="actcard" id="actCard"${S.C.pickFor[main?.key] ? '' : ' hidden'}><img id="actCup" src="${S.C.energyCups.full.art}" alt="" width="40" height="40"><div><b id="actDay">Best day to act on this</b><small id="actMeta">Finding it on your calendar…</small></div>
+        <a class="btn sm" id="actLink" href="#/calendar${S.C.pickFor[main?.key] ? `?t=${encodeURIComponent(S.C.pickFor[main.key])}` : ''}">Plan it ›</a></div>
       <p class="label" style="margin:18px 0 0">Every topic</p>
       <div class="tgrid">${tops.filter((t) => t !== main).map((t) => `<button data-k="${t.key}" aria-expanded="false"><span>${O().topics[t.key]?.name || t.key}</span>${stars(t.stars)}</button>`).join('')}</div>
       <div id="tdetail"></div>
-      <a class="card act" id="actLink" href="#/calendar${S.C.pickFor[main?.key] ? `?t=${encodeURIComponent(S.C.pickFor[main.key])}` : ''}"><div><p class="label">Best day to act on this</p><b id="actDay">Find it on your calendar</b></div><span class="go">›</span></a>
-      <button class="btn ghost block" id="shareLot" style="margin-top:12px">Share this reading</button>
-      <p class="hint">A new lot tomorrow. The oracle offers perspective, not predictions.</p>
+      <button class="btn ghost block" id="shareLot" style="margin-top:14px">Share this reading</button>
+      <p class="hint" style="text-align:center">One lot a day. Come back tomorrow for a new one.</p>
     </div>`;
   if (fresh) { buzz([10, 40, 10]); setTimeout(() => sfx('chime'), 400); track('us_oracle_read', { no: d.no, grade: d.grade }); if (S.me) loadJournal(); }
   $$('.tgrid button').forEach((b) => b.addEventListener('click', () => {
@@ -152,16 +184,17 @@ async function actDay(key) {
   if (!type) return;
   try {
     const r = await data.pick(type, '1m'), p = r.picks[0];
-    if (!p || !$('#actDay')) return;
-    const t = new Date(p.y, p.m - 1, p.d);
-    $('#actDay').textContent = `${WEEK[t.getDay()]}, ${MONTHS[t.getMonth()].slice(0, 3)} ${t.getDate()} — for ${S.C.pickTypes[type].charAt(0).toLowerCase() + S.C.pickTypes[type].slice(1)}`;
-  } catch {}
+    if (!$('#actDay')) return;
+    if (!p) { $('#actMeta').textContent = 'Pick the day that suits you on your calendar'; return; }
+    const t = new Date(p.y, p.m - 1, p.d), cups = S.C.energyCups, c = Object.keys(cups).find((k) => cups[k].levels?.includes(p.level.k));
+    $('#actDay').textContent = `Best day to act: ${WEEK[t.getDay()]}, ${MONTHS[t.getMonth()].slice(0, 3)} ${t.getDate()}`;
+    $('#actMeta').textContent = `${p.hours?.[0] != null ? `${hourRange(p.hours[0])} · ` : ''}${level(p.level.k).word} ${p.score} · for ${S.C.pickTypes[type].charAt(0).toLowerCase() + S.C.pickTypes[type].slice(1)}`;
+    if (c) $('#actCup').src = cups[c].art;
+  } catch { $('#actMeta') && ($('#actMeta').textContent = 'Find it on your calendar'); }
 }
 function closedView(d) {
-  $('#orc').innerHTML = `<div class="lotno"><span>Lot</span><b>No. ${d.no}</b></div>
-    <p class="orc-q">${d.question ? `“${esc(d.question)}”` : ''}</p>
-    <div class="toss-area">${blocks(['round', 'flat'])}</div>
-    <p class="orc-note" style="text-align:center">${O().jiao.closed}</p>`;
+  $('#orc').innerHTML = `<div class="orc-hero"><img src="${BLOCKS}" alt="" width="64" height="64"><p>Lot <b>No. ${d.no}</b>${d.question ? ` · “${esc(d.question)}”` : ''}</p></div>
+    <p class="orc-note" style="text-align:center;margin:0">${O().jiao.closed}</p>`;
 }
 
 async function loadJournal() {
