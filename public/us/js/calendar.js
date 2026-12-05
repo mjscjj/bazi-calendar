@@ -1,5 +1,5 @@
 // Calendar: the month at a glance. Each day is one of three cups (full = honey, half = soft, refill = rose stripes)
-// with its score; tapping a day only selects it (the full reading lives on Today). Below: the month's shine days and
+// with its score; tapping a day opens its full reading on Today. Below: the month's shine days and
 // cozy days side by side, then Plan — pick what you're planning, the best-day finder offers three days, save one.
 import { $, $$, esc, S, api, data, track, toast, buzz, reduced, localDay, fmt, parse, ymd, WEEK, MONTHS, pillarOf,
   level, theme, toneOf, hourRange, loading, failed, elStyle, elOf, you, bestHour, openSheet, closeSheet } from './core.js';
@@ -28,7 +28,7 @@ export function pageCalendar(want) {
       <div class="calhead"><div><p class="eyebrow">Your month, at a glance</p></div><button class="btn sm" id="planBtn">＋ Plan</button></div>
       <div class="monthbar"><button class="navbtn" aria-label="Previous month" data-mv="-1">‹</button><h1 class="h1" id="mTitle"></h1><button class="navbtn" aria-label="Next month" data-mv="1">›</button></div>
       <div class="cal" id="cal"></div>
-      <div class="calsel" id="calSel"></div><div class="cal-cups" aria-label="What the colors mean">${CUPS.map((c) => `<span class="k-${c}"><img src="${cup(c).art}" alt="" width="26" height="26">${esc(cup(c).note)}</span>`).join('')}</div>
+      <div class="cal-cups" aria-label="What the colors mean">${CUPS.map((c) => `<span class="k-${c}"><img src="${cup(c).art}" alt="" width="26" height="26">${esc(cup(c).note)}</span>`).join('')}</div>
     </div>
     <div class="stack"><div id="duo"></div><div id="planCta"></div><div id="plans"></div><p class="small cal-note">Colors show how each day treats you, not lucky colors.</p></div></div>
   </div>`;
@@ -43,7 +43,7 @@ async function loadMonth() {
   $('#mTitle').textContent = `${MONTHS[m - 1]} ${y}`;
   $('#cal').innerHTML = `${WEEK.map((w) => `<span class="wd">${w[0]}</span>`).join('')}${'<span class="blank"></span>'.repeat(lead)}
     ${Array.from({ length: n }, (_, i) => { const d = `${month}-${String(i + 1).padStart(2, '0')}`; return `<button data-d="${d}" class="${d === today ? 'today' : d < today ? 'past' : ''}" style="--i:${i}"><span>${i + 1}</span><small>&nbsp;</small></button>`; }).join('')}`;
-  $('#calSel').innerHTML = ''; $('#duo').innerHTML = loading(160);
+  $('#duo').innerHTML = loading(160);
   const asked = month;
   try { cal = await data.calendar(y, m); } catch (e) { $('#duo') && ($('#duo').innerHTML = failed(e.message)); return; }
   cal.plans = (cal.plans || []).map(withDay);
@@ -56,7 +56,7 @@ async function loadMonth() {
     const mood = cal.moods?.filter((mm) => mm.d === x.d).pop();
     if (mood) { const c = cal.moodKit?.colors.find((cc) => cc.key === mood.color); b.insertAdjacentHTML('beforeend', `<em class="md" style="background:${document.documentElement.dataset.theme === 'dark' ? c?.dark : c?.light}"></em>`); }
     b.setAttribute('aria-label', `${fmt(d)}: ${cup(cupOf(x.level.k)).name}, ${level(x.level.k).word}, ${x.score}`);
-    b.addEventListener('click', () => { selDay = d; markSel(); buzz(4); });
+    b.addEventListener('click', () => { selDay = d; markSel(); buzz(4); location.hash = `#/today?d=${d}`; });
   }
   markPlans();
   if (!reduced()) $('#cal').classList.add('paint');
@@ -66,16 +66,8 @@ async function loadMonth() {
 const dayData = (d) => cal?.days.find((x) => ymd(x) === d);
 function markPlans() { const days = new Set((cal?.plans || []).map((p) => p.date)); $$('#cal button').forEach((b) => b.classList.toggle('plan', days.has(b.dataset.d))); }
 
-// ---------- the selected day: one line, the reading itself lives on Today ----------
-function markSel() {
-  $$('#cal button').forEach((b) => b.classList.toggle('sel', b.dataset.d === selDay));
-  const box = $('#calSel'), x = dayData(selDay); if (!box) return;
-  if (!x) { box.innerHTML = ''; return; }
-  const today = localDay();
-  box.innerHTML = `<span><b>${selDay === today ? 'Today' : fmt(selDay, 'full')}</b> · ${level(x.level.k).word} ${x.score}</span>
-    <span class="calsel-go"><a href="#/today?d=${selDay}">View day ›</a>${selDay >= today ? '<button id="planDay">Plan this day</button>' : ''}</span>`;
-  $('#planDay')?.addEventListener('click', () => planSheet(selDay));
-}
+// the selected day is only outlined; tapping a day opens it on Today
+function markSel() { $$('#cal button').forEach((b) => b.classList.toggle('sel', b.dataset.d === selDay)); }
 
 // ---------- shine days and cozy days, side by side ----------
 function duoBox() {

@@ -40,7 +40,8 @@ await p.click('#week button:nth-child(6)'); await p.waitForTimeout(600); await s
 await p.click('.moodrow button, #backToday').catch(() => {}); await p.goto(base + '#/today'); if (await p.isVisible('#sheet .x')) await p.click('#sheet .x'); await p.waitForSelector('.moodrow'); await p.click('.moodrow button');
 check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest mood asks for an account'); await shot(p, 'd5-gate'); await p.click('#sheet .x');
 step('guest calendar'); await p.click('.tabs a[data-tab=calendar]'); await p.waitForSelector('#cal button.lv1, #cal button.lv2, #cal button.lv3, #cal button.lv4, #cal button.lv5'); await p.waitForTimeout(1000); await shot(p, 'e1-cal', true);
-await p.click('#cal button[data-d$="-20"]'); await p.waitForTimeout(300); console.log('selected:', (await p.textContent('#calSel')).replace(/\s+/g, ' ').trim()); check(!(await p.$('.dayp')), 'the month does not repeat the Today card');
+check(!(await p.$('.dayp')) && !(await p.$('#calSel')), 'the month does not repeat the Today card');
+await p.click('#cal button[data-d$="-20"]'); await p.waitForFunction(() => location.hash.startsWith('#/today?d=') && location.hash.endsWith('-20')); check(true, 'tapping a day opens it on Today'); await p.goto(base + '#/calendar'); await p.waitForSelector('.duo');
 check((await p.$$('.duo [data-shine], .duo [data-cozy]')).length > 0, 'shine and cozy days listed');
 await p.click('[data-q="面试"]'); await p.waitForSelector('#planOpts .planopt'); await p.waitForTimeout(600); await shot(p, 'e2-pick'); await p.click('#sheet .x');
 const picksOf = async () => { await p.click('[data-q="面试"]'); await p.waitForSelector('#planOpts .planopt'); const v = await p.$$eval('#planOpts .planopt b', (xs) => xs.map((x) => x.textContent).join('|')); await p.click('#sheet .x'); return v; };

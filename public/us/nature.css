@@ -259,12 +259,6 @@
 [data-theme=dark] .calpage .cal button.plan::after { background:#b7c9a3; }
 .cal-cups { display:flex; justify-content:center; gap:16px; margin-top:12px; font-size:12px; color:var(--ink-2); }
 .cal-cups span { display:flex; align-items:center; gap:4px; } .cal-cups img { width:26px; height:26px; object-fit:contain; }
-.calsel { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-2); min-height:24px; }
-.calsel b { color:var(--ink); }
-.calsel-go { display:flex; gap:12px; align-items:center; white-space:nowrap; }
-.calsel-go a, .calsel-go button { font:800 13px/1 var(--sans); color:#5c704b; background:none; border:0; padding:0; cursor:pointer; text-decoration:none; }
-.calsel-go button { text-decoration:underline; text-underline-offset:4px; }
-[data-theme=dark] .calsel-go a, [data-theme=dark] .calsel-go button { color:#b7c9a3; }
 .duo { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:26px; }
 .mood { position:relative; border-radius:22px; padding:15px 11px 13px; }
 .mood.hi { background:linear-gradient(160deg,#fbecc6,#f4dfb1); box-shadow:0 8px 22px rgba(201,162,80,.17); }
