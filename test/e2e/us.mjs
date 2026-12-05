@@ -71,6 +71,11 @@ if (dbPath) {
 await shot(p, 'h2-today-signed', true);
 step('plan'); await p.goto(base + '#/calendar?t=' + encodeURIComponent('面试')); await p.waitForSelector('#planOpts [data-save]'); await p.click('#planOpts [data-save="0"]');
 check(!!(await p.waitForSelector('#plans .sticker', { timeout: 8000 }).catch(() => null)), 'plan saved'); await shot(p, 'e3-plans', true);
+{ const was = await p.textContent('#plans .sticker small'); await p.click('#plans .sticker .replan'); await p.waitForSelector('#moveOpts .planopt, #moveOpts p');
+  const t = new Date(Date.now() + 20 * 864e5).toLocaleDateString('en-CA'); await p.fill('#mvDate', t); await p.selectOption('#mvHour', '9'); await p.waitForTimeout(700); await shot(p, 'e3b-move'); await p.click('#mvSave');
+  await p.waitForFunction((w) => document.querySelector('#plans .sticker small')?.textContent !== w, was).catch(() => {});
+  await p.goto(base + '#/calendar'); await p.reload(); await p.waitForSelector('.duo'); await p.waitForTimeout(800);
+  const now = (await p.$$eval('#plans .sticker small', (xs) => xs.map((x) => x.textContent))).join('|'); console.log('plans now:', now); check(now.includes('5–7 PM') && now !== was, 'plan moved and kept after reload'); }
 { const n = (await p.$$('#plans .sticker')).length; await p.click('#plans .sticker .unplan'); await p.click('#plans .sticker.asking .no'); check((await p.$$('#plans .sticker .unplan')).length === n, 'keep leaves the plan');
   await p.click('#plans .sticker .unplan'); await shot(p, 'e4-remove-ask'); await p.click('#plans .sticker.asking .yes'); await p.waitForFunction((k) => document.querySelectorAll('#plans .sticker').length === k - 1, n); await p.goto(base + '#/calendar'); await p.reload(); await p.waitForSelector('.duo'); await p.waitForTimeout(800); check((await p.$$('#plans .sticker')).length === n - 1, 'plan removed and stays removed after reload');
   await p.click('#sheet .x').catch(() => {}); }

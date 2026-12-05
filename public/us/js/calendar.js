@@ -13,6 +13,8 @@ const cupOf = (k) => CUPS.find((c) => cup(c).levels.includes(k)) || 'half';
 // "A job interview" → "Job interview"
 const short = (v) => { const s = v.replace(/^(A|An) /, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
 const lower = (v) => v.charAt(0).toLowerCase() + v.slice(1);
+const padDay = (s) => (s ? s.split('-').map((v, i) => (i ? v.padStart(2, '0') : v)).join('-') : s);
+const withDay = (pl) => (pl ? { ...pl, date: padDay(pl.date) } : pl);
 const iso3 = (p) => `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
 
 // #/calendar?t=面试 opens Plan with an activity already chosen (from the Oracle or Today)
@@ -44,6 +46,7 @@ async function loadMonth() {
   $('#calSel').innerHTML = ''; $('#duo').innerHTML = loading(160);
   const asked = month;
   try { cal = await data.calendar(y, m); } catch (e) { $('#duo') && ($('#duo').innerHTML = failed(e.message)); return; }
+  cal.plans = (cal.plans || []).map(withDay);
   if (!$('#cal') || asked !== month) return; // left the page, or moved to another month, while loading
   for (const x of cal.days) {
     const d = ymd(x), b = $(`#cal button[data-d="${d}"]`); if (!b) continue;
@@ -103,8 +106,61 @@ function plansBox() {
   const mine = (cal?.plans || []).filter((pl) => pl.date && pl.date >= localDay()).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
   box.innerHTML = mine.length ? `<h2 class="h3 plans-h">Your plans</h2><div class="stickers">${mine.map((pl) => `
     <div class="sticker" data-pid="${pl.id}"><a href="#/today?d=${pl.date}"><small>${fmt(pl.date, 'md')} · ${pl.hour != null ? hourRange(pl.hour) : 'All day'}</small><b>${esc(short(S.C.pickTypes[pl.type] || pl.name))}</b></a>
-      ${pl.id != null ? `<button class="unplan" aria-label="Remove ${esc(short(S.C.pickTypes[pl.type] || pl.name))} on ${fmt(pl.date, 'md')}">×</button>` : ''}</div>`).join('')}</div>` : '';
+      ${pl.id != null ? `<button class="replan" aria-label="Change the day or time of ${esc(short(S.C.pickTypes[pl.type] || pl.name))}">✎</button><button class="unplan" aria-label="Remove ${esc(short(S.C.pickTypes[pl.type] || pl.name))} on ${fmt(pl.date, 'md')}">×</button>` : ''}</div>`).join('')}</div>` : '';
   $$('.unplan', box).forEach((b) => b.addEventListener('click', () => confirmRemove(b.closest('.sticker'))));
+  $$('.replan', box).forEach((b) => b.addEventListener('click', () => moveSheet(+b.closest('.sticker').dataset.pid)));
+}
+
+// ---------- move a plan: the best days for it, or any day and time you like ----------
+const SLOTS = [3, 4, 5, 6, 7, 8, 9, 10, 11]; // 5–7 AM … 9–11 PM
+const when = (date, hour) => `${fmt(date, 'full')} · ${hour != null ? hourRange(hour) : 'Any time'}`;
+function moveSheet(id) {
+  const pl = cal?.plans?.find((x) => x.id === id); if (!pl) return;
+  const name = short(S.C.pickTypes[pl.type] || pl.name), today = localDay();
+  let touched = false;
+  openSheet(`<button class="x" aria-label="Close">×</button><p class="eyebrow">Change your plan</p>
+    <h2 class="h1">Move ${esc(lower(name))}</h2><p class="muted plan-note">Now: ${when(pl.date, pl.hour)}</p>
+    ${S.C.pickTypes[pl.type] ? '<p class="label plan-group">Best days for it</p><div id="moveOpts"></div>' : ''}
+    <p class="label plan-group">Or pick a day and time</p>
+    <div class="movepick"><input type="date" id="mvDate" min="${today}" value="${pl.date >= today ? pl.date : today}" aria-label="Day">
+      <select id="mvHour" aria-label="Time"><option value="">Any time</option>${SLOTS.map((i) => `<option value="${i}">${hourRange(i)}</option>`).join('')}</select></div>
+    <p class="small" id="mvHint"></p>
+    <button class="btn block" id="mvSave">Save changes</button>`, 'plansheet');
+  const sel = $('#mvHour');
+  if (pl.hour != null && !SLOTS.includes(pl.hour)) sel.insertAdjacentHTML('beforeend', `<option value="${pl.hour}">${hourRange(pl.hour)}</option>`);
+  sel.value = pl.hour != null ? String(pl.hour) : '';
+  sel.addEventListener('change', () => { touched = true; });
+  const hint = () => {
+    const d = $('#mvDate').value, x = d && dayData(d);
+    if (!x) { $('#mvHint').textContent = ''; return; }
+    const b = bestHour(x).i;
+    $('#mvHint').textContent = `${level(x.level.k).word} ${x.score} · best ${hourRange(b)}${x.level.k <= 2 ? ' · a cozy day, keep it light' : ''}`;
+    if (!touched && d !== pl.date && SLOTS.includes(b)) sel.value = String(b);
+  };
+  $('#mvDate').addEventListener('change', hint); hint();
+  $('#mvSave').addEventListener('click', () => { const d = $('#mvDate').value; if (!d || d < today) { toast('Pick a day from today on'); return; } movePlan(pl, d, sel.value === '' ? null : +sel.value); });
+  if (S.C.pickTypes[pl.type]) moveOpts(pl);
+}
+async function moveOpts(pl) {
+  const box = $('#moveOpts'); box.innerHTML = loading(80);
+  let r; try { r = await data.pick(pl.type, '1m'); } catch (e) { if ($('#moveOpts')) box.innerHTML = failed(e.message); return; }
+  if (!$('#moveOpts')) return;
+  const list = r.picks.map((p) => ({ ...p, date: iso3(p) }));
+  box.innerHTML = list.length ? list.map((p, i) => `<div class="planopt${p.date === pl.date ? ' top' : ''}"><img src="${cup(cupOf(p.level.k)).art}" alt="" width="40" height="40">
+    <div><b>${WEEK[parse(p.date).getDay()]}, ${fmt(p.date, 'md')}${p.hours?.[0] != null ? ` · ${hourRange(p.hours[0])}` : ''}</b><small>${level(p.level.k).word} ${p.score}${p.date === pl.date ? ' · your current day' : ''}</small></div>
+    <button class="btn sm" data-mv="${i}">Move here</button></div>`).join('') : '<p class="muted">No clear standouts this month. Pick the day that suits you.</p>';
+  $$('[data-mv]', box).forEach((b) => b.addEventListener('click', () => { const p = list[+b.dataset.mv]; movePlan(pl, p.date, p.hours?.[0] ?? null); }));
+}
+async function movePlan(pl, date, hour) {
+  if (date === pl.date && hour === pl.hour) { closeSheet(); return; }
+  try { await api('PUT', `plans/${pl.id}`, { date, hour }); } catch (e) { toast(e.message); return; }
+  const x = dayData(date);
+  cal.plans = cal.plans.map((q) => (q.id === pl.id ? { ...q, date, hour, ...(x ? { ssG: x.ssG, level: x.level, score: x.score } : {}) } : q));
+  closeSheet(); buzz(10); track('us_plan_move', { type: pl.type });
+  toast(`Moved · ${short(S.C.pickTypes[pl.type] || pl.name)}, ${fmt(date, 'md')}${hour != null ? `, ${hourRange(hour)}` : ''}`);
+  selDay = date;
+  if (!date.startsWith(month)) { month = date.slice(0, 7); await loadMonth(); return; }
+  markPlans(); markSel(); duoBox(); plansBox();
 }
 // tap × → the sticker asks "Remove this plan?" in place; Remove deletes it, Keep puts it back
 function confirmRemove(el) {
@@ -161,7 +217,7 @@ async function savePlan(type, date, hour) {
   try {
     const r = await api('POST', 'plans', { name: S.C.pickTypes[type], type, date, hour, reason: '' });
     closeSheet(); buzz(10); track('us_plan_save', { type }); toast(`Saved · ${short(S.C.pickTypes[type])}, ${fmt(date, 'md')}${hour != null ? `, ${hourRange(hour)}` : ''}`);
-    if (cal) cal.plans = [...(cal.plans || []), r?.plan || { name: S.C.pickTypes[type], type, date, hour }];
+    if (cal) cal.plans = [...(cal.plans || []), withDay(r?.plan) || { name: S.C.pickTypes[type], type, date, hour }];
     if (!date.startsWith(month)) { month = date.slice(0, 7); selDay = date; await loadMonth(); return; }
     selDay = date; markPlans(); markSel(); duoBox(); plansBox();
   } catch (e) { toast(e.message); }
