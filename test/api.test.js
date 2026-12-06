@@ -762,13 +762,13 @@ test('规则对比', async () => {
   assert.equal((await c('GET', '/api/admin/compare?username=asker&y=2026&m=12')).data.who, 'asker');
 });
 
-test('转运御守：5 件善行换一枚；冥想累计 20 分钟换一枚；也可以直接买', async () => {
+test('转运御守：4 件善行换一枚（四叶草的四片叶子）；冥想累计 20 分钟换一枚；也可以直接买', async () => {
   const c = client();
   const bmonth = String((new Date(Date.now() + 8 * 3600000).getUTCMonth() + 1) % 12 + 1).padStart(2, '0'); // 下个月生日
   await c('POST', '/api/auth/register', { username: 'wisher', password: '12345678', agree: true, birth: { date: `1991-${bmonth}-15`, time: '08:00', gender: '女' } });
   const g = await c('GET', '/api/luck');
   assert.equal(g.status, 200);
-  assert.equal(g.data.deeds.per, 5);
+  assert.equal(g.data.deeds.per, 4);
   assert.equal(g.data.deeds.unused, 0);
   assert.ok(g.data.release.steps.length >= 3 && g.data.meditate.minutes.length);
   assert.ok(g.data.amulets.looks.term.motif && g.data.amulets.looks.deed.colors.length === 2);
@@ -776,14 +776,13 @@ test('转运御守：5 件善行换一枚；冥想累计 20 分钟换一枚；�
   for (const text of ['给爸妈打了个电话', '帮同事看了代码', '给外卖员说了谢谢']) assert.equal((await c('POST', '/api/deeds', { text })).status, 200);
   const four = await c('POST', '/api/deeds', { text: '让座' });
   assert.equal(four.status, 409, '一天最多 3 件');
-  assert.equal((await c('POST', '/api/amulets/exchange', { wish: '事业' })).status, 409, '不够 5 件');
-  // 挪两件到昨天，再记两件，凑满 5 件
+  assert.equal((await c('POST', '/api/amulets/exchange', { wish: '事业' })).status, 409, '不够 4 件');
+  // 挪到昨天，再记一件，凑满 4 件
   const uid = db.get("SELECT id FROM users WHERE username = 'wisher'").id;
   db.run("UPDATE deeds SET day = '2000-01-01' WHERE user_id = ?", uid);
-  await c('POST', '/api/deeds', { text: '捐了一点钱' });
-  const d5 = await c('POST', '/api/deeds', { text: '耐心听朋友说完' });
-  assert.equal(d5.data.deeds.unused, 5);
-  assert.equal((await c('GET', '/api/today?date=' + bjDay())).data.luck.unused, 5);
+  const d4 = await c('POST', '/api/deeds', { text: '耐心听朋友说完' });
+  assert.equal(d4.data.deeds.unused, 4);
+  assert.equal((await c('GET', '/api/today?date=' + bjDay())).data.luck.unused, 4);
   const x = await c('POST', '/api/amulets/exchange', { wish: '事业' });
   assert.equal(x.status, 200);
   assert.equal(x.data.amulet.style, 'deed');

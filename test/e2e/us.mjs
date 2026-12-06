@@ -55,7 +55,7 @@ await p.goto(base + '#/settings'); await p.click('[data-e=date]'); await wheelTo
 step('guest oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); await p.click('.ideas button'); await shot(p, 'o0-guest', true);
 await p.click('#begin'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest drawing a lot asks for an account'); await p.click('#sheet .x');
 check((await p.textContent('.tabs a[data-tab=oracle]')).trim() === 'Luck', 'the tab is called Luck');
-step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); check(/0\/5/.test(await p.textContent('#luckStrip')), 'guest strip starts at 0/5'); check(await p.isVisible('#luckStrip'), 'the progress strip shows on Grow'); await shot(p, 'l0-guest-grow', true);
+step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'guest strip starts at 0/4'); check(await p.locator('#clover .lk-leaf').count() === 4, 'the clover has four leaf slots'); check(await p.isVisible('#luckStrip'), 'the progress strip shows on Grow'); await shot(p, 'l0-guest-grow', true);
 await p.click('#logKind'); await p.click('.lk-ideas button'); await p.click('#kSave'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest saving a kind act asks for an account'); await p.click('#sheet .x');
 await p.click('#tabAsk'); check(!(await p.isHidden('#askSec')), 'back on Ask the Oracle'); check(!(await p.isVisible('#luckStrip')), 'no progress strip on Ask the Oracle');
 step('guest friends'); await p.click('.tabs a[data-tab=friends]'); await p.waitForSelector('.sample'); await shot(p, 'g0-guest');
@@ -122,17 +122,18 @@ else console.log('oracle ended in:', (await p.$('#begin')) ? 'rephrase' : 'close
 step('grow your luck'); await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); await p.waitForFunction(() => /kind acts/.test(document.querySelector('#luckStrip')?.textContent || ''));
 const kind = async (t) => { await p.click('#logKind'); await p.fill('#kt', t); await p.click('#kSave'); await p.waitForFunction(() => document.querySelector('#sheet').hidden); await p.waitForTimeout(400); };
 for (const t of ['Called my mom', 'Brought a coworker coffee', 'Thanked the bus driver']) await kind(t);
-check(/3\/5/.test(await p.textContent('#luckStrip')), '3 kind acts counted'); check((await p.textContent('#logKind')).includes('tomorrow') && await p.$eval('#logKind', (x) => x.disabled), 'up to 3 a day'); await shot(p, 'l1-kind3', true);
+check(/3\/4/.test(await p.textContent('#luckStrip')), '3 kind acts counted'); check(await p.locator('#clover .lk-leaf.on').count() === 3, 'three clover leaves have grown'); check((await p.textContent('#logKind')).includes('tomorrow') && await p.$eval('#logKind', (x) => x.disabled), 'up to 3 a day'); await shot(p, 'l1-kind3', true);
 if (dbPath) {
-  // 把今天记的 3 件挪到昨天，接着记满 5 件换福袋
+  // 把今天记的 3 件挪到昨天，再记 1 件，四叶草长满，换福袋
   const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(dbPath); const u = db.prepare('SELECT id FROM users WHERE username = ?').get(AMY);
   db.prepare("UPDATE deeds SET day = '2000-01-01' WHERE user_id = ?").run(u.id); db.close();
   await p.reload(); await p.waitForSelector('#growSec:not([hidden]) #logKind'); await p.waitForTimeout(600);
-  await kind('Picked up litter'); await p.click('#logKind'); await p.fill('#kt', 'Left a kind review'); await p.click('#kSave');
+  await p.click('#logKind'); await p.fill('#kt', 'Left a kind review'); await p.click('#kSave');
+  await p.waitForSelector('#clover.full'); check(await p.locator('#clover .lk-leaf.on').count() === 4, 'the fourth leaf completes the clover'); await shot(p, 'l1b-clover-full', true);
   await p.waitForSelector('.lk-wishes', { timeout: 5000 }); await shot(p, 'l2-wish');
   await p.click('.lk-wishes [data-w="健康"]'); await p.click('#tie'); await p.waitForSelector('.lk-drop'); await p.waitForTimeout(900); await shot(p, 'l3-pouch');
   check(/Your Health pouch/.test(await p.textContent('.lk-sparkle')), 'a Health pouch'); await p.click('#ok');
-  await p.waitForFunction(() => /1 pouch/.test(document.querySelector('#luckStrip').textContent)); check(/Health/.test(await p.textContent('#pouches')), 'the pouch is in My charms'); check(/0\/5/.test(await p.textContent('#luckStrip')), 'kind acts start again');
+  await p.waitForFunction(() => /1 pouch/.test(document.querySelector('#luckStrip').textContent)); check(/Health/.test(await p.textContent('#pouches')), 'the pouch is in My charms'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'kind acts start again');
 }
 // Let it go: think of it → rate → three steps → rate again → +3 calm minutes
 await p.click('#goRelease'); await p.fill('#rt', 'Nervous about tomorrow'); await p.click('#n1'); await p.fill('#rr', '7'); await p.click('#n2');
