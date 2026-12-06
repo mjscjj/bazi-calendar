@@ -136,34 +136,24 @@ export function pageSign(slug, reveal) {
       <div class="chips" style="margin-top:14px">${s.traits.map((t) => `<span class="chip">${t}</span>`).join('')}</div>
 
       <div class="btns">${mine ? '<button class="btn block" id="shareSign">Share my portrait</button><a class="btn ghost block" href="#/today">Back to my day</a>' : `<a class="btn block" href="${has ? '#/today' : '#/'}">${has ? 'Back to my day' : 'Find your sign'}</a>`}</div>
-      ${mine ? `<section class="yf" id="yourFive" aria-label="Your five elements and advice">${loading(200)}</section>` : ''}</div>${familyExplorer(p)}</div>`;
+      ${mine ? `<section class="yf" id="yourFive" aria-label="Your five elements">${loading(200)}</section>` : ''}</div>${familyExplorer(p)}</div>`;
   wireFamily(view(), p);
   if (mine) yourFive();
   $('#shareSign')?.addEventListener('click', () => shareSign(p));
 }
 
-// your own portrait page: your five-element mix (all four pillars) and advice that follows from it
-// (same card as the You page: force, run strong / gentle, the elements that fuel you)
-const EASY = { Wood: 'restless or scattered', Fire: 'overheated or rushed', Earth: 'stuck or heavy', Metal: 'rigid or tense', Water: 'drifty or withdrawn' };
+// your own portrait page: your five-element mix across all four pillars (same card as the You page)
 async function yourFive() {
   try {
     const t = S.today && S.today.date === localDay() ? S.today : await data.today(localDay());
     const box = $('#yourFive'); if (!box) return;
     S.today = t;
     const card = t.card, en = (x) => WX[x] || x, force = Object.fromEntries((card.force || []).map((f) => [en(f.el), f.pct])), lucky = (card.lucky || []).map(en), mine = en(card.element);
-    const top = EL.filter((e) => !lucky.includes(e)).sort((a, b) => (force[b] || 0) - (force[a] || 0))[0];
-    const fuel = (e) => S.C.elements[e].fuels;
     box.innerHTML = `<p class="label">Your five elements</p><h2 class="h3 yf-h">How your energy is spread</h2>
       <div class="yf-axis" role="img" aria-label="${EL.map((e) => `${e} ${force[e] || 0}%`).join(', ')}">${EL.filter((e) => force[e]).map((e) => `<i style="flex:${force[e]};background:${S.C.elements[e].color}">${force[e] >= 12 ? `${force[e]}%` : ''}</i>`).join('')}</div>
       <ul class="yf-legend">${EL.map((e) => `<li class="${e === mine ? 'me' : ''}${force[e] ? '' : ' none'}"><i style="background:${S.C.elements[e].color}"></i>${e} <b>${force[e] || 0}%</b></li>`).join('')}</ul>
       <p class="yf-keys"><em class="you">You</em> ${mine}<span>·</span><em class="fuel">Fuels you</em> ${lucky.join(', ')}</p>
-      <p class="hint yf-note">From all four pillars of your birth, not just your day sign.${card.noTime ? ' <button class="linkbtn" id="yfTime" type="button">Add your birth time</button> for a sharper mix.' : ''}</p>
-      <h2 class="h3 yf-h">Your advice</h2>
-      <div class="yf-tips">
-        <div class="yf-tip"><span class="yf-k">${card.strong ? 'You run strong' : 'You run gentle'}</span><p>${esc((card.strong ? S.C.strength.strong : S.C.strength.weak).replace(/^You run (strong|gentle): (.)/, (m, w, c) => c.toUpperCase()))}</p></div>
-        <div class="yf-tip"><span class="yf-k">What fuels you</span>${lucky.map((e) => `<p><i style="background:${S.C.elements[e].color}"></i><b>${e}</b> · ${esc(fuel(e))}</p>`).join('')}</div>
-        ${top && lucky.length ? `<div class="yf-tip"><span class="yf-k">Go easy on ${top}</span><p>You already carry plenty of ${top} (${force[top] || 0}%). When you feel ${EASY[top]}, turn to ${lucky.join(' or ')} instead.</p></div>` : ''}
-      </div>`;
+      <p class="hint yf-note">From all four pillars of your birth, not just your day sign.${card.noTime ? ' <button class="linkbtn" id="yfTime" type="button">Add your birth time</button> for a sharper mix.' : ''}</p>`;
     $('#yfTime')?.addEventListener('click', () => editBirth('time'));
     if (!reduced()) requestAnimationFrame(() => box.classList.add('go')); else box.classList.add('go');
   } catch (e) { $('#yourFive') && ($('#yourFive').innerHTML = failed(e.message)); }
