@@ -27,7 +27,7 @@ async function loadMe() {
   if (!S.me) { const g = store.get('guest'); if (g?.gz && byGz(g.gz)) S.guest = { ...g, p: byGz(g.gz) }; }
 }
 
-const APP = ['today', 'calendar', 'pick', 'oracle', 'friends', 'me', 'settings']; // a birthday is enough
+const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'me', 'settings']; // a birthday is enough
 const ACCOUNT = ['collection', 'recap', 'lockscreen']; // these keep things, so they need an account
 const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'needbirth'];
 const WITH_FOOT = ['home', 'terms', 'privacy', 'sign', 'sixty', 'how'];
@@ -46,7 +46,7 @@ function render() {
   if (page === 'today') pageToday(q.get('d'));
   else if (page === 'calendar' || page === 'pick') { page = 'calendar'; pageCalendar(q.get('t')); }
   else if (page === 'friends') pageFriends();
-  else if (page === 'oracle') pageOracle();
+  else if (page === 'oracle' || page === 'luck') { page = 'oracle'; pageOracle(q.get('tab')); }
   else if (page === 'recap') pageRecap(q.get('m'));
   else if (page === 'lockscreen') pageLockscreen();
   else if (page === 'me') pageMe();

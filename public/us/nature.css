@@ -413,3 +413,80 @@
 @media (prefers-reduced-motion: reduce) { .burning .paper, .burning .paper::after, .burning .ember, .burned .w, .burned .sub2, .burned .glow, .burned .spark, .burned .puff, .burned .cloud { animation-duration:.01s !important; animation-delay:0s !important; } }
 .lotpanel .eyebrow, .burnpanel .eyebrow { font:900 11px/1.3 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin:10px 0 0; text-align:left; }
 #sheet .burnbtn { background:#c8553d; border-color:#c8553d; color:#fff; }
+
+/* Luck page: header, two tabs (Ask the Oracle / Grow your luck), progress strip */
+.luckpage .lk-lede { margin:4px 0 14px; }
+.orc-foot { text-align:center; margin:10px 0 0; }
+.lk-seg { display:grid; grid-template-columns:1fr 1fr; background:var(--soft); border-radius:16px; padding:4px; gap:4px; margin:0 0 12px; }
+.lk-seg button { height:42px; border:0; border-radius:12px; background:none; font:800 15px/1 var(--sans); color:var(--ink-2); cursor:pointer; }
+.lk-seg button[aria-pressed=true] { background:var(--card); color:var(--ink); box-shadow:0 2px 8px #5b4e3214; }
+.lk-strip { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 0 16px; } .lk-strip::-webkit-scrollbar { display:none; }
+.lk-strip span { flex:none; display:flex; align-items:center; gap:6px; background:var(--card); border-radius:99px; padding:5px 12px 5px 6px; font-size:12px; color:var(--ink-2); box-shadow:0 0 0 1px var(--line); }
+.lk-strip img { width:22px; height:22px; object-fit:contain; } .lk-strip b { color:var(--ink); }
+.lk-strip .mini-ring { display:block; width:22px; height:22px; border-radius:50%; background:conic-gradient(#8d78b8 var(--p),#e5dff0 0); }
+.lk-strip .mini-ring::after { content:''; display:block; width:14px; height:14px; margin:4px; border-radius:50%; background:var(--card); }
+#askSec[hidden], .lk-grow[hidden] { display:none; }
+
+/* Grow your luck: everything scoped under .lk-grow (Calendar also uses .duo / .mood / .tape / .cupart) */
+.lk-grow { max-width:640px; margin:0 auto; }
+.lk-grow .duo { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.lk-grow .mood { position:relative; border-radius:24px; padding:16px 13px 14px; display:flex; flex-direction:column; color:#4a4237; }
+.lk-grow .mood.kind { background:linear-gradient(160deg,#fbecc6,#f4dfb1); } .lk-grow .mood.calm { background:linear-gradient(160deg,#efe9f7,#e3dcf0); }
+.lk-grow .tape { align-self:flex-start; font:900 13px/1 var(--sans); padding:6px 11px; border-radius:4px; transform:rotate(-3deg); background:#fffdf7d9; color:#4a4237; box-shadow:0 1px 2px #0001; }
+.lk-grow .calm .tape { transform:rotate(2deg); }
+.lk-grow .mood .sub { font-size:11.5px; color:#7d7262; margin:8px 0 10px; line-height:1.35; }
+.lk-grow .petals { display:flex; justify-content:space-between; margin:2px 0 10px; }
+.lk-grow .petals img { width:30px; height:30px; object-fit:contain; filter:grayscale(1) opacity(.28); transition:filter .4s,transform .4s; } .lk-grow .petals img.on { filter:none; transform:scale(1.08); }
+.lk-grow .kindleft { margin:0 0 8px; text-align:center; color:#7d7262; }
+.lk-grow .kindlist { margin:0 0 10px; font-size:12px; color:#7d7262; }
+.lk-grow .kindlist > div { display:flex; gap:8px; align-items:center; padding:7px 0; border-top:1px dashed #e4d6b4; } .lk-grow .kindlist img { width:20px; height:20px; flex:none; }
+.lk-grow .kindlist > div span:first-of-type { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .lk-grow .kindlist .small { flex:none; }
+.lk-grow .mood .empty { margin:0 0 10px; text-align:center; color:#9a8f7f; }
+.lk-grow .lk-ring { width:84px; height:84px; margin:0 auto 10px; border-radius:50%; background:conic-gradient(#8d78b8 var(--p,0%),#fffdf7aa 0); display:grid; place-items:center; }
+.lk-grow .lk-ring > div { width:66px; height:66px; border-radius:50%; background:#f4f0fa; display:grid; place-items:center; text-align:center; font-size:11px; color:#7d7262; }
+.lk-grow .lk-ring > div > span { display:block; line-height:1.15; } .lk-grow .lk-ring b { display:block; font-size:20px; line-height:1; margin-bottom:2px; color:#4a4237; } .lk-grow .lk-ring i { font-style:normal; }
+.lk-grow .mood .go { margin-top:auto; height:38px; border:0; border-radius:99px; background:#fffdf7; color:#4a4237; font:800 13px/1 var(--sans); box-shadow:0 2px 6px #6b552f14; cursor:pointer; }
+.lk-grow .mood .go:disabled { opacity:.55; cursor:default; } .lk-grow .mood .go + .go { margin-top:7px; }
+.lk-grow .cupart { position:absolute; right:-4px; top:-20px; width:50px; height:50px; object-fit:contain; transform:rotate(8deg); }
+.lk-grow .ready { margin-top:12px; border-radius:20px; background:#59664f; color:#fffdf7; padding:14px 16px; display:none; align-items:center; gap:12px; }
+.lk-grow .ready.on { display:flex; } .lk-grow .ready img { width:48px; height:48px; object-fit:contain; } .lk-grow .ready > div { flex:1; font-size:13px; color:#e7ecdc; } .lk-grow .ready b { display:block; color:#fff; font-size:15px; }
+.lk-grow .ready button { height:36px; padding:0 14px; border:0; border-radius:99px; background:#fffdf7; color:#4c5843; font:800 13px/1 var(--sans); cursor:pointer; }
+.lk-grow .shelf h3 { font:800 17px/1.3 var(--sans); margin:22px 0 8px; }
+.lk-grow .pouches { display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px; scrollbar-width:none; } .lk-grow .pouches::-webkit-scrollbar { display:none; }
+.lk-grow .pouch { flex:none; width:104px; background:var(--card); border-radius:18px; padding:10px 8px; text-align:center; box-shadow:0 3px 10px #5b4e3214; }
+.lk-grow .pouch img { width:70px; height:70px; object-fit:contain; } .lk-grow .pouch b { display:block; font-size:13px; } .lk-grow .pouch small { font-size:10.5px; color:var(--ink-3); }
+.lk-grow .pouches .empty { margin:0; }
+.lk-grow .shelf .note { font-size:11.5px; color:var(--ink-3); margin-top:14px; line-height:1.5; }
+[data-theme=dark] .lk-grow .mood.kind { background:linear-gradient(160deg,#4a3f28,#3d3626); color:#efe6d2; } [data-theme=dark] .lk-grow .mood.calm { background:linear-gradient(160deg,#3a344a,#2f2b3c); color:#e9e3f3; }
+[data-theme=dark] .lk-grow .tape { background:#fffdf7e6; }
+[data-theme=dark] .lk-grow .mood .sub, [data-theme=dark] .lk-grow .kindleft, [data-theme=dark] .lk-grow .kindlist, [data-theme=dark] .lk-grow .mood .empty { color:#cfc4b0; }
+[data-theme=dark] .lk-grow .lk-ring { background:conic-gradient(#a892d6 var(--p,0%),#ffffff26 0); } [data-theme=dark] .lk-grow .lk-ring > div { background:#2f2b3c; color:#cfc4b0; } [data-theme=dark] .lk-grow .lk-ring b { color:#fff; }
+[data-theme=dark] .lk-grow .mood .go { background:#ffffff1f; color:#fff; }
+
+/* the Grow sheets (Log a kind act, Breathe, Let it go, the lucky pouch) */
+.lkpanel .eyebrow { font:900 11px/1.3 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin:10px 0 0; }
+.lkpanel .lk-h { margin:8px 44px 10px 0; }
+.lk-text { width:100%; min-height:76px; border-radius:16px; font-size:16px; resize:none; }
+.lk-ideas { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+.lk-ideas button { height:32px; padding:0 12px; border:0; border-radius:99px; background:#f6efe0; color:#8a6c38; font:500 12.5px/1 var(--sans); cursor:pointer; }
+[data-theme=dark] .lk-ideas button { background:#3d3626; color:#e6c98f; }
+#sheet .lk-btn { margin-top:16px; border-radius:99px; background:#59664f; border-color:#59664f; color:#fffdf7; font-weight:800; }
+.lk-c { text-align:center; color:var(--ink-2); margin:8px 0 0; line-height:1.5; }
+.lk-mins { display:flex; gap:8px; justify-content:center; margin:14px 0 4px; }
+.lk-mins button { height:36px; padding:0 16px; border:0; border-radius:99px; background:var(--soft); color:var(--ink); font:700 14px/1 var(--sans); cursor:pointer; }
+.lk-mins button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
+.lk-breath { width:190px; height:190px; margin:20px auto; border-radius:50%; background:radial-gradient(circle,#d9cdee,#b7a6d8); display:grid; place-items:center; color:#fff; font-weight:800; font-size:17px; transform:scale(.62); }
+.lk-breath.on { animation:lkBreathe 8s ease-in-out infinite; } @keyframes lkBreathe { 0%,100% { transform:scale(.62); } 50% { transform:scale(1); } }
+.lk-timer { text-align:center; font:800 28px/1 var(--sans); margin:4px 0; }
+.lk-big { font:800 40px/1 var(--sans); text-align:center; margin:8px 0; }
+.lk-range { width:100%; accent-color:#8d78b8; } .lk-scale { display:flex; justify-content:space-between; font-size:11px; color:var(--ink-3); }
+.lk-stepn { margin:12px 0 6px; }
+.lk-guide { background:var(--card); border-radius:18px; padding:16px; font-size:15px; line-height:1.6; min-height:90px; text-align:center; display:grid; place-items:center; }
+.lk-wishes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+.lk-wishes button { border:0; border-radius:16px; background:var(--card); color:var(--ink); padding:10px 4px; font:800 13px/1.2 var(--sans); box-shadow:0 0 0 1px var(--line); cursor:pointer; }
+.lk-wishes button img { width:46px; height:46px; display:block; margin:0 auto 4px; object-fit:contain; }
+.lk-wishes button[aria-pressed=true] { box-shadow:0 0 0 2px #59664f; background:color-mix(in srgb,#dfe6d2 45%,var(--card)); }
+.lk-drop { width:150px; height:150px; object-fit:contain; display:block; margin:18px auto 6px; animation:lkDrop .9s cubic-bezier(.3,1.5,.5,1); } .lk-drop.still { animation:none; }
+@keyframes lkDrop { from { transform:translateY(-160px) rotate(-14deg); opacity:0; } }
+.lk-sparkle { text-align:center; font-weight:800; font-size:18px; margin:0; }
+@media (prefers-reduced-motion: reduce) { .lk-breath.on { animation-duration:16s; } }

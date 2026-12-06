@@ -3883,5 +3883,66 @@
    "搬家",
    "约会"
   ]
+ },
+ "luck": {
+  "_about": "Grow your luck on the Luck page. wishes: English names for the wish names in content/amulets.json, with the pouch tint (a CSS filter). The counts (5 kind acts, 3 a day, 20 calm minutes, 3 minutes per Let it go) come from content/luck.json on the server.",
+  "wishes": {
+   "姻缘": {
+    "name": "Love",
+    "tint": "none"
+   },
+   "事业": {
+    "name": "Work",
+    "tint": "hue-rotate(95deg) saturate(.8)"
+   },
+   "财运": {
+    "name": "Money",
+    "tint": "hue-rotate(35deg) saturate(1.2)"
+   },
+   "健康": {
+    "name": "Health",
+    "tint": "hue-rotate(140deg) saturate(.7)"
+   },
+   "学业": {
+    "name": "Study",
+    "tint": "hue-rotate(220deg) saturate(.7)"
+   },
+   "平安": {
+    "name": "Peace",
+    "tint": "hue-rotate(255deg) saturate(.6)"
+   }
+  },
+  "kindExamples": [
+   "Brought a coworker coffee",
+   "Called my mom",
+   "Held the door for someone",
+   "Picked up litter",
+   "Left a kind review",
+   "Thanked someone sincerely"
+  ],
+  "breatheMinutes": [
+   3,
+   5,
+   10
+  ],
+  "release": {
+   "topic": {
+    "title": "Think of one thing on your mind",
+    "placeholder": "e.g. Nervous about tomorrow's presentation",
+    "hint": "Write it, or just hold it in your mind."
+   },
+   "before": "How strong is the feeling right now?",
+   "after": "How strong is it now?",
+   "steps": [
+    "Notice where you feel it in your body. Just notice.",
+    "Let it be there. You don't have to fix it or explain it.",
+    "Breathe out slowly, and as you do, let a little of it go."
+   ],
+   "lighter": "Lighter than before.",
+   "same": "Still there, and that's okay.",
+   "done": "Feelings come and go; you don't have to hold on to them.",
+   "note": "A relaxation exercise, not therapy."
+  },
+  "note": "Kind acts are yours to note, we never judge them. Up to 3 a day. Let it go is a relaxation exercise, not therapy; if feelings stay heavy, talk to someone you trust or a professional."
  }
 }

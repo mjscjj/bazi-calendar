@@ -1,4 +1,5 @@
-// Oracle: the Daily Oracle (the English Guanyin oracle), in three steps. Same rules as the Chinese edition's 每日一签:
+// Luck: two tabs, Ask the Oracle (this file) and Grow your luck (luck.js), with the progress strip under them.
+// Ask the Oracle: the Daily Oracle (the English Guanyin oracle), in three steps. Same rules as the Chinese edition's 每日一签:
 // 1. write what's on your mind (the server works out what it's about) → 2. a full-screen ritual: hold to shake the tube, a lot jumps out,
 // then toss the moon blocks to confirm (one up one down = yes; both up = ask more clearly; both down = not yet;
 // three "not yet" = rephrase) → 3. the reading. Every lot is kept in My lots to read again; a Lower lot can be burned
@@ -6,6 +7,7 @@
 import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, artOf, pillarOf, you, data, openSheet, closeSheet } from './core.js';
 import { needAccount } from './onboard.js';
 import { shareImage } from './share.js';
+import { growHtml, bindGrow, loadLuck, luckStrip } from './luck.js';
 
 const TUBE = 'art/luck/oracle-tube.webp', BLOCKS = 'art/luck/moon-blocks.webp';
 const view = () => $('#view');
@@ -16,16 +18,30 @@ let lots = []; // My lots, newest first
 const LOWER = '下签';
 const gcls = (g) => (g === '上签' ? 1 : g === LOWER ? 3 : 2);
 
-export async function pageOracle() {
-  view().innerHTML = `<div class="page oracle oracle2" style="${elStyle(elOf(you()))}">
+export async function pageOracle(tab) {
+  const grow = tab === 'grow';
+  view().innerHTML = `<div class="page oracle oracle2 luckpage" style="${elStyle(elOf(you()))}">
     <div class="orc-col">
-      <p class="eyebrow">One question a day</p>
-      <h1 class="h1" style="margin-top:2px">Daily Oracle</h1>
-      <p class="muted" style="margin:4px 0 14px">Draw a lot, then toss the moon blocks to confirm it. An old ritual from Chinese temples, for reflection, not prediction.</p>
+      <p class="eyebrow">Your luck, your way</p>
+      <h1 class="h1" style="margin-top:2px">Luck</h1>
+      <p class="muted lk-lede">Ask about one thing, or grow your luck with small acts and calm minutes.</p>
+      <div class="lk-seg" role="tablist"><button type="button" role="tab" id="tabAsk" aria-pressed="${!grow}">Ask the Oracle</button><button type="button" role="tab" id="tabGrow" aria-pressed="${grow}">Grow your luck</button></div>
+      <div class="lk-strip" id="luckStrip"></div>
+    </div>
+    <div class="orc-col" id="askSec"${grow ? ' hidden' : ''}>
       <section class="card orc" id="orc">${loading(260)}</section>
       <section class="mylots"><h2 class="h3">My lots</h2><p class="muted">${S.me ? 'Every lot you draw is kept here. Tap one to read it again.' : 'Every lot you draw is kept here once you have a free account.'}</p><div class="lotrow" id="lotRow"></div></section>
     </div>
+    <div class="lk-grow" id="growSec"${grow ? '' : ' hidden'}>${growHtml()}</div>
   </div>`;
+  const pick = (g) => {
+    $('#tabAsk').setAttribute('aria-pressed', String(!g)); $('#tabGrow').setAttribute('aria-pressed', String(g));
+    $('#askSec').hidden = g; $('#growSec').hidden = !g; buzz(4);
+    history.replaceState(null, '', g ? '#/oracle?tab=grow' : '#/oracle');
+  };
+  $('#tabAsk').addEventListener('click', () => pick(false));
+  $('#tabGrow').addEventListener('click', () => pick(true));
+  luckStrip(); bindGrow(); loadLuck();
   try {
     const t = S.today && S.today.date === localDay() ? S.today : await data.today(localDay());
     if (!$('#orc')) return;
@@ -53,7 +69,8 @@ function askView(d, note) {
     <label class="h3 orc-h" for="q">What's on your mind?</label>
     <textarea class="input q" id="q" rows="2" maxlength="80" placeholder="Ask about one thing">${esc(d?.question || '')}</textarea>
     <div class="ideas">${S.C.questions.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div>
-    <button class="btn block orc-begin" id="begin">Begin ›</button>`;
+    <button class="btn block orc-begin" id="begin">Begin ›</button>
+    <p class="hint orc-foot">An old ritual from Chinese temples, for reflection, not prediction.</p>`;
   const ready = () => { $('#begin').disabled = !$('#q').value.trim(); };
   $$('.ideas button').forEach((b) => b.addEventListener('click', () => { $('#q').value = b.textContent; buzz(4); ready(); }));
   $('#q').addEventListener('input', ready); ready();
