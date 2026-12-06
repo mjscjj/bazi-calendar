@@ -27,9 +27,12 @@ try {
   assert(await page.locator('.nature-comparison').isHidden(), 'comparison hidden by default');
   const other = page.locator(`.nature-option[data-portrait="${await page.locator('.nature-option[aria-pressed=false]').first().getAttribute('data-portrait')}"]`);
   await other.click(); assert(await page.locator('.nature-comparison').isVisible(), 'comparison shows after tapping another portrait');
-  assert.equal(await page.locator('.nature-comparison > div').count(), 2);
+  assert.equal(await page.locator('.nature-comparison .nc-card').count(), 2);
+  assert((await page.locator('.nc-open').getAttribute('href')).startsWith('#/sign/'), 'the comparison links to the other portrait');
+  await page.waitForTimeout(700);
   await page.screenshot({ path: `${out}/${label}-compare.png`, fullPage: true });
   await other.click(); assert(await page.locator('.nature-comparison').isHidden(), 'tapping it again closes the comparison');
+  await other.click(); await page.click('.nc-x'); assert(await page.locator('.nature-comparison').isHidden(), 'the × closes it');
   await other.click(); await page.locator('.nature-option:has(.nature-yours)').click(); assert(await page.locator('.nature-comparison').isHidden(), 'tapping this portrait closes it');
   await page.locator('.nature-option').last().click();
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('sixty.guest')).gz), own);

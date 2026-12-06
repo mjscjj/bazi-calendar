@@ -30,7 +30,13 @@ export function wireFamily(root, p) {
     open = close ? null : selected.slug;
     area.querySelectorAll('[data-portrait]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.portrait === (open || p.slug))));
     box.hidden = close;
-    box.innerHTML = close ? '' : `<div><p class="label">This portrait</p><h3>${esc(p.name)}</h3><b>${esc(p.focus)}</b><p>${esc(p.intro)}</p></div><div><p class="label">Another expression in this family</p><h3>${esc(selected.name)}</h3><b>${esc(selected.focus)}</b><p>${esc(selected.intro)}</p></div>`;
+    if (close) { box.innerHTML = ''; return; }
+    const s = stemOf(p), card = (x, tag, cls) => `<div class="nc-card ${cls}"><div class="nc-ring"><img src="${art(x)}" alt=""></div><span class="nc-tag">${tag}</span><b>${esc(x.name)}</b><q>“${esc(x.focus)}”</q><p>${esc(x.intro)}</p></div>`;
+    box.innerHTML = `<button type="button" class="nc-x" aria-label="Close the comparison">×</button><span class="nc-tape">Same roots · ${esc(s.polarity)} ${esc(s.element)} · ${esc(s.image)}</span>
+      <div class="nc-pair">${card(p, 'This portrait', 'a')}<span class="nc-amp" aria-hidden="true">✦</span>${card(selected, `A sibling ${esc(s.familyPlural.toLowerCase().replace(/s$/, ''))}`, 'b')}</div>
+      <div class="nc-foot"><a class="nc-open" href="#/sign/${esc(selected.slug)}">Open ${esc(selected.name)} ›</a></div>`;
+    box.querySelector('.nc-x').addEventListener('click', () => compare(p.slug));
+    box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   };
   area.querySelectorAll('[data-portrait]').forEach(b => b.addEventListener('click', () => compare(b.dataset.portrait)));
 }

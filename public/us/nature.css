@@ -19,10 +19,6 @@
 .nature-option span { font-size:12px; color:var(--ink-2); }
 .nature-option[aria-pressed=true] { outline:2px solid #81926d; outline-offset:-2px; background:var(--soft); }
 .nature-yours { color:var(--ink-2); padding:3px 8px; border:1px solid var(--line); border-radius:20px; font-size:10px; }
-.nature-comparison { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:14px; }
-.nature-comparison>div { border-radius:20px; padding:20px; background:var(--card); border:1px solid var(--line); }
-.nature-comparison h3 { font: 700 28px/1.1 var(--sans); margin:10px 0; }
-.nature-comparison b { font-size:14px; }.nature-comparison p { color:var(--ink-2); }
 .nature-origin { margin-top:24px; font-size:14px; color:var(--ink-2); }.nature-origin summary { cursor:pointer; padding:10px 0; color:var(--ink); }
 .nature-all { display:inline-block; margin:18px 0; font-size:14px; }
 .nature-you { display:flex; align-items:center; gap:10px; margin:14px 0; padding:10px; border:1px solid var(--line); border-radius:18px; text-decoration:none; background:var(--card); }
@@ -494,3 +490,26 @@
 /* portrait page: the family comparison stays hidden until another portrait is tapped */
 .nature-comparison[hidden] { display:none; }
 .nature-hint { font-size:13px; color:var(--ink-3); margin:4px 0 12px; }
+
+/* portrait page: the two-card comparison (opens when another portrait in the family is tapped) */
+.nature-comparison:not([hidden]) { display:block; position:relative; margin-top:18px; border-radius:30px; padding:22px 18px 18px; overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--el-tint) 40%, #fffdf7) 0%, var(--el-tint) 60%, color-mix(in srgb, var(--el-tint) 60%, var(--bg)) 100%); box-shadow:0 14px 40px color-mix(in srgb, var(--el) 14%, transparent); }
+[data-theme=dark] .nature-comparison:not([hidden]) { background:color-mix(in srgb, var(--el) 12%, var(--card)); box-shadow:none; }
+.nc-x { position:absolute; right:12px; top:12px; width:34px; height:34px; border:0; border-radius:50%; background:color-mix(in srgb, var(--card) 75%, transparent); color:var(--ink-2); font-size:18px; cursor:pointer; }
+.nc-tape { display:table; margin:4px auto 14px; max-width:calc(100% - 80px); font:900 12px/1.3 var(--sans); letter-spacing:.06em; text-transform:uppercase; padding:7px 12px; border-radius:4px; background:#fffdf7e6; color:var(--el); transform:rotate(-2deg); box-shadow:0 1px 3px #0001; }
+.nc-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; position:relative; }
+.nc-card { background:var(--card); border-radius:22px; padding:16px 13px; text-align:center; box-shadow:0 6px 18px color-mix(in srgb, var(--el) 9%, transparent); }
+.nc-card.a { animation:ncInL .6s cubic-bezier(.2,1.2,.4,1) both; } .nc-card.b { animation:ncInR .6s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes ncInL { from { transform:translateX(-40px); opacity:0; } } @keyframes ncInR { from { transform:translateX(40px); opacity:0; } }
+.nc-ring { width:min(30vw,150px); aspect-ratio:1; margin:0 auto; border-radius:50%; padding:4px; background:conic-gradient(from 200deg, color-mix(in srgb, var(--el) 35%, #fff), #fffdf7, color-mix(in srgb, var(--el) 50%, #fff), #fffdf7, color-mix(in srgb, var(--el) 35%, #fff)); }
+.nc-ring img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+.nc-tag { display:inline-block; margin-top:10px; font-size:11px; border-radius:99px; padding:2px 9px; background:var(--soft); color:var(--ink-2); }
+.nc-card.b .nc-tag { background:var(--el-tint); color:var(--el); }
+.nc-card b { display:block; font:800 18px/1.15 var(--sans); margin-top:8px; color:var(--ink); }
+.nc-card q { display:block; quotes:none; font:italic 800 15px/1.25 var(--sans); color:var(--el); margin:8px 0; }
+.nc-card p { margin:0; font-size:12.5px; line-height:1.5; color:var(--ink-2); }
+.nc-amp { position:absolute; left:50%; top:min(15vw,75px); transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; background:var(--card); color:var(--el); display:grid; place-items:center; font-size:16px; box-shadow:0 2px 8px color-mix(in srgb, var(--el) 25%, transparent); z-index:2; }
+.nc-foot { display:flex; justify-content:center; margin-top:14px; }
+.nc-open { height:40px; padding:0 18px; border-radius:99px; background:#59664f; color:#fffdf7; font-weight:800; font-size:14px; display:inline-flex; align-items:center; text-decoration:none; }
+@media (min-width:760px) { .nature-comparison:not([hidden]) { padding:28px 30px 24px; } .nc-pair { gap:18px; } .nc-card { padding:20px; } .nc-card q { font-size:18px; } .nc-card p { font-size:13.5px; } .nc-amp { top:95px; } }
+@media (prefers-reduced-motion: reduce) { .nc-card.a, .nc-card.b { animation:none; } }
