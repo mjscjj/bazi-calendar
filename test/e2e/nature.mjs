@@ -23,6 +23,14 @@ try {
   await page.waitForSelector('#forYou .word');
   const own = await page.evaluate(() => JSON.parse(localStorage.getItem('sixty.guest')).gz);
   assert.equal(await page.locator('.nature-option').count(), 6);
+  // the comparison is hidden until you tap another portrait; tapping it again, or your own, closes it
+  assert(await page.locator('.nature-comparison').isHidden(), 'comparison hidden by default');
+  const other = page.locator(`.nature-option[data-portrait="${await page.locator('.nature-option[aria-pressed=false]').first().getAttribute('data-portrait')}"]`);
+  await other.click(); assert(await page.locator('.nature-comparison').isVisible(), 'comparison shows after tapping another portrait');
+  assert.equal(await page.locator('.nature-comparison > div').count(), 2);
+  await page.screenshot({ path: `${out}/${label}-compare.png`, fullPage: true });
+  await other.click(); assert(await page.locator('.nature-comparison').isHidden(), 'tapping it again closes the comparison');
+  await other.click(); await page.locator('.nature-option:has(.nature-yours)').click(); assert(await page.locator('.nature-comparison').isHidden(), 'tapping this portrait closes it');
   await page.locator('.nature-option').last().click();
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('sixty.guest')).gz), own);
   await page.waitForFunction(() => [...document.querySelectorAll('.revealpage img')].every(i => i.complete && i.naturalWidth > 0));

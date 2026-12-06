@@ -11,21 +11,26 @@ export function familyExplorer(p) {
   return `<section class="nature-explorer" data-family="${esc(p.stem)}">
     <p class="label">One family, six expressions</p><h2 class="h1">Explore the six ${esc(s.familyPlural.toLowerCase())}</h2>
     <p class="muted">The same ${esc(s.polarity.toLowerCase())} ${esc(s.element.toLowerCase())} roots, with a different way of expressing them.</p>
+    <p class="nature-hint">Tap another portrait to compare it with this one.</p>
     <div class="nature-family-grid">${members.map(x => `<button type="button" class="nature-option" data-portrait="${esc(x.slug)}" aria-pressed="${x.slug === p.slug}"><img src="${art(x)}" alt="" width="1536" height="1024" loading="lazy"><b>${esc(x.name)}</b><span>${esc(x.focus)}</span>${x.slug === p.slug ? '<small class="nature-yours">This portrait</small>' : ''}</button>`).join('')}</div>
-    <div class="nature-comparison" aria-live="polite"></div>
+    <div class="nature-comparison" aria-live="polite" hidden></div>
     <details class="nature-origin"><summary>Behind your portrait: yin, yang & BaZi</summary><p>Five elements, each with a yin and yang expression, form ten families. Each family has six portraits, making 60 in all. Yin and yang are complementary ways of expressing an element, not genders or a ranking of strength.</p><p>Your family comes from your birth day’s stem; the full day pillar gives your specific portrait. In the traditional calendar, this portrait is ${esc(p.py)} (${esc(p.cn)}).</p><p>These nature stories are creative interpretations of BaZi for reflection, not fixed personality labels or predictions.</p></details>
     <a class="nature-all" href="#/sixty">Explore all 60 nature portraits →</a>
   </section>`;
 }
 export function wireFamily(root, p) {
   const area = root.querySelector('.nature-explorer'); if (!area) return;
+  // the comparison only shows once you tap another portrait in the family; tapping this one (or the same one again) closes it
+  let open = null;
   const compare = (slug) => {
     const selected = S.C.pillars.find(x => x.slug === slug && x.stem === p.stem);
     if (!selected) return;
-    area.querySelectorAll('[data-portrait]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.portrait === slug)));
-    const same = selected.slug === p.slug;
-    area.querySelector('.nature-comparison').innerHTML = `<div><p class="label">${same ? 'What makes this portrait distinctive' : 'Your starting portrait'}</p><h3>${esc(p.name)}</h3><b>${esc(p.focus)}</b><p>${esc(p.intro)}</p></div>${same ? '' : `<div><p class="label">Another expression in this family</p><h3>${esc(selected.name)}</h3><b>${esc(selected.focus)}</b><p>${esc(selected.intro)}</p></div>`}`;
+    const box = area.querySelector('.nature-comparison');
+    const close = selected.slug === p.slug || selected.slug === open;
+    open = close ? null : selected.slug;
+    area.querySelectorAll('[data-portrait]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.portrait === (open || p.slug))));
+    box.hidden = close;
+    box.innerHTML = close ? '' : `<div><p class="label">This portrait</p><h3>${esc(p.name)}</h3><b>${esc(p.focus)}</b><p>${esc(p.intro)}</p></div><div><p class="label">Another expression in this family</p><h3>${esc(selected.name)}</h3><b>${esc(selected.focus)}</b><p>${esc(selected.intro)}</p></div>`;
   };
   area.querySelectorAll('[data-portrait]').forEach(b => b.addEventListener('click', () => compare(b.dataset.portrait)));
-  compare(p.slug);
 }
