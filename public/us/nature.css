@@ -532,3 +532,4 @@
 .yf-keys .you { background:var(--el-tint); color:var(--el); } .yf-keys .fuel { background:color-mix(in srgb,#59664f 14%,var(--card)); color:#4c5843; }
 [data-theme=dark] .yf-keys .fuel { color:#cfe0c0; }
 .yf-keys em { flex:none; display:inline-block; line-height:1.5; }
+.rt-blocks:focus:not(:focus-visible) { outline:none; }

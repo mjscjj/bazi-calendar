@@ -10,6 +10,8 @@ import { shareImage } from './share.js';
 import { growHtml, bindGrow, loadLuck, luckStrip } from './luck.js';
 
 const TUBE = 'art/luck/oracle-tube.webp', BLOCKS = 'art/luck/moon-blocks.webp';
+// the moon blocks as they land: one up one down (yes), both flat up (ask again), both round up (not yet); held together before a toss
+const LANDED = { sheng: BLOCKS, xiao: 'art/luck/jiao-both-flat.webp', yin: 'art/luck/jiao-both-round.webp' }, HELD = 'art/luck/jiao-held.webp';
 const view = () => $('#view');
 const O = () => S.C.oracle;
 const lotEn = (no) => O().lots[String(no)];
@@ -127,18 +129,18 @@ function tossStep(d) {
   const L = O().jiao, tries = d.tosses || [];
   $('#rtDot3').classList.add('on');
   $('#rtHint').textContent = tries.length ? L[tries[tries.length - 1]].line : `Lot No. ${d.no}. ${L.ask}`;
-  $('#rtStage').innerHTML = `<button class="rt-blocks" id="tossArea" aria-label="Toss the moon blocks"><img src="${BLOCKS}" alt=""></button>`;
+  $('#rtStage').innerHTML = `<button class="rt-blocks" id="tossArea" aria-label="Toss the moon blocks"><img id="rtBlocks" src="${tries.length ? LANDED[tries[tries.length - 1]] : HELD}" alt=""></button>`;
   $('#rtAct').innerHTML = `<div class="rt-tries" id="rtTries">${[0, 1, 2].map((i) => `<i class="${FACE[tries[i]] || ''}"></i>`).join('')}</div>
     <button class="btn block" id="toss">Toss the blocks</button><p class="rt-rules">${esc(L.rules)}</p>`;
   let busy = false;
   const go = async () => {
     if (busy) return; busy = true; $('#toss').disabled = true;
-    const area = $('#tossArea'); area.classList.remove('fly'); void area.offsetWidth; area.classList.add('fly'); buzz(15);
+    const area = $('#tossArea'); $('#rtBlocks').src = HELD; area.classList.remove('fly'); void area.offsetWidth; area.classList.add('fly'); buzz(15);
     let r;
     try { r = await api('POST', 'draws/today/toss', { date: drawDay || localDay() }); } catch (e) { toast(e.message); busy = false; $('#toss').disabled = false; return; }
     await wait(reduced() ? 0 : 950);
     if (!$('#ritual')) return;
-    area.classList.remove('fly'); sfx('clack'); buzz(r.toss === 'sheng' ? [20, 60, 20] : 25);
+    area.classList.remove('fly'); if (r.toss) $('#rtBlocks').src = LANDED[r.toss]; sfx('clack'); buzz(r.toss === 'sheng' ? [20, 60, 20] : 25);
     const all = r.draw.tosses || [];
     $$('#rtTries i').forEach((x, i) => { x.className = FACE[all[i]] || ''; });
     $('#rtHint').textContent = r.toss ? `${L[r.toss].name}: ${L[r.toss].line}` : '';

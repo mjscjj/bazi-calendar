@@ -2115,7 +2115,7 @@
     "line": "Both face down — breathe, then toss again."
    },
    "ask": "Toss the moon blocks to confirm this is your lot.",
-   "rules": "Up to three tosses. One up and one down means yes. Three \"not yet\" in a row means it's time to rephrase.",
+   "rules": "One up and one down means yes: your lot is confirmed right away. Otherwise toss again, up to three times. Three \"not yet\" in a row means it's time to rephrase.",
    "closed": "The blocks didn't say yes today. Let it rest — come back tomorrow."
   },
   "lots": {

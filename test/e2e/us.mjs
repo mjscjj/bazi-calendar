@@ -89,12 +89,13 @@ step('oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelect
 await p.click('#begin'); await p.waitForSelector('#ritual #hold'); await shot(p, 'o1b-ritual');
 { const h = await (await p.$('#hold')).boundingBox(); await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.waitForTimeout(1500); await p.mouse.up(); }
 await p.waitForSelector('#ritual #toss', { timeout: 15000 }); check(/No\. \d+/.test(await p.textContent('#rtHint')), 'a lot jumped out'); await shot(p, 'o2-lot');
-await p.click('#toss'); await p.waitForTimeout(500); await shot(p, 'o3-flying');
+check((await p.getAttribute('#rtBlocks', 'src')).includes('jiao-held'), 'blocks are held together before the toss'); await p.click('#toss'); await p.waitForTimeout(500); await shot(p, 'o3-flying');
 // 本地 JIAO_FAKE=xiao,sheng 时先笑杯再圣杯；线上随机，一直掷到出结果（解签 / 换个问题 / 今天不再求）
 for (let i = 0; i < 4; i++) {
   await p.waitForFunction(() => !document.querySelector('#ritual') || (document.querySelector('#toss') && !document.querySelector('#toss').disabled), null, { timeout: 15000 });
   await p.waitForTimeout(300);
   if (!(await p.$('#ritual'))) break;
+  if (i === 0 && process.env.JIAO_FAKE_CHECK !== '0') { const src = await p.getAttribute('#rtBlocks', 'src'); console.log('  blocks landed as:', src); if (dbPath) check(src.includes('jiao-both-flat'), 'a laughing toss shows both flat sides up'); await shot(p, 'o3b-landed'); }
   await p.click('#toss');
 }
 await p.waitForFunction(() => !document.querySelector('#ritual'), null, { timeout: 15000 }); await p.waitForTimeout(1500); await shot(p, 'o4-result', true);
