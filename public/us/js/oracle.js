@@ -22,17 +22,16 @@ export async function pageOracle(tab) {
   const grow = tab === 'grow';
   view().innerHTML = `<div class="page oracle oracle2 luckpage" style="${elStyle(elOf(you()))}">
     <div class="orc-col">
-      <p class="eyebrow">Your luck, your way</p>
+      <p class="eyebrow">Ask for a sign, then make your own luck</p>
       <h1 class="h1" style="margin-top:2px">Luck</h1>
-      <p class="muted lk-lede">Ask about one thing, or grow your luck with small acts and calm minutes.</p>
+      <p class="muted lk-lede">One question to the Oracle, plus small daily acts that add up.</p>
       <div class="lk-seg" role="tablist"><button type="button" role="tab" id="tabAsk" aria-pressed="${!grow}">Ask the Oracle</button><button type="button" role="tab" id="tabGrow" aria-pressed="${grow}">Grow your luck</button></div>
-      <div class="lk-strip" id="luckStrip"></div>
     </div>
     <div class="orc-col" id="askSec"${grow ? ' hidden' : ''}>
       <section class="card orc" id="orc">${loading(260)}</section>
       <section class="mylots"><h2 class="h3">My lots</h2><p class="muted">${S.me ? 'Every lot you draw is kept here. Tap one to read it again.' : 'Every lot you draw is kept here once you have a free account.'}</p><div class="lotrow" id="lotRow"></div></section>
     </div>
-    <div class="lk-grow" id="growSec"${grow ? '' : ' hidden'}>${growHtml()}</div>
+    <div class="lk-grow" id="growSec"${grow ? '' : ' hidden'}><div class="lk-strip" id="luckStrip"></div>${growHtml()}</div>
   </div>`;
   const pick = (g) => {
     $('#tabAsk').setAttribute('aria-pressed', String(!g)); $('#tabGrow').setAttribute('aria-pressed', String(g));

@@ -55,9 +55,9 @@ await p.goto(base + '#/settings'); await p.click('[data-e=date]'); await wheelTo
 step('guest oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); await p.click('.ideas button'); await shot(p, 'o0-guest', true);
 await p.click('#begin'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest drawing a lot asks for an account'); await p.click('#sheet .x');
 check((await p.textContent('.tabs a[data-tab=oracle]')).trim() === 'Luck', 'the tab is called Luck');
-step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); check(/0\/5/.test(await p.textContent('#luckStrip')), 'guest strip starts at 0/5'); await shot(p, 'l0-guest-grow', true);
+step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); check(/0\/5/.test(await p.textContent('#luckStrip')), 'guest strip starts at 0/5'); check(await p.isVisible('#luckStrip'), 'the progress strip shows on Grow'); await shot(p, 'l0-guest-grow', true);
 await p.click('#logKind'); await p.click('.lk-ideas button'); await p.click('#kSave'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest saving a kind act asks for an account'); await p.click('#sheet .x');
-await p.click('#tabAsk'); check(!(await p.isHidden('#askSec')), 'back on Ask the Oracle');
+await p.click('#tabAsk'); check(!(await p.isHidden('#askSec')), 'back on Ask the Oracle'); check(!(await p.isVisible('#luckStrip')), 'no progress strip on Ask the Oracle');
 step('guest friends'); await p.click('.tabs a[data-tab=friends]'); await p.waitForSelector('.sample'); await shot(p, 'g0-guest');
 step('guest you'); await p.click('.avatar'); await p.waitForSelector('.pillars'); await p.waitForTimeout(800); await shot(p, 'f0-guest', true);
 await p.goto(base + '#/settings'); await p.waitForSelector('[data-e=date]'); await shot(p, 'f0-settings', true);
