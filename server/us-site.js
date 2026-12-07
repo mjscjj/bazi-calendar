@@ -26,7 +26,7 @@ function makeMailer(env, log) {
   };
 }
 
-export function registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access }) {
+export function registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, homePath = '/us/' }) {
   const C = JSON.parse(fs.readFileSync(path.join(HERE, '../public/us/content.json'), 'utf8'));
   const pillar = (gz) => C.pillars.find((p) => p.cn === gz);
   const signName = (p) => p.name;
@@ -42,7 +42,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
     if (u) {
       const token = crypto.randomBytes(24).toString('base64url'), now = Date.now();
       db.run('INSERT INTO password_resets(token_hash, user_id, created_at, expires_at) VALUES(?,?,?,?)', sha(token), u.id, new Date(now).toISOString(), new Date(now + HOUR).toISOString());
-      const link = `${publicBase(req)}/us/#/reset/${token}`;
+      const link = `${publicBase(req)}${homePath}#/reset/${token}`;
       await mailer.send(email, 'Reset your Flow Day password',
         `<p>Someone (hopefully you) asked to reset your Flow Day password.</p><p><a href="${link}">Choose a new password</a> — this link works for one hour.</p><p>If it wasn't you, you can ignore this email.</p>`,
         `Reset your Flow Day password: ${link} (works for one hour)`).catch((e) => log.error(`[us-mail] ${e.message}`));
@@ -200,7 +200,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
       if (m) {
         const x = C.pillars.find((y) => y.slug === m[1]);
         if (!x) return null;
-        return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, `/us/${x.natureArt}`, `/us/#/sign/${x.slug}`);
+        return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, `${homePath}${x.natureArt}`, `${homePath}#/sign/${x.slug}`);
       }
       m = p.match(/^\/i\/([A-Za-z0-9]{4,12})\/?$/);
       if (m) {
@@ -208,7 +208,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
         const x = inv && inv.birth_date ? pillar(chartOf(inv).pillars[2]) : null;
         const who = inv?.nickname && !/[一-鿿]/.test(inv.nickname) ? inv.nickname : 'A friend';
         return sharePage(req, x ? `${who} is a${/^[AEIOU]/.test(signName(x)) ? 'n' : ''} ${signName(x)}. What do you two make?` : 'You are invited to Flow Day',
-          'Every pair of signs makes a painting of its own. Add your birthday to see yours.', x ? `/us/${x.natureArt}` : '/us/og.jpg', `/us/#/i/${m[1].toUpperCase()}`);
+          'Every pair of signs makes a painting of its own. Add your birthday to see yours.', x ? `${homePath}${x.natureArt}` : homePath + 'og.jpg', `${homePath}#/i/${m[1].toUpperCase()}`);
       }
       return null;
     },

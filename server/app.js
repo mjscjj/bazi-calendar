@@ -108,7 +108,7 @@ const str = (v, max, name) => {
   return s;
 };
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 
 // ---------- 应用 ----------
 export function createApp({ db, alipay, gumroad = null, env = process.env, log = console, content, ai }) {
@@ -117,6 +117,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   const M = makeMeihua(C.ask);
   const AI = ai || makeAi(env, log);
   const BASE = (env.BASE_PATH || '/bazi').replace(/\/$/, '');
+  const US_ROOT = !BASE && env.US_EDITION === '1';
   const COOKIE_SECURE = env.COOKIE_SECURE !== '0';
   const limit = rateLimiter();
 
@@ -1471,7 +1472,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     db.run('UPDATE users SET cal_fetched_at = ? WHERE id = ?', nowIso(), u.id);
     const c = chartOf(u);
     const opts = { c, C, userId: u.id, name: u.nickname, today: bjDay(), plans: plansOf(u, null), expired: access(u).mode === 'blocked', url: publicBase(req) + '/' };
-    const body = usSite ? usSite.ics({ ...opts, url: publicBase(req) + '/us/' }) : buildIcs(opts);
+    const body = usSite ? usSite.ics({ ...opts, url: publicBase(req) + (US_ROOT ? '/' : '/us/') }) : buildIcs(opts);
     return { __raw: body, __type: 'text/calendar; charset=utf-8', __headers: { 'Cache-Control': 'private, max-age=1800', 'Content-Disposition': 'inline; filename="liurili.ics"' } };
   });
 
@@ -1526,7 +1527,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const plan = body.plan === 'yearly' ? 'yearly' : 'monthly';
     if (!limit('order:' + u.id, 10, 3600000)) throw new HttpError(429, '下单太频繁，请稍后再试');
     const t = nowIso();
-    const outTradeNo = 'LRG' + t.replace(/\D/g, '').slice(0, 14) + String(u.id).padStart(5, '0') + crypto.randomBytes(2).toString('hex');
+    const outTradeNo = (US_ROOT ? 'SXT' : 'LRG') + t.replace(/\D/g, '').slice(0, 14) + String(u.id).padStart(5, '0') + crypto.randomBytes(2).toString('hex');
     db.run("INSERT INTO orders(out_trade_no, user_id, amount_cents, days, subject, created_at, expires_at, product, qty, provider, currency) VALUES(?,?,?,?,?,?,?,'member',1,'gumroad','USD')",
       outTradeNo, u.id, gumroad.plans[plan].cents, gumroadDays(plan), plan === 'yearly' ? 'MindFlow 年度会员' : 'MindFlow 月度会员', t, addMs(t, DAY_MS));
     return { order: orderOut(db.get('SELECT * FROM orders WHERE out_trade_no = ?', outTradeNo), false), url: gumroad.checkoutUrl({ ref: outTradeNo, plan }) };
@@ -1834,10 +1835,15 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   }
 
   // 美国版：分享链接预览页、邮件重设密码
-  const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access }) : null;
+  const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, homePath: US_ROOT ? '/' : '/us/' }) : null;
 
   // ---------- 静态文件 ----------
   function serveStatic(req, res, p) {
+    if (US_ROOT && !p.startsWith('/us/') && servePublicFile(req, res, '/us' + p)) return true;
+    return (!US_ROOT || (p !== '/' && p !== '/index.html')) && servePublicFile(req, res, p);
+  }
+
+  function servePublicFile(req, res, p) {
     if (p === '/' || p === '') p = '/index.html';
     if (p === '/admin') p = '/admin.html';
     if (p.endsWith('/')) p += 'index.html';
