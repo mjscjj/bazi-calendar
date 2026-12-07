@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#F6F5F1">
+<script>
+// The server sends the landing page as the first paint. Someone who will land elsewhere (a birthday kept on this
+// phone, signed in, or a link to a page inside the app) shouldn't see it flash first: keep it hidden until the app draws.
+try { var h = location.hash.replace(/^#\/?/, ''); if ((h && !/^home(\?|$)/.test(h)) || localStorage.getItem('sixty.guest')) document.documentElement.classList.add('boot'); setTimeout(function () { document.documentElement.classList.remove('boot'); }, 8000); } catch (e) {}
+</script>
+<style>.boot #view[data-ssr] { visibility: hidden; }</style>
 <!-- seo-head -->
 <title>Flow Day — your day sign</title>
 <meta name="description" content="An ancient calendar gives every day — and everyone — one of 60 signs. Find yours, get a daily reading, find your best days and see the painting you make with a friend.">

@@ -1878,7 +1878,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
         res.setHeader('X-Robots-Tag', 'noindex');
       }
       if (usSite?.seo && (req.method === 'GET' || req.method === 'HEAD')) {
-        const page = usSite.seo.get(p);
+        const page = usSite.seo.get(p, { signedIn: !!parseCookies(req).lrl_sid });
         if (page) {
           res.writeHead(200, { 'Content-Type': page.type, 'Cache-Control': 'no-cache' });
           res.end(req.method === 'HEAD' ? undefined : page.body);

@@ -63,6 +63,7 @@ function render() {
   else if (page === 'sign' && parts[1]) pageSign(parts[1], reveal);
   else if (page === 'sixty') pageSixty();
   else { page = 'home'; pageLanding(); }
+  delete view.dataset.ssr; // from here on the view is ours, not the server's first paint
   document.body.classList.toggle('has-tabs', !!you() && !NO_TABS.includes(page));
   document.body.classList.toggle('with-foot', WITH_FOOT.includes(page));
   topRight(page);
@@ -88,4 +89,4 @@ addEventListener('sixty:auth', async () => { await loadMe(); render(); });
 
 fetch('content.json').then((r) => r.json())
   .then(async (c) => { S.C = c; await loadMe(); render(); })
-  .catch((e) => { console.error(e); view.innerHTML = '<div class="page"><p class="intro">Flow Day could not load. Please refresh.</p></div>'; });
+  .catch((e) => { console.error(e); delete view.dataset.ssr; view.innerHTML = '<div class="page"><p class="intro">Flow Day could not load. Please refresh.</p></div>'; });

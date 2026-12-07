@@ -1,5 +1,6 @@
 // Shared pieces for Flow Day (US). The backend is the same as the Chinese edition; this file turns its
 // structured answers (stems, ten gods, levels, hours) into English using content.json.
+import { cycleIndex } from './landing.js';
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -45,7 +46,7 @@ export const hourRange = (i) => { const a = (i * 2 + 23) % 24, b = (a + 2) % 24;
 export const hourNow = () => Math.floor(((new Date().getHours() + 1) % 24) / 2);
 
 // ---------- signs ----------
-export const cycleIndex = (s) => { const [y, m, d] = s.split('-').map(Number); return ((Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 17) % 60 + 60) % 60; };
+export { cycleIndex };
 export const pillarOf = (s) => S.C.pillars[cycleIndex(s)];
 export const byGz = (gz) => S.C.pillars.find((p) => p.cn === gz);
 export const bySlug = (slug) => S.C.pillars.find((p) => p.slug === slug);

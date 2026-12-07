@@ -32,7 +32,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
   const pillar = (gz) => C.pillars.find((p) => p.cn === gz);
   const signName = (p) => p.name;
   const mailer = makeMailer(env, log);
-  const seo = homePath === '/' && env.PUBLIC_URL ? createUsSeo(C, env.PUBLIC_URL, pair) : null;
+  const seo = homePath === '/' && env.PUBLIC_URL ? createUsSeo(C, env.PUBLIC_URL, pair, env.DAY_TZ || 'America/Chicago') : null;
 
   // ----- 重设密码：先发一封带链接的邮件，链接里的 token 1 小时有效、只能用一次 -----
   route('POST', '/api/auth/reset-request', async ({ req, body, ip }) => {

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { cycleIndex, landingHtml } from '../public/us/js/landing.js';
 
 const homeTemplate = new URL('../public/us/index.html', import.meta.url);
 const htmlType = 'text/html; charset=utf-8';
@@ -87,7 +88,7 @@ const jsonLd = (graph) => `<script type="application/ld+json">${JSON.stringify({
 }).replace(/</g, '\\u003c')}</script>`;
 const cta = '<a class="btn" href="/#/home">Find my day sign</a>';
 
-export function createUsSeo(content, publicUrl, pair) {
+export function createUsSeo(content, publicUrl, pair, dayTz = 'America/Chicago') {
   const origin = new URL(publicUrl).origin;
   const url = (path) => origin + path;
   const signs = content.pillars.map((pillar) => {
@@ -147,21 +148,29 @@ ${head({ path, title, summary, image, graph: [website, entity] })}
 </html>` });
   }
 
-  const homeBody = `<div class="page wide public-page">
-<h1 class="display">Find your BaZi day sign</h1>
-<p class="lede">Flow Day is a daily calendar and reflection app based on the traditional Chinese 60-day cycle. Every birthday has a day sign, with its own nature portrait.</p>
-<section class="public-section"><h2 class="h2">How to use Flow Day</h2>
-<p>Use the birthday picker to find your day sign. You can add your birth time and birthplace to refine the calculation. Then explore your portrait, see your daily reading, or use the calendar to plan an activity. No account is needed to find your sign.</p>
-<noscript><p>Enable JavaScript to use the birthday picker. You can browse every portrait below without it.</p></noscript>
-<p>${disclaimer}</p><p><a href="/faq">Read the day sign FAQ</a></p></section>
-<section class="public-section"><h2 class="h2">Explore all 60 day signs</h2>${signList}</section>
-</div>`;
+  // "/" is the real landing page, the one people use, rendered on the server so it shows (and can be crawled)
+  // without waiting for the app; the app then only wires it up. Today's sign follows DAY_TZ; signed-in visitors
+  // get it hidden (class "boot") because the app takes them straight to Today.
   const homeHead = head({ path: '/', title: 'BaZi Day Sign Calculator & 60 Day Signs | Flow Day', summary: description, graph: [website, application] });
-  const home = readFileSync(homeTemplate, 'utf8')
-    .replace(/<!-- seo-head -->[\s\S]*?<!-- \/seo-head -->/, () => homeHead + '\n<link rel="stylesheet" href="/seo.css">')
-    .replace('<main id="view"></main>', () => `<main id="view">${homeBody}</main>`)
-    .replace('<!-- seo-links -->', () => indexNavigation);
-  pages.set('/', { type: htmlType, body: home });
+  const homeTemplateHtml = readFileSync(homeTemplate, 'utf8')
+    .replace(/<!-- seo-head -->[\s\S]*?<!-- \/seo-head -->/, () => homeHead)
+    .replace('<!-- seo-links -->', () => indexNavigation)
+    .replace('<body>', '<body class="with-foot">');
+  const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: dayTz, year: 'numeric', month: '2-digit', day: '2-digit' });
+  let homeCache = { day: '' };
+  function home(signedIn) {
+    const day = dayFmt.format(new Date());
+    if (homeCache.day !== day) {
+      const t = content.pillars[cycleIndex(day)];
+      const body = homeTemplateHtml.replace('<main id="view"></main>', () => `<main id="view" data-ssr="${t.slug}">${landingHtml(content, t)}</main>`);
+      homeCache = {
+        day,
+        guest: { type: htmlType, body: body.replace('<span class="topright" id="topRight"></span>', '<span class="topright" id="topRight"><a class="toplink" href="#/signin">Sign in</a></span>') },
+        signedIn: { type: htmlType, body: body.replace('<html lang="en">', '<html lang="en" class="boot">') },
+      };
+    }
+    return signedIn ? homeCache.signedIn : homeCache.guest;
+  }
 
   const directorySummary = 'Explore all 60 BaZi day signs, from Wood Rat to Water Pig, and discover the character and nature portrait of each day pillar.';
   addPage('/signs', 'The 60 BaZi Day Signs | Flow Day', directorySummary,
@@ -210,7 +219,7 @@ ${questions.map(([q, a]) => `<section class="public-section"><h2 class="h2">${es
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...pages.keys()].map((path) => `  <url><loc>${esc(url(path))}</loc></url>`).join('\n')}
+${['/', ...pages.keys()].map((path) => `  <url><loc>${esc(url(path))}</loc></url>`).join('\n')}
 </urlset>
 `;
   pages.set('/sitemap.xml', { type: 'application/xml; charset=utf-8', body: sitemap });
@@ -243,5 +252,5 @@ ${disclaimer}
 ${signs.map(({ label, name, path }) => `- [${label}](${url(path)}): ${name}`).join('\n')}
 `;
   pages.set('/llms.txt', { type: textType, body: llms });
-  return { get: (path) => pages.get(path), sharePath: (slug) => sharePaths.get(slug) };
+  return { get: (path, { signedIn = false } = {}) => (path === '/' ? home(signedIn) : pages.get(path)), sharePath: (slug) => sharePaths.get(slug) };
 }

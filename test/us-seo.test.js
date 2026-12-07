@@ -26,7 +26,7 @@ function schema(html) {
   return data['@graph'];
 }
 
-test('Flow Day renders every canonical page, with all 60 signs linked from the home HTML', async () => {
+test('Flow Day renders every canonical page, with all 60 signs linked from the sign directory', async () => {
   const sitemap = await (await fetch(base + '/sitemap.xml')).text();
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   assert.equal(urls.length, 63);
@@ -35,9 +35,21 @@ test('Flow Day renders every canonical page, with all 60 signs linked from the h
   assert.ok(urls.slice(3).every((url) => url.startsWith(origin + '/signs/')));
 
   const home = await (await fetch(base + '/?src=campaign')).text();
-  assert.match(home, /<h1[^>]*>Find your BaZi day sign/);
-  assert.match(home, /How to use Flow Day/);
+  // the raw HTML is the real landing page people use, not a separate page for crawlers
+  assert.match(home, /<main id="view" data-ssr="[a-z]+">/);
+  assert.match(home, /<h1 class="display">There are 60 kinds of days\./);
+  assert.match(home, /id="birthForm"/);
+  assert.doesNotMatch(home, /<h1[^>]*>Find your BaZi|How to use Flow Day/);
+  assert.match(home, /<html lang="en">/);
+  assert.match(home, /<body class="with-foot">/);
+  assert.match(home, /id="topRight"><a class="toplink" href="#\/signin">Sign in<\/a>/);
+  assert.match(home, /href="\/signs">All 60 day signs<\/a>/);
   assert.ok(schema(home).some((node) => node['@type'] === 'WebApplication'));
+  // signed in: the app goes straight to Today, so the landing starts hidden and there's no "Sign in"
+  const signedIn = await (await fetch(base + '/', { headers: { cookie: 'lrl_sid=x' } })).text();
+  assert.match(signedIn, /<html lang="en" class="boot">/);
+  assert.doesNotMatch(signedIn, />Sign in</);
+  const directory = await (await fetch(base + '/signs')).text();
   const titles = new Set(), summaries = new Set();
   for (const canonical of urls) {
     const { pathname } = new URL(canonical);
@@ -54,7 +66,7 @@ test('Flow Day renders every canonical page, with all 60 signs linked from the h
     assert.equal(graph[0]['@type'], 'WebSite');
     assert.equal(graph[0].url, origin + '/');
     if (pathname.startsWith('/signs/')) {
-      assert.ok(home.includes(`href="${pathname}"`));
+      assert.ok(directory.includes(`href="${pathname}"`));
       assert.equal(graph[1].url, canonical);
       assert.match(html, /Personality and strengths[\s\S]+Things to try[\s\S]+Who might you get along with\?/);
       assert.match(html, /href="\/#\/home">Find my day sign/);
