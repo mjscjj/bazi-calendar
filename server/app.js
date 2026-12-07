@@ -1835,7 +1835,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   }
 
   // 美国版：分享链接预览页、邮件重设密码
-  const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, homePath: US_ROOT ? '/' : '/us/' }) : null;
+  const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair: C.pair, homePath: US_ROOT ? '/' : '/us/' }) : null;
 
   // ---------- 静态文件 ----------
   function serveStatic(req, res, p) {
@@ -1874,6 +1874,23 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (BASE && (p === BASE || p.startsWith(BASE + '/'))) p = p.slice(BASE.length) || '/';
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     try {
+      if (US_ROOT && /^\/(?:admin(?:\/|$)|api(?:\/|$)|[is]\/)/.test(p)) {
+        res.setHeader('X-Robots-Tag', 'noindex');
+      }
+      if (usSite?.seo && (req.method === 'GET' || req.method === 'HEAD')) {
+        const page = usSite.seo.get(p);
+        if (page) {
+          res.writeHead(200, { 'Content-Type': page.type, 'Cache-Control': 'no-cache' });
+          res.end(req.method === 'HEAD' ? undefined : page.body);
+          return;
+        }
+        const withoutSlash = p.slice(0, -1);
+        if (p.endsWith('/') && usSite.seo.get(withoutSlash)) {
+          res.writeHead(308, { Location: withoutSlash + url.search });
+          res.end();
+          return;
+        }
+      }
       if (p.startsWith('/api/')) {
         const r = routes.find((x) => (x.method === req.method || (req.method === 'HEAD' && x.method === 'GET')) && x.re.test(p));
         if (!r) throw new HttpError(404, '接口不存在');
