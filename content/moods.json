@@ -1,5 +1,5 @@
 {
- "_说明": "心情便签。moods：心情词（word 两个字以内，char 是便签上的一个字）和对应的分数 color 是这个心情默认的便签颜色（用户可以换）；score（1–5，用来和系统的判断对照，后台吻合度靠它）；colors：便签颜色，light 是白色主题下的纸色，dark 是深色主题下的；max_per_day：一天最多记几条；note_max：一条最多写几个字；event_color：只记事情、不选心情时默认的便签颜色。key 已经存进数据库，不要改；其他都可以改，改完重启服务生效。",
+ "_说明": "心情便签。moods：心情词（word 两个字以内，char 是便签上的一个字）和对应的分数 color 是这个心情默认的便签颜色（用户可以换）；score（1–5，用来和系统的判断对照，后台吻合度靠它）；colors：便签颜色，light 是白色主题下的纸色，dark 是深色主题下的；max_per_day：一天最多记几条；note_max：一条最多写几个字；event_color：只记事情、不选心情时默认的便签颜色。key 已经存进数据库，不要改；其他都可以改，改完重启服务生效。 tags：美国版「What's behind it?」可选的原因（英文名在 public/us/content.json）；picks_max：一次最多选几个心情（同一张便签）。",
  "max_per_day": 6,
  "moods": [
   {
@@ -43,6 +43,69 @@
    "char": "沉",
    "score": 1,
    "color": "wisteria"
+  },
+  {
+   "key": "grateful",
+   "word": "感恩",
+   "char": "恩",
+   "score": 4,
+   "color": "sage"
+  },
+  {
+   "key": "excited",
+   "word": "兴奋",
+   "char": "兴",
+   "score": 5,
+   "color": "peach"
+  },
+  {
+   "key": "loved",
+   "word": "被爱",
+   "char": "爱",
+   "score": 5,
+   "color": "rose"
+  },
+  {
+   "key": "proud",
+   "word": "自豪",
+   "char": "傲",
+   "score": 4,
+   "color": "gold"
+  },
+  {
+   "key": "anxious",
+   "word": "焦虑",
+   "char": "焦",
+   "score": 2,
+   "color": "lilac"
+  },
+  {
+   "key": "stressed",
+   "word": "压力大",
+   "char": "压",
+   "score": 2,
+   "color": "clay"
+  },
+  {
+   "key": "sad",
+   "word": "难过",
+   "char": "哀",
+   "score": 1,
+   "color": "slate"
+  },
+  {
+   "key": "angry",
+   "word": "生气",
+   "char": "怒",
+   "score": 1,
+   "color": "coral"
+  },
+  {
+   "key": "lonely",
+   "word": "孤单",
+   "char": "孤",
+   "score": 1,
+   "color": "mist"
   }
  ],
  "colors": [
@@ -81,8 +144,68 @@
    "name": "素",
    "light": "#EDEBE6",
    "dark": "#36352F"
+  },
+  {
+   "key": "peach",
+   "name": "桃",
+   "light": "#F8DCCB",
+   "dark": "#4D3529"
+  },
+  {
+   "key": "rose",
+   "name": "蔷",
+   "light": "#F7D6E0",
+   "dark": "#4B2F3A"
+  },
+  {
+   "key": "gold",
+   "name": "金",
+   "light": "#F2E3B3",
+   "dark": "#4A4128"
+  },
+  {
+   "key": "lilac",
+   "name": "丁",
+   "light": "#E3DEF2",
+   "dark": "#38334A"
+  },
+  {
+   "key": "clay",
+   "name": "陶",
+   "light": "#F0D3C8",
+   "dark": "#4A3029"
+  },
+  {
+   "key": "slate",
+   "name": "岩",
+   "light": "#DCE3EC",
+   "dark": "#2E3540"
+  },
+  {
+   "key": "coral",
+   "name": "珊",
+   "light": "#F3CFCB",
+   "dark": "#4D2E2B"
+  },
+  {
+   "key": "mist",
+   "name": "雾",
+   "light": "#E3E0EA",
+   "dark": "#3A3844"
   }
  ],
  "note_max": 80,
- "event_color": "paper"
+ "event_color": "paper",
+ "tags": [
+  "work",
+  "family",
+  "partner",
+  "friends",
+  "health",
+  "sleep",
+  "money",
+  "weather",
+  "me"
+ ],
+ "picks_max": 3
 }

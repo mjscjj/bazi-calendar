@@ -119,6 +119,9 @@ export function loadContent(dir = DIR) {
   need(Array.isArray(moods.moods) && moods.moods.length >= 2, '心情便签至少要两种心情');
   for (const x of moods.moods) need(/^[a-z]+$/.test(x.key || '') && x.word && x.word.length <= 4 && x.char && x.char.length === 1 && [1, 2, 3, 4, 5].includes(x.score), `心情「${x.word || x.key}」要有 key（小写字母）、word（4 个字以内）、char（一个字）、score（1–5）`);
   need(Array.isArray(moods.colors) && moods.colors.length >= 2, '心情便签至少要两种颜色');
+  need(!moods.tags || (Array.isArray(moods.tags) && moods.tags.every((t) => /^[a-z]+$/.test(t))), '心情便签的 tags 要是英文小写的 key');
+  need(!moods.picks_max || (Number.isInteger(moods.picks_max) && moods.picks_max >= 1 && moods.picks_max <= 5), '心情便签的 picks_max 要在 1–5 之间');
+  for (const x of moods.moods) need(moods.colors.some((c) => c.key === x.color), `心情「${x.key}」的颜色不在 colors 里`);
   for (const x of moods.colors) need(/^[a-z]+$/.test(x.key || '') && x.name && /^#[0-9A-Fa-f]{6}$/.test(x.light || '') && /^#[0-9A-Fa-f]{6}$/.test(x.dark || ''), `便签颜色「${x.name || x.key}」要有 key、name、light、dark（#RRGGBB）`);
   for (const x of moods.moods) need(moods.colors.some((c) => c.key === x.color), `心情「${x.word}」的默认颜色 ${x.color} 不在 colors 里`);
   for (const list of [moods.moods, moods.colors]) need(new Set(list.map((x) => x.key)).size === list.length, '心情便签的 key 有重复');

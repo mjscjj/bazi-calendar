@@ -3589,7 +3589,16 @@
   "calm": "Calm",
   "tired": "Tired",
   "upset": "Upset",
-  "low": "Low"
+  "low": "Low",
+  "grateful": "Grateful",
+  "excited": "Excited",
+  "loved": "Loved",
+  "proud": "Proud",
+  "anxious": "Anxious",
+  "stressed": "Stressed",
+  "sad": "Sad",
+  "angry": "Angry",
+  "lonely": "Lonely"
  },
  "ratings": [
   "Rough",
@@ -3944,5 +3953,35 @@
    "note": "A relaxation exercise, not therapy."
   },
   "note": "Kind acts are yours to note, we never judge them. Up to 3 a day. Let it go is a relaxation exercise, not therapy; if feelings stay heavy, talk to someone you trust or a professional."
+ },
+ "checkin": {
+  "_about": "The Check in card on Today. good / heavy: the moods offered (keys from content/moods.json; older moods like full, upset, low still show on old notes). tags: names for the reasons (keys from content/moods.json → tags).",
+  "good": [
+   "happy",
+   "calm",
+   "grateful",
+   "excited",
+   "loved",
+   "proud"
+  ],
+  "heavy": [
+   "tired",
+   "anxious",
+   "stressed",
+   "sad",
+   "angry",
+   "lonely"
+  ],
+  "tags": {
+   "work": "Work",
+   "family": "Family",
+   "partner": "Partner",
+   "friends": "Friends",
+   "health": "Health",
+   "sleep": "Sleep",
+   "money": "Money",
+   "weather": "Weather",
+   "me": "Me time"
+  }
  }
 }

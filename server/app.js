@@ -284,7 +284,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   function rateInfo(u, c, date) {
     const [y, m, d] = date.split('-').map(Number);
     const yd = new Date(Date.UTC(y, m - 1, d) - DAY_MS).toISOString().slice(0, 10);
-    const get = (day) => { const r = db.get('SELECT score FROM ratings WHERE user_id = ? AND day = ?', u.id, day); return r ? r.score : null; };
+    // 只认自己打的分；心情推算出来的分数照样算进吻合度，但不算「你打过分了」
+    const get = (day) => { const r = db.get("SELECT score FROM ratings WHERE user_id = ? AND day = ? AND src != 'mood'", u.id, day); return r ? r.score : null; };
     const note = (db.get('SELECT note FROM ratings WHERE user_id = ? AND day = ?', u.id, date) || {}).note || '';
     const usedYesterday = !!db.get('SELECT 1 x FROM usage_days WHERE user_id = ? AND day = ?', u.id, yd);
     let yday = null;
@@ -299,8 +300,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // ----- 心情便签 -----
   // 一天可以贴好几张；每张的心情对应一个分数，当天的平均分写进 ratings（src = 'mood'），和系统的判断对照、后台吻合度都照旧
   const MK = C.moods;
-  const moodKit = () => ({ max: MK.max_per_day, noteMax: MK.note_max, eventColor: MK.event_color, moods: MK.moods.map(({ key, word, char, color, score }) => ({ key, word, char, color, score })), colors: MK.colors.map(({ key, name, light, dark }) => ({ key, name, light, dark })) });
-  const moodOut = (r) => ({ id: r.id, day: r.day, mood: r.mood, color: r.color, note: r.note, createdAt: r.created_at });
+  const moodKit = () => ({ max: MK.max_per_day, noteMax: MK.note_max, eventColor: MK.event_color, picksMax: MK.picks_max || 1, tags: MK.tags || [], moods: MK.moods.map(({ key, word, char, color, score }) => ({ key, word, char, color, score })), colors: MK.colors.map(({ key, name, light, dark }) => ({ key, name, light, dark })) });
+  const jsonList = (v) => { try { const x = JSON.parse(v || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } };
+  // mood 是这张便签的第一个心情（月历、回顾按它上色）；extra 是同一次一起选的其余心情，tags 是「为什么」
+  const moodOut = (r) => ({ id: r.id, day: r.day, mood: r.mood, moods: [r.mood, ...jsonList(r.extra)].filter(Boolean), tags: jsonList(r.tags), color: r.color, note: r.note, createdAt: r.created_at });
   const moodsOn = (u, day) => db.all('SELECT * FROM moods WHERE user_id = ? AND day = ? ORDER BY id', u.id, day).map(moodOut);
   // 给一周的每一天带上那天贴的心情
   function withMoods(u, strip) {
@@ -309,15 +312,15 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     return strip;
   }
   function syncMoodRating(u, day) {
-    const list = db.all('SELECT mood FROM moods WHERE user_id = ? AND day = ?', u.id, day);
-    // 只记了事情、没选心情的不算分
-    const scores = list.map((r) => (MK.moods.find((m) => m.key === r.mood) || {}).score).filter(Boolean);
+    const list = db.all('SELECT mood, extra FROM moods WHERE user_id = ? AND day = ?', u.id, day);
+    // 只记了事情、没选心情的不算分；一张便签选了几个心情就都算进平均
+    const scores = list.flatMap((r) => [r.mood, ...jsonList(r.extra)]).map((k) => (MK.moods.find((m) => m.key === k) || {}).score).filter(Boolean);
     if (!scores.length) { db.run("DELETE FROM ratings WHERE user_id = ? AND day = ? AND src = 'mood'", u.id, day); return; }
     const score = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
     const [y, m, d] = day.split('-').map(Number);
     const x = dayOut(chartOf(u), y, m, d, false);
     db.run(`INSERT INTO ratings(user_id, day, score, sys_score, sys_level, note, src, created_at) VALUES(?,?,?,?,?,'','mood',?)
-      ON CONFLICT(user_id, day) DO UPDATE SET score = excluded.score, src = 'mood', created_at = excluded.created_at`, u.id, day, score, x.score, x.level.k, nowIso());
+      ON CONFLICT(user_id, day) DO UPDATE SET score = excluded.score, src = 'mood', created_at = excluded.created_at WHERE ratings.src = 'mood'`, u.id, day, score, x.score, x.level.k, nowIso());
   }
 
   const publicUser = (u) => ({
@@ -749,9 +752,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     // 这个月第一次收下的画
     const arts = [...jiaziOf(u)].filter(([, day]) => day.startsWith(month)).map(([gz, day]) => ({ gz, day, ...C.arts[gz] }));
     // 心情：每种记了几次
-    const MKc = C.moods, mrows = db.all("SELECT mood FROM moods WHERE user_id = ? AND day LIKE ? AND mood != ''", u.id, like);
+    const MKc = C.moods, mrows = db.all("SELECT mood, extra FROM moods WHERE user_id = ? AND day LIKE ? AND mood != ''", u.id, like);
     const moodN = {};
-    for (const r of mrows) moodN[r.mood] = (moodN[r.mood] || 0) + 1;
+    for (const r of mrows) for (const k of [r.mood, ...jsonList(r.extra)]) if (k) moodN[k] = (moodN[k] || 0) + 1;
     const moods = MKc.moods.filter((x) => moodN[x.key]).map((x) => { const pc = MKc.colors.find((k) => k.key === x.color) || MKc.colors[0]; return { key: x.key, word: x.word, char: x.char, light: pc.light, dark: pc.dark, n: moodN[x.key] }; }).sort((a, b) => b.n - a.n);
     const notes = db.get('SELECT COUNT(*) n FROM moods WHERE user_id = ? AND day LIKE ?', u.id, like).n;
     // 最顺的一天：这个月打开过的日子里，系统给的分最高的那天
@@ -1336,7 +1339,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const note = str(body.note, 60, '这句话');
     const [y, m, d] = day.split('-').map(Number);
     const x = dayOut(chartOf(u), y, m, d, false);
-    db.run(`INSERT INTO ratings(user_id, day, score, sys_score, sys_level, note, created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id, day) DO UPDATE SET score = excluded.score${'note' in body ? ', note = excluded.note' : ''}, created_at = excluded.created_at`,
+    // 自己打的分（src = 'score'）优先：之后再贴心情也不会改它
+    db.run(`INSERT INTO ratings(user_id, day, score, sys_score, sys_level, note, src, created_at) VALUES(?,?,?,?,?,?,'score',?) ON CONFLICT(user_id, day) DO UPDATE SET score = excluded.score${'note' in body ? ', note = excluded.note' : ''}, src = 'score', created_at = excluded.created_at`,
       u.id, day, score, x.score, x.level.k, note, nowIso());
     return { summary: rateMonth(u, day) };
   });
@@ -1346,15 +1350,22 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     if (!u.birth_date) throw new HttpError(409, '请先填写出生信息', { error: 'need_birth' });
     const day = validDay(body.day);
-    const mood = body.mood ? String(body.mood) : '';
-    if (mood && !MK.moods.some((m) => m.key === mood)) throw bad('这个心情不认识');
-    if (!MK.colors.some((c) => c.key === body.color)) throw bad('选一张便签');
+    // 一张便签可以一次选好几个心情（moods，最多 picks_max 个），第一个当主心情；旧客户端只传 mood
+    const picks = Array.isArray(body.moods) ? [...new Set(body.moods.map(String))] : body.mood ? [String(body.mood)] : [];
+    if (picks.length > (MK.picks_max || 1)) throw bad(`一次最多选 ${MK.picks_max || 1} 个心情`);
+    if (picks.some((k) => !MK.moods.some((m) => m.key === k))) throw bad('这个心情不认识');
+    const mood = picks[0] || '', extra = picks.slice(1);
+    const tags = Array.isArray(body.tags) ? [...new Set(body.tags.map(String))] : [];
+    if (tags.some((t) => !(MK.tags || []).includes(t))) throw bad('这个原因不认识');
+    // 便签颜色：选了心情就用主心情的颜色，没选（只记事情）用客户端给的
+    const color = mood ? MK.moods.find((m) => m.key === mood).color : body.color;
+    if (!MK.colors.some((c) => c.key === color)) throw bad('选一张便签');
     const note = str(body.note, MK.note_max, '这条记录');
     if (!mood && !note) throw bad('写点什么，或者选一个心情');
     const n = db.get('SELECT COUNT(*) n FROM moods WHERE user_id = ? AND day = ?', u.id, day).n;
     if (n >= MK.max_per_day) throw new HttpError(409, `一天最多记 ${MK.max_per_day} 条，可以先撕掉一张`);
     db.tx(() => {
-      db.run('INSERT INTO moods(user_id, day, mood, color, note, created_at) VALUES(?,?,?,?,?,?)', u.id, day, mood, body.color, note, nowIso());
+      db.run('INSERT INTO moods(user_id, day, mood, color, note, extra, tags, created_at) VALUES(?,?,?,?,?,?,?,?)', u.id, day, mood, color, note, JSON.stringify(extra), JSON.stringify(tags), nowIso());
       syncMoodRating(u, day);
     });
     return { moods: moodsOn(u, day), summary: rateMonth(u, day) };

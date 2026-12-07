@@ -1,7 +1,7 @@
 import { readingWhy, bindRoleMap } from './reading-why.js';
 // Today: the week strip and a swipeable card for the selected day. The first screen answers "how is today for me":
 // today's sign meeting yours, the level and score (and where it sits in the week), best and easy hours, lucky colors,
-// a 24-hour band (tap for the full dial), do and skip. Below: tonight's check-in, mood, your people, one tip, what's ahead.
+// a 24-hour band (tap for the full dial), do and skip. Below: one Check in card (moods any time, the day's rating from 6 PM), your people, one tip, what's ahead.
 // Yesterday's page waits at the top to be torn off — or ignored.
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, byGz, signName, art, elStyle, elOf, stemOf,
@@ -222,28 +222,66 @@ function renderBelow(x) {
   const night = isToday && (new Date().getHours() >= 18 || t?.rate?.today);
   const tm = t?.tomorrow, tmP = tm ? pillarOf(ymd(tm)) : null;
   $('#below').innerHTML = `
-    ${night ? tonightHtml(t) : ''}
-    ${isToday ? moodHtml(t) : ''}
+    ${isToday ? checkinHtml(t, night) : ''}
     <div id="peopleSlot"></div><div id="promoSlot"></div>
     <div class="ahead">
       ${isToday && tm ? `<button class="card" id="tmr"><p class="label">Tomorrow</p><h3 class="h3 tm-cup"><img src="${cup(cupOf(tm.level.k)).art}" alt="${esc(cup(cupOf(tm.level.k)).name)}" width="26" height="26"> ${level(tm.level.k).word} · ${tm.score}</h3><p>${esc(theme(tm.ssG, toneOf(t.chart, tmP.cn), ymd(tm)).title)}</p></button>`
         : `<button class="card" id="backToday"><p class="label">Back to</p><h3 class="h3">Today</h3><p>${fmt(today, 'md')}</p></button>`}
       <a class="card" href="#/calendar"><p class="label">Plan something</p><h3 class="h3">Find your best day</h3><p>Interview, date, launch…</p></a>
     </div>`;
-  if (isToday) { wireTonight(); wireMoods(); }
+  if (isToday) { wireTonight(); wireCheckin(t); }
   $('#tmr')?.addEventListener('click', () => { go(addDays(today, 1), 1); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#backToday')?.addEventListener('click', () => { go(today, -1); scrollTo({ top: 0, behavior: 'smooth' }); });
   if (extrasHtml != null) { $('#peopleSlot').innerHTML = extrasHtml.people; $('#promoSlot').innerHTML = extrasHtml.promo; wireExtras(); }
 }
 
-// ---------- tonight: how did today go? ----------
-function tonightHtml(t) {
+// ---------- check in: how you feel (any time, up to 3 moods and what's behind them) and, from 6 PM, how the day went ----------
+// moods feed the calendar dots and the monthly recap; the evening rating shows how often Flow Day matches your days.
+// After a check-in the picker folds away into today's notes, with "Add another check-in" to log again.
+let ciOpen = null, ciSel = [], ciTags = [], ciNote = '';
+const moodName = (k) => S.C.moods[k] || k;
+function checkinHtml(t, night) {
+  const kit = t.moodKit; if (!kit) return '';
+  const CI = S.C.checkin, mine = (t.moods || []).filter((m) => m.day === localDay() && (m.moods?.length || m.mood));
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const colorOf = (k) => { const m = kit.moods.find((x) => x.key === k), c = kit.colors.find((x) => x.key === (m?.color || k)); return dark ? c?.dark : c?.light; };
   const r = t.rate || {}, sm = r.summary || {}, acc = sm.rated >= 3 ? Math.round(sm.match / sm.rated * 100) : null;
-  return `<div class="card tonight"><p class="label">Tonight</p>
-    ${r.today ? `<h3 class="h3" style="margin-top:4px">You rated today ${S.C.ratings[r.today - 1].toLowerCase()}.</h3>
-      <p class="muted" style="margin:4px 0 0;font-size:14px">${acc != null ? `This month Flow Day matched your days <b>${acc}%</b> of the time (${sm.match} of ${sm.rated}).` : `Rate a few more evenings and we'll show how often Flow Day matches your days.`}</p>`
-    : `<h3 class="h3" style="margin-top:4px">How did today go?</h3><div class="rate" role="radiogroup">${S.C.ratings.map((w, i) => `<button data-s="${i + 1}" class="lv${i + 1}" aria-label="${w}"><i></i>${w}</button>`).join('')}</div>
-      <p class="hint">Your ratings show how often Flow Day gets your days right.</p>`}</div>`;
+  const open = ciOpen ?? !mine.length, full = mine.length >= kit.max, max = kit.picksMax || 1;
+  const evening = !night ? '' : r.today
+    ? `<p class="ci-done"><span aria-hidden="true">☾</span> You rated today <b>${S.C.ratings[r.today - 1].toLowerCase()}</b>${acc != null ? ` · Flow Day matched <b>${acc}%</b> of your days this month` : ' · rate a few more evenings to see how often Flow Day matches'}<small>Your own rating always counts over the moods you log.</small></p>`
+    : `<div class="ci-night"><p class="ci-q"><span aria-hidden="true">☾</span> Before bed: how did today go?</p><div class="rate" role="radiogroup" aria-label="How did today go?">${S.C.ratings.map((w, i) => `<button data-s="${i + 1}" class="lv${i + 1}" aria-label="${w}"><i></i>${w}</button>`).join('')}</div>
+      <p class="hint ci-hint">Your ratings show how often Flow Day gets your days right.</p></div>`;
+  const entry = (m) => { const ks = m.moods?.length ? m.moods : [m.mood]; return `<div class="ci-entry"><span class="ci-dots">${ks.map((k) => `<i style="background:${colorOf(k)}"></i>`).join('')}</span><div><b>${ks.map(moodName).join(', ')}</b><time>${new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>${m.note ? `<p>“${esc(m.note)}”</p>` : ''}${m.tags?.length ? `<div class="ci-tags">${m.tags.map((x) => `<span>${esc(CI.tags[x] || x)}</span>`).join('')}</div>` : ''}</div></div>`; };
+  const btn = (k) => { const on = ciSel.includes(k); return `<button type="button" data-m="${k}" style="--mc:${colorOf(k)}" aria-pressed="${on}"${!on && ciSel.length >= max ? ' disabled' : ''}><i></i>${moodName(k)}</button>`; };
+  const picker = full ? `<p class="hint ci-hint">That's ${kit.max} check-ins today. Come back tomorrow.</p>` : open ? `
+    <h3 class="h3 ci-h">${mine.length ? 'How do you feel now?' : 'How do you feel?'}</h3><p class="ci-sub">Pick up to ${max}.</p>
+    <p class="ci-group">Feeling good</p><div class="moodrow">${CI.good.map(btn).join('')}</div>
+    <p class="ci-group">Feeling heavy</p><div class="moodrow">${CI.heavy.map(btn).join('')}</div>
+    <div class="ci-more"${ciSel.length ? '' : ' hidden'}><p class="ci-why">What's behind it? <span>optional</span></p>
+      <div class="ci-tagrow">${(kit.tags || []).map((x) => `<button type="button" data-t="${x}" aria-pressed="${ciTags.includes(x)}">${esc(CI.tags[x] || x)}</button>`).join('')}</div>
+      <input class="input ci-note" id="ciNote" maxlength="${kit.noteMax}" placeholder="A few words, if you like" value="${esc(ciNote)}"><p class="ci-cnt" id="ciCnt">${ciNote.length}/${kit.noteMax}</p></div>
+    <button class="btn block ci-save" id="ciSave"${ciSel.length ? '' : ' disabled'}>Save check-in</button>${mine.length ? '<button class="linkbtn ci-cancel" id="ciCancel" type="button">Not now</button>' : ''}`
+    : '<button class="btn ghost block ci-add" id="ciAdd" type="button">＋ Add another check-in</button>';
+  return `<div class="card checkin"><div class="sec-h" style="margin:0"><p class="label">Check in</p><span class="small">${mine.length ? `Logged ${mine.length}× today` : ''}</span></div>
+    ${evening}${mine.length ? `<div class="ci-entries">${mine.map(entry).join('')}</div>` : ''}${picker}</div>`;
+}
+function wireCheckin() {
+  const again = () => renderBelow(dayOf(sel));
+  $$('.checkin .moodrow button').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.m; ciSel = ciSel.includes(k) ? ciSel.filter((x) => x !== k) : [...ciSel, k]; buzz(6); again(); }));
+  $$('.checkin .ci-tagrow button').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.t; ciTags = ciTags.includes(k) ? ciTags.filter((x) => x !== k) : [...ciTags, k]; again(); }));
+  $('#ciNote')?.addEventListener('input', (e) => { ciNote = e.target.value; $('#ciCnt').textContent = `${ciNote.length}/${e.target.maxLength}`; });
+  $('#ciAdd')?.addEventListener('click', () => { ciOpen = true; again(); });
+  $('#ciCancel')?.addEventListener('click', () => { ciOpen = false; ciSel = []; ciTags = []; ciNote = ''; again(); });
+  $('#ciSave')?.addEventListener('click', async () => {
+    if (needAccount('Create a free account to keep your check-ins. They show up on your calendar.')) return;
+    $('#ciSave').disabled = true;
+    try {
+      const r = await api('POST', 'moods', { day: localDay(), moods: ciSel, tags: ciTags, note: ciNote.trim() });
+      S.today.moods = r.moods; if (S.today.rate) S.today.rate.summary = r.summary;
+      track('us_mood', { m: ciSel.join(','), tags: ciTags.length, note: !!ciNote.trim() }); buzz([10, 30, 10]); toast('Checked in ✿');
+      ciOpen = false; ciSel = []; ciTags = []; ciNote = ''; again();
+    } catch (e) { $('#ciSave') && ($('#ciSave').disabled = false); toast(/[㐀-鿿]/.test(e.message) ? "Couldn't save that. Try again." : e.message); }
+  });
 }
 function wireTonight() {
   $$('.rate button').forEach((b) => b.addEventListener('click', async () => {
@@ -251,26 +289,6 @@ function wireTonight() {
     buzz(10); b.classList.add('on');
     try { const r = await api('POST', 'ratings', { day: localDay(), score: +b.dataset.s, note: '' }); S.today.rate = { ...(S.today.rate || {}), today: +b.dataset.s, summary: r.summary }; track('us_rate', { s: +b.dataset.s }); renderBelow(dayOf(sel)); }
     catch (e) { toast(e.message); }
-  }));
-}
-
-// ---------- mood check-in ----------
-function moodHtml(t) {
-  const kit = t.moodKit, mine = (t.moods || []).filter((m) => m.day === localDay());
-  if (!kit) return '';
-  const colorOf = (k) => { const c = kit.colors.find((x) => x.key === k); return document.documentElement.dataset.theme === 'dark' ? c?.dark : c?.light; };
-  const last = mine[mine.length - 1];
-  return `<div class="card moods"><div class="sec-h" style="margin:0"><h3 class="h3">How do you feel?</h3><span class="small">${mine.length ? `Logged ${mine.length}× today` : 'Tap one'}</span></div>
-    <div class="moodrow">${kit.moods.map((m) => `<button data-m="${m.key}" data-c="${m.color}" style="--mc:${colorOf(m.color)}"${last?.mood === m.key ? ' class="on"' : ''}><i></i>${S.C.moods[m.key] || m.key}</button>`).join('')}</div></div>`;
-}
-function wireMoods() {
-  $$('.moodrow button').forEach((b) => b.addEventListener('click', async () => {
-    if (needAccount('Create a free account to keep a mood log — it shows up on your calendar.')) return;
-    buzz(8); b.classList.add('pick');
-    try {
-      const r = await api('POST', 'moods', { day: localDay(), mood: b.dataset.m, color: b.dataset.c, note: '' });
-      S.today.moods = r.moods; track('us_mood', { m: b.dataset.m }); toast(`Noted: ${S.C.moods[b.dataset.m]}`); renderBelow(dayOf(sel));
-    } catch (e) { toast(e.message); }
   }));
 }
 

@@ -37,7 +37,7 @@ await p.click('.band'); await p.waitForSelector('#dial'); await p.waitForTimeout
 { const dl = await (await p.$('#dial svg')).boundingBox(); await p.mouse.move(dl.x + dl.width * 0.85, dl.y + dl.height * 0.5); await p.mouse.down(); await p.mouse.move(dl.x + dl.width * 0.5, dl.y + dl.height * 0.92, { steps: 6 }); await p.mouse.up(); }
 await shot(p, 'd3-dial'); await p.click('#sheet .x');
 await p.click('#week button:nth-child(6)'); await p.waitForTimeout(600); await shot(p, 'd4-otherday');
-await p.click('.moodrow button, #backToday').catch(() => {}); await p.goto(base + '#/today'); if (await p.isVisible('#sheet .x')) await p.click('#sheet .x'); await p.waitForSelector('.moodrow'); await p.click('.moodrow button');
+await p.click('.moodrow button, #backToday').catch(() => {}); await p.goto(base + '#/today'); if (await p.isVisible('#sheet .x')) await p.click('#sheet .x'); await p.waitForSelector('.moodrow'); await p.click('.checkin .moodrow button'); await p.click('#ciSave');
 check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest mood asks for an account'); await shot(p, 'd5-gate'); await p.click('#sheet .x');
 step('guest calendar'); await p.click('.tabs a[data-tab=calendar]'); await p.waitForSelector('#cal button.lv1, #cal button.lv2, #cal button.lv3, #cal button.lv4, #cal button.lv5'); await p.waitForTimeout(1000); await shot(p, 'e1-cal', true);
 check(!(await p.$('.dayp')) && !(await p.$('#calSel')), 'the month does not repeat the Today card');
@@ -66,7 +66,9 @@ step('signup'); await p.goto(base + '#/today'); await p.waitForSelector('#tipSav
 await p.fill('#signup [name=email]', AMY); await p.fill('#signup [name=pw]', 'password123'); await p.check('#signup [name=agree]'); await shot(p, 'h0-signup'); await p.click('#signup button[type=submit]');
 await p.waitForFunction(() => !document.querySelector('#signup')); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900);
 check(!(await p.$('#leaf')), 'nothing to tear on the day you sign up');
-await p.click('.moodrow button[data-m=calm]'); await p.waitForSelector('.moodrow button.on'); console.log('mood logged');
+await p.click('.checkin .moodrow button[data-m=tired]'); await p.click('.checkin .moodrow button[data-m=grateful]'); await p.click('.ci-tagrow button[data-t=work]'); await p.fill('#ciNote', 'Long day, but finished the launch'); await shot(p, 'e0-checkin-pick');
+await p.click('#ciSave'); await p.waitForSelector('.ci-entry'); check(/Tired, Grateful/.test(await p.textContent('.ci-entry b')) && /Work/.test(await p.textContent('.ci-entry')), 'a check-in keeps two moods and a reason'); check(!!(await p.$('#ciAdd')) && !(await p.$('.checkin .moodrow')), 'the picker folds away after a check-in');
+await p.click('#ciAdd'); await p.click('.checkin .moodrow button[data-m=calm]'); await p.click('#ciSave'); await p.waitForFunction(() => document.querySelectorAll('.ci-entry').length === 2); await shot(p, 'e1-checkin-done'); console.log('mood logged');
 if (dbPath) {
   const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(dbPath); const u = db.prepare('SELECT id FROM users WHERE username = ?').get(AMY);
   db.prepare('UPDATE users SET created_at = ? WHERE id = ?').run(new Date(Date.now() - 3 * 864e5).toISOString(), u.id); db.prepare('DELETE FROM open_days WHERE user_id = ?').run(u.id); db.close();

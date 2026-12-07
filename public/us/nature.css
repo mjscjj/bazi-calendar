@@ -548,3 +548,36 @@
 @keyframes lkSparkle { 50% { transform:scale(1.35) rotate(20deg); } }
 .lk-grow .lk-leafdots { display:flex; justify-content:center; gap:5px; margin:0 0 2px; } .lk-grow .lk-leafdots i { width:8px; height:8px; border-radius:50%; background:#c9d8b0; } .lk-grow .lk-leafdots i.on { background:#5e8a3a; }
 @media (prefers-reduced-motion: reduce) { .lk-grow .lk-leaf.pop, .lk-grow .lk-clover.full, .lk-grow .lk-clover.full .lk-spark { animation:none; } }
+
+/* Today: one Check in card — moods any time (up to 3, with what's behind them), the day's rating from 6 PM */
+.checkin .ci-night { margin-top:8px; border-radius:16px; padding:12px; background:linear-gradient(160deg, #eceaf6, #f4f2fa); }
+[data-theme=dark] .checkin .ci-night { background:linear-gradient(160deg, #2a2840, #24233a); }
+.checkin .ci-q { margin:0; font-weight:800; font-size:15px; color:var(--ink); } .checkin .ci-q span, .checkin .ci-done > span { color:#7a6fb0; margin-right:4px; }
+.checkin .rate button { background:var(--card); color:var(--ink); box-shadow:0 0 0 1px var(--line); height:50px; }
+.checkin .rate button.on, .checkin .rate button:active { background:#dcd7f0; }
+[data-theme=dark] .checkin .rate button.on { background:#3d3960; }
+.checkin .ci-hint { margin:8px 0 0; }
+.checkin .ci-done { margin:8px 0 0; font-size:14px; color:var(--ink-2); line-height:1.5; border-radius:14px; padding:10px 12px; background:color-mix(in srgb, #eceaf6 60%, var(--card)); }
+.checkin .ci-done small { display:block; font-size:12px; color:var(--ink-3); margin-top:2px; }
+[data-theme=dark] .checkin .ci-done { background:#2a2840; }
+.checkin .ci-entries { display:grid; gap:8px; margin-top:10px; }
+.checkin .ci-entry { display:flex; gap:10px; align-items:flex-start; border-radius:14px; padding:10px 12px; background:color-mix(in srgb, var(--soft) 45%, var(--card)); box-shadow:0 0 0 1px var(--line); }
+.checkin .ci-dots { display:flex; gap:3px; padding-top:5px; flex:none; } .checkin .ci-dots i { width:10px; height:10px; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+.checkin .ci-entry > div { flex:1; min-width:0; } .checkin .ci-entry b { font-size:14.5px; } .checkin .ci-entry time { font-size:12px; color:var(--ink-3); margin-left:6px; }
+.checkin .ci-entry p { margin:3px 0 0; font-size:13px; color:var(--ink-2); overflow-wrap:anywhere; }
+.checkin .ci-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; } .checkin .ci-tags span { font-size:11px; border-radius:99px; padding:1px 8px; background:var(--soft); color:var(--ink-2); }
+.checkin .ci-h { margin:12px 0 0; } .checkin .ci-sub { margin:2px 0 0; font-size:12.5px; color:var(--ink-3); }
+.checkin .ci-group { font:900 10.5px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); margin:12px 0 6px; }
+.checkin .moodrow { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:0; }
+.checkin .moodrow button[aria-pressed=true] { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); background:color-mix(in srgb, var(--mc) 35%, var(--card)); }
+.checkin .moodrow button:disabled { opacity:.4; cursor:default; }
+.checkin .ci-more { margin-top:12px; border-top:1px dashed var(--line); padding-top:10px; } .checkin .ci-more[hidden] { display:none; }
+.checkin .ci-why { margin:0 0 8px; font-weight:800; font-size:15px; } .checkin .ci-why span { font-weight:400; font-size:12px; color:var(--ink-3); }
+.checkin .ci-tagrow { display:flex; flex-wrap:wrap; gap:6px; }
+.checkin .ci-tagrow button { height:32px; padding:0 12px; border:0; border-radius:99px; background:var(--soft); color:var(--ink-2); font:500 13px/1 var(--sans); cursor:pointer; }
+.checkin .ci-tagrow button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
+.checkin .ci-note { margin-top:8px; width:100%; }
+.checkin .ci-cnt { text-align:right; font-size:11px; color:var(--ink-3); margin:3px 0 0; }
+.checkin .ci-save { margin-top:10px; border-radius:99px; } .checkin .ci-add { margin-top:10px; border-radius:99px; }
+.checkin .ci-cancel { display:block; margin:4px auto 0; }
+@media (max-width: 359px) { .checkin .moodrow { grid-template-columns:repeat(2, 1fr); } .checkin .rate button { font-size:11px; } }

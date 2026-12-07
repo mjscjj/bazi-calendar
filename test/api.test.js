@@ -600,9 +600,10 @@ test('心情便签：一天贴几张、平均成当天的分数、撕掉后跟�
   const day = bjDay();
   let t = (await c('GET', '/api/today?date=' + day)).data;
   assert.equal(t.moods.length, 0);
-  assert.equal(t.moodKit.moods.length, 6);
+  assert.equal(t.moodKit.moods.length, 15);
+  assert.equal(t.moodKit.picksMax, 3);
   assert.equal((await c('POST', '/api/moods', { day, mood: 'nope', color: 'sky' })).status, 400);
-  assert.equal((await c('POST', '/api/moods', { day, mood: 'happy', color: 'nope' })).status, 400);
+  assert.equal((await c('POST', '/api/moods', { day, color: 'nope', note: 'x' })).status, 400, '只记事情时便签颜色要对（选了心情就跟心情的颜色）');
   const a = await c('POST', '/api/moods', { day, mood: 'happy', color: 'apricot', note: '早上跑了步' });
   assert.equal(a.status, 200);
   assert.equal(a.data.summary.rated, 1);
@@ -613,7 +614,7 @@ test('心情便签：一天贴几张、平均成当天的分数、撕掉后跟�
   assert.deepEqual({ ...rating() }, { score: 4, src: 'mood' }, '开心 5 + 累 2 → 平均 3.5 取整为 4');
   t = (await c('GET', '/api/today?date=' + day)).data;
   assert.equal(t.moods[0].note, '早上跑了步');
-  assert.equal(t.rate.today, 4);
+  assert.equal(t.rate.today, null, '心情推算的分不算「你打过分」');
   const [y, m, d] = day.split('-').map(Number);
   const cal = (await c('GET', `/api/calendar?y=${y}&m=${m}`)).data;
   assert.equal(cal.moods.filter((x) => x.d === d).length, 2);
@@ -634,6 +635,23 @@ test('心情便签：一天贴几张、平均成当天的分数、撕掉后跟�
   assert.equal((await c('POST', '/api/moods', { day, mood: 'calm', color: 'paper' })).status, 409, '一天最多 6 张');
   assert.equal((await c('POST', '/api/moods', { day: '2020-01-01', mood: 'calm', color: 'paper' })).status, 400, '太早的日子不能贴');
 
+  // 一次选几个心情、加原因；自己打的分不会被之后的心情改掉
+  db.run('DELETE FROM moods WHERE user_id = ?', uid); db.run('DELETE FROM ratings WHERE user_id = ?', uid);
+  assert.equal((await c('POST', '/api/moods', { day, moods: ['tired', 'grateful', 'calm', 'happy'] })).status, 400, '最多 3 个');
+  assert.equal((await c('POST', '/api/moods', { day, moods: ['tired'], tags: ['nope'] })).status, 400, '原因要在列表里');
+  const multi = await c('POST', '/api/moods', { day, moods: ['tired', 'grateful'], tags: ['work', 'sleep'], note: 'Long day' });
+  assert.equal(multi.status, 200);
+  assert.deepEqual(multi.data.moods[0].moods, ['tired', 'grateful']);
+  assert.deepEqual(multi.data.moods[0].tags, ['work', 'sleep']);
+  assert.equal(multi.data.moods[0].color, 'paper', '颜色跟着第一个心情');
+  assert.deepEqual({ ...rating() }, { score: 3, src: 'mood' }, '累 2 + 感恩 4 → 3');
+  await c('POST', '/api/ratings', { day, score: 5 });
+  assert.deepEqual({ ...rating() }, { score: 5, src: 'score' });
+  await c('POST', '/api/moods', { day, moods: ['sad'] });
+  assert.deepEqual({ ...rating() }, { score: 5, src: 'score' }, '再贴心情也不改自己打的分');
+  assert.equal((await c('GET', '/api/today?date=' + day)).data.rate.today, 5);
+  for (let i = 0; i < 4; i++) await c('POST', '/api/moods', { day, mood: 'calm', color: 'paper' });
+  assert.equal((await c('POST', '/api/moods', { day, moods: ['calm'] })).status, 409, '一次选几个也只占一张');
   const other = client();
   await other('POST', '/api/auth/register', { username: 'moody2', password: '12345678', agree: true, birth });
   const mine = db.get('SELECT id FROM moods WHERE user_id = ?', uid).id;
