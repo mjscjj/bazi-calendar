@@ -3983,5 +3983,76 @@
    "weather": "Weather",
    "me": "Me time"
   }
+ },
+ "pouches": {
+  "_about": "Blind-box lucky pouches. designs: English names (art in art/luck/pouches/<key>.webp); which ones are common, rare, secret or limited, and the odds, live in content/amulets.json → pouches. terms: English names of the 24 solar terms. focus: what a carried pouch spotlights on Today, by wish (the hour is your best hour of the day).",
+  "designs": {
+   "plum": "Plum Blossom",
+   "wave": "Ocean Wave",
+   "bamboo": "Bamboo Breeze",
+   "moon": "Moonlit Night",
+   "peach": "Sweet Peach",
+   "cloud": "Lucky Cloud",
+   "gold": "Golden Phoenix",
+   "clover": "Secret Clover",
+   "snow": "Major Snow",
+   "solstice": "Winter Solstice"
+  },
+  "limitedLines": {
+   "snow": "Frosty silk with a cap of fresh snow.",
+   "solstice": "The longest night, and the sun coming back."
+  },
+  "terms": {
+   "立春": "Start of Spring",
+   "雨水": "Rain Water",
+   "惊蛰": "Awakening of Insects",
+   "春分": "Spring Equinox",
+   "清明": "Pure Brightness",
+   "谷雨": "Grain Rain",
+   "立夏": "Start of Summer",
+   "小满": "Grain Buds",
+   "芒种": "Grain in Ear",
+   "夏至": "Summer Solstice",
+   "小暑": "Minor Heat",
+   "大暑": "Major Heat",
+   "立秋": "Start of Autumn",
+   "处暑": "End of Heat",
+   "白露": "White Dew",
+   "秋分": "Autumn Equinox",
+   "寒露": "Cold Dew",
+   "霜降": "Frost Descent",
+   "立冬": "Start of Winter",
+   "小雪": "Minor Snow",
+   "大雪": "Major Snow",
+   "冬至": "Winter Solstice",
+   "小寒": "Minor Cold",
+   "大寒": "Major Cold"
+  },
+  "focus": {
+   "姻缘": [
+    "Best hour to reach out",
+    "Send the message you have been drafting."
+   ],
+   "事业": [
+    "Best hour for work talks",
+    "Bring up your idea while the hour is on your side."
+   ],
+   "财运": [
+    "Good hour to look at money",
+    "Check one bill or subscription today."
+   ],
+   "健康": [
+    "A gentle hour to move",
+    "A 20-minute walk counts."
+   ],
+   "学业": [
+    "Your focus window",
+    "One chapter, phone in another room."
+   ],
+   "平安": [
+    "Your quiet hour",
+    "Ten slow breaths, nothing else."
+   ]
+  }
  }
 }

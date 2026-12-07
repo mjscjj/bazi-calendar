@@ -317,6 +317,13 @@ export function jieqiOn(date) {
   const [y, m, d] = date.split('-').map(Number);
   return Solar.fromYmd(y, m, d).getLunar().getJieQi() || '';
 }
+// 这一天所在的节气：名字、开始那天，以及下一个节气的名字和开始那天（节气限定福袋按这个开放和下架）
+export function termSpan(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  const l = Solar.fromYmd(y, m, d).getLunar(), prev = l.getPrevJieQi(true), next = l.getNextJieQi(true);
+  const day = (s) => `${s.getYear()}-${String(s.getMonth()).padStart(2, '0')}-${String(s.getDay()).padStart(2, '0')}`;
+  return { name: prev.getName(), start: day(prev.getSolar()), next: { name: next.getName(), start: day(next.getSolar()) } };
+}
 export function termOf(date) {
   const [y, m, d] = date.split('-').map(Number);
   return Solar.fromYmd(y, m, d).getLunar().getPrevJieQi(true).getName();

@@ -133,9 +133,13 @@ if (dbPath) {
   await p.click('#logKind'); await p.fill('#kt', 'Left a kind review'); await p.click('#kSave');
   await p.waitForSelector('#clover.full'); check(await p.locator('#clover .lk-leaf.on').count() === 4, 'the fourth leaf completes the clover'); await shot(p, 'l1b-clover-full', true);
   await p.waitForSelector('.lk-wishes', { timeout: 5000 }); await shot(p, 'l2-wish');
-  await p.click('.lk-wishes [data-w="健康"]'); await p.click('#tie'); await p.waitForSelector('.lk-drop'); await p.waitForTimeout(900); await shot(p, 'l3-pouch');
-  check(/Your Health pouch/.test(await p.textContent('.lk-sparkle')), 'a Health pouch'); await p.click('#ok');
-  await p.waitForFunction(() => /1 pouch/.test(document.querySelector('#luckStrip').textContent)); check(/Health/.test(await p.textContent('#pouches')), 'the pouch is in My charms'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'kind acts start again');
+  await p.click('.lk-wishes [data-w="健康"]'); await p.click('#tie'); await p.waitForSelector('#pzM'); await shot(p, 'l3a-shake');
+  for (let i = 0; i < 3; i++) { await p.click('#pzM'); await p.waitForTimeout(450); }
+  await p.waitForSelector('.pz-reveal', { timeout: 8000 }); await p.waitForTimeout(900); await shot(p, 'l3-pouch');
+  const design = (await p.textContent('.pz-name')).replace('NEW', '').trim(); console.log('  pouch opened:', design, '·', (await p.textContent('.pz-panel .pz-tag')).trim());
+  check(/Your Health pouch/.test(await p.textContent('.pz-panel .eyebrow')) && /NEW/.test(await p.textContent('.pz-name')), 'a new design opens for the Health wish');
+  await p.click('#pzCarryNow'); await p.waitForFunction(() => document.querySelector('#sheet').hidden);
+  await p.waitForFunction(() => /1 pouch/.test(document.querySelector('#luckStrip').textContent)); check(/Health/.test(await p.textContent('#pouches')) && /WITH YOU/.test(await p.textContent('#pouches')), 'the pouch is in My charms, carried'); check(!!(await p.$('#pzLimited .pz-lim')), 'the limited row shows this term'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'kind acts start again');
 }
 // Let it go: think of it → rate → three steps → rate again → +3 calm minutes
 await p.click('#goRelease'); await p.fill('#rt', 'Nervous about tomorrow'); await p.click('#n1'); await p.fill('#rr', '7'); await p.click('#n2');
@@ -146,6 +150,7 @@ await p.waitForFunction(() => /3\/20/.test(document.querySelector('#luckStrip').
 await p.clock.install(); await p.click('#goBreathe'); await p.click('#bStart'); await p.clock.runFor(2000); await shot(p, 'l5-breathe');
 await p.clock.runFor(3 * 60000); await p.waitForFunction(() => /6\/20/.test(document.querySelector('#luckStrip').textContent), null, { timeout: 8000 }); check(true, 'Breathe adds 3 calm minutes');
 await p.clock.resume(); await p.waitForTimeout(300); await shot(p, 'l6-grow', true);
+if (dbPath) { await p.goto(base + '#/today'); await p.waitForSelector('.pz-today', { timeout: 10000 }); check(/Health wish/.test(await p.textContent('.pz-today')) && /score stays the same/.test(await p.textContent('.pz-today')), 'Today shows the pouch you carry'); await (await p.$('.pz-today')).scrollIntoViewIfNeeded(); await shot(p, 'l7-today-carry'); }
 step('lockscreen'); await p.goto(base + '#/lockscreen'); await p.waitForFunction(() => document.querySelector('.phone img')?.naturalWidth > 0, null, { timeout: 20000 }); await shot(p, 'f5-lockscreen', true); console.log('lock screen preview loaded');
 step('recap'); await p.goto(base + '#/recap'); await p.waitForSelector('.recap h1'); await p.waitForTimeout(900); await shot(p, 'f3-recap', true);
 await p.goto(base + '#/collection'); await p.waitForSelector('.wall a'); await p.waitForTimeout(800); await shot(p, 'f2-collection');

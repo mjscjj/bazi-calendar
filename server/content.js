@@ -138,6 +138,13 @@ export function loadContent(dir = DIR) {
   need(Array.isArray(rl.steps) && rl.steps.length && rl.steps.every((x) => x.title && x.text && (x.wait || (Array.isArray(x.choices) && x.choices.length))), '释放练习的每一步要有 title、text，和 wait 或 choices');
   const amulets = read(dir, 'amulets.json');
   need(Array.isArray(amulets.wishes) && amulets.wishes.every((w) => w.name && w.text && w.char), '御守缺少心愿');
+  const P = amulets.pouches;
+  if (P) {
+    need(['common', 'rare', 'secret'].every((k) => Array.isArray(P[k]) && P[k].length && P[k].every((x) => /^[a-z]+$/.test(x))), '盲盒福袋缺少 common / rare / secret 款式');
+    need(P.limited && Object.values(P.limited).every((x) => /^[a-z]+$/.test(x)), '盲盒福袋的 limited 要是「节气名 → 款式 key」');
+    need(['common', 'limited', 'rare', 'secret'].every((k) => Number(P.odds?.[k]) >= 0), '盲盒福袋缺少 odds');
+    need(Number.isInteger(P.carry_days) && P.carry_days >= 1 && P.carry_days <= 7, '盲盒福袋的 carry_days 要在 1–7 天');
+  }
   need(Array.isArray(amulets.minutes) && amulets.minutes.length && Array.isArray(amulets.breath) && amulets.breath.length, '御守缺少时长或呼吸引导');
   for (const w of WX) need(amulets.element_colors?.[w]?.length === 2, `御守缺少五行颜色 ${w}`);
   const terms = Object.values(amulets.seasons || {}).flatMap((x) => x.terms || []);

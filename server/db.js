@@ -254,6 +254,8 @@ const COLUMNS = [
   ['draws', 'burned_at', 'TEXT'],
   ['moods', 'extra', "TEXT NOT NULL DEFAULT '[]'"],
   ['moods', 'tags', "TEXT NOT NULL DEFAULT '[]'"],
+  ['amulets', 'design', 'TEXT'],
+  ['amulets', 'carry_until', 'TEXT'],
   ['users', 'amulet_credits', 'INTEGER NOT NULL DEFAULT 0'],
   ['orders', 'product', "TEXT NOT NULL DEFAULT 'member'"],
   ['orders', 'qty', 'INTEGER NOT NULL DEFAULT 1'],

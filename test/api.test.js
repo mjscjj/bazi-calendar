@@ -807,6 +807,29 @@ test('转运御守：4 件善行换一枚（四叶草的四片叶子）；冥想
   assert.equal(x.data.deeds.unused, 0);
   assert.ok(x.data.deeds.list.every((r) => r.used));
   assert.equal((await c('DELETE', '/api/deeds/' + x.data.deeds.list[0].id)).status, 400, '换过的不能删');
+  // 盲盒：换出来的福袋有款式；能「带在身上」3 天，同一时间只带一个
+  const P = JSON.parse(fs.readFileSync(new URL('../content/amulets.json', import.meta.url))).pouches;
+  const pool = [...P.common, ...P.rare, ...P.secret, ...Object.values(P.limited)];
+  assert.ok(pool.includes(x.data.amulet.design), '款式在池子里');
+  assert.equal(x.data.same, 1);
+  const shelf = await c('GET', '/api/amulets');
+  assert.ok(shelf.data.season.term && shelf.data.season.ends > shelf.data.season.start);
+  assert.equal(Object.values(shelf.data.season.odds).reduce((a, b) => a + b, 0), 100);
+  assert.equal(shelf.data.carried, null);
+  const car = await c('POST', `/api/amulets/${x.data.amulet.id}/carry`);
+  assert.equal(car.status, 200);
+  assert.equal(car.data.carried.id, x.data.amulet.id);
+  assert.equal(car.data.carried.carryLeft, P.carry_days);
+  assert.equal((await c('GET', '/api/today?date=' + bjDay())).data.luck.carried.id, x.data.amulet.id);
+  const uidW = db.get("SELECT id FROM users WHERE username = 'wisher'").id;
+  db.run("INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, created_at) VALUES(?, '2026-01', '平安', 'deed', 0, 'deed', '{}', '')", uidW);
+  const old = db.get('SELECT id FROM amulets WHERE user_id = ? ORDER BY id DESC LIMIT 1', uidW).id;
+  const car2 = await c('POST', `/api/amulets/${old}/carry`);
+  assert.equal(car2.data.carried.id, old);
+  assert.equal(car2.data.carried.design, P.common[0], '以前没款式的算梅花款');
+  assert.equal(db.get('SELECT COUNT(*) n FROM amulets WHERE user_id = ? AND carry_until IS NOT NULL', uidW).n, 1, '同一时间只带一个');
+  assert.equal((await client()('POST', `/api/amulets/${old}/carry`)).status, 401);
+  db.run('DELETE FROM amulets WHERE id = ?', old);
   // 以前的玩法：静坐领基础款不行了（旧客户端会带 way）
   assert.equal((await c('POST', '/api/amulets', { wish: '平安', way: 'bowl', minutes: 1, style: 'basic' })).status, 400);
   assert.equal((await c('POST', '/api/amulets', { wish: '平安', style: 'birthday' })).status, 400, '不是生日月');

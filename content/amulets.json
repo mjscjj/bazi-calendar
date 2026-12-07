@@ -135,5 +135,14 @@
    "#C9A55C"
   ],
   "ink": "#6B4A12"
+ },
+ "pouches": {
+  "_说明": "美国版盲盒福袋：换福袋时服务器按 odds 抽一个款式（common 平分 common 的份额）；limited 只在对应节气期间能抽到（节气名 → 款式 key），没有限定款的节气就不抽限定；carry_days 是「带在身上」的天数（含当天）。款式英文名和插画在 public/us/content.json 的 pouches。",
+  "common": ["plum", "wave", "bamboo", "moon", "peach", "cloud"],
+  "rare": ["gold"],
+  "secret": ["clover"],
+  "limited": { "大雪": "snow", "冬至": "solstice" },
+  "odds": { "common": 70, "limited": 14, "rare": 12, "secret": 4 },
+  "carry_days": 3
  }
 }

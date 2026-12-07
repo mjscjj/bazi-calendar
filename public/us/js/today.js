@@ -222,6 +222,7 @@ function renderBelow(x) {
   const night = isToday && (new Date().getHours() >= 18 || t?.rate?.today);
   const tm = t?.tomorrow, tmP = tm ? pillarOf(ymd(tm)) : null;
   $('#below').innerHTML = `
+    ${isToday && t?.luck?.carried ? carriedHtml(t.luck.carried, x) : ''}
     ${isToday ? checkinHtml(t, night) : ''}
     <div id="peopleSlot"></div><div id="promoSlot"></div>
     <div class="ahead">
@@ -233,6 +234,16 @@ function renderBelow(x) {
   $('#tmr')?.addEventListener('click', () => { go(addDays(today, 1), 1); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#backToday')?.addEventListener('click', () => { go(today, -1); scrollTo({ top: 0, behavior: 'smooth' }); });
   if (extrasHtml != null) { $('#peopleSlot').innerHTML = extrasHtml.people; $('#promoSlot').innerHTML = extrasHtml.promo; wireExtras(); }
+}
+
+// ---------- the lucky pouch you're carrying: its wish in focus, with your best hour today (never changes the score) ----------
+function carriedHtml(c, x) {
+  const P = S.C.pouches, f = P.focus[c.wish] || ['Best hour today', ''], wish = S.C.luck.wishes[c.wish]?.name || c.wish, best = x?.day ? bestHour(x.day) : null;
+  return `<a class="card pz-today" href="#/oracle?tab=grow"><p class="label">With you today</p><div class="pz-carry"><img src="art/luck/pouches/${c.design}.webp" alt=""><div>
+    <b>${esc(P.designs[c.design] || c.design)} · ${esc(wish)} wish</b>
+    <p class="pz-tip">${best ? `<span>${esc(f[0])}:</span> ${hourRange(best.i)}. ` : ''}${esc(f[1])}</p>
+    <span class="pz-days" aria-label="${c.carryLeft} days left">${Array.from({ length: 3 }, (_, i) => `<i class="${i < c.carryLeft ? 'on' : ''}"></i>`).join('')}</span>
+    <small>${c.carryLeft} ${c.carryLeft === 1 ? 'day' : 'days'} left · your score stays the same, the wish just gets a spotlight</small></div></div></a>`;
 }
 
 // ---------- check in: how you feel (any time, up to 3 moods and what's behind them) and, from 6 PM, how the day went ----------
