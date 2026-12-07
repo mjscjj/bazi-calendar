@@ -1,7 +1,7 @@
 /* Nature portraits: a warm botanical layer for the US edition only. */
 :root { --bg:#faf6ee; --card:#fffdf8; --line:#e6dfd1; --ink:#514638; --ink-2:#72685b; --ink-3:#837666; --soft:#f0ecdf; --r:22px; }
 [data-theme=dark] { --bg:#191e19; --card:#222922; --line:#3c4439; --ink:#f4ecdf; --ink-2:#d1c6b6; --ink-3:#b4aa98; --soft:#30382d; }
-.brand .word { font-style:italic; font-size:30px; }
+.brand .word { font-style:normal; font-size:28px; }
 .btn:not(.ghost) { background:#607455; border-color:#607455; color:#fffdf8; }
 .art { aspect-ratio:3/2; background:#fff8ed; box-shadow:none; border-radius:26px; }
 .art img { object-fit:contain; }

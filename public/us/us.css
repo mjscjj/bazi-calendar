@@ -1,3 +1,4 @@
+@font-face { font-family: 'Fraunces'; src: url(fonts/fraunces.woff2) format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Nunito'; src: url(fonts/nunito.ttf) format('truetype'); font-weight: 200 1000; font-style: normal; font-display: swap; }
 /* Flow Day — US edition. Warm off-white, white cards, one rounded Nunito family throughout,
    five element colors and five level colors as the only accents. The paintings carry the mood.
@@ -31,8 +32,8 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------- top bar ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) var(--pad) 6px; max-width: 1120px; width: 100%; margin: 0 auto; }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
-.brand .word { font: 700 25px/1 var(--sans); letter-spacing: -.01em; }
-.logo { width: 24px; height: 24px; flex: none; }
+.brand .word { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 27px; line-height: 1; letter-spacing: -.01em; font-variation-settings: 'SOFT' 100, 'WONK' 0, 'opsz' 72; }
+.logo { width: 30px; height: 30px; flex: none; border-radius: 8px; box-shadow: 0 1px 3px rgba(80, 50, 20, .18); }
 .topright { display: flex; align-items: center; gap: 12px; }
 .toplink { font: 600 14px/1 var(--sans); text-decoration: none; color: var(--ink); padding: 10px 2px; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; display: block; box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--line); }
