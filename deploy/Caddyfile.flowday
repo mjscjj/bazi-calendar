@@ -12,10 +12,6 @@ flowday.mindflow.zone {
         @private path /admin /admin/ /api/* /i/*
         header @private X-Robots-Tag noindex
 
-        # Keep trial activity separate from live Gumroad checkout until cutover.
-        @checkout path /api/pay/gumroad
-        respond @checkout "Checkout is unavailable during the preview." 503
-
         @gumroadLegacy path /api/us/pay/ping
         rewrite @gumroadLegacy /api/pay/gumroad/ping
 
