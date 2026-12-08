@@ -402,6 +402,8 @@
  "Link copied": "链接已复制",
  "Make a new link? The old one stops working, so you will need to update your Shortcut.": "要生成新链接吗？旧链接会失效，你需要更新快捷指令里的链接。",
  "New link ready — copy it into your Shortcut": "新链接已生成——把它复制到你的快捷指令里",
+ "Visit logs": "访问记录",
+ "Like most websites, we log the IP address and browser type of each visit, to keep Flow Day secure and to count real visitors. These logs are kept for 90 days.": "和大多数网站一样，我们会记录每次访问的 IP 地址和浏览器类型，用来保障 Flow Day 的安全、统计真实访客。这些记录保留 90 天。",
  "Julian Day": "儒略日",
  "Day in the 60-day cycle": "六十甲子中的位置",
  "No. {n}": "第 {n} 位",

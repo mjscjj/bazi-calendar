@@ -13,6 +13,7 @@ import { searchCities, cityByName, resolveBirth } from './solar.js';
 import { pickDays } from './pick.js';
 import { buildIcs, dayEvent } from './ics.js';
 import { adminStats } from './stats.js';
+import { visitorStats, testIps, purgeVisitLogs } from './visitors.js';
 import { makeMeihua, momentOf } from './meihua.js';
 import { makeAi, checkReading, checkFollow } from './ai.js';
 import { THEME, bestHours, hhShort } from '../public/js/data.js';
@@ -921,7 +922,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     for (const e of list) {
       const name = String(e?.name || '');
       if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) continue;
-      db.run('INSERT INTO events(user_id, anon_id, name, props, created_at) VALUES(?,?,?,?,?)', u ? u.id : null, anon, name, JSON.stringify(e.props && typeof e.props === 'object' ? e.props : {}).slice(0, 1000), nowIso());
+      db.run('INSERT INTO events(user_id, anon_id, name, props, created_at, ip, ua) VALUES(?,?,?,?,?,?,?)', u ? u.id : null, anon, name, JSON.stringify(e.props && typeof e.props === 'object' ? e.props : {}).slice(0, 1000), nowIso(), String(ip || '').slice(0, 64) || null, String(req.headers['user-agent'] || '').slice(0, 300) || null);
     }
     return { ok: true };
   });
@@ -1694,6 +1695,19 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   });
 
   route('GET', '/api/admin/stats', async ({ req }) => { requireAdmin(req); return adminStats(db); });
+  // 访客：按设备看最近谁来过，分真实用户和测试（判断规则在 server/visitors.js）
+  route('GET', '/api/admin/visitors', async ({ req, q }) => { requireAdmin(req); purgeVisitLogs(db); return visitorStats(db, settings, Math.min(90, Math.max(1, parseInt(q.get('days'), 10) || 30))); });
+  // 把一个 IP 记成（或取消）测试：存在设置 test_ips 里
+  route('POST', '/api/admin/visitors/test-ip', async ({ req, body }) => {
+    requireAdmin(req);
+    const ip = String(body.ip || '').trim();
+    if (!/^[0-9a-f:.]{3,64}$/i.test(ip)) throw bad('IP 不对');
+    const set = testIps(settings);
+    if (body.test) set.add(ip); else set.delete(ip);
+    settings.set('test_ips', [...set].join(','));
+    adminLog(body.test ? '标记测试 IP' : '取消测试 IP', '', ip, '');
+    return { testIps: [...set] };
+  });
 
   // 规则对比：同一个生日、同一个月，v1 和 v2 每天的分数、档位和理由；再拿全部每晚自评看哪一版和用户感受更一致
   route('GET', '/api/admin/compare', async ({ req, q }) => {

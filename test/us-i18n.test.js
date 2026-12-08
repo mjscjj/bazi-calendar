@@ -43,3 +43,21 @@ test('a shared sign link with ?lang=zh previews and opens in Chinese; without it
   assert.match(en, /<html lang="en">/);
   assert.doesNotMatch(en, /lang=zh/);
 });
+
+test('visits are logged with IP and browser, and the admin view separates real visitors from tests', async () => {
+  const send = (anonId, ua, ip) => fetch(base + '/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': ua, 'X-Forwarded-For': ip }, body: JSON.stringify({ anonId, events: [{ name: 'us_visit', props: { page: 'home' } }, { name: 'us_reveal', props: {} }] }) });
+  await send('real1', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0', '203.0.113.7');
+  await send('bot1', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0 Safari/537.36', '198.51.100.9');
+  await send('ours', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15', '150.109.21.115');
+  const row = db.get("SELECT ip, ua FROM events WHERE anon_id = 'real1' LIMIT 1");
+  assert.equal(row.ip, '203.0.113.7');
+  assert.match(row.ua, /Instagram/);
+  const { visitorStats } = await import('../server/visitors.js');
+  const { makeSettings } = await import('../server/settings.js');
+  const v = visitorStats(db, makeSettings(db), 30);
+  const kind = Object.fromEntries(v.list.map((x) => [x.id, [x.kind, x.why, x.device]]));
+  assert.deepEqual(kind.real1, ['real', '', 'iPhone · Instagram 内置浏览器']);
+  assert.deepEqual(kind.bot1.slice(0, 2), ['test', 'bot']);
+  assert.deepEqual(kind.ours.slice(0, 2), ['test', 'ip']);
+  assert.ok(v.summary.real >= 1 && v.summary.reveal >= 1);
+});

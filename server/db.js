@@ -269,6 +269,8 @@ const COLUMNS = [
   ['orders', 'currency', "TEXT NOT NULL DEFAULT 'CNY'"],
   ['orders', 'sub_id', 'TEXT'],
   ['users', 'lang', 'TEXT'], // 界面语言 en / zh，跟账号走
+  ['events', 'ip', 'TEXT'], // 访问来源 IP 和浏览器 UA：后台分真实用户和测试；90 天后清空
+  ['events', 'ua', 'TEXT'],
 ];
 
 export function openDb(file) {

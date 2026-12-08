@@ -32,19 +32,19 @@ function dialog(title, desc, fields, okText) {
   });
 }
 
-var TABS = [['overview', '概览'], ['users', '用户'], ['orders', '订单'], ['feedback', '反馈'], ['compare', '规则对比'], ['settings', '设置'], ['logs', '操作日志']];
+var TABS = [['overview', '概览'], ['visitors', '访客'], ['users', '用户'], ['orders', '订单'], ['feedback', '反馈'], ['compare', '规则对比'], ['settings', '设置'], ['logs', '操作日志']];
 var openFb = 0;
 function tab() { var h = location.hash.replace(/^#\/?/, ''); var t = h.split('?')[0]; return TABS.some(function (x) { return x[0] === t; }) ? t : 'overview'; }
 function qparam(k) { var h = location.hash; var i = h.indexOf('?'); return i < 0 ? '' : (new URLSearchParams(h.slice(i + 1)).get(k) || ''); }
 
 function shell(content) {
   var t = tab();
-  $('#app').innerHTML = '<div class="ad"><nav><div class="brand"><span class="mk">流</span><b>流日历</b><small>后台</small></div>'
+  $('#app').innerHTML = '<div class="ad"><nav><div class="brand"><span class="mk">F</span><b>Flow Day</b><small>后台</small></div>'
     + TABS.map(function (x) { return '<a href="#/' + x[0] + '"' + (x[0] === t ? ' aria-current="page"' : '') + '>' + x[1] + (x[0] === 'feedback' && openFb ? '<span class="cnt">' + openFb + '</span>' : '') + '</a>'; }).join('')
     + '<div class="bottom"><a href="./" target="_blank" rel="noopener">打开前台 ↗</a><a href="#" id="adLogout">退出后台</a></div></nav><main id="main">' + content + '</main></div>';
 }
 function renderLogin() {
-  $('#app').innerHTML = '<div class="login2"><div class="brand" style="justify-content:center"><span class="mk">流</span><b>流日历 · 后台</b></div><section class="card"><form class="form" id="lf"><label class="field"><span>账号</span><input name="username" autocomplete="username"></label><label class="field"><span>密码</span><input name="password" type="password" autocomplete="current-password"></label><div class="err" id="lerr"></div><button class="btn primary block">登录</button></form></section></div>';
+  $('#app').innerHTML = '<div class="login2"><div class="brand" style="justify-content:center"><span class="mk">F</span><b>Flow Day · 后台</b></div><section class="card"><form class="form" id="lf"><label class="field"><span>账号</span><input name="username" autocomplete="username"></label><label class="field"><span>密码</span><input name="password" type="password" autocomplete="current-password"></label><div class="err" id="lerr"></div><button class="btn primary block">登录</button></form></section></div>';
   $('#lf').onsubmit = function (e) {
     e.preventDefault(); var fd = new FormData(e.target);
     fetch('api/admin/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: fd.get('username'), password: fd.get('password') }) })
@@ -241,6 +241,36 @@ function pageCompare() {
   }, function (er) { $('#cmp').innerHTML = '<p class="err">' + esc(er.message) + '</p>'; });
 }
 
+// 访客：按设备看谁来过。真实用户 = 不是脚本/无头浏览器、不是测试 IP、不是 @example.com 账号；12-08 之前的访问没记 IP，算旧数据
+var WHY = { bot: '脚本或无头浏览器', ip: '测试 IP', account: '测试账号', old: '旧数据（当时没记 IP）' };
+function bj(iso) { return new Date(iso).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }); }
+function pageVisitors() {
+  var days = +qparam('days') || 30, show = qparam('show') || 'real';
+  shell('<h1>访客</h1><div class="sk" style="height:300px"></div>');
+  api('GET', 'admin/visitors?days=' + days).then(function (d) {
+    var s = d.summary, max = Math.max.apply(null, [1].concat(d.daily.map(function (x) { return x.real + x.test + x.old; })));
+    var link = function (k, v, label, cur) { return '<a class="btn sm ' + (String(cur) === String(v) ? 'primary' : 'ghost') + '" href="#/visitors?days=' + (k === 'days' ? v : days) + '&show=' + (k === 'show' ? v : show) + '">' + label + '</a>'; };
+    var bars = d.daily.map(function (x) {
+      var w = function (n) { return (n / max * 100).toFixed(1) + '%'; };
+      return '<div class="vrow"><span>' + x.day.slice(5) + '</span><span class="vbar"><i class="r" style="width:' + w(x.real) + '"></i><i class="t" style="width:' + w(x.test) + '"></i><i class="o" style="width:' + w(x.old) + '"></i></span><b>' + x.real + '</b><small>测试 ' + x.test + (x.old ? ' · 旧 ' + x.old : '') + '</small></div>';
+    }).join('');
+    var list = d.list.filter(function (v) { return show === 'all' || v.kind === show; });
+    var rows = list.map(function (v) {
+      var tags = [v.reveal && '揭晓', v.today && '看今天', v.share && '分享', v.signup && '注册'].filter(Boolean).map(function (x) { return '<span class="tag2">' + x + '</span>'; }).join(' ');
+      var kind = v.kind === 'real' ? '<span class="tag2 ok">真实</span>' : '<span class="tag2 ' + (v.kind === 'old' ? '' : 'warn') + '">' + WHY[v.why] + '</span>';
+      var ipCell = v.ip ? esc(v.ip) + ' <button class="btn sm ghost" data-tip="' + esc(v.ip) + '" data-test="' + (d.testIps.indexOf(v.ip) < 0 ? 1 : 0) + '">' + (d.testIps.indexOf(v.ip) < 0 ? '记为测试' : '取消测试') + '</button>' : '<span class="muted">—</span>';
+      return '<tr><td>' + bj(v.last) + (v.first.slice(0, 10) !== v.last.slice(0, 10) ? '<br><small class="muted">首次 ' + bj(v.first) + '</small>' : '') + '</td><td>' + kind + '</td><td>' + esc(v.device || '—') + '</td><td>' + ipCell + '</td><td>' + esc(v.user || '') + '</td><td>' + v.days + ' 天 · ' + v.events + ' 次</td><td>' + tags + '</td></tr>';
+    }).join('');
+    shell('<div class="bar2"><h1>访客</h1><span class="sub2">按设备算 · 近 ' + days + ' 天 · 北京时间</span></div>'
+      + '<div class="kpis">' + kpi('真实访客', s.real) + kpi('看了自己的画像', s.reveal) + kpi('看了今天', s.today) + kpi('分享过', s.share) + kpi('注册', s.signup) + kpi('隔天又来', s.returning) + '</div>'
+      + '<p class="muted" style="margin:6px 0 14px">另有测试 ' + s.test + ' 台、旧数据 ' + s.old + ' 台（12-08 之前没记 IP，分不出来）。测试 = 无头浏览器或脚本、下面「测试 IP」里的地址、@example.com 账号。</p>'
+      + '<div class="chart"><h3>每天的访客（设备数）</h3><div class="vlegend"><i class="r"></i>真实 <i class="t"></i>测试 <i class="o"></i>旧数据</div>' + (bars || '<p class="muted">暂无</p>') + '</div>'
+      + '<div class="btnrow" style="margin:16px 0 8px">' + link('show', 'real', '真实', show) + link('show', 'test', '测试', show) + link('show', 'old', '旧数据', show) + link('show', 'all', '全部', show) + '<span style="width:12px"></span>' + link('days', 7, '7 天', days) + link('days', 30, '30 天', days) + link('days', 90, '90 天', days) + '</div>'
+      + '<div class="tbl"><table><thead><tr><th>最近来访</th><th>类型</th><th>设备</th><th>IP</th><th>账号</th><th>来了几天</th><th>做过</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7" class="muted">暂无</td></tr>') + '</tbody></table></div>'
+      + '<p class="muted" style="margin-top:10px">测试 IP：' + (d.testIps.map(esc).join('、') || '无') + '。IP 和设备信息只留 90 天。</p>');
+  });
+}
+
 function pageLogs() {
   shell('<h1>操作日志</h1><div class="sk" style="height:300px"></div>');
   api('GET', 'admin/logs').then(function (d) {
@@ -250,10 +280,15 @@ function pageLogs() {
 
 function route() {
   api('GET', 'admin/me').then(function () {
-    ({ overview: pageOverview, users: pageUsers, orders: pageOrders, feedback: pageFeedback, compare: pageCompare, settings: pageSettings, logs: pageLogs })[tab()]();
+    ({ overview: pageOverview, visitors: pageVisitors, users: pageUsers, orders: pageOrders, feedback: pageFeedback, compare: pageCompare, settings: pageSettings, logs: pageLogs })[tab()]();
   }, function () {});
 }
 window.addEventListener('hashchange', route);
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-tip]'); if (!b) return;
+  api('POST', 'admin/visitors/test-ip', { ip: b.dataset.tip, test: b.dataset.test === '1' }).then(route);
+});
 
 document.addEventListener('submit', function (e) {
   if (e.target.id === 'uq') { e.preventDefault(); location.hash = '#/users?q=' + encodeURIComponent(e.target.q.value.trim()); }

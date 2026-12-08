@@ -6,6 +6,7 @@ export const DEFAULTS = {
   free_uses: '2',
   amulet_price_cents: '390',
   engine: 'v1',
+  test_ips: '150.109.21.115,43.110.57.132,127.0.0.1', // 后台「访客」里算作测试的 IP（我们自己的机器）
   invite_days: '7',
   invite_cap: '5',
   order_subject: 'MindFlow 月度会员（30 天）',
