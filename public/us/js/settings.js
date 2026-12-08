@@ -13,7 +13,7 @@ export function pageSettings() {
   const b = birthNow(), u = S.me?.user;
   const seg = (attr, opts, cur) => `<div class="seg">${opts.map(([v, l]) => `<button ${attr}="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
   view().innerHTML = `<div class="page">
-    <h1 class="h1" style="margin-top:4px">Settings</h1>
+    <div class="phead"><p class="eyebrow">You</p><h1 class="h1">Settings</h1></div>
     <div class="sec"><div class="sec-h"><h2 class="h3">Your birth details</h2></div>
       <div class="card linklist">
         <button data-e="date"><span>Birthday</span><small>${b.date ? fmt(b.date, 'long') : 'Add'} ›</small></button>

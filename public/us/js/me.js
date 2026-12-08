@@ -17,7 +17,7 @@ export async function pageMe() {
   view().innerHTML = `<div class="page split" style="${elStyle(elOf(p))}">
     <div class="cols"><div>
       <div class="card">
-        <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || 'Your sign')}</p><div class="name">${signName(p)}</div><p>${esc(p.name)}</p></div><a class="iconbtn" href="#/settings" aria-label="Settings">${GEAR}</a></div>
+        <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || 'Your sign')}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="Settings">${GEAR}</a></div>
         ${S.me ? `<div class="div stats"><a href="#/collection"><b id="meCol">·</b><span>of 60 collected</span></a><a href="#/friends"><b id="meFr">·</b><span>friends</span></a><a href="#/recap"><b>✦</b><span>your month</span></a></div>`
           : `<div class="div"><p class="small" style="margin:0 0 10px">You're using Flow Day without an account — your birthday stays on this phone.</p><div class="btnrow"><button class="btn sm" id="meSave">Create a free account</button><a class="btn sm ghost" href="#/signin">Sign in</a></div></div>`}
       </div>

@@ -25,7 +25,7 @@ export function pageCalendar(want) {
   month = month || today.slice(0, 7);
   view().innerHTML = `<div class="page split calpage" style="${elStyle(elOf(you()))}">
     <div class="cols"><div class="sticky">
-      <div class="calhead"><div><p class="eyebrow">Your month, at a glance</p></div><button class="btn sm" id="planBtn">＋ Plan</button></div>
+      <div class="calhead"><div><p class="eyebrow">Calendar</p></div><button class="btn sm" id="planBtn">＋ Plan</button></div>
       <div class="monthbar"><button class="navbtn" aria-label="Previous month" data-mv="-1">‹</button><h1 class="h1" id="mTitle"></h1><button class="navbtn" aria-label="Next month" data-mv="1">›</button></div>
       <div class="cal" id="cal"></div>
       <div class="cal-cups" aria-label="What the colors mean">${CUPS.map((c) => `<span class="k-${c}"><img src="${cup(c).art}" alt="" width="26" height="26">${esc(cup(c).note)}</span>`).join('')}</div>
@@ -77,7 +77,7 @@ function duoBox() {
   const shine = pickN(ahead.filter((x) => x.level.k >= 4), (a, b) => b.score - a.score);
   const cozy = pickN(ahead.filter((x) => x.level.k <= 2), (a, b) => a.score - b.score);
   const tile = (x, kind) => { const d = ymd(x), t = parse(d); return `<button class="tile" data-${kind}="${d}" aria-label="${fmt(d, 'full')}, ${x.score}${planned.has(d) ? ', planned' : ''}"><span class="wd">${WEEK[t.getDay()]}</span><b>${t.getDate()}</b><span class="sc">${x.score}</span>${planned.has(d) ? '<i class="pin">✓</i>' : ''}</button>`; };
-  box.innerHTML = `<p class="eyebrow">This month for you</p><div class="duo">
+  box.innerHTML = `<h2 class="h3 sec-title">This month for you</h2><div class="duo">
     <section class="mood hi"><img class="cupart" src="${cup('full').art}" alt=""><span class="tape">Shine days</span><p>Big moves, asks, launches</p><div class="tiles">${shine.map((x) => tile(x, 'shine')).join('') || '<p>A steady month: any day works.</p>'}</div></section>
     <section class="mood lo"><img class="cupart" src="${cup('low').art}" alt=""><span class="tape">Cozy days</span><p>Rest, routine, catch up</p><div class="tiles">${cozy.map((x) => tile(x, 'cozy')).join('') || '<p>None left this month.</p>'}</div></section></div>`;
   $$('[data-shine]', box).forEach((b) => b.addEventListener('click', () => { selDay = b.dataset.shine; markSel(); buzz(4); planSheet(selDay); }));

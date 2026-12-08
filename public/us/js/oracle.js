@@ -24,9 +24,8 @@ export async function pageOracle(tab) {
   const grow = tab === 'grow';
   view().innerHTML = `<div class="page oracle oracle2 luckpage" style="${elStyle(elOf(you()))}">
     <div class="orc-col">
-      <p class="eyebrow">Ask for a sign, then make your own luck</p>
-      <h1 class="h1" style="margin-top:2px">Luck</h1>
-      <p class="muted lk-lede">One question to the Oracle, plus small daily acts that add up.</p>
+      <div class="phead"><p class="eyebrow">Luck</p><h1 class="h1">Make your own luck</h1>
+      <p class="sub">Ask the Oracle one question, then grow your luck with small daily acts.</p></div>
       <div class="lk-seg" role="tablist"><button type="button" role="tab" id="tabAsk" aria-pressed="${!grow}">Ask the Oracle</button><button type="button" role="tab" id="tabGrow" aria-pressed="${grow}">Grow your luck</button></div>
     </div>
     <div class="orc-col" id="askSec"${grow ? ' hidden' : ''}>

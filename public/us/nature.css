@@ -635,3 +635,25 @@ a.pz-today { display:block; text-decoration:none; color:inherit; }
 .pz-days { display:flex; gap:4px; margin:6px 0 2px; } .pz-days i { width:8px; height:8px; border-radius:50%; background:#e9c9a8; } .pz-days i.on { background:#d9733f; }
 .pz-carry small { font-size:11.5px; color:var(--ink-3); }
 @media (prefers-reduced-motion: reduce) { .pz-shakeme, .pz-burst i, .pz-rays, .pz-reveal, .pz-carry img { animation:none !important; } }
+
+/* One page header for every tab (Today, Calendar, Luck, Friends, Settings): a small uppercase label, a 28px title,
+   an optional one-line note; and one style for section titles. Keeps the pages reading as one app. */
+.eyebrow { font:900 11px/1.3 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin:0; }
+.phead { margin:6px 0 16px; }
+.phead .h1, .monthbar .h1 { font:800 28px/1.12 var(--sans); letter-spacing:-.01em; margin:3px 0 0; }
+.phead .sub { margin:6px 0 0; font-size:14.5px; line-height:1.45; color:var(--ink-2); }
+.tdhead.phead { margin-bottom:0; }
+.calpage .calhead { margin-top:6px; }
+.calpage .monthbar { margin:10px 0 10px; }
+.sec-h .h3, .plans-h, .sec-title { font:800 17px/1.3 var(--sans); color:var(--ink); letter-spacing:0; }
+.sec-title { margin:24px 0 10px; }
+.sec-h { margin-bottom:10px; }
+.luckpage .phead { margin-bottom:14px; }
+.calpage #duo .duo { margin-top:0; }
+@media(min-width:960px) { .calpage #duo .sec-title { margin-top:4px; } }
+/* Calendar: the "Something big coming up?" prompt as a light card like the rest of the page, not a dark slab */
+.plancta { background:color-mix(in srgb,#607455 10%,var(--card)); color:var(--ink); box-shadow:0 0 0 1px color-mix(in srgb,#607455 22%,var(--line)); }
+.plancta::after { color:color-mix(in srgb,#607455 18%,transparent); }
+.plancta > span { color:var(--ink-2); }
+.ctachips button { background:var(--card); color:var(--ink); box-shadow:0 0 0 1px var(--line); }
+.plancta .btn { background:#607455; border-color:#607455; color:#fffdf8; }

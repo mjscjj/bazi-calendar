@@ -19,8 +19,8 @@ export async function pageFriends() {
   const p = you();
   view().innerHTML = `<div class="page split" style="${elStyle(elOf(p))}">
     <div class="cols"><div>
-      <h1 class="h1" style="margin-top:4px">Your people</h1>
-      <p class="muted" style="margin:4px 0 14px">Every pair of signs makes a painting of its own. Send your link — when a friend opens it, you both see yours.</p>
+      <div class="phead"><p class="eyebrow">Friends</p><h1 class="h1">Your people</h1>
+      <p class="sub">Every pair of signs makes its own painting. Send your link — when a friend opens it, you both see yours.</p></div>
       <button class="btn block" id="invite">Invite a friend</button>
       <div id="reach"></div>
     </div>

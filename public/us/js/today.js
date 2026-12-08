@@ -17,7 +17,7 @@ export async function pageToday(want) {
   extrasHtml = null; extrasRun++;
   view().innerHTML = `<div class="page split today" style="${elStyle(elOf(me))}">
     <div class="cols"><div class="sticky">
-      <div class="tdhead"><div><p class="label" id="tdKicker">Today</p><h1 class="h1" id="tdTitle">${fmt(sel, 'full')}</h1></div>
+      <div class="tdhead phead"><div><p class="eyebrow" id="tdKicker">Today</p><h1 class="h1" id="tdTitle">${fmt(sel, 'full')}</h1></div>
 </div><div id="leafSlot"></div>
       <div class="week" id="week">${loading(56)}</div>
       <div class="cup-legend" aria-label="What the tea cups mean">${CUPS.map((c) => `<span><img src="${cup(c).art}" alt="" width="24" height="24">${esc(cup(c).name)}<small>${esc(cup(c).note)}</small></span>`).join('')}</div>
