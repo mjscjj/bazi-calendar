@@ -1542,6 +1542,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     return { access: access(u), orders, ...priceInfo() };
   });
   route('POST', '/api/pay/orders', async ({ req, ip, body }) => {
+    if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');
     const u = requireUser(req);
     if (body.product === 'ask') throw bad('问事已经包含在会员里，开通会员就能问');
     const P = product(body.product);
@@ -1564,6 +1565,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   });
   // 海外付款：建一张 Gumroad 待支付订单，返回结账链接（前端新开页面付款，回来后照常轮询订单状态）
   route('POST', '/api/pay/gumroad', async ({ req, body }) => {
+    if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');
     const u = requireUser(req);
     if (!gumroad) throw new HttpError(503, '海外付款暂时不可用');
     const plan = body.plan === 'yearly' ? 'yearly' : 'monthly';

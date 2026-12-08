@@ -1,0 +1,26 @@
+[Unit]
+Description=Flow Day English (flowday.mindflow.zone)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=flowday
+Group=flowday
+WorkingDirectory=/srv/flowday/current
+StateDirectory=flowday
+StateDirectoryMode=0700
+Environment=NODE_ENV=production
+Environment=PATH=/opt/node24/bin:/usr/bin:/bin
+EnvironmentFile=/etc/flowday.env
+ExecStart=/opt/node24/bin/node --disable-warning=ExperimentalWarning server/index.js
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
