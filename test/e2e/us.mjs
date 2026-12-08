@@ -5,6 +5,13 @@
 // 注册后：心情 → 撕掉昨天 → 存计划 → 求签 → 锁屏 → 月度回顾 → 收藏 → 邀请 → 朋友打开链接 → 两人的画 → 朋友注册 → 你的朋友今天 → 深色 → 条款 → 注销
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
 const [base, out, dbPath, wide] = process.argv.slice(2);
+// pass a base with ?lang=zh to walk the Chinese edition: text checks then look for the Chinese wording
+const ZH = /lang=zh/.test(base);
+const ZHRX = { 'Born at': '出生', 'Luck': '好运', 'Tired, Grateful': '疲惫、感恩', 'Work': '工作', 'No\\. \\d+': '第 \\d+ 签', 'Today': '今天',
+  'Bad luck, sent away!': '坏运气，送走啦！', 'Bad luck, sent away': '坏运气，送走啦', 'Your Health pouch': '「健康」福袋', 'NEW': '新', 'Health': '健康',
+  'WITH YOU': '随身', 'Health wish': '健康心愿', 'score stays the same': '分数不会变', '1 pouch': '1 个福袋', 'Terms of Use': '用户协议', '5–7 PM': '17–19点', 'kind acts': '件善事', 'tomorrow': '明天' };
+const tx = (s) => (ZH ? (ZHRX[s] ?? s) : s);
+const rx = (s) => new RegExp(tx(s));
 const AMY = `t${Date.now()}a@example.com`, ALEX = `t${Date.now()}b@example.com`;
 const b = await chromium.launch({ executablePath: process.env.CHROME });
 const errs = [];
@@ -17,9 +24,11 @@ const check = (ok, what) => { console.log(ok ? '  ✓' : '  ✗', what); if (!ok
 // turn the wheels of the open date picker to a date
 const wheelTo = async (pg, y, m, d) => {
   await pg.waitForSelector('.wheels'); await pg.waitForTimeout(350);
-  await pg.evaluate(([y2, m2]) => { const c = document.querySelectorAll('.wcol'); c[0].scrollTop = (m2 - 1) * 40; c[2].scrollTop = (y2 - 1902) * 40; c.forEach((x) => x.dispatchEvent(new Event('scroll'))); }, [y, m]);
+  // English wheels are Month / Day / Year; Chinese are 年 / 月 / 日
+  const [iy, im, id] = ZH ? [0, 1, 2] : [2, 0, 1];
+  await pg.evaluate(([y2, m2, iy2, im2]) => { const c = document.querySelectorAll('.wcol'); c[im2].scrollTop = (m2 - 1) * 40; c[iy2].scrollTop = (y2 - 1902) * 40; c.forEach((x) => x.dispatchEvent(new Event('scroll'))); }, [y, m, iy, im]);
   await pg.waitForTimeout(250);
-  await pg.evaluate((d2) => { const c = document.querySelectorAll('.wcol')[1]; c.scrollTop = (d2 - 1) * 40; c.dispatchEvent(new Event('scroll')); }, d);
+  await pg.evaluate(([d2, id2]) => { const c = document.querySelectorAll('.wcol')[id2]; c.scrollTop = (d2 - 1) * 40; c.dispatchEvent(new Event('scroll')); }, [d, id]);
   await pg.waitForTimeout(250); await pg.click('#pdOk');
 };
 
@@ -29,7 +38,7 @@ step('theater'); await p.waitForSelector('.theater'); await p.waitForTimeout(100
 step('reveal'); await p.waitForSelector('.revealpage'); await p.waitForSelector('#forYou .word'); await p.waitForTimeout(1200); await shot(p, 'c1-reveal', true);
 await p.click('#addTime'); await p.waitForSelector('#ptOk'); await shot(p, 'c2-time'); await p.click('#ptOk');
 await p.waitForSelector('#pcQ'); await p.fill('#pcQ', 'new y'); await p.waitForTimeout(200); await shot(p, 'c3-city'); await p.click('#pcList [data-c]');
-await p.waitForFunction(() => /Born at/.test(document.querySelector('#addTime')?.textContent || '')); console.log('birth time added:', (await p.textContent('#addTime')).trim().replace(/\s+/g, ' '));
+await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#addTime')?.textContent || ''), tx('Born at')); console.log('birth time added:', (await p.textContent('#addTime')).trim().replace(/\s+/g, ' '));
 step('guest today'); await p.click('#toToday'); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900); await shot(p, 'd1-today'); await shot(p, 'd1-today-full', true);
 console.log('guest today: score', await p.textContent('#daycard .ring b'), '·', (await p.textContent('.day-relationship p')).trim());
 await p.click('.why-btn'); await p.waitForTimeout(300); console.log('why rows:', (await p.$$('.why .wrow')).length); await shot(p, 'd2-why', true);
@@ -54,7 +63,7 @@ check(!!server && after !== before, 'best days recalculated after the birthday c
 await p.goto(base + '#/settings'); await p.click('[data-e=date]'); await wheelTo(p, 1992, 3, 14); await p.waitForTimeout(1500);
 step('guest oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); await p.click('.ideas button'); await shot(p, 'o0-guest', true);
 await p.click('#begin'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest drawing a lot asks for an account'); await p.click('#sheet .x');
-check((await p.textContent('.tabs a[data-tab=oracle]')).trim() === 'Luck', 'the tab is called Luck');
+check((await p.textContent('.tabs a[data-tab=oracle]')).trim() === tx('Luck'), 'the tab is called Luck');
 step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'guest strip starts at 0/4'); check(await p.locator('#clover .lk-leaf').count() === 4, 'the clover has four leaf slots'); check(await p.isVisible('#luckStrip'), 'the progress strip shows on Grow'); await shot(p, 'l0-guest-grow', true);
 await p.click('#logKind'); await p.click('.lk-ideas button'); await p.click('#kSave'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest saving a kind act asks for an account'); await p.click('#sheet .x');
 await p.click('#tabAsk'); check(!(await p.isHidden('#askSec')), 'back on Ask the Oracle'); check(!(await p.isVisible('#luckStrip')), 'no progress strip on Ask the Oracle');
@@ -67,7 +76,7 @@ await p.fill('#signup [name=email]', AMY); await p.fill('#signup [name=pw]', 'pa
 await p.waitForFunction(() => !document.querySelector('#signup')); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900);
 check(!(await p.$('#leaf')), 'nothing to tear on the day you sign up');
 await p.click('.checkin .moodrow button[data-m=tired]'); await p.click('.checkin .moodrow button[data-m=grateful]'); await p.click('.ci-tagrow button[data-t=work]'); await p.fill('#ciNote', 'Long day, but finished the launch'); await shot(p, 'e0-checkin-pick');
-await p.click('#ciSave'); await p.waitForSelector('.ci-entry'); check(/Tired, Grateful/.test(await p.textContent('.ci-entry b')) && /Work/.test(await p.textContent('.ci-entry')), 'a check-in keeps two moods and a reason'); check(!!(await p.$('#ciAdd')) && !(await p.$('.checkin .moodrow')), 'the picker folds away after a check-in');
+await p.click('#ciSave'); await p.waitForSelector('.ci-entry'); check(rx('Tired, Grateful').test(await p.textContent('.ci-entry b')) && rx('Work').test(await p.textContent('.ci-entry')), 'a check-in keeps two moods and a reason'); check(!!(await p.$('#ciAdd')) && !(await p.$('.checkin .moodrow')), 'the picker folds away after a check-in');
 await p.click('#ciAdd'); await p.click('.checkin .moodrow button[data-m=calm]'); await p.click('#ciSave'); await p.waitForFunction(() => document.querySelectorAll('.ci-entry').length === 2); await shot(p, 'e1-checkin-done'); console.log('mood logged');
 if (dbPath) {
   const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(dbPath); const u = db.prepare('SELECT id FROM users WHERE username = ?').get(AMY);
@@ -83,14 +92,14 @@ check(!!(await p.waitForSelector('#plans .sticker', { timeout: 8000 }).catch(() 
   const t = new Date(Date.now() + 20 * 864e5).toLocaleDateString('en-CA'); await p.fill('#mvDate', t); await p.selectOption('#mvHour', '9'); await p.waitForTimeout(700); await shot(p, 'e3b-move'); await p.click('#mvSave');
   await p.waitForFunction((w) => document.querySelector('#plans .sticker small')?.textContent !== w, was).catch(() => {});
   await p.goto(base + '#/calendar'); await p.reload(); await p.waitForSelector('.duo'); await p.waitForTimeout(800);
-  const now = (await p.$$eval('#plans .sticker small', (xs) => xs.map((x) => x.textContent))).join('|'); console.log('plans now:', now); check(now.includes('5–7 PM') && now !== was, 'plan moved and kept after reload'); }
+  const now = (await p.$$eval('#plans .sticker small', (xs) => xs.map((x) => x.textContent))).join('|'); console.log('plans now:', now); check(now.includes(tx('5–7 PM')) && now !== was, 'plan moved and kept after reload'); }
 { const n = (await p.$$('#plans .sticker')).length; await p.click('#plans .sticker .unplan'); await p.click('#plans .sticker.asking .no'); check((await p.$$('#plans .sticker .unplan')).length === n, 'keep leaves the plan');
   await p.click('#plans .sticker .unplan'); await shot(p, 'e4-remove-ask'); await p.click('#plans .sticker.asking .yes'); await p.waitForFunction((k) => document.querySelectorAll('#plans .sticker').length === k - 1, n); await p.goto(base + '#/calendar'); await p.reload(); await p.waitForSelector('.duo'); await p.waitForTimeout(800); check((await p.$$('#plans .sticker')).length === n - 1, 'plan removed and stays removed after reload');
   await p.click('#sheet .x').catch(() => {}); }
 step('oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); check(await p.$eval('#begin', (x) => x.disabled), 'Begin waits for a question'); check(!(await p.$('.topics')), 'no topic chips: the server reads the topic from the question'); await p.fill('#q', 'Should I take the new job?'); await shot(p, 'o1-ask');
 await p.click('#begin'); await p.waitForSelector('#ritual #hold'); await shot(p, 'o1b-ritual');
 { const h = await (await p.$('#hold')).boundingBox(); await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.waitForTimeout(1500); await p.mouse.up(); }
-await p.waitForSelector('#ritual #toss', { timeout: 15000 }); check(/No\. \d+/.test(await p.textContent('#rtHint')), 'a lot jumped out'); await shot(p, 'o2-lot');
+await p.waitForSelector('#ritual #toss', { timeout: 15000 }); check(rx('No\\. \\d+').test(await p.textContent('#rtHint')), 'a lot jumped out'); await shot(p, 'o2-lot');
 check((await p.getAttribute('#rtBlocks', 'src')).includes('jiao-held'), 'blocks are held together before the toss'); await p.click('#toss'); await p.waitForTimeout(500); await shot(p, 'o3-flying');
 // 本地 JIAO_FAKE=xiao,sheng 时先笑杯再圣杯；线上随机，一直掷到出结果（解签 / 换个问题 / 今天不再求）
 for (let i = 0; i < 4; i++) {
@@ -104,8 +113,8 @@ await p.waitForFunction(() => !document.querySelector('#ritual'), null, { timeou
 if (await p.$('.reading')) {
   console.log('oracle reading:', (await p.textContent('.rd-title')).trim(), '· answer:', (await p.textContent('.answer2 .eyebrow')).trim());
   check(!(await p.$('#actCard, #actLink')), 'no Plan it on the reading');
-  check(/Work/.test(await p.textContent('.answer2 .eyebrow')), 'the topic read from the question leads the answer');
-  await p.waitForSelector('#lotRow .slip'); check(/Today/.test(await p.textContent('#lotRow .slip .sd')), 'today\'s lot is first in My lots'); await shot(p, 'o5-mylots', true); await p.click('#lotRow .slip'); await p.waitForSelector('#sheet .lotpanel .rd-title'); await p.waitForTimeout(500); check((await p.textContent('#sheet .lotpanel .rd-title')).trim() === (await p.textContent('#orc .rd-title')).trim(), 'a lot in My lots opens to read again'); await shot(p, 'o5b-lot'); await p.click('#sheet .x');
+  check(rx('Work').test(await p.textContent('.answer2 .eyebrow')), 'the topic read from the question leads the answer');
+  await p.waitForSelector('#lotRow .slip'); check(rx('Today').test(await p.textContent('#lotRow .slip .sd')), 'today\'s lot is first in My lots'); await shot(p, 'o5-mylots', true); await p.click('#lotRow .slip'); await p.waitForSelector('#sheet .lotpanel .rd-title'); await p.waitForTimeout(500); check((await p.textContent('#sheet .lotpanel .rd-title')).trim() === (await p.textContent('#orc .rd-title')).trim(), 'a lot in My lots opens to read again'); await shot(p, 'o5b-lot'); await p.click('#sheet .x');
   // 烧签：本地给了数据库时，把今天这支签换成下签，走一遍签文卡上的 Burn it
   if (dbPath) {
     const fs = await import('node:fs'); const lower = JSON.parse(fs.readFileSync(new URL('../../content/lots.json', import.meta.url))).lots.find((l) => l.grade === '下签').no;
@@ -114,17 +123,17 @@ if (await p.$('.reading')) {
     await p.reload(); await p.waitForSelector('#burnToday'); await shot(p, 'o6-lower', true);
     await p.click('#burnToday'); await p.waitForSelector('#bw.burning'); await p.waitForTimeout(1200); await shot(p, 'o7-burning');
     await p.waitForSelector('#bw.done', { timeout: 8000 }); await p.waitForTimeout(1400); await shot(p, 'o8-sent-away');
-    check(/Bad luck, sent away!/.test((await p.textContent('.burned .sent')).replace(/\s+/g, ' ')), 'burning shows "Bad luck, sent away!"');
+    check(rx('Bad luck, sent away!').test((await p.textContent('.burned .sent')).replace(/\s+/g, ' ')), 'burning shows "Bad luck, sent away!"');
     await p.click('#bDone'); await p.waitForTimeout(300);
-    check(/Bad luck, sent away/.test(await p.textContent('#orc .rd-title')), 'today\'s card turns into the burned card');
-    check(!(await p.$$eval('#lotRow .slip .sd', (x) => x.some((e) => /Today/.test(e.textContent)))), 'the burned lot leaves My lots');
-    await p.reload(); await p.waitForSelector('#orc .rd-title'); check(/Bad luck, sent away/.test(await p.textContent('#orc .rd-title')), 'still burned after a reload'); await shot(p, 'o9-burned', true);
+    check(rx('Bad luck, sent away').test(await p.textContent('#orc .rd-title')), 'today\'s card turns into the burned card');
+    check(!(await p.$$eval('#lotRow .slip .sd', (x, re) => x.some((e) => new RegExp(re).test(e.textContent)), tx('Today'))), 'the burned lot leaves My lots');
+    await p.reload(); await p.waitForSelector('#orc .rd-title'); check(rx('Bad luck, sent away').test(await p.textContent('#orc .rd-title')), 'still burned after a reload'); await shot(p, 'o9-burned', true);
   } }
 else console.log('oracle ended in:', (await p.$('#begin')) ? 'rephrase' : 'closed for today');
-step('grow your luck'); await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); await p.waitForFunction(() => /kind acts/.test(document.querySelector('#luckStrip')?.textContent || ''));
+step('grow your luck'); await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#luckStrip')?.textContent || ''), tx('kind acts'));
 const kind = async (t) => { await p.click('#logKind'); await p.fill('#kt', t); await p.click('#kSave'); await p.waitForFunction(() => document.querySelector('#sheet').hidden); await p.waitForTimeout(400); };
 for (const t of ['Called my mom', 'Brought a coworker coffee', 'Thanked the bus driver']) await kind(t);
-check(/3\/4/.test(await p.textContent('#luckStrip')), '3 kind acts counted'); check(await p.locator('#clover .lk-leaf.on').count() === 3, 'three clover leaves have grown'); check((await p.textContent('#logKind')).includes('tomorrow') && await p.$eval('#logKind', (x) => x.disabled), 'up to 3 a day'); await shot(p, 'l1-kind3', true);
+check(/3\/4/.test(await p.textContent('#luckStrip')), '3 kind acts counted'); check(await p.locator('#clover .lk-leaf.on').count() === 3, 'three clover leaves have grown'); check((await p.textContent('#logKind')).includes(tx('tomorrow')) && await p.$eval('#logKind', (x) => x.disabled), 'up to 3 a day'); await shot(p, 'l1-kind3', true);
 if (dbPath) {
   // 把今天记的 3 件挪到昨天，再记 1 件，四叶草长满，换福袋
   const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(dbPath); const u = db.prepare('SELECT id FROM users WHERE username = ?').get(AMY);
@@ -137,9 +146,9 @@ if (dbPath) {
   for (let i = 0; i < 3; i++) { await p.click('#pzM'); await p.waitForTimeout(450); }
   await p.waitForSelector('.pz-reveal', { timeout: 8000 }); await p.waitForTimeout(900); await shot(p, 'l3-pouch');
   const design = (await p.textContent('.pz-name')).replace('NEW', '').trim(); console.log('  pouch opened:', design, '·', (await p.textContent('.pz-panel .pz-tag')).trim());
-  check(/Your Health pouch/.test(await p.textContent('.pz-panel .eyebrow')) && /NEW/.test(await p.textContent('.pz-name')), 'a new design opens for the Health wish');
+  check(rx('Your Health pouch').test(await p.textContent('.pz-panel .eyebrow')) && rx('NEW').test(await p.textContent('.pz-name')), 'a new design opens for the Health wish');
   await p.click('#pzCarryNow'); await p.waitForFunction(() => document.querySelector('#sheet').hidden);
-  await p.waitForFunction(() => /1 pouch/.test(document.querySelector('#luckStrip').textContent)); check(/Health/.test(await p.textContent('#pouches')) && /WITH YOU/.test(await p.textContent('#pouches')), 'the pouch is in My charms, carried'); check(!!(await p.$('#pzLimited .pz-lim')), 'the limited row shows this term'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'kind acts start again');
+  await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#luckStrip').textContent), tx('1 pouch')); check(rx('Health').test(await p.textContent('#pouches')) && rx('WITH YOU').test(await p.textContent('#pouches')), 'the pouch is in My charms, carried'); check(!!(await p.$('#pzLimited .pz-lim')), 'the limited row shows this term'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'kind acts start again');
 }
 // Let it go: think of it → rate → three steps → rate again → +3 calm minutes
 await p.click('#goRelease'); await p.fill('#rt', 'Nervous about tomorrow'); await p.click('#n1'); await p.fill('#rr', '7'); await p.click('#n2');
@@ -150,7 +159,7 @@ await p.waitForFunction(() => /3\/20/.test(document.querySelector('#luckStrip').
 await p.clock.install(); await p.click('#goBreathe'); await p.click('#bStart'); await p.clock.runFor(2000); await shot(p, 'l5-breathe');
 await p.clock.runFor(3 * 60000); await p.waitForFunction(() => /6\/20/.test(document.querySelector('#luckStrip').textContent), null, { timeout: 8000 }); check(true, 'Breathe adds 3 calm minutes');
 await p.clock.resume(); await p.waitForTimeout(300); await shot(p, 'l6-grow', true);
-if (dbPath) { await p.goto(base + '#/today'); await p.waitForSelector('.pz-today', { timeout: 10000 }); check(/Health wish/.test(await p.textContent('.pz-today')) && /score stays the same/.test(await p.textContent('.pz-today')), 'Today shows the pouch you carry'); await (await p.$('.pz-today')).scrollIntoViewIfNeeded(); await shot(p, 'l7-today-carry'); }
+if (dbPath) { await p.goto(base + '#/today'); await p.waitForSelector('.pz-today', { timeout: 10000 }); check(rx('Health wish').test(await p.textContent('.pz-today')) && rx('score stays the same').test(await p.textContent('.pz-today')), 'Today shows the pouch you carry'); await (await p.$('.pz-today')).scrollIntoViewIfNeeded(); await shot(p, 'l7-today-carry'); }
 step('lockscreen'); await p.goto(base + '#/lockscreen'); await p.waitForFunction(() => document.querySelector('.phone img')?.naturalWidth > 0, null, { timeout: 20000 }); await shot(p, 'f5-lockscreen', true); console.log('lock screen preview loaded');
 step('recap'); await p.goto(base + '#/recap'); await p.waitForSelector('.recap h1'); await p.waitForTimeout(900); await shot(p, 'f3-recap', true);
 await p.goto(base + '#/collection'); await p.waitForSelector('.wall a'); await p.waitForTimeout(800); await shot(p, 'f2-collection');
@@ -169,6 +178,6 @@ check(await q.evaluate(async () => (await fetch('../api/me')).status === 401 || 
 await q.goto(base + '#/signin'); await q.fill('#signin [name=email]', ALEX); await q.fill('#signin [name=pw]', 'password123'); await q.click('#signin button[type=submit]'); await q.waitForSelector('#daycard .scoreline');
 step('dark'); await p.evaluate(() => localStorage.setItem('sixty.theme', '"dark"')); await p.goto(base + '#/today'); await p.reload(); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900); await shot(p, 'h3-dark');
 for (const pg of [p, q]) console.log('delete:', await pg.evaluate(async () => (await fetch('../api/me/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: 'password123' }) })).status));
-step('terms'); await p.goto(base + '#/terms'); await p.waitForSelector('.legal h3'); check((await p.textContent('.legal h1')) === 'Terms of Use', 'terms page');
+step('terms'); await p.goto(base + '#/terms'); await p.waitForSelector('.legal h3'); check((await p.textContent('.legal h1')) === tx('Terms of Use'), 'terms page');
 console.log(errs.length ? 'ERRORS: ' + JSON.stringify(errs) : 'ERRORS: none');
 await b.close();

@@ -29,6 +29,12 @@ function makeMailer(env, log) {
 
 export function registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair, homePath = '/us/' }) {
   const C = JSON.parse(fs.readFileSync(path.join(HERE, '../public/us/content.json'), 'utf8'));
+  // 中文：content.zh.json 同结构；请求语言看 X-Lang（前端每个请求都带），用户自己的东西（邮件、日历订阅、锁屏）看账号的 lang
+  const CZ = (() => { try { return JSON.parse(fs.readFileSync(path.join(HERE, '../public/us/content.zh.json'), 'utf8')); } catch { return null; } })();
+  const CL = (lang) => (lang === 'zh' && CZ) || C;
+  const reqLang = (req) => (req.headers['x-lang'] === 'zh' ? 'zh' : 'en');
+  const L = (lang, en, zh) => (lang === 'zh' ? zh : en);
+  const WEEK_ZH = '日一二三四五六';
   const pillar = (gz) => C.pillars.find((p) => p.cn === gz);
   const signName = (p) => p.name;
   const mailer = makeMailer(env, log);
@@ -36,27 +42,31 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
 
   // ----- 重设密码：先发一封带链接的邮件，链接里的 token 1 小时有效、只能用一次 -----
   route('POST', '/api/auth/reset-request', async ({ req, body, ip }) => {
-    if (!limit('reset:' + ip, 5, HOUR)) throw new HttpError(429, 'Too many tries. Please wait a moment.');
+    const lg = reqLang(req);
+    if (!limit('reset:' + ip, 5, HOUR)) throw new HttpError(429, L(lg, 'Too many tries. Please wait a moment.', '尝试太频繁，请稍后再试。'));
     const email = String(body.email || '').trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw bad('Please enter a valid email.');
-    const u = db.get("SELECT id FROM users WHERE username = ? AND status = 'active'", email);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw bad(L(lg, 'Please enter a valid email.', '请填写有效的邮箱。'));
+    const u = db.get("SELECT id, lang FROM users WHERE username = ? AND status = 'active'", email);
     // 不告诉对方这个邮箱有没有账号
     if (u) {
       const token = crypto.randomBytes(24).toString('base64url'), now = Date.now();
       db.run('INSERT INTO password_resets(token_hash, user_id, created_at, expires_at) VALUES(?,?,?,?)', sha(token), u.id, new Date(now).toISOString(), new Date(now + HOUR).toISOString());
       const link = `${publicBase(req)}${homePath}#/reset/${token}`;
-      await mailer.send(email, 'Reset your Flow Day password',
+      if ((u.lang || lg) === 'zh') await mailer.send(email, '重设你的 Flow Day 密码',
+        `<p>有人（希望是你）申请重设 Flow Day 的密码。</p><p><a href="${link}">设置新密码</a>——链接 1 小时内有效。</p><p>如果不是你本人操作，忽略这封邮件就好。</p>`,
+        `重设 Flow Day 密码：${link}（1 小时内有效）`).catch((e) => log.error(`[us-mail] ${e.message}`));
+      else await mailer.send(email, 'Reset your Flow Day password',
         `<p>Someone (hopefully you) asked to reset your Flow Day password.</p><p><a href="${link}">Choose a new password</a> — this link works for one hour.</p><p>If it wasn't you, you can ignore this email.</p>`,
         `Reset your Flow Day password: ${link} (works for one hour)`).catch((e) => log.error(`[us-mail] ${e.message}`));
     }
     return { ok: true };
   });
-  route('POST', '/api/auth/reset', async ({ body }) => {
-    const token = String(body.token || ''), pw = String(body.password || '');
-    if (pw.length < 8) throw bad('Use at least 8 characters for your password.');
-    if (pw.length > 72) throw bad('That password is too long.');
+  route('POST', '/api/auth/reset', async ({ req, body }) => {
+    const token = String(body.token || ''), pw = String(body.password || ''), lg = reqLang(req);
+    if (pw.length < 8) throw bad(L(lg, 'Use at least 8 characters for your password.', '密码至少 8 位。'));
+    if (pw.length > 72) throw bad(L(lg, 'That password is too long.', '密码太长了。'));
     const r = db.get('SELECT * FROM password_resets WHERE token_hash = ?', sha(token));
-    if (!r || r.used_at || r.expires_at < new Date().toISOString()) throw bad('This link has expired. Please ask for a new one.');
+    if (!r || r.used_at || r.expires_at < new Date().toISOString()) throw bad(L(lg, 'This link has expired. Please ask for a new one.', '链接已失效，请重新申请。'));
     db.tx(() => {
       db.run('UPDATE users SET pass_hash = ? WHERE id = ?', hashPassword(pw), r.user_id);
       db.run('UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL', new Date().toISOString(), r.user_id); // 这个人其他没用的链接也作废
@@ -67,21 +77,23 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
   });
 
   // ----- 分享链接：/s/<日柱> 和 /i/<邀请码>，给社交平台一个带画的预览，再跳进应用 -----
-  const sharePage = (req, title, desc, image, to, canonical) => {
+  const sharePage = (req, title, desc, image, to, canonical, lang = 'en') => {
     const base = publicBase(req);
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
+    return `<!doctype html><html lang="${lang === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="${esc(desc)}">
 ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Flow Day"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(base + image)}"><meta property="og:url" content="${esc(base + to)}"><meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0;url=${esc(base + to)}"></head><body><script>location.replace(${JSON.stringify(base + to)})</script><a href="${esc(base + to)}">Open Flow Day</a></body></html>`;
+<meta http-equiv="refresh" content="0;url=${esc(base + to)}"></head><body><script>location.replace(${JSON.stringify(base + to)})</script><a href="${esc(base + to)}">${lang === 'zh' ? '打开 Flow Day' : 'Open Flow Day'}</a></body></html>`;
   };
   // 手机日历订阅（英文）：未来 60 天每天一条全天日程；定了时段的计划按手机本地时间（不带时区）
   const GAN = '甲乙丙丁戊己庚辛壬癸', pad = (n) => String(n).padStart(2, '0'), DAY = 86400000;
   const icsText = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   const fold = (line) => { const out = []; let cur = '', n = 0; for (const ch of line) { const b = Buffer.byteLength(ch); if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; n = 0; } cur += ch; n += b; } out.push(cur); return out.join('\r\n '); };
   const hourLabel = (i) => { const a = (i * 2 + 23) % 24, f = (h) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`; return `${f(a)}–${f((a + 2) % 24)}`; };
-  function ics({ c, userId, name, today, plans, expired, url, days = 60 }) {
+  const hourZh = (i) => { const a = (i * 2 + 23) % 24; return `${a}–${(a + 2) % 24 || 24}点`; };
+  function ics({ c, userId, name, today, plans, expired, url, days = 60, lang = 'en' }) {
+    const zh = lang === 'zh', CC = CL(lang);
     const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MindFlow//FlowDay//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
       `X-WR-CALNAME:${icsText('Flow Day' + (name ? ' · ' + name : ''))}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H'];
@@ -89,12 +101,14 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const allDay = (uid, t, summary, desc) => L.push('BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${dv(t)}`, `DTEND;VALUE=DATE:${dv(t + DAY)}`,
       `SUMMARY:${icsText(summary)}`, `DESCRIPTION:${icsText(desc)}`, 'TRANSP:TRANSPARENT', `URL:${url}`, 'END:VEVENT');
     const [ty, tm, td] = today.split('-').map(Number), t0 = Date.UTC(ty, tm - 1, td);
-    if (expired) allDay(`expired-${userId}@mindflow.zone`, t0, 'Flow Day Plus has ended', `Renew to bring your daily readings back.\n${url}`);
+    if (expired) allDay(`expired-${userId}@mindflow.zone`, t0, L(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期'), `${L(lang, 'Renew to bring your daily readings back.', '续费后每天的解读会回来。')}\n${url}`);
     else {
       for (let k = 0; k < days; k++) {
         const t = t0 + k * DAY, d = new Date(t), x = dayOut(c, d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), true);
-        const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = C.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length], best = bestHours(x).top.map((h) => hourLabel(h.i));
-        allDay(`day-${dv(t)}-${userId}@mindflow.zone`, t, `${C.levels[x.level.k].word} · ${th.title.replace(/^A Day (to|for|of) /, '').replace(/^An? /, '')} · best ${best[0]}`,
+        const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = CC.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length], best = bestHours(x).top.map((h) => (zh ? hourZh(h.i) : hourLabel(h.i)));
+        if (zh) allDay(`day-${dv(t)}-${userId}@mindflow.zone`, t, `${CC.levels[x.level.k].word} · ${th.title} · 好时段 ${best[0]}`,
+          `${th.title}\n${th.line}\n宜：${th.do.join('；')}\n少做：${th.dont.join('；')}\n好时段：${best.join('、')}\n\n仅供自我观察和娱乐，不构成建议。`);
+        else allDay(`day-${dv(t)}-${userId}@mindflow.zone`, t, `${C.levels[x.level.k].word} · ${th.title.replace(/^A Day (to|for|of) /, '').replace(/^An? /, '')} · best ${best[0]}`,
           `${th.title}\n${th.line}\nDo: ${th.do.join('; ')}\nSkip: ${th.dont.join('; ')}\nBest hours: ${best.join(', ')}\n\nFor reflection and fun — not advice.`);
       }
       for (const p of plans) {
@@ -119,15 +133,19 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
   async function wallpaper(u, tz, W, H) {
     canvasMod = canvasMod || await import('@napi-rs/canvas').then((m) => {
       for (const f of ['InstrumentSerif-400.ttf', 'InstrumentSerif-400i.ttf', 'Inter-500.ttf', 'Inter-600.ttf']) m.GlobalFonts.registerFromPath(path.join(HERE, 'fonts', f), f.startsWith('Inter') ? 'Inter' : 'Instrument Serif');
+      // 中文锁屏用系统里的思源黑体 / 宋体（Ubuntu: apt install fonts-noto-cjk）；没有就退回英文字体（中文会缺字）
+      for (const dir of [env.CJK_FONT_DIR, '/usr/share/fonts/opentype/noto'].filter(Boolean)) { try { if (fs.existsSync(dir)) m.GlobalFonts.loadFontsFromDir(dir); } catch {} }
       return m;
     });
     const { createCanvas, loadImage } = canvasMod;
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: validTz(tz) || env.DAY_TZ || 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const [y, m, d] = date.split('-').map(Number), t = Date.UTC(y, m - 1, d);
-    const c = chartOf(u), x = dayOut(c, y, m, d, true), p = pillar(x.gz);
-    const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = C.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length];
+    const zh = u.lang === 'zh', CC = CL(u.lang);
+    const c = chartOf(u), x = dayOut(c, y, m, d, true), p = pillar(x.gz), pz = CC.pillars.find((q) => q.cn === x.gz) || p;
+    const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = CC.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length];
+    const fSans = zh ? '"Noto Sans CJK SC", Inter' : 'Inter', fSerif = zh ? '"Noto Serif CJK SC", "Noto Sans CJK SC", "Instrument Serif"' : '"Instrument Serif"';
     const h12 = (h) => h % 12 || 12, ap = (h) => (h < 12 ? 'AM' : 'PM');
-    const best = bestHours(x).top.map((h) => { const a = (h.i * 2 + 23) % 24, b = (a + 2) % 24; return ap(a) === ap(b) && b ? `${h12(a)}–${h12(b)} ${ap(b)}` : `${h12(a)} ${ap(a)}–${h12(b)} ${ap(b)}`; });
+    const best = zh ? bestHours(x).top.map((h) => hourZh(h.i)) : bestHours(x).top.map((h) => { const a = (h.i * 2 + 23) % 24, b = (a + 2) % 24; return ap(a) === ap(b) && b ? `${h12(a)}–${h12(b)} ${ap(b)}` : `${h12(a)} ${ap(a)}–${h12(b)} ${ap(b)}`; });
     const img = await loadImage(path.join(HERE, '../public/us', p.natureArt));
     const cv = createCanvas(W, H), ctx = cv.getContext('2d');
     // 背景：同一张画放大、虚化、压暗，铺满整屏
@@ -142,11 +160,12 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; ctx.beginPath(); ctx.roundRect(X, Y, S, S, 44); ctx.fillStyle = '#222'; ctx.fill(); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.roundRect(X, Y, S, S, 44); ctx.clip(); const ih = S * img.height / img.width; ctx.fillStyle = "#fff8ed"; ctx.fillRect(X, Y, S, S); ctx.drawImage(img, X, Y + (S - ih) / 2, S, ih); ctx.restore();
     const k = W / 1179, cx = W / 2; let ty = Y + S + 96 * k;
-    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = `600 ${30 * k}px Inter`;
-    ctx.fillText(`${new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}  ·  ${signName(p).toUpperCase()}`, cx, ty);
-    ty += 104 * k; ctx.fillStyle = '#fff'; ctx.font = `400 ${96 * k}px "Instrument Serif"`; ctx.fillText(`${C.levels[x.level.k].word} · ${x.score}`, cx, ty);
-    ty += 70 * k; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = `italic 400 ${54 * k}px "Instrument Serif"`; ctx.fillText(th.title, cx, ty);
-    ty += 74 * k; ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = `500 ${34 * k}px Inter`; ctx.fillText(`Best ${best.join('  ·  ')}`, cx, ty);
+    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = `600 ${30 * k}px ${fSans}`;
+    const dateLine = zh ? `${m}月${d}日 周${WEEK_ZH[new Date(t).getUTCDay()]}  ·  ${pz.name}` : `${new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}  ·  ${signName(p).toUpperCase()}`;
+    ctx.fillText(dateLine, cx, ty);
+    ty += 104 * k; ctx.fillStyle = '#fff'; ctx.font = `400 ${(zh ? 84 : 96) * k}px ${fSerif}`; ctx.fillText(`${CC.levels[x.level.k].word} · ${x.score}`, cx, ty);
+    ty += 70 * k; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = zh ? `400 ${48 * k}px ${fSerif}` : `italic 400 ${54 * k}px "Instrument Serif"`; ctx.fillText(th.title, cx, ty);
+    ty += 74 * k; ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = `500 ${34 * k}px ${fSans}`; ctx.fillText(zh ? `好时段 ${best.join('  ·  ')}` : `Best ${best.join('  ·  ')}`, cx, ty);
     return cv.encode('jpeg', 88);
   }
   // 锁屏有自己的凭证（和日历订阅分开），拿到链接的人只能看到这张图
@@ -186,7 +205,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     if (!(H / W >= 1.5 && H / W <= 2.4)) H = Math.round(W * 2556 / 1179);
     const tz = validTz(String(q.get('tz') || '')) || env.DAY_TZ || 'America/Chicago';
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    const blocked = access(u).mode === 'blocked', key = `${u.id}:${day}:${W}x${H}:${blocked ? 0 : 1}:${u.birth_date}:${u.birth_time || ''}:${u.birth_lng ?? ''}:${u.gender || ''}`;
+    const blocked = access(u).mode === 'blocked', key = `${u.id}:${u.lang || 'en'}:${day}:${W}x${H}:${blocked ? 0 : 1}:${u.birth_date}:${u.birth_time || ''}:${u.birth_lng ?? ''}:${u.gender || ''}`;
     let buf = cache.get(key);
     if (!buf) {
       await slot();
@@ -200,10 +219,13 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     ics,
     seo,
     page(p, req) {
+      // ?lang=zh：分享的人用的是中文，预览和打开后的页面都用中文
+      const zh = new URL(req.url, 'http://x').searchParams.get('lang') === 'zh', q = zh ? '?lang=zh' : '';
       let m = p.match(/^\/s\/([a-z]{3,12})\/?$/);
       if (m) {
         const x = C.pillars.find((y) => y.slug === m[1]);
         if (!x) return null;
+        if (zh) { const z = CZ?.pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} 60 幅自然画像，看看哪一幅是你？`, `${homePath}${x.natureArt}`, `${homePath}${q}#/sign/${x.slug}`, null, 'zh'); }
         return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, `${homePath}${x.natureArt}`, `${homePath}#/sign/${x.slug}`, seo?.sharePath(x.slug));
       }
       m = p.match(/^\/i\/([A-Za-z0-9]{4,12})\/?$/);
@@ -211,6 +233,11 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
         const inv = db.get("SELECT * FROM users WHERE invite_code = ? AND status = 'active'", m[1].toUpperCase());
         const x = inv && inv.birth_date ? pillar(chartOf(inv).pillars[2]) : null;
         const who = inv?.nickname && !/[一-鿿]/.test(inv.nickname) ? inv.nickname : 'A friend';
+        if (zh) {
+          const z = x && (CZ?.pillars.find((y) => y.cn === x.cn) || x), whoZ = inv?.nickname || '你的朋友';
+          return sharePage(req, z ? `${whoZ}的日柱是「${z.name}」，你们俩会是怎样的一幅画？` : '朋友邀请你来 Flow Day',
+            '每两个日柱都会组成一幅独一无二的画。填上你的生日，看看你们的那一幅。', z ? `${homePath}${x.natureArt}` : homePath + 'og-zh.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`, null, 'zh');
+        }
         return sharePage(req, x ? `${who} is a${/^[AEIOU]/.test(signName(x)) ? 'n' : ''} ${signName(x)}. What do you two make?` : 'You are invited to Flow Day',
           'Every pair of signs makes a painting of its own. Add your birthday to see yours.', x ? `${homePath}${x.natureArt}` : homePath + 'og.jpg', `${homePath}#/i/${m[1].toUpperCase()}`);
       }

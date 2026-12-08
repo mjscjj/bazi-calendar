@@ -21,7 +21,7 @@ flowday.mindflow.zone {
         @gumroadLegacy path /api/us/pay/ping
         rewrite @gumroadLegacy /api/pay/gumroad/ping
 
-        @flowday path / /admin /admin/ /admin.css /admin.js /app.css /icon.svg /logo-96.png /favicon-32.png /icon-maskable-512.png /og.jpg /icon-180.png /icon-192.png /icon-512.png /manifest.webmanifest /robots.txt /sitemap.xml /llms.txt /seo.css /signs /signs/* /faq /faq/ /content.json /cities.json /us.js /us.css /nature.css /fonts/* /js/* /art/* /api/* /s/* /i/*
+        @flowday path / /admin /admin/ /admin.css /admin.js /app.css /icon.svg /logo-96.png /favicon-32.png /icon-maskable-512.png /og.jpg /og-zh.jpg /content.zh.json /i18n/* /icon-180.png /icon-192.png /icon-512.png /manifest.webmanifest /robots.txt /sitemap.xml /llms.txt /seo.css /signs /signs/* /faq /faq/ /content.json /cities.json /us.js /us.css /nature.css /fonts/* /js/* /art/* /api/* /s/* /i/*
         reverse_proxy @flowday 127.0.0.1:3201
         respond 404
     }

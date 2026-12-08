@@ -268,6 +268,7 @@ const COLUMNS = [
   ['orders', 'provider', "TEXT NOT NULL DEFAULT 'alipay'"],
   ['orders', 'currency', "TEXT NOT NULL DEFAULT 'CNY'"],
   ['orders', 'sub_id', 'TEXT'],
+  ['users', 'lang', 'TEXT'], // 界面语言 en / zh，跟账号走
 ];
 
 export function openDb(file) {

@@ -1,23 +1,26 @@
-import { esc, EL, WX, elOf, S, GAN, shishen } from './core.js';
+import { esc, EL, WX, elOf, S, GAN, shishen, t, zh } from './core.js';
+
+const SEP = zh ? '、' : ', ', DOT = zh ? '。' : '. ', SP = zh ? '' : ' ';
 
 // Translate every scored row; never filter or truncate the server's ledger.
+const SLOT = { 年: 'birth year', 月: 'birth month', 日: 'birth day', 时: 'birth hour' }; // shown through t()
 export function scoreReason(w) {
-  const t = w.t || '', m = t.match(/^日([干支]).（(.)）为/);
-  if (m) return `${m[1] === '干' ? 'Day’s main element' : 'Day’s underlying element'} · ${WX[m[2]]}. ${w.v > 0 ? 'On your chart’s supportive list, so it adds points.' : 'On your chart’s demanding list, so it subtracts points.'}`;
-  if (/合日主/.test(t)) return 'Day stem pairing · the day’s stem forms a traditional pairing with your Day Master.';
-  const slot = { 年: 'birth year', 月: 'birth month', 日: 'birth day', 时: 'birth hour' }[t.match(/原局(.)支/)?.[1]];
+  const r = w.t || '', m = r.match(/^日([干支]).（(.)）为/);
+  if (m) return `${m[1] === '干' ? t('Day’s main element') : t('Day’s underlying element')} · ${t(WX[m[2]])}${DOT}${w.v > 0 ? t('On your chart’s supportive list, so it adds points.') : t('On your chart’s demanding list, so it subtracts points.')}`;
+  if (/合日主/.test(r)) return t('Day stem pairing · the day’s stem forms a traditional pairing with your Day Master.');
+  const slot = SLOT[r.match(/原局(.)支/)?.[1]];
   if (slot) {
-    if (/冲/.test(t)) return `Clash with your ${slot} · ${w.v > 0 ? 'this rule disrupts an element on your demanding list, adding points.' : 'this rule adds pressure to your chart, subtracting points.'}`;
-    if (/六合|半合/.test(t)) return `Harmony with your ${slot} · a traditional branch pairing adds points.`;
-    return `Friction with your ${slot} · a traditional branch tension subtracts points.`;
+    if (/冲/.test(r)) return `${t('Clash with your {slot}', { slot: t(slot) })} · ${w.v > 0 ? t('this rule disrupts an element on your demanding list, adding points.') : t('this rule adds pressure to your chart, subtracting points.')}`;
+    if (/六合|半合/.test(r)) return `${t('Harmony with your {slot}', { slot: t(slot) })} · ${t('a traditional branch pairing adds points.')}`;
+    return `${t('Friction with your {slot}', { slot: t(slot) })} · ${t('a traditional branch tension subtracts points.')}`;
   }
-  if (/流年太岁/.test(t)) return 'Calendar-year clash · the day’s branch opposes the current year’s branch.';
-  if (/贵人/.test(t)) return 'Support marker · a traditional helper-day rule adds points.';
-  if (/文昌/.test(t)) return 'Learning marker · a traditional study-and-writing rule adds points.';
-  if (/^流月/.test(t)) return 'Month background · the month’s two elements are each weighted by your supportive and demanding lists.';
-  if (/^流年/.test(t)) return 'Year background · the year’s two elements are weighted by your supportive and demanding lists.';
-  if (/^大运/.test(t)) return 'Long-term cycle · this chart cycle’s elements are weighted by your supportive and demanding lists.';
-  return 'Additional chart adjustment · included in the full score.';
+  if (/流年太岁/.test(r)) return t('Calendar-year clash · the day’s branch opposes the current year’s branch.');
+  if (/贵人/.test(r)) return t('Support marker · a traditional helper-day rule adds points.');
+  if (/文昌/.test(r)) return t('Learning marker · a traditional study-and-writing rule adds points.');
+  if (/^流月/.test(r)) return t('Month background · the month’s two elements are each weighted by your supportive and demanding lists.');
+  if (/^流年/.test(r)) return t('Year background · the year’s two elements are weighted by your supportive and demanding lists.');
+  if (/^大运/.test(r)) return t('Long-term cycle · this chart cycle’s elements are weighted by your supportive and demanding lists.');
+  return t('Additional chart adjustment · included in the full score.');
 }
 const elementIcons = [
   '<path d="M0 6V-9M0-2C-17-1-15-16-2-10M0 2C16 1 16-13 3-8" fill="#9ab47d" stroke="#68855d" stroke-width="2"/>',
@@ -44,18 +47,18 @@ const GROUP_FEEL=[
 ];
 // one short line per scored rule for the build-up; scoreReason keeps the long wording
 export function shortReason(w) {
-  const t = w.t || '', m = t.match(/^日([干支]).（(.)）为/);
-  if (m) return `Today’s ${m[1] === '干' ? 'main' : 'underlying'} energy is ${WX[m[2]]} · ${w.v > 0 ? 'one your chart favors' : 'one your chart finds demanding'}`;
-  if (/合日主/.test(t)) return 'A classic match with your birth energy';
-  const slot = { 年: 'birth year', 月: 'birth month', 日: 'birth day', 时: 'birth hour' }[t.match(/原局(.)支/)?.[1]];
-  if (slot) return /冲/.test(t) ? `Clash with your ${slot}` : /六合|半合/.test(t) ? `Harmony with your ${slot}` : `Friction with your ${slot}`;
-  if (/流年太岁/.test(t)) return 'Tension with this year’s energy';
-  if (/贵人/.test(t)) return 'Helper-day marker';
-  if (/文昌/.test(t)) return 'Learning-day marker';
-  if (/^流月/.test(t)) return 'This month’s elements';
-  if (/^流年/.test(t)) return 'This year’s elements';
-  if (/^大运/.test(t)) return 'Your ten-year cycle';
-  return 'Other chart adjustment';
+  const r = w.t || '', m = r.match(/^日([干支]).（(.)）为/);
+  if (m) return `${t(m[1] === '干' ? 'Today’s main energy is {el}' : 'Today’s underlying energy is {el}', { el: t(WX[m[2]]) })} · ${w.v > 0 ? t('one your chart favors') : t('one your chart finds demanding')}`;
+  if (/合日主/.test(r)) return t('A classic match with your birth energy');
+  const slot = SLOT[r.match(/原局(.)支/)?.[1]];
+  if (slot) return t(/冲/.test(r) ? 'Clash with your {slot}' : /六合|半合/.test(r) ? 'Harmony with your {slot}' : 'Friction with your {slot}', { slot: t(slot) });
+  if (/流年太岁/.test(r)) return t('Tension with this year’s energy');
+  if (/贵人/.test(r)) return t('Helper-day marker');
+  if (/文昌/.test(r)) return t('Learning-day marker');
+  if (/^流月/.test(r)) return t('This month’s elements');
+  if (/^流年/.test(r)) return t('This year’s elements');
+  if (/^大运/.test(r)) return t('Your ten-year cycle');
+  return t('Other chart adjustment');
 }
 // the score build-up in groups, largest influence first: today's elements, today × your birth chart, month, year,
 // ten-year cycle, lucky markers. Every engine rule lands in exactly one group, so the subtotals add up to the score.
@@ -64,13 +67,13 @@ const GROUPS=[
   ['day','Today’s elements'],['chart','Today × your birth chart'],['month','This month’s elements'],
   ['year','This year'],['decade','Your 10-year cycle'],['marker','Lucky markers'],['other','Other']
 ];
-function groupOf(t) {
-  if (/合日主|原局/.test(t)) return 'chart';
-  if (/太岁|^流年/.test(t)) return 'year';
-  if (/^日[干支]/.test(t)) return 'day';
-  if (/^流月/.test(t)) return 'month';
-  if (/^大运/.test(t)) return 'decade';
-  if (/贵人|文昌/.test(t)) return 'marker';
+function groupOf(r) {
+  if (/合日主|原局/.test(r)) return 'chart';
+  if (/太岁|^流年/.test(r)) return 'year';
+  if (/^日[干支]/.test(r)) return 'day';
+  if (/^流月/.test(r)) return 'month';
+  if (/^大运/.test(r)) return 'decade';
+  if (/贵人|文昌/.test(r)) return 'marker';
   return 'other';
 }
 function scoreGroups(why) {
@@ -79,10 +82,10 @@ function scoreGroups(why) {
     if(!rows.length) return null;
     const v=rows.reduce((n,w)=>n+w.v,0);
     let sub='';
-    if(key==='day') sub=rows.map(w=>WX[(w.t.match(/（(.)）/)||[])[1]]).filter(Boolean).join(', ');
-    if(key==='chart'){const c=k=>rows.filter(w=>k.test(w.t)).length, n=[[c(/合/),'match','matches'],[c(/冲/),'clash','clashes'],[c(/刑|害/),'friction','frictions']].filter(x=>x[0]);sub=n.map(([k,o,m])=>`${k} ${k>1?m:o}`).join(', ');}
-    if(key==='year') sub=[rows.some(w=>/^流年/.test(w.t))&&'elements',rows.some(w=>/太岁/.test(w.t))&&'tension'].filter(Boolean).join(' & ');
-    return {key,label,sub,v,rows};
+    if(key==='day') sub=rows.map(w=>WX[(w.t.match(/（(.)）/)||[])[1]]).filter(Boolean).map(e=>t(e)).join(SEP);
+    if(key==='chart'){const c=k=>rows.filter(w=>k.test(w.t)).length, n=[[c(/合/),'{n} match','{n} matches'],[c(/冲/),'{n} clash','{n} clashes'],[c(/刑|害/),'{n} friction','{n} frictions']].filter(x=>x[0]);sub=n.map(([k,o,m])=>t(k>1?m:o,{n:k})).join(SEP);}
+    if(key==='year') sub=[rows.some(w=>/^流年/.test(w.t))&&t('elements'),rows.some(w=>/太岁/.test(w.t))&&t('tension')].filter(Boolean).join(zh?'、':' & ');
+    return {key,label:t(label),sub,v,rows};
   }).filter(Boolean);
 }
 const POL={Yang:'bold (yang)',Yin:'gentle (yin)'};
@@ -91,36 +94,38 @@ export function readingWhy(d, chart, me, dp, today = true) {
   const a=EL.indexOf(elOf(me)), b=EL.indexOf(elOf(dp)), g=(b-a+5)%5;
   const ds=stemInfo(d.gz[0]), ms=stemInfo(chart.dm);
   const role=S.C.relationshipRoles[d.ssG];
-  const rel=[`${EL[a]} meets ${EL[a]}`,`${EL[a]} nourishes ${EL[b]}`,`${EL[a]} shapes ${EL[b]}`,`${EL[b]} shapes ${EL[a]}`,`${EL[b]} nourishes ${EL[a]}`][g];
+  const A=t(EL[a]), B=t(EL[b]);
+  const rel=[t('{a} meets {a}',{a:A}),t('{a} nourishes {b}',{a:A,b:B}),t('{a} shapes {b}',{a:A,b:B}),t('{a} shapes {b}',{a:B,b:A}),t('{a} nourishes {b}',{a:B,b:A})][g];
   const same=GAN.indexOf(d.gz[0])%2===GAN.indexOf(chart.dm)%2;
-  const names=list=>list.map(i=>EL[i]).join(', ') || 'none';
-  const row=k=>{const i=(a+k)%5;return `<div class="tg-row${k===g?' is-day':''}"><div class="tg-el"><svg viewBox="-23 -30 46 48" aria-hidden="true">${icon(i)}</svg><span><b>${EL[i]}</b><small>${esc(GROUP_FEEL[k][0])}</small></span></div>${[0,1].map(p=>{const stem=GAN[i*2+p],key=shishen(chart.dm,stem);return `<button type="button" class="map-role${key===d.ssG?' is-current':''}" data-map-stem="${stem}" data-role-key="${key}" aria-pressed="${key===d.ssG}" aria-controls="selected-role"><span>${p?'Yin':'Yang'}${key===d.ssG?' · today':''}</span><b>${esc(S.C.relationshipRoles[key].short)}</b></button>`;}).join('')}</div>`;};
+  const names=list=>list.map(i=>t(EL[i])).join(SEP) || t('none');
+  const row=k=>{const i=(a+k)%5;return `<div class="tg-row${k===g?' is-day':''}"><div class="tg-el"><svg viewBox="-23 -30 46 48" aria-hidden="true">${icon(i)}</svg><span><b>${t(EL[i])}</b><small>${esc(t(GROUP_FEEL[k][0]))}</small></span></div>${[0,1].map(p=>{const stem=GAN[i*2+p],key=shishen(chart.dm,stem);return `<button type="button" class="map-role${key===d.ssG?' is-current':''}" data-map-stem="${stem}" data-role-key="${key}" aria-pressed="${key===d.ssG}" aria-controls="selected-role"><span>${t(p?'Yin':'Yang')}${key===d.ssG?` · ${t('today')}`:''}</span><b>${esc(S.C.relationshipRoles[key].short)}</b></button>`;}).join('')}</div>`;};
   const total=d.breakdown, raw=total?.raw, clamp=total ? total.final-total.raw : 0;
   return `<section class="reading-explainer">
-    <h3>1. ${today?'Today’s':'This day’s'} ${EL[b]} brings ${esc(role.short)} to your ${EL[a]}</h3>
+    <h3>1. ${t(today?'Today’s {b} brings {role} to your {a}':'This day’s {b} brings {role} to your {a}',{b:B,role:esc(role.short),a:A})}</h3>
     <div class="tg-hero">
-      <p>${today?'Today':'This day'} is <b>${esc(dp.name)}</b>, a ${EL[b]} day. You are <b>${esc(me.name)}</b>, a ${EL[a]} nature.</p>
-      <ol class="role-steps"><li><b>${esc(rel)}</b>: it ${esc(GROUP_FEEL[g][0].toLowerCase())} (${esc(GROUP_FEEL[g][1])}).</li><li>${esc(dp.name)} is the ${POL[ds.polarity]} kind of ${EL[b]}; ${esc(me.name)} is the ${POL[ms.polarity]} kind of ${EL[a]}. ${same?'The same style makes it the stronger, more intense':'Opposite styles make it the gentler, steadier'} kind: <b>${esc(role.short)}</b>.</li></ol>
+      <p>${t(today?'Today is {day}, a {b} day. You are {me}, a {a} nature.':'This day is {day}, a {b} day. You are {me}, a {a} nature.',{day:`<b>${esc(dp.name)}</b>`,b:B,me:`<b>${esc(me.name)}</b>`,a:A})}</p>
+      <ol class="role-steps"><li>${t('{rel}: it {feel} ({how}).',{rel:`<b>${esc(rel)}</b>`,feel:esc(t(GROUP_FEEL[g][0]).toLowerCase()),how:esc(t(GROUP_FEEL[g][1]))})}</li><li>${t('{day} is the {pol} kind of {b}; {me} is the {pol2} kind of {a}.',{day:esc(dp.name),pol:t(POL[ds.polarity]),b:B,me:esc(me.name),pol2:t(POL[ms.polarity]),a:A})}${SP}${t(same?'The same style makes it the stronger, more intense kind: {role}.':'Opposite styles make it the gentler, steadier kind: {role}.',{role:`<b>${esc(role.short)}</b>`})}</li></ol>
       <p class="tg-meaning">${esc(role.meaning)}</p>
     </div>
-    <details class="tg-map"><summary>Your ${EL[a]}’s ten relationships</summary>
-      <p class="hint">How every element relates to you. Tap a role to read it; today’s is marked.</p>
+    <details class="tg-map"><summary>${t('Your {a}’s ten relationships',{a:A})}</summary>
+      <p class="hint">${t('How every element relates to you. Tap a role to read it; today’s is marked.')}</p>
       <div class="tg-table">${[4,0,1,2,3].map(row).join('')}</div>
       <section class="current-role" id="selected-role" aria-live="polite" hidden></section>
     </details>
-    <h3>2. Why ${total ? total.final : d.score} today</h3>
-    <p>${chart.xiCustom ? 'Your chart uses your saved element preferences: ' : 'Your birth chart '}favors <b>${esc(names(chart.xi))}</b> (they add points) and finds <b>${esc(names(chart.ji))}</b> demanding (they subtract points). Today’s ${EL[b]} is ${chart.xi.includes(b)?'on your favored list':chart.ji.includes(b)?'on your demanding list':'neutral for you'}.</p>
-    ${total ? `<div class="score-ledger"><div class="ledger-row"><span>Everyone starts at</span><b>${total.base}</b></div>
+    <h3>2. ${t('Why {score} today',{score:total ? total.final : d.score})}</h3>
+    <p>${t(chart.xiCustom?'Your chart uses your saved element preferences: favors {xi} (they add points) and finds {ji} demanding (they subtract points).':'Your birth chart favors {xi} (they add points) and finds {ji} demanding (they subtract points).',{xi:`<b>${esc(names(chart.xi))}</b>`,ji:`<b>${esc(names(chart.ji))}</b>`})}${SP}${t(chart.xi.includes(b)?'Today’s {b} is on your favored list.':chart.ji.includes(b)?'Today’s {b} is on your demanding list.':'Today’s {b} is neutral for you.',{b:B})}</p>
+    ${total ? `<div class="score-ledger"><div class="ledger-row"><span>${t('Everyone starts at')}</span><b>${total.base}</b></div>
     ${scoreGroups(d.why).map(g=>`<details class="ledger-group"><summary><span><b>${esc(g.label)}</b>${g.sub?`<small>${esc(g.sub)}</small>`:''}</span><b class="${g.v>0?'up':g.v<0?'down':''}">${sign(g.v)}</b></summary>${g.rows.map(w=>`<div class="ledger-row" data-adjustment="${w.v}"><span>${esc(shortReason(w))}</span><b class="${w.v>0?'up':'down'}">${sign(w.v)}</b></div>`).join('')}</details>`).join('')}
-    ${clamp?`<div class="ledger-row"><span>Range limit (${total.min}–${total.max})</span><b>${sign(clamp)}</b></div>`:''}<div class="ledger-row total"><span>Today’s score</span><b>${total.final}</b></div></div>`:'<p class="hint">Reload this page to load the full score breakdown.</p>'}
-    <p class="hint">${chart.noTime?'Birth time unknown, so three birth pillars are used. ':''}A traditional reflection model, not a prediction. <a href="#/how">How Flow Day works</a></p></section>`;
+    ${clamp?`<div class="ledger-row"><span>${t('Range limit ({min}–{max})',{min:total.min,max:total.max})}</span><b>${sign(clamp)}</b></div>`:''}<div class="ledger-row total"><span>${t('Today’s score')}</span><b>${total.final}</b></div></div>`:`<p class="hint">${t('Reload this page to load the full score breakdown.')}</p>`}
+    <p class="hint">${chart.noTime?t('Birth time unknown, so three birth pillars are used.')+SP:''}${t('A traditional reflection model, not a prediction.')} <a href="#/how">${t('How Flow Day works')}</a></p></section>`;
 }
 
 function roleDetail(dm, stem, current) {
   const key=shishen(dm,stem), item=S.C.relationshipRoles[key], a=GAN.indexOf(dm), b=GAN.indexOf(stem), delta=((b>>1)-(a>>1)+5)%5;
-  const me=`${a%2?'Yin':'Yang'} ${EL[a>>1]}`, other=`${b%2?'Yin':'Yang'} ${EL[b>>1]}`;
-  const relations=[`${EL[a>>1]} and ${EL[b>>1]} are the same element`,`${EL[a>>1]} nourishes ${EL[b>>1]}`,`${EL[a>>1]} shapes ${EL[b>>1]}`,`${EL[b>>1]} shapes ${EL[a>>1]}`,`${EL[b>>1]} nourishes ${EL[a>>1]}`];
-  return `<p class="label">${key===current?'This day’s role for you':'Exploring another role'}</p><h4>${esc(item.title)}</h4><p>Your <b>${me}</b> meets <b>${other}</b>.</p><ol class="role-steps"><li>${relations[delta]}.</li><li>The yin–yang expressions are <b>${a%2===b%2?'the same':'opposite'}</b>.</li><li>Together that makes <b>${esc(item.short)}</b>.</li></ol><p>${esc(item.meaning)}</p><p class="role-prompt">Try reflecting: ${esc(item.prompt)}</p>${key!==current?'<button type="button" class="why-btn return-day-role">Back to this day’s role</button>':''}`;
+  const X=t(EL[a>>1]), Y=t(EL[b>>1]), pe=(i,e)=>zh?t(i%2?'Yin':'Yang')+e:`${i%2?'Yin':'Yang'} ${e}`;
+  const me=pe(a,X), other=pe(b,Y);
+  const relations=[t('{a} and {b} are the same element',{a:X,b:Y}),t('{a} nourishes {b}',{a:X,b:Y}),t('{a} shapes {b}',{a:X,b:Y}),t('{a} shapes {b}',{a:Y,b:X}),t('{a} nourishes {b}',{a:Y,b:X})];
+  return `<p class="label">${key===current?t('This day’s role for you'):t('Exploring another role')}</p><h4>${esc(item.title)}</h4><p>${t('Your {me} meets {other}.',{me:`<b>${me}</b>`,other:`<b>${other}</b>`})}</p><ol class="role-steps"><li>${relations[delta]}${zh?'。':'.'}</li><li>${t('The yin–yang expressions are {x}.',{x:`<b>${a%2===b%2?t('the same'):t('opposite')}</b>`})}</li><li>${t('Together that makes {role}.',{role:`<b>${esc(item.short)}</b>`})}</li></ol><p>${esc(item.meaning)}</p><p class="role-prompt">${t('Try reflecting: {q}',{q:esc(item.prompt)})}</p>${key!==current?`<button type="button" class="why-btn return-day-role">${t('Back to this day’s role')}</button>`:''}`;
 }
 export function bindRoleMap(root, chart, d) {
   const panel=root.querySelector('#selected-role');

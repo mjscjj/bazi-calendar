@@ -330,7 +330,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       date: u.birth_date, time: u.birth_time || null, gender: u.gender,
       cal: u.birth_cal || 'solar', lunar: solarToLunar(u.birth_date), city: u.birth_city || null, zhi: u.birth_zhi || null,
     } : null,
-    proMode: !!u.pro_mode, xiOverride: u.xi_override ? JSON.parse(u.xi_override) : null, inviteCode: u.invite_code || null,
+    lang: u.lang || null, proMode: !!u.pro_mode, xiOverride: u.xi_override ? JSON.parse(u.xi_override) : null, inviteCode: u.invite_code || null,
     createdAt: u.created_at,
   });
   const unreadCount = (u) => db.get("SELECT COUNT(*) n FROM feedback WHERE user_id = ? AND user_seen = 0", u.id).n;
@@ -589,6 +589,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const r = db.run('INSERT INTO users(username, pass_hash, nickname, birth_date, birth_time, gender, birth_cal, birth_city, birth_lng, birth_tz, birth_zhi, invite_code, created_at, last_seen_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       username, hashPassword(password), nickname, ...(b ? birthCols(b) : [null, null, null, 'solar', null, null, null, null]), newInviteCode(), nowIso(), nowIso());
     const uid = Number(r.lastInsertRowid);
+    if (['en', 'zh'].includes(body.lang)) db.run('UPDATE users SET lang = ? WHERE id = ?', body.lang, uid);
     newSession(res, 'user', uid);
     linkInvite(uid, body.invite, body.anonId);
     return { ok: true };
@@ -682,6 +683,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('PUT', '/api/me/settings', async ({ req, body }) => {
     const u = requireUser(req);
     if ('proMode' in body) db.run('UPDATE users SET pro_mode = ? WHERE id = ?', body.proMode ? 1 : 0, u.id);
+    if ('lang' in body) {
+      if (!['en', 'zh'].includes(body.lang)) throw bad('语言不对');
+      db.run('UPDATE users SET lang = ? WHERE id = ?', body.lang, u.id);
+    }
     if ('xiOverride' in body) {
       const x = body.xiOverride;
       if (x === null) db.run('UPDATE users SET xi_override = NULL WHERE id = ?', u.id);
@@ -1514,7 +1519,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     db.run('UPDATE users SET cal_fetched_at = ? WHERE id = ?', nowIso(), u.id);
     const c = chartOf(u);
     const opts = { c, C, userId: u.id, name: u.nickname, today: bjDay(), plans: plansOf(u, null), expired: access(u).mode === 'blocked', url: publicBase(req) + '/' };
-    const body = usSite ? usSite.ics({ ...opts, url: publicBase(req) + (US_ROOT ? '/' : '/us/') }) : buildIcs(opts);
+    const body = usSite ? usSite.ics({ ...opts, lang: u.lang || 'en', url: publicBase(req) + (US_ROOT ? '/' : '/us/') + (u.lang === 'zh' ? '?lang=zh' : '') }) : buildIcs(opts);
     return { __raw: body, __type: 'text/calendar; charset=utf-8', __headers: { 'Cache-Control': 'private, max-age=1800', 'Content-Disposition': 'inline; filename="liurili.ics"' } };
   });
 

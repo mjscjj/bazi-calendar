@@ -33,6 +33,13 @@
 - 现在付款是关闭的：`/etc/flowday.env` 里 `PAY_OFF=1`（下单接口返回 503）、`MEMBER_FOR_ALL=1`（人人是会员，页面不出现付款入口）。要重新开收费，先问用户。
 - Gumroad 后台的 Ping 地址还是旧的 `https://mindflow.zone/bazi/api/pay/gumroad/ping`（已随中文版下线）。重新开收费前，要先在 Gumroad 设置里改成 `https://flowday.mindflow.zone/api/pay/gumroad/ping`，否则付了款也开通不了会员。
 
+## 中英文
+
+- 界面支持 English / 中文，在「设置 → Language · 语言」切换。选择存在浏览器（`localStorage` 的 `fd.lang`），登录后也存在账号上（`users.lang`），换设备登录跟着账号走；都没有时看手机系统语言。链接带 `?lang=zh` 直接打开中文。
+- 代码里的界面文字写英文并用 `t('…')` 包起来（`public/us/js/i18n.js`）；中文写在 `public/us/i18n/zh/<文件名>.json`，发布前用 `node scripts/i18n-check.mjs --merge` 检查缺漏并合并成 `public/us/i18n/zh.json`。新增或改了英文文字，记得同时补中文。
+- 内容（日柱名字、主题、签文等）的中文是 `public/us/content.zh.json`，结构和 `content.json` 一样。改了 `content.json` 的文字，用 `node scripts/i18n-content.mjs extract <目录>` 抽出要翻译的条目、翻好后 `build` 生成。
+- 服务端：请求带 `X-Lang`；邮件、日历订阅、锁屏按账号语言出中文。中文分享预览图是 `public/us/og-zh.jpg`。锁屏的中文字体用服务器上的 `fonts-noto-cjk`。
+
 ## 改之前
 
 - 本地运行、目录结构、内容文件说明见 `README.md`。

@@ -1,0 +1,4058 @@
+{
+  "_about": "Flow Day (US) copy — edit freely, keep the keys. pillars: the 60 day signs; stems: element, image, traits; themes: what a day means, by its Ten God and tone (xi = the day's element fuels you, ji = it drains you; neutral uses xi), 3 variants each, rotated by date; oracle: the Daily Oracle (100 lots, toss texts, 9 topics × 1–5 stars); tenGods: [friendly name, classical name]; levels: the five day levels; seasons: the 24 solar terms; pairKinds/pairs: friend paintings; elements: colors and what fuels you. Nature portrait art lives in us/art/nature; other art lives in ../art/.",
+  "stems": {
+    "jia": {
+      "cn": "甲",
+      "py": "Jiǎ",
+      "element": "Wood",
+      "polarity": "Yang",
+      "image": "树",
+      "traits": [
+        "正直",
+        "有主见",
+        "一直在成长"
+      ],
+      "familyPlural": "树",
+      "familyIntro": "扎根稳，好奇心强，总想往外伸展，在这样的状态里成长。"
+    },
+    "yi": {
+      "cn": "乙",
+      "py": "Yǐ",
+      "element": "Wood",
+      "polarity": "Yin",
+      "image": "藤",
+      "traits": [
+        "灵活",
+        "优雅",
+        "柔中带韧"
+      ],
+      "familyPlural": "藤",
+      "familyIntro": "靠灵活、创意和连接，一点点往上长。"
+    },
+    "bing": {
+      "cn": "丙",
+      "py": "Bǐng",
+      "element": "Fire",
+      "polarity": "Yang",
+      "image": "太阳",
+      "traits": [
+        "温暖",
+        "大方",
+        "让人没法忽视"
+      ],
+      "familyPlural": "太阳",
+      "familyIntro": "以开朗、热情和乐于分享给人温暖。"
+    },
+    "ding": {
+      "cn": "丁",
+      "py": "Dīng",
+      "element": "Fire",
+      "polarity": "Yin",
+      "image": "烛光",
+      "traits": [
+        "细心",
+        "直觉敏锐",
+        "稳稳地亮着"
+      ],
+      "familyPlural": "烛光",
+      "familyIntro": "以专注的关注、细小的心意和长久的照顾给人温暖。"
+    },
+    "wu": {
+      "cn": "戊",
+      "py": "Wù",
+      "element": "Earth",
+      "polarity": "Yang",
+      "image": "山",
+      "traits": [
+        "沉稳",
+        "靠得住",
+        "心胸宽"
+      ],
+      "familyPlural": "山",
+      "familyIntro": "用稳稳的支持、开阔的视野和守护来照顾人。"
+    },
+    "ji": {
+      "cn": "己",
+      "py": "Jǐ",
+      "element": "Earth",
+      "polarity": "Yin",
+      "image": "园地",
+      "traits": [
+        "会照顾人",
+        "务实",
+        "有耐心"
+      ],
+      "familyPlural": "园地",
+      "familyIntro": "用照料和耐心，帮身边的事物慢慢长大。"
+    },
+    "geng": {
+      "cn": "庚",
+      "py": "Gēng",
+      "element": "Metal",
+      "polarity": "Yang",
+      "image": "钢",
+      "traits": [
+        "果断",
+        "有原则",
+        "勇敢"
+      ],
+      "familyPlural": "钢",
+      "familyIntro": "靠务实的行动和韧性，把重要的事打磨成形，活得清楚明白。"
+    },
+    "xin": {
+      "cn": "辛",
+      "py": "Xīn",
+      "element": "Metal",
+      "polarity": "Yin",
+      "image": "宝石",
+      "traits": [
+        "精致",
+        "有眼光",
+        "暗自骄傲"
+      ],
+      "familyPlural": "宝石",
+      "familyIntro": "靠敏感、分辨力和对细节的用心，看得清清楚楚。"
+    },
+    "ren": {
+      "cn": "壬",
+      "py": "Rén",
+      "element": "Water",
+      "polarity": "Yang",
+      "image": "大海",
+      "traits": [
+        "大胆",
+        "思想自由",
+        "闲不住"
+      ],
+      "familyPlural": "大海",
+      "familyIntro": "在探索和流动中，看到更大的世界。"
+    },
+    "gui": {
+      "cn": "癸",
+      "py": "Guǐ",
+      "element": "Water",
+      "polarity": "Yin",
+      "image": "雨露",
+      "traits": [
+        "温柔",
+        "敏锐",
+        "深沉"
+      ],
+      "familyPlural": "雨露",
+      "familyIntro": "靠细心、想象力和安静的更新，顺势流动。"
+    }
+  },
+  "pillars": [
+    {
+      "no": 1,
+      "cn": "甲子",
+      "slug": "jiazi",
+      "py": "Jiǎ Zǐ",
+      "stem": "jia",
+      "animal": "Rat",
+      "name": "河畔树",
+      "intro": "根扎得稳，心也开放：你的成长从倾听和学习开始。",
+      "focus": "带着好奇去成长",
+      "natureArt": "art/nature/jiazi-v1.webp"
+    },
+    {
+      "no": 2,
+      "cn": "乙丑",
+      "slug": "yichou",
+      "py": "Yǐ Chǒu",
+      "stem": "yi",
+      "animal": "Ox",
+      "name": "冬日新芽",
+      "intro": "有些成长发生在看不见的地方。你的力量，是温和地一直走下去的耐心。",
+      "focus": "相信安静的进步",
+      "natureArt": "art/nature/yichou-v1.webp"
+    },
+    {
+      "no": 3,
+      "cn": "丙寅",
+      "slug": "bingyin",
+      "py": "Bǐng Yín",
+      "stem": "bing",
+      "animal": "Tiger",
+      "name": "林间日出",
+      "intro": "你带来乐观和行动力，让各种可能都像是随时可以开始。",
+      "focus": "带来新的开始",
+      "natureArt": "art/nature/bingyin-v1.webp"
+    },
+    {
+      "no": 4,
+      "cn": "丁卯",
+      "slug": "dingmao",
+      "py": "Dīng Mǎo",
+      "stem": "ding",
+      "animal": "Rabbit",
+      "name": "园中灯笼",
+      "intro": "敏感和创意让你能把平常的时刻变得温暖、让人自在。",
+      "focus": "让人觉得被欢迎",
+      "natureArt": "art/nature/dingmao-v1.webp"
+    },
+    {
+      "no": 5,
+      "cn": "戊辰",
+      "slug": "wuchen",
+      "py": "Wù Chén",
+      "stem": "wu",
+      "animal": "Dragon",
+      "name": "辽阔大地",
+      "intro": "你能稳稳托住那些需要时间的计划。",
+      "focus": "给长远留出空间",
+      "natureArt": "art/nature/wuchen-v1.webp"
+    },
+    {
+      "no": 6,
+      "cn": "己巳",
+      "slug": "jisi",
+      "py": "Jǐ Sì",
+      "stem": "ji",
+      "animal": "Snake",
+      "name": "暖阳花园",
+      "intro": "你的关心能把热情变成实在、有用的东西。",
+      "focus": "把关心落到实处",
+      "natureArt": "art/nature/jisi-v1.webp"
+    },
+    {
+      "no": 7,
+      "cn": "庚午",
+      "slug": "gengwu",
+      "py": "Gēng Wǔ",
+      "stem": "geng",
+      "animal": "Horse",
+      "name": "百炼钢",
+      "intro": "你的决心在一次次练习中变强，尤其当你允许自己边做边学。",
+      "focus": "在练习中变强",
+      "natureArt": "art/nature/gengwu-v1.webp"
+    },
+    {
+      "no": 8,
+      "cn": "辛未",
+      "slug": "xinwei",
+      "py": "Xīn Wèi",
+      "stem": "xin",
+      "animal": "Goat",
+      "name": "暖土藏玉",
+      "intro": "当你愿意接受别人的支持，你低调的美就有了发光的空间。",
+      "focus": "接受支持",
+      "natureArt": "art/nature/xinwei-v1.webp"
+    },
+    {
+      "no": 9,
+      "cn": "壬申",
+      "slug": "renshen",
+      "py": "Rén Shēn",
+      "stem": "ren",
+      "animal": "Monkey",
+      "name": "穿石之河",
+      "intro": "你很会想办法，总能随机应变，绕过障碍找到出路。",
+      "focus": "换条路走",
+      "natureArt": "art/nature/renshen-v1.webp"
+    },
+    {
+      "no": 10,
+      "cn": "癸酉",
+      "slug": "guiyou",
+      "py": "Guǐ Yǒu",
+      "stem": "gui",
+      "animal": "Rooster",
+      "name": "银上露珠",
+      "intro": "别人容易错过的小细节和细微变化，你都能察觉。",
+      "focus": "留意细微之处",
+      "natureArt": "art/nature/guiyou-v1.webp"
+    },
+    {
+      "no": 11,
+      "cn": "甲戌",
+      "slug": "jiaxu",
+      "py": "Jiǎ Xū",
+      "stem": "jia",
+      "animal": "Dog",
+      "name": "秋日橡树",
+      "intro": "对你选择站在身边的人和承诺，你都愿意长久地付出和照顾。",
+      "focus": "守护重要的东西",
+      "natureArt": "art/nature/jiaxu-v1.webp"
+    },
+    {
+      "no": 12,
+      "cn": "乙亥",
+      "slug": "yihai",
+      "py": "Yǐ Hài",
+      "stem": "yi",
+      "animal": "Pig",
+      "name": "雨林藤蔓",
+      "intro": "你靠想象力、适应力和与人的连接，找到新的可能。",
+      "focus": "在连接中成长",
+      "natureArt": "art/nature/yihai-v1.webp"
+    },
+    {
+      "no": 13,
+      "cn": "丙子",
+      "slug": "bingzi",
+      "py": "Bǐng Zǐ",
+      "stem": "bing",
+      "animal": "Rat",
+      "name": "水上阳光",
+      "intro": "你的温暖让人愿意亲近，同时也给自己的内心世界留了空间。",
+      "focus": "以开放的心相遇",
+      "natureArt": "art/nature/bingzi-v1.webp"
+    },
+    {
+      "no": 14,
+      "cn": "丁丑",
+      "slug": "dingchou",
+      "py": "Dīng Chǒu",
+      "stem": "ding",
+      "animal": "Ox",
+      "name": "冬夜炉火",
+      "intro": "你安静的温暖能给人可靠的照顾，不需要成为众人的焦点。",
+      "focus": "给人稳稳的安慰",
+      "natureArt": "art/nature/dingchou-v1.webp"
+    },
+    {
+      "no": 15,
+      "cn": "戊寅",
+      "slug": "wuyin",
+      "py": "Wù Yín",
+      "stem": "wu",
+      "animal": "Tiger",
+      "name": "林木青山",
+      "intro": "你给新想法一个可靠的地方生长。",
+      "focus": "做别人的依靠",
+      "natureArt": "art/nature/wuyin-v1.webp"
+    },
+    {
+      "no": 16,
+      "cn": "己卯",
+      "slug": "jimao",
+      "py": "Jǐ Mǎo",
+      "stem": "ji",
+      "animal": "Rabbit",
+      "name": "繁花园",
+      "intro": "你的关心带着鼓励，让人和想法都慢慢舒展开。",
+      "focus": "帮它开花",
+      "natureArt": "art/nature/jimao-v1.webp"
+    },
+    {
+      "no": 17,
+      "cn": "庚辰",
+      "slug": "gengchen",
+      "py": "Gēng Chén",
+      "stem": "geng",
+      "animal": "Dragon",
+      "name": "土中矿",
+      "intro": "耐心的功夫，能把你藏着的本事变成实在、有用的东西。",
+      "focus": "让潜力成真",
+      "natureArt": "art/nature/gengchen-v1.webp"
+    },
+    {
+      "no": 18,
+      "cn": "辛巳",
+      "slug": "xinsi",
+      "py": "Xīn Sì",
+      "stem": "xin",
+      "animal": "Snake",
+      "name": "待炼之金",
+      "intro": "你在打磨手艺的同时，也守住了让它属于你的那份特质。",
+      "focus": "精进但不丢掉自己",
+      "natureArt": "art/nature/xinsi-v1.webp"
+    },
+    {
+      "no": 19,
+      "cn": "壬午",
+      "slug": "renwu",
+      "py": "Rén Wǔ",
+      "stem": "ren",
+      "animal": "Horse",
+      "name": "阳光海岸",
+      "intro": "你喜欢敞开交流、新鲜的能量，也需要片刻安静让自己回到中心。",
+      "focus": "在热闹里找平衡",
+      "natureArt": "art/nature/renwu-v1.webp"
+    },
+    {
+      "no": 20,
+      "cn": "癸未",
+      "slug": "guiwei",
+      "py": "Guǐ Wèi",
+      "stem": "gui",
+      "animal": "Goat",
+      "name": "田间雨",
+      "intro": "当你看清哪里最需要帮忙，你的善意就变得实在。",
+      "focus": "支持需要你的事",
+      "natureArt": "art/nature/guiwei-v1.webp"
+    },
+    {
+      "no": 21,
+      "cn": "甲申",
+      "slug": "jiashen",
+      "py": "Jiǎ Shēn",
+      "stem": "jia",
+      "animal": "Monkey",
+      "name": "风中树",
+      "intro": "生活变化时，你能调整做法，同时不丢方向。",
+      "focus": "弯一弯，继续长",
+      "natureArt": "art/nature/jiashen-v1.webp"
+    },
+    {
+      "no": 22,
+      "cn": "乙酉",
+      "slug": "yiyou",
+      "py": "Yǐ Yǒu",
+      "stem": "yi",
+      "animal": "Rooster",
+      "name": "修剪的花枝",
+      "intro": "想清楚边界，能让你把心思放在最想照顾的事上。",
+      "focus": "选好重点",
+      "natureArt": "art/nature/yiyou-v1.webp"
+    },
+    {
+      "no": 23,
+      "cn": "丙戌",
+      "slug": "bingxu",
+      "py": "Bǐng Xū",
+      "stem": "bing",
+      "animal": "Dog",
+      "name": "山间落日",
+      "intro": "你的大方体现在长久的投入，也体现在用心地把事情收好尾。",
+      "focus": "用心收尾",
+      "natureArt": "art/nature/bingxu-v1.webp"
+    },
+    {
+      "no": 24,
+      "cn": "丁亥",
+      "slug": "dinghai",
+      "py": "Dīng Hài",
+      "stem": "ding",
+      "animal": "Pig",
+      "name": "水边灯",
+      "intro": "反思和想象力，让你在前路不明时也能给人一点光。",
+      "focus": "照亮下一步",
+      "natureArt": "art/nature/dinghai-v1.webp"
+    },
+    {
+      "no": 25,
+      "cn": "戊子",
+      "slug": "wuzi",
+      "py": "Wù Zǐ",
+      "stem": "wu",
+      "animal": "Rat",
+      "name": "临河山",
+      "intro": "你能给变化留出空间，又不会失去立足点。",
+      "focus": "脚踏实地，心也敞开",
+      "natureArt": "art/nature/wuzi-v1.webp"
+    },
+    {
+      "no": 26,
+      "cn": "己丑",
+      "slug": "jichou",
+      "py": "Jǐ Chǒu",
+      "stem": "ji",
+      "animal": "Ox",
+      "name": "冬日花园",
+      "intro": "你的照顾给休息、准备和安静的进步留出了空间。",
+      "focus": "给它一点时间",
+      "natureArt": "art/nature/jichou-v1.webp"
+    },
+    {
+      "no": 27,
+      "cn": "庚寅",
+      "slug": "gengyin",
+      "py": "Gēng Yín",
+      "stem": "geng",
+      "animal": "Tiger",
+      "name": "林中工具",
+      "intro": "你的行动力能把一个大难题变成可以着手的具体事情。",
+      "focus": "把想法变成一步",
+      "natureArt": "art/nature/gengyin-v1.webp"
+    },
+    {
+      "no": 28,
+      "cn": "辛卯",
+      "slug": "xinmao",
+      "py": "Xīn Mǎo",
+      "stem": "xin",
+      "animal": "Rabbit",
+      "name": "花间宝石",
+      "intro": "你的敏感和个性，让你做的东西都带着自己的味道。",
+      "focus": "展现你自己的美",
+      "natureArt": "art/nature/xinmao-v1.webp"
+    },
+    {
+      "no": 29,
+      "cn": "壬辰",
+      "slug": "renchen",
+      "py": "Rén Chén",
+      "stem": "ren",
+      "animal": "Dragon",
+      "name": "深湖",
+      "intro": "你的深度给了你积蓄的力量，也给了你思考何时出手的空间。",
+      "focus": "保持清醒的视角",
+      "natureArt": "art/nature/renchen-v1.webp"
+    },
+    {
+      "no": 30,
+      "cn": "癸巳",
+      "slug": "guisi",
+      "py": "Guǐ Sì",
+      "stem": "gui",
+      "animal": "Snake",
+      "name": "夏日阵雨",
+      "intro": "你能用新的视角给紧绷的气氛降降温，同时保持一点前进的劲头。",
+      "focus": "换个角度看看",
+      "natureArt": "art/nature/guisi-v1.webp"
+    },
+    {
+      "no": 31,
+      "cn": "甲午",
+      "slug": "jiawu",
+      "py": "Jiǎ Wǔ",
+      "stem": "jia",
+      "animal": "Horse",
+      "name": "向阳树",
+      "intro": "就像向着光生长的树，你在表达和分享所知中成长。",
+      "focus": "分享你的才华",
+      "natureArt": "art/nature/jiawu-v1.webp"
+    },
+    {
+      "no": 32,
+      "cn": "乙未",
+      "slug": "yiwei",
+      "py": "Yǐ Wèi",
+      "stem": "yi",
+      "animal": "Goat",
+      "name": "夏日草地",
+      "intro": "你温和的力量，给别人和新想法留出了和你一起生长的空间。",
+      "focus": "给别人留空间",
+      "natureArt": "art/nature/yiwei-v1.webp"
+    },
+    {
+      "no": 33,
+      "cn": "丙申",
+      "slug": "bingshen",
+      "py": "Bǐng Shēn",
+      "stem": "bing",
+      "animal": "Monkey",
+      "name": "秋日暖阳",
+      "intro": "你把温暖和专注放在一起，让你的能量有清楚的方向。",
+      "focus": "有方向的温暖",
+      "natureArt": "art/nature/bingshen-v1.webp"
+    },
+    {
+      "no": 34,
+      "cn": "丁酉",
+      "slug": "dingyou",
+      "py": "Dīng Yǒu",
+      "stem": "ding",
+      "animal": "Rooster",
+      "name": "银色烛光",
+      "intro": "你对细节很用心，能在认真做事和小小的仪式感里发现美。",
+      "focus": "留意美好的细节",
+      "natureArt": "art/nature/dingyou-v1.webp"
+    },
+    {
+      "no": 35,
+      "cn": "戊戌",
+      "slug": "wuxu",
+      "py": "Wù Xū",
+      "stem": "wu",
+      "animal": "Dog",
+      "name": "石堡",
+      "intro": "你会保护别人，也会选择让什么进来。",
+      "focus": "有边界的关心",
+      "natureArt": "art/nature/wuxu-v1.webp"
+    },
+    {
+      "no": 36,
+      "cn": "己亥",
+      "slug": "jihai",
+      "py": "Jǐ Hài",
+      "stem": "ji",
+      "animal": "Pig",
+      "name": "雨润花园",
+      "intro": "你的关心很大方，也给自己留了接受支持的空间。",
+      "focus": "让关心双向流动",
+      "natureArt": "art/nature/jihai-v1.webp"
+    },
+    {
+      "no": 37,
+      "cn": "庚子",
+      "slug": "gengzi",
+      "py": "Gēng Zǐ",
+      "stem": "geng",
+      "animal": "Rat",
+      "name": "淬火钢",
+      "intro": "你在经历中变得坚韧，把学到的东西带进下一个决定。",
+      "focus": "边学边保持清醒",
+      "natureArt": "art/nature/gengzi-v1.webp"
+    },
+    {
+      "no": 38,
+      "cn": "辛丑",
+      "slug": "xinchou",
+      "py": "Xīn Chǒu",
+      "stem": "xin",
+      "animal": "Ox",
+      "name": "深藏的宝石",
+      "intro": "你安静的长处，会随着时间、耐心和照顾慢慢显露出来。",
+      "focus": "让价值自然显现",
+      "natureArt": "art/nature/xinchou-v1.webp"
+    },
+    {
+      "no": 39,
+      "cn": "壬寅",
+      "slug": "renyin",
+      "py": "Rén Yín",
+      "stem": "ren",
+      "animal": "Tiger",
+      "name": "林间河",
+      "intro": "你跟着好奇心走，并分享你的发现，让想法真正落地。",
+      "focus": "让好奇心动起来",
+      "natureArt": "art/nature/renyin-v1.webp"
+    },
+    {
+      "no": 40,
+      "cn": "癸卯",
+      "slug": "guimao",
+      "py": "Guǐ Mǎo",
+      "stem": "gui",
+      "animal": "Rabbit",
+      "name": "晨露",
+      "intro": "你的细心让每一个小小的关心都显得有分量。",
+      "focus": "在小事上用心",
+      "natureArt": "art/nature/guimao-v1.webp"
+    },
+    {
+      "no": 41,
+      "cn": "甲辰",
+      "slug": "jiachen",
+      "py": "Jiǎ Chén",
+      "stem": "jia",
+      "animal": "Dragon",
+      "name": "深根",
+      "intro": "你给想法打下坚实的基础，知道长久的成长需要时间。",
+      "focus": "打好基础",
+      "natureArt": "art/nature/jiachen-v1.webp"
+    },
+    {
+      "no": 42,
+      "cn": "乙巳",
+      "slug": "yisi",
+      "py": "Yǐ Sì",
+      "stem": "yi",
+      "animal": "Snake",
+      "name": "向阳藤",
+      "intro": "你能找到巧妙的下一步，把灵感变成成长。",
+      "focus": "伸手去够可能",
+      "natureArt": "art/nature/yisi-v1.webp"
+    },
+    {
+      "no": 43,
+      "cn": "丙午",
+      "slug": "bingwu",
+      "py": "Bǐng Wǔ",
+      "stem": "bing",
+      "animal": "Horse",
+      "name": "夏日骄阳",
+      "intro": "你的热情给表达和快乐留出了空间。适当休息，才能让这份温暖一直在。",
+      "focus": "让自己发光",
+      "natureArt": "art/nature/bingwu-v1.webp"
+    },
+    {
+      "no": 44,
+      "cn": "丁未",
+      "slug": "dingwei",
+      "py": "Dīng Wèi",
+      "stem": "ding",
+      "animal": "Goat",
+      "name": "黄昏炉火",
+      "intro": "用细小又贴心的举动，营造舒适和归属感，是你的方式。",
+      "focus": "把善意变成行动",
+      "natureArt": "art/nature/dingwei-v1.webp"
+    },
+    {
+      "no": 45,
+      "cn": "戊申",
+      "slug": "wushen",
+      "py": "Wù Shēn",
+      "stem": "wu",
+      "animal": "Monkey",
+      "name": "藏宝山",
+      "intro": "你能看到表面之下的资源和可能。",
+      "focus": "看到潜力",
+      "natureArt": "art/nature/wushen-v1.webp"
+    },
+    {
+      "no": 46,
+      "cn": "己酉",
+      "slug": "jiyou",
+      "py": "Jǐ Yǒu",
+      "stem": "ji",
+      "animal": "Rooster",
+      "name": "园中珍宝",
+      "intro": "你的用心让你能在别人忽略的细节里发现价值。",
+      "focus": "留意珍贵的东西",
+      "natureArt": "art/nature/jiyou-v1.webp"
+    },
+    {
+      "no": 47,
+      "cn": "庚戌",
+      "slug": "gengxu",
+      "py": "Gēng Xū",
+      "stem": "geng",
+      "animal": "Dog",
+      "name": "铁门",
+      "intro": "你的正直让你守护重要的东西，也让你自己决定什么时候开门。",
+      "focus": "守好清楚的边界",
+      "natureArt": "art/nature/gengxu-v1.webp"
+    },
+    {
+      "no": 48,
+      "cn": "辛亥",
+      "slug": "xinhai",
+      "py": "Xīn Hài",
+      "stem": "xin",
+      "animal": "Pig",
+      "name": "清水宝石",
+      "intro": "稍微停下来想一想，你就能看到表面之下真正重要的东西。",
+      "focus": "换双新眼睛看",
+      "natureArt": "art/nature/xinhai-v1.webp"
+    },
+    {
+      "no": 49,
+      "cn": "壬子",
+      "slug": "renzi",
+      "py": "Rén Zǐ",
+      "stem": "ren",
+      "animal": "Rat",
+      "name": "开阔海洋",
+      "intro": "你的独立打开了很多可能。选定一个方向，会让你更享受这份自由。",
+      "focus": "带着方向去探索",
+      "natureArt": "art/nature/renzi-v1.webp"
+    },
+    {
+      "no": 50,
+      "cn": "癸丑",
+      "slug": "guichou",
+      "py": "Guǐ Chǒu",
+      "stem": "gui",
+      "animal": "Ox",
+      "name": "冬霜",
+      "intro": "安静地观察，让你看出哪些事还需要耐心，等时机成熟才会展开。",
+      "focus": "给事情一点时间",
+      "natureArt": "art/nature/guichou-v1.webp"
+    },
+    {
+      "no": 51,
+      "cn": "甲寅",
+      "slug": "jiayin",
+      "py": "Jiǎ Yín",
+      "stem": "jia",
+      "animal": "Tiger",
+      "name": "春林",
+      "intro": "新的开始给了你的能量生长的地方。你能帮新想法扎下根。",
+      "focus": "重新开始",
+      "natureArt": "art/nature/jiayin-v1.webp"
+    },
+    {
+      "no": 52,
+      "cn": "乙卯",
+      "slug": "yimao",
+      "py": "Yǐ Mǎo",
+      "stem": "yi",
+      "animal": "Rabbit",
+      "name": "春日花园",
+      "intro": "创意和连接，让你找到属于自己的绽放方式。",
+      "focus": "走自己的路",
+      "natureArt": "art/nature/yimao-v1.webp"
+    },
+    {
+      "no": 53,
+      "cn": "丙辰",
+      "slug": "bingchen",
+      "py": "Bǐng Chén",
+      "stem": "bing",
+      "animal": "Dragon",
+      "name": "雨后阳光",
+      "intro": "换个视角，能让你在难熬的时刻之后找到希望和下一步。",
+      "focus": "寻找新生",
+      "natureArt": "art/nature/bingchen-v1.webp"
+    },
+    {
+      "no": 54,
+      "cn": "丁巳",
+      "slug": "dingsi",
+      "py": "Dīng Sì",
+      "stem": "ding",
+      "animal": "Snake",
+      "name": "夏日火焰",
+      "intro": "当你把专注的心力放在重要的事上，热情就变成了稳定的光。",
+      "focus": "专注地用心",
+      "natureArt": "art/nature/dingsi-v1.webp"
+    },
+    {
+      "no": 55,
+      "cn": "戊午",
+      "slug": "wuwu",
+      "py": "Wù Wǔ",
+      "stem": "wu",
+      "animal": "Horse",
+      "name": "向阳山",
+      "intro": "你的支持，体现在清楚的信念上。",
+      "focus": "为重要的事站出来",
+      "natureArt": "art/nature/wuwu-v1.webp"
+    },
+    {
+      "no": 56,
+      "cn": "己未",
+      "slug": "jiwei",
+      "py": "Jǐ Wèi",
+      "stem": "ji",
+      "animal": "Goat",
+      "name": "丰收田",
+      "intro": "你的关心就是坚持：照料小事，直到它们结出果实。",
+      "focus": "一直在场",
+      "natureArt": "art/nature/jiwei-v1.webp"
+    },
+    {
+      "no": 57,
+      "cn": "庚申",
+      "slug": "gengshen",
+      "py": "Gēng Shēn",
+      "stem": "geng",
+      "animal": "Monkey",
+      "name": "金工坊",
+      "intro": "你喜欢把手艺和直接行动结合起来，让想法真正派上用场。",
+      "focus": "让它管用",
+      "natureArt": "art/nature/gengshen-v1.webp"
+    },
+    {
+      "no": 58,
+      "cn": "辛酉",
+      "slug": "xinyou",
+      "py": "Xīn Yǒu",
+      "stem": "xin",
+      "animal": "Rooster",
+      "name": "打磨的宝石",
+      "intro": "你能看到品质和细节，也在学着给“人无完人”留点余地。",
+      "focus": "重品质，也放轻松",
+      "natureArt": "art/nature/xinyou-v1.webp"
+    },
+    {
+      "no": 59,
+      "cn": "壬戌",
+      "slug": "renxu",
+      "py": "Rén Xū",
+      "stem": "ren",
+      "animal": "Dog",
+      "name": "峡谷河",
+      "intro": "你稳稳地前进，一步一步，时间久了就能带来改变。",
+      "focus": "让坚持慢慢塑形",
+      "natureArt": "art/nature/renxu-v1.webp"
+    },
+    {
+      "no": 60,
+      "cn": "癸亥",
+      "slug": "guihai",
+      "py": "Guǐ Hài",
+      "stem": "gui",
+      "animal": "Pig",
+      "name": "水上薄雾",
+      "intro": "你的想象力给可能性留出空间，同时等着事情慢慢变清楚。",
+      "focus": "等答案自己浮现",
+      "natureArt": "art/nature/guihai-v1.webp"
+    }
+  ],
+  "levels": {
+    "1": {
+      "word": "低调",
+      "line": "简单点过。多休息，别做大动作。"
+    },
+    "2": {
+      "word": "留神",
+      "line": "会有些小摩擦。多检查一遍，慢慢来。"
+    },
+    "3": {
+      "word": "平稳",
+      "line": "平平稳稳的一天，按平常的节奏来就好。"
+    },
+    "4": {
+      "word": "顺",
+      "line": "事情很顺，适合往前推进。"
+    },
+    "5": {
+      "word": "极顺",
+      "line": "你最好的日子之一，放手去做吧。"
+    }
+  },
+  "themes": {
+    "正官": {
+      "xi": [
+        {
+          "title": "被看见的一天",
+          "line": "规矩站在你这边。上司、规则和口碑今天都帮着你。",
+          "do": [
+            "把成果拿给前辈或上级看看",
+            "按流程走，会有回报"
+          ],
+          "dont": [
+            "偷工减料",
+            "跟上级对着干"
+          ]
+        },
+        {
+          "title": "赢得信任的一天",
+          "line": "今天靠谱会被看见，就让你稳稳当当、按规矩办的事替你说话。",
+          "do": [
+            "说到的事，一件不差地做到",
+            "不等人问，主动跟上级同步进展"
+          ],
+          "dont": [
+            "在正式的事上即兴发挥",
+            "跳过细则不看"
+          ]
+        },
+        {
+          "title": "定好节奏的一天",
+          "line": "今天规律的作息和清楚的规则让人舒服，给生活多加一点条理吧。",
+          "do": [
+            "睡前把明天安排好",
+            "理顺一个乱糟糟的习惯或系统"
+          ],
+          "dont": [
+            "对重要的承诺随便应付",
+            "无视合理的规矩"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "被期待的一天",
+          "line": "今天别人的期待比平时更重。尽量满足，但别为了迎合把自己拧巴了。",
+          "do": [
+            "早点把必须做的事做完",
+            "问清楚对方到底期待什么"
+          ],
+          "dont": [
+            "为了讨好人许下做不到的承诺",
+            "把批评当成定论"
+          ]
+        },
+        {
+          "title": "认清自己极限的一天",
+          "line": "责任一件件压过来，标准也很高，先把精力放在真正需要你的事上。",
+          "do": [
+            "按截止时间给今天的事排个序",
+            "直说自己能交付什么"
+          ],
+          "dont": [
+            "什么请求都答应",
+            "用别人的标准评判自己"
+          ]
+        },
+        {
+          "title": "保持镇定的一天",
+          "line": "今天规则和反馈可能让你觉得有点紧，保持冷静、稳住，做回自己。",
+          "do": [
+            "先听完反馈，再深呼吸",
+            "回复简短、有礼貌"
+          ],
+          "dont": [
+            "为了合群委屈自己的原则",
+            "当场跟规则较劲"
+          ]
+        }
+      ]
+    },
+    "七杀": {
+      "xi": [
+        {
+          "title": "一鼓作气的一天",
+          "line": "压力会变成动力，今天你能推动一件大事。",
+          "do": [
+            "先啃最难的那件事",
+            "大胆拍板"
+          ],
+          "dont": [
+            "干等别人点头",
+            "把冲劲浪费在小事上"
+          ]
+        },
+        {
+          "title": "迎难而上的一天",
+          "line": "越难的挑战越能激发你的潜力，主动接下那件难事吧。",
+          "do": [
+            "主动接一项有挑战的任务",
+            "定一个紧凑又实际的截止时间"
+          ],
+          "dont": [
+            "习惯性求稳",
+            "回避一场难开口的谈话"
+          ]
+        },
+        {
+          "title": "突破的一天",
+          "line": "今天精力充沛又专注，正适合清掉一直挡路的障碍。",
+          "do": [
+            "说清楚障碍是什么，然后搞定它",
+            "运动时稍微加点量"
+          ],
+          "dont": [
+            "想太多迟迟不动",
+            "让犹豫拖慢脚步"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "压力大的一天",
+          "line": "压力大，耐心少。给自己留点余力，挑重要的事去争。",
+          "do": [
+            "划清一条界线",
+            "中午好好休息一下"
+          ],
+          "dont": [
+            "把所有人的麻烦都揽过来",
+            "在气头上做重大决定"
+          ]
+        },
+        {
+          "title": "守住精力的一天",
+          "line": "今天各方都在找你，把力气留给真正重要的事。",
+          "do": [
+            "砍掉一件可有可无的事",
+            "按时吃饭、按时睡觉"
+          ],
+          "dont": [
+            "在压力下随口答应",
+            "硬撑着不休息"
+          ]
+        },
+        {
+          "title": "保持冷静的一天",
+          "line": "今天气氛紧绷、容易上火，放慢一点，想清楚再回应。",
+          "do": [
+            "回复前先数到十",
+            "出门透透气"
+          ],
+          "dont": [
+            "把小摩擦闹大",
+            "给别人下最后通牒"
+          ]
+        }
+      ]
+    },
+    "正印": {
+      "xi": [
+        {
+          "title": "被照顾的一天",
+          "line": "适合学习、休息，也适合让别人帮帮你。",
+          "do": [
+            "读书、学习或者上一堂课",
+            "向前辈请教"
+          ],
+          "dont": [
+            "硬谈一场艰难的谈判",
+            "为了显得忙不休息"
+          ]
+        },
+        {
+          "title": "充电的一天",
+          "line": "今天的能量很温和，正适合好好休养，听听好建议。",
+          "do": [
+            "今晚早点睡",
+            "找个安静的地方待一会儿"
+          ],
+          "dont": [
+            "把每个空档都塞满事情",
+            "拒绝别人的好意"
+          ]
+        },
+        {
+          "title": "提升技能的一天",
+          "line": "今天学东西特别快，合适的老师或资料可能就在身边。",
+          "do": [
+            "开始那门课或那个教程",
+            "谢谢曾经教过你的人"
+          ],
+          "dont": [
+            "不懂装懂",
+            "跳过基础急着往前"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "慢吞吞的一天",
+          "line": "今天总想待在舒服的地方，事情也推进得慢。休息没问题，只是别把重要的事搁着。",
+          "do": [
+            "做一件一直拖着的事",
+            "计划尽量简单"
+          ],
+          "dont": [
+            "拿“再查查资料”当借口",
+            "什么都靠别人"
+          ]
+        },
+        {
+          "title": "动起来的一天",
+          "line": "今天很容易待在舒适区里，迈出一小步，实实在在的一步。",
+          "do": [
+            "还没准备好也先开始",
+            "定个二十分钟的计时"
+          ],
+          "dont": [
+            "等万事俱备",
+            "一整天都在做计划"
+          ]
+        },
+        {
+          "title": "相信自己的一天",
+          "line": "有人帮忙是好事，不过今天要多靠自己的判断。",
+          "do": [
+            "自己拿一个主意",
+            "独立搞定一件小事"
+          ],
+          "dont": [
+            "一遍遍找人要定心丸",
+            "把该自己做的事推给别人"
+          ]
+        }
+      ]
+    },
+    "偏印": {
+      "xi": [
+        {
+          "title": "深度思考的一天",
+          "line": "脑子想要安静。适合研究、做规划，也适合独处。",
+          "do": [
+            "留出两小时专心时间",
+            "写写日记，或者规划下个月"
+          ],
+          "dont": [
+            "把社交安排排得太满",
+            "为一句小回复想太多"
+          ]
+        },
+        {
+          "title": "灵感新鲜的一天",
+          "line": "今天奇特的点子和直觉都很灵，跟着好奇心去新地方看看。",
+          "do": [
+            "了解一个专业以外的话题",
+            "画一画不走寻常路的方案"
+          ],
+          "dont": [
+            "太快否定一个怪点子",
+            "用噪音填满每一刻安静"
+          ]
+        },
+        {
+          "title": "独处的一天",
+          "line": "今天独处能让你回血，护住这段时间，让思绪慢慢沉下来。",
+          "do": [
+            "关掉通知一阵子",
+            "一个人出门走走"
+          ],
+          "dont": [
+            "为独处感到内疚",
+            "硬聊没话找话"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "心神不定的一天",
+          "line": "你可能跟别人有点不同步。多留点时间给自己，别把事情想太多。",
+          "do": [
+            "一个人散散步",
+            "想说的话先写下来"
+          ],
+          "dont": [
+            "往最坏处想",
+            "凭直觉做重大决定"
+          ]
+        },
+        {
+          "title": "稳住自己的一天",
+          "line": "今天思绪容易乱飘，靠简单的日常习惯让自己稳下来。",
+          "do": [
+            "按平常的作息来",
+            "动手做点什么"
+          ],
+          "dont": [
+            "陷在“万一”里出不来",
+            "一下子开太多新坑"
+          ]
+        },
+        {
+          "title": "多确认一下的一天",
+          "line": "今天别人的意思可能不太好懂，先问清楚，别急着下结论。",
+          "do": [
+            "问一个澄清的问题",
+            "找信得过的人聊聊"
+          ],
+          "dont": [
+            "从简短消息里脑补语气",
+            "跟所有人都拉开距离"
+          ]
+        }
+      ]
+    },
+    "比肩": {
+      "xi": [
+        {
+          "title": "结伴的一天",
+          "line": "朋友和队友都挺你，一起干吧。",
+          "do": [
+            "和别人一起做个项目",
+            "联系一位老朋友"
+          ],
+          "dont": [
+            "为了面子单打独斗",
+            "拒绝别人帮忙"
+          ]
+        },
+        {
+          "title": "团队合作的一天",
+          "line": "今天齐心协力效果更好，依靠团队，也帮团队一把。",
+          "do": [
+            "和同伴分担一件大事",
+            "当众给队友点个赞"
+          ],
+          "dont": [
+            "把信息捂着不说",
+            "非要按自己的方式来"
+          ]
+        },
+        {
+          "title": "重新联络的一天",
+          "line": "今天身边的人都很近，正是经营朋友圈的好时候。",
+          "do": [
+            "约朋友出来聚聚",
+            "参加一个小组或社团活动"
+          ],
+          "dont": [
+            "取消约会窝在家里",
+            "有好消息自己藏着"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "挤来挤去的一天",
+          "line": "大家都盯着同一样东西。功劳可以分享，时间要守住。",
+          "do": [
+            "说清楚谁负责什么",
+            "给自己留出一小时"
+          ],
+          "dont": [
+            "随手借钱给别人",
+            "陷进跟别人的比较里"
+          ]
+        },
+        {
+          "title": "守住立场的一天",
+          "line": "今天同伴可能挤占你的空间或计划，保持友好，但守住属于你的东西。",
+          "do": [
+            "讲清楚你的那一份",
+            "先顾好自己的优先事项"
+          ],
+          "dont": [
+            "把功劳让出去",
+            "别人走一步你跟一步"
+          ]
+        },
+        {
+          "title": "跑好自己的一天",
+          "line": "今天很容易跟人比，专注自己的节奏，别人怎么跑随他们。",
+          "do": [
+            "只看自己的进度",
+            "把让你眼红的动态先屏蔽"
+          ],
+          "dont": [
+            "拿自己跟朋友比",
+            "没商量好就分摊费用"
+          ]
+        }
+      ]
+    },
+    "劫财": {
+      "xi": [
+        {
+          "title": "有点竞争的一天",
+          "line": "一点竞争能让你更锋利。放手去争，但要公平。",
+          "do": [
+            "为想要的东西争一争",
+            "自信地去结识人脉"
+          ],
+          "dont": [
+            "出于客气退让",
+            "低估自己"
+          ]
+        },
+        {
+          "title": "放手一搏的一天",
+          "line": "今天良性竞争让你干劲十足，主动站出来，目标定高一点。",
+          "do": [
+            "去申请、去提案、去报名",
+            "定一个要打破的个人纪录"
+          ],
+          "dont": [
+            "等着轮到你",
+            "躲开挑战"
+          ]
+        },
+        {
+          "title": "主动出击的一天",
+          "line": "今天大胆又外向的能量对你有利，大声说出来，拓展你的人脉。",
+          "do": [
+            "主动向新朋友介绍自己",
+            "直接开口要你想要的"
+          ],
+          "dont": [
+            "把位置让给别人",
+            "为自己的野心道歉"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "看紧钱包的一天",
+          "line": "花钱的冲动和竞争心都很强。保持清醒，管好你的钱。",
+          "do": [
+            "仔细核对共用的钱",
+            "大额消费先缓一晚"
+          ],
+          "dont": [
+            "冲动消费",
+            "匆忙参与合伙的事"
+          ]
+        },
+        {
+          "title": "守住自己东西的一天",
+          "line": "今天别人可能想占用你的时间、钱或功劳，稳住，把界线划清楚。",
+          "do": [
+            "约定好的事落到纸面上",
+            "贵重物品放在身边"
+          ],
+          "dont": [
+            "替人担保",
+            "告诉别人密码"
+          ]
+        },
+        {
+          "title": "不去比输赢的一天",
+          "line": "今天的竞争可能让人觉得针对自己，但你不必每一局都赢。",
+          "do": [
+            "放下一场争论",
+            "按你的花钱计划来"
+          ],
+          "dont": [
+            "为了跟上别人去花钱",
+            "把友谊赛玩成真较劲"
+          ]
+        }
+      ]
+    },
+    "食神": {
+      "xi": [
+        {
+          "title": "轻松的一天",
+          "line": "放松又有创意，做点你喜欢的事吧。",
+          "do": [
+            "做饭、做手工或者玩一玩",
+            "答应自己一个小小的享受"
+          ],
+          "dont": [
+            "把日程排得太满",
+            "把好玩的事变成作业"
+          ]
+        },
+        {
+          "title": "细细品味的一天",
+          "line": "今天简单的快乐格外美好，慢下来，享受眼前的一切。",
+          "do": [
+            "吃一顿不看屏幕的饭",
+            "和人分享一份好吃的"
+          ],
+          "dont": [
+            "匆匆扒完午饭",
+            "享受的时候心怀愧疚"
+          ]
+        },
+        {
+          "title": "玩出点子的一天",
+          "line": "轻松的时候灵感最多，做点东西，只为好玩。",
+          "do": [
+            "涂鸦、写写东西或者弹弹琴",
+            "试一道好玩的新菜"
+          ],
+          "dont": [
+            "对初稿太挑剔",
+            "只盯着结果"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "有点犯懒的一天",
+          "line": "舒服很诱人，注意力也软绵绵的。享受一下可以，但要真正做完一件事。",
+          "do": [
+            "挑一件事做完",
+            "动一动身体"
+          ],
+          "dont": [
+            "放纵过头",
+            "让一整天随波逐流"
+          ]
+        },
+        {
+          "title": "轻轻用力的一天",
+          "line": "今天动力不太足，定一个小目标，做到就够了。",
+          "do": [
+            "把事情拆成小小的步骤",
+            "做完一件事就奖励自己"
+          ],
+          "dont": [
+            "给一天排太多野心勃勃的计划",
+            "刷手机刷掉一下午"
+          ]
+        },
+        {
+          "title": "保持平衡的一天",
+          "line": "今天容易放纵，享受一点点，然后回到重要的事上。",
+          "do": [
+            "喝点水，出去走走",
+            "定好什么时候停"
+          ],
+          "dont": [
+            "把空闲时间一口气刷完",
+            "一整天零食不停嘴"
+          ]
+        }
+      ]
+    },
+    "伤官": {
+      "xi": [
+        {
+          "title": "大胆发声的一天",
+          "line": "想法源源不断，你想被听见。那就说出来。",
+          "do": [
+            "提出一个大胆的点子",
+            "写东西、发帖或者上台表演"
+          ],
+          "dont": [
+            "把最好的点子藏着",
+            "非要等到完美"
+          ]
+        },
+        {
+          "title": "说出心声的一天",
+          "line": "今天你的话很有分量，想什么就说什么，让它说到点子上。",
+          "do": [
+            "带头主持会议讨论",
+            "把写好的草稿发出去"
+          ],
+          "dont": [
+            "把观点说得含含糊糊",
+            "让别人替你说话"
+          ]
+        },
+        {
+          "title": "打破常规的一天",
+          "line": "今天你的创意特别强，质疑一下老办法，试试你自己的路子。",
+          "do": [
+            "重新想想一个过时的流程",
+            "开一个有创意的副业项目"
+          ],
+          "dont": [
+            "别人怎么做你就怎么做",
+            "因为想法太特别就把它搁置"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "注意说话的一天",
+          "line": "你会很想把心里话直接说出来。好好说，或者先缓一晚。",
+          "do": [
+            "先在日记里发泄一下",
+            "挑对说话的对象"
+          ],
+          "dont": [
+            "发出那封气头上的邮件",
+            "当众批评别人"
+          ]
+        },
+        {
+          "title": "先听再说的一天",
+          "line": "今天你的观点容易冲，先把别人的话听完，再说你的。",
+          "do": [
+            "等别人把话说完",
+            "给意见之前先问一句"
+          ],
+          "dont": [
+            "打断别人去纠正",
+            "为了赢而争论"
+          ]
+        },
+        {
+          "title": "说话圆融的一天",
+          "line": "今天规则和权威可能让你烦躁，宁可委婉也别太冲，护住你的人际关系。",
+          "do": [
+            "发消息前再读一遍",
+            "把批评说成建议"
+          ],
+          "dont": [
+            "当众顶撞上司",
+            "心情不好时发帖"
+          ]
+        }
+      ]
+    },
+    "正财": {
+      "xi": [
+        {
+          "title": "有回报的一天",
+          "line": "踏实努力会有回报。适合处理钱和实际的事务。",
+          "do": [
+            "处理账单、预算和杂事",
+            "把开了头的事做完"
+          ],
+          "dont": [
+            "赌一把没把握的事",
+            "事情做一半就丢下"
+          ]
+        },
+        {
+          "title": "稳步推进的一天",
+          "line": "今天踏踏实实做事很见效，把精力放在能积累价值的事情上。",
+          "do": [
+            "先搞定最重要的那件事",
+            "更新预算或记账表"
+          ],
+          "dont": [
+            "被捷径分了心",
+            "跳过枯燥的部分"
+          ]
+        },
+        {
+          "title": "整理一下的一天",
+          "line": "今天把东西理顺会特别有成就感，正适合整理财务、文件和计划。",
+          "do": [
+            "清空收件箱或桌面",
+            "检查一个自动续费的订阅"
+          ],
+          "dont": [
+            "又把文书工作往后拖",
+            "开始做不完的事"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "小漏洞多的一天",
+          "line": "钱和时间都在不知不觉中溜走，今天把细节抓紧一点。",
+          "do": [
+            "看看自己的账户",
+            "推掉一个额外的约定"
+          ],
+          "dont": [
+            "没想清楚就借钱给人",
+            "追求快钱"
+          ]
+        },
+        {
+          "title": "注意细节的一天",
+          "line": "今天小失误容易越积越多，放慢一点，把基础的东西再核对一遍。",
+          "do": [
+            "提交前再检查一遍",
+            "核对一下小票和扣款"
+          ],
+          "dont": [
+            "匆匆忙忙填表",
+            "以为别人已经检查过了"
+          ]
+        },
+        {
+          "title": "花得明白的一天",
+          "line": "今天小开销和零碎的时间消耗会越积越多，留意它们都去了哪里。",
+          "do": [
+            "记下花了哪些钱",
+            "取消一个没在用的订阅"
+          ],
+          "dont": [
+            "因为打折就买",
+            "什么跑腿的事都答应"
+          ]
+        }
+      ]
+    },
+    "偏财": {
+      "xi": [
+        {
+          "title": "好运找上门的一天",
+          "line": "意外的机会和人脉会冒出来，保持开放。",
+          "do": [
+            "多认识人，或者答应一个邀约",
+            "试试一个副业或小项目"
+          ],
+          "dont": [
+            "忽略突然冒出来的机会",
+            "计划得太死"
+          ]
+        },
+        {
+          "title": "说“好”的一天",
+          "line": "今天惊喜和新面孔会带来新的可能，把门开着吧。",
+          "do": [
+            "答应一个临时的邀约",
+            "跟刚认识的人再联系一下"
+          ],
+          "dont": [
+            "死守原计划",
+            "错过一次偶然的闲聊"
+          ]
+        },
+        {
+          "title": "四处探索的一天",
+          "line": "今天好奇心会帮到你，随便逛逛，看看会碰到什么。",
+          "do": [
+            "去一个新地方，或走一条新路线",
+            "提一个有创意的小点子"
+          ],
+          "dont": [
+            "想都不想就拒绝一个特别的提议",
+            "把每个小时都排满"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "诱惑多的一天",
+          "line": "亮眼的优惠和来得容易的钱在向你招手。今天大多不像看上去那么好。",
+          "do": [
+            "答应之前再多问一个问题",
+            "时刻记着自己的预算"
+          ],
+          "dont": [
+            "钱还没到手就先花掉",
+            "什么新鲜都想追"
+          ]
+        },
+        {
+          "title": "细看条款的一天",
+          "line": "今天看起来轻松的好事可能附带条件，先放慢，确认清楚再答应。",
+          "do": [
+            "报名之前先做做功课",
+            "再听听别人的意见"
+          ],
+          "dont": [
+            "被“限时”催着下决定",
+            "投资自己看不懂的东西"
+          ]
+        },
+        {
+          "title": "保持专注的一天",
+          "line": "今天分心的事和额外的邀约都在拉扯你，先把已经开始的事做下去。",
+          "do": [
+            "做完一个计划再开始下一个",
+            "心里有个花钱上限"
+          ],
+          "dont": [
+            "见到副业就想上",
+            "把自己摊得太开"
+          ]
+        }
+      ]
+    }
+  },
+  "elements": {
+    "Wood": {
+      "color": "#3F8F63",
+      "tint": "#E7F1EA",
+      "lucky": [
+        [
+          "森林绿",
+          "#2F7A4F"
+        ],
+        [
+          "鼠尾草绿",
+          "#9DBE8F"
+        ]
+      ],
+      "fuels": "成长和新的开始：植物、清晨散步、学点新东西。"
+    },
+    "Fire": {
+      "color": "#E0573E",
+      "tint": "#FBE9E4",
+      "lucky": [
+        [
+          "珊瑚红",
+          "#E0573E"
+        ],
+        [
+          "梅子紫",
+          "#8E5AA8"
+        ]
+      ],
+      "fuels": "温暖和活力：阳光、运动、和人待在一起。"
+    },
+    "Earth": {
+      "color": "#B8893F",
+      "tint": "#F5EEDF",
+      "lucky": [
+        [
+          "驼色",
+          "#B08A5B"
+        ],
+        [
+          "沙色",
+          "#E3CFA3"
+        ]
+      ],
+      "fuels": "稳定：规律作息、下厨、家、稳定的习惯。"
+    },
+    "Metal": {
+      "color": "#7D8794",
+      "tint": "#EEF0F3",
+      "lucky": [
+        [
+          "象牙白",
+          "#EDEDE6"
+        ],
+        [
+          "银灰",
+          "#A3A8B0"
+        ]
+      ],
+      "fuels": "清爽：断舍离、清楚的规则、清冽的空气、把事情做完。"
+    },
+    "Water": {
+      "color": "#3A6FB0",
+      "tint": "#E6EEF8",
+      "lucky": [
+        [
+          "藏青",
+          "#2E4A7A"
+        ],
+        [
+          "墨黑",
+          "#22252B"
+        ]
+      ],
+      "fuels": "休息和沉淀：睡觉、阅读、水边、安静的时光。"
+    }
+  },
+  "tenGods": {
+    "正官": [
+      "规矩",
+      "正官"
+    ],
+    "七杀": [
+      "压力",
+      "七杀"
+    ],
+    "正印": [
+      "支持",
+      "正印"
+    ],
+    "偏印": [
+      "灵感",
+      "偏印"
+    ],
+    "比肩": [
+      "同伴",
+      "比肩"
+    ],
+    "劫财": [
+      "竞争",
+      "劫财"
+    ],
+    "食神": [
+      "自在",
+      "食神"
+    ],
+    "伤官": [
+      "表达",
+      "伤官"
+    ],
+    "正财": [
+      "收入",
+      "正财"
+    ],
+    "偏财": [
+      "机会",
+      "偏财"
+    ]
+  },
+  "seasons": {
+    "立春": "立春",
+    "雨水": "雨水",
+    "惊蛰": "惊蛰",
+    "春分": "春分",
+    "清明": "清明",
+    "谷雨": "谷雨",
+    "立夏": "立夏",
+    "小满": "小满",
+    "芒种": "芒种",
+    "夏至": "夏至",
+    "小暑": "小暑",
+    "大暑": "大暑",
+    "立秋": "立秋",
+    "处暑": "处暑",
+    "白露": "白露",
+    "秋分": "秋分",
+    "寒露": "寒露",
+    "霜降": "霜降",
+    "立冬": "立冬",
+    "小雪": "小雪",
+    "大雪": "大雪",
+    "冬至": "冬至",
+    "小寒": "小寒",
+    "大寒": "大寒"
+  },
+  "moons": {
+    "新月": "新月",
+    "蛾眉月": "蛾眉月",
+    "上弦月": "上弦月",
+    "盈凸月": "盈凸月",
+    "满月": "满月",
+    "亏凸月": "亏凸月",
+    "下弦月": "下弦月",
+    "残月": "残月"
+  },
+  "pickTypes": {
+    "结婚": "结婚",
+    "订婚": "订婚或求婚",
+    "约会": "约会",
+    "聚会": "聚会",
+    "面试": "面试",
+    "汇报": "汇报",
+    "谈判": "谈判或谈加薪",
+    "签约": "签合同",
+    "发布": "发布或发重要动态",
+    "开业": "开业",
+    "搬家": "搬家",
+    "买房": "买房",
+    "买车": "买车",
+    "出行": "出行",
+    "露营": "露营",
+    "入学": "开学或开课",
+    "理发": "理发或换造型",
+    "休息": "休息一天"
+  },
+  "strength": {
+    "strong": "你的能量偏旺：自己的五行很足。把能量用出去最适合你——去创造、去赚钱、去承担一些责任。",
+    "weak": "你的能量偏柔：更需要外界支持。多休息、多学习、和支持你的人在一起，最适合你。"
+  },
+  "pairKinds": {
+    "match": {
+      "tag": "天生一对",
+      "text": "你是{me}，对方是{you}。你们的日柱相合——在一起，两个人都更像自己。"
+    },
+    "same": {
+      "tag": "Side by Side",
+      "text": "You are both the {me}. Same instincts, same rhythm — the kind of pair that goes the distance."
+    },
+    "lift": {
+      "tag": "你托着对方",
+      "text": "你是{me}，对方是{you}。你托着对方，对方也让你的关心有了去处。"
+    },
+    "lifted": {
+      "tag": "对方托着你",
+      "text": "你是{me}，对方是{you}。对方托着你——在对方身边，你会站得更直一点。"
+    },
+    "push": {
+      "tag": "你推着对方",
+      "text": "你是{me}，对方是{you}。你推着对方往前走。有摩擦的时候，给对方留点空间。"
+    },
+    "pushed": {
+      "tag": "对方推着你",
+      "text": "你是{me}，对方是{you}。对方推着你往前走。熬过磨合期，就没人比对方更懂你。"
+    }
+  },
+  "pairs": {
+    "jia-jia": {
+      "name": "双橡",
+      "art": "jia-jia.webp"
+    },
+    "jia-yi": {
+      "name": "藤绕橡树",
+      "art": "jia-yi.webp"
+    },
+    "jia-bing": {
+      "name": "橡树向阳",
+      "art": "jia-bing.webp"
+    },
+    "jia-ding": {
+      "name": "橡下灯笼",
+      "art": "jia-ding.webp"
+    },
+    "jia-wu": {
+      "name": "山上青松",
+      "art": "jia-wu.webp"
+    },
+    "jia-ji": {
+      "name": "田边橡树",
+      "art": "jia-ji.webp"
+    },
+    "jia-geng": {
+      "name": "剑对橡树",
+      "art": "jia-geng.webp"
+    },
+    "jia-xin": {
+      "name": "枝头挂玉",
+      "art": "jia-xin.webp"
+    },
+    "jia-ren": {
+      "name": "河边橡树",
+      "art": "jia-ren.webp"
+    },
+    "jia-gui": {
+      "name": "雨中橡树",
+      "art": "jia-gui.webp"
+    },
+    "yi-yi": {
+      "name": "双藤缠绕",
+      "art": "yi-yi.webp"
+    },
+    "yi-bing": {
+      "name": "向阳花",
+      "art": "yi-bing.webp"
+    },
+    "yi-ding": {
+      "name": "花间灯笼",
+      "art": "yi-ding.webp"
+    },
+    "yi-wu": {
+      "name": "山坡花开",
+      "art": "yi-wu.webp"
+    },
+    "yi-ji": {
+      "name": "园中花",
+      "art": "yi-ji.webp"
+    },
+    "yi-geng": {
+      "name": "花裹剑",
+      "art": "yi-geng.webp"
+    },
+    "yi-xin": {
+      "name": "花瓣与玉",
+      "art": "yi-xin.webp"
+    },
+    "yi-ren": {
+      "name": "河上莲",
+      "art": "yi-ren.webp"
+    },
+    "yi-gui": {
+      "name": "带露花",
+      "art": "yi-gui.webp"
+    },
+    "bing-bing": {
+      "name": "日影双辉",
+      "art": "bing-bing.webp"
+    },
+    "bing-ding": {
+      "name": "日落灯起",
+      "art": "bing-ding.webp"
+    },
+    "bing-wu": {
+      "name": "日出群峰",
+      "art": "bing-wu.webp"
+    },
+    "bing-ji": {
+      "name": "晒谷场",
+      "art": "bing-ji.webp"
+    },
+    "bing-geng": {
+      "name": "刀光映日",
+      "art": "bing-geng.webp"
+    },
+    "bing-xin": {
+      "name": "阳光下的宝石",
+      "art": "bing-xin.webp"
+    },
+    "bing-ren": {
+      "name": "海上日出",
+      "art": "bing-ren.webp"
+    },
+    "bing-gui": {
+      "name": "雨后彩虹",
+      "art": "bing-gui.webp"
+    },
+    "ding-ding": {
+      "name": "一对灯笼",
+      "art": "ding-ding.webp"
+    },
+    "ding-wu": {
+      "name": "山中灯",
+      "art": "ding-wu.webp"
+    },
+    "ding-ji": {
+      "name": "农家灯火",
+      "art": "ding-ji.webp"
+    },
+    "ding-geng": {
+      "name": "炉与剑",
+      "art": "ding-geng.webp"
+    },
+    "ding-xin": {
+      "name": "烛下珠宝",
+      "art": "ding-xin.webp"
+    },
+    "ding-ren": {
+      "name": "河上灯船",
+      "art": "ding-ren.webp"
+    },
+    "ding-gui": {
+      "name": "雨夜灯",
+      "art": "ding-gui.webp"
+    },
+    "wu-wu": {
+      "name": "双峰",
+      "art": "wu-wu.webp"
+    },
+    "wu-ji": {
+      "name": "山下田",
+      "art": "wu-ji.webp"
+    },
+    "wu-geng": {
+      "name": "山中藏剑",
+      "art": "wu-geng.webp"
+    },
+    "wu-xin": {
+      "name": "山中藏玉",
+      "art": "wu-xin.webp"
+    },
+    "wu-ren": {
+      "name": "山海相望",
+      "art": "wu-ren.webp"
+    },
+    "wu-gui": {
+      "name": "雨后青山",
+      "art": "wu-gui.webp"
+    },
+    "ji-ji": {
+      "name": "梯田",
+      "art": "ji-ji.webp"
+    },
+    "ji-geng": {
+      "name": "田中金",
+      "art": "ji-geng.webp"
+    },
+    "ji-xin": {
+      "name": "土中珍珠",
+      "art": "ji-xin.webp"
+    },
+    "ji-ren": {
+      "name": "穿田河",
+      "art": "ji-ren.webp"
+    },
+    "ji-gui": {
+      "name": "春雨润田",
+      "art": "ji-gui.webp"
+    },
+    "geng-geng": {
+      "name": "双剑交锋",
+      "art": "geng-geng.webp"
+    },
+    "geng-xin": {
+      "name": "玉饰剑",
+      "art": "geng-xin.webp"
+    },
+    "geng-ren": {
+      "name": "河边剑",
+      "art": "geng-ren.webp"
+    },
+    "geng-gui": {
+      "name": "雨中剑",
+      "art": "geng-gui.webp"
+    },
+    "xin-xin": {
+      "name": "一对珍珠",
+      "art": "xin-xin.webp"
+    },
+    "xin-ren": {
+      "name": "海中珍珠",
+      "art": "xin-ren.webp"
+    },
+    "xin-gui": {
+      "name": "雨中宝石",
+      "art": "xin-gui.webp"
+    },
+    "ren-ren": {
+      "name": "双河交汇",
+      "art": "ren-ren.webp"
+    },
+    "ren-gui": {
+      "name": "雨落大海",
+      "art": "ren-gui.webp"
+    },
+    "gui-gui": {
+      "name": "细雨双溪",
+      "art": "gui-gui.webp"
+    }
+  },
+  "oracle": {
+    "grades": {
+      "上签": "上签",
+      "中签": "中签",
+      "下签": "下签"
+    },
+    "jiao": {
+      "sheng": {
+        "name": "圣杯",
+        "line": "一正一反——神明同意，这就是你的签。"
+      },
+      "xiao": {
+        "name": "笑杯",
+        "line": "两面朝上——再问一次，问得更清楚一点。"
+      },
+      "yin": {
+        "name": "阴杯",
+        "line": "两面朝下——深呼吸，再掷一次。"
+      },
+      "ask": "掷筊杯，确认这是不是你的签。",
+      "rules": "一正一反就是圣杯：马上确认是你的签。否则再掷，最多三次。连续三次都不是圣杯，就换个问法吧。",
+      "closed": "今天筊杯没有给出圣杯。先放一放，明天再来。"
+    },
+    "lots": {
+      "1": {
+        "title": "天地初开",
+        "verse": [
+          "天地初开好开端",
+          "时辰正好万事全",
+          "抽到此签非小可",
+          "行得正者被提携"
+        ],
+        "reading": "签意看到一个全新的开始，一切都已准备好，而且偏爱坦荡老实做事的人。今天把一直憋着没说的想法拿出来，直接说清楚。",
+        "keyword": "坦荡开始"
+      },
+      "2": {
+        "title": "鲸未化龙",
+        "verse": [
+          "鲸未化龙守江河",
+          "不必急着往高飞",
+          "总有一天形会变",
+          "一跃便过龙门去"
+        ],
+        "reading": "你还在熟悉的水域里积攒力量，太早想一飞冲天反而吃亏。今天挑眼前的一件事，把它做扎实，把力气留到后面。",
+        "keyword": "积蓄力量"
+      },
+      "3": {
+        "title": "雨中燕",
+        "verse": [
+          "风风雨雨把家还",
+          "好似燕子展翅飞",
+          "衔泥一口筑新巢",
+          "巢落又要再衔泥"
+        ],
+        "reading": "签意看到辛苦做的事一再白费，因为力气分得太散。今天选一件最重要的事，把它做牢，其他的先放一放。",
+        "keyword": "收拢精力"
+      },
+      "4": {
+        "title": "破镜重圆",
+        "verse": [
+          "古镜重圆又一回",
+          "分开的人再相聚",
+          "家里换上新气象",
+          "福气一路传下去"
+        ],
+        "reading": "曾经断开的东西准备好重新连上，旧关系里也许藏着新机会。今天联系一位好久没聊的朋友或前同事吧。",
+        "keyword": "重续旧缘"
+      },
+      "5": {
+        "title": "掘地寻泉",
+        "verse": [
+          "草地钻地找泉眼",
+          "挖来挖去不见水",
+          "忽然知己来相遇",
+          "携手一同上青天"
+        ],
+        "reading": "死守一种办法让你很累，而帮助也许就在你没留意的地方。今天别在同一个地方死磕了，找个新的人聊聊你的难题。",
+        "keyword": "与人同行"
+      },
+      "6": {
+        "title": "鹰崖之下",
+        "verse": [
+          "安身低处在崖下",
+          "正是老鹰筑巢处",
+          "要有沉稳踏实心",
+          "谋划好了天地宽"
+        ],
+        "reading": "签意赞赏甘愿从低处做起、扛起真正分量的人，提前谋划，直到有了施展的空间。今天接下一件大家都在躲的事，认真做好。",
+        "keyword": "踏实做事"
+      },
+      "7": {
+        "title": "山路泥泞",
+        "verse": [
+          "一关又一关走过",
+          "踩着泥泞翻山岭",
+          "想去远方谋生计",
+          "千里奔波未到家"
+        ],
+        "reading": "你也许总想换个地方继续找，但此刻的东奔西跑正在消耗你。今天先别突然转方向，把手上已有的事稳住。",
+        "keyword": "站稳脚跟"
+      },
+      "8": {
+        "title": "四季松柏",
+        "verse": [
+          "松柏茂盛长得好",
+          "雨雪风霜伤不了",
+          "忽然一天派上用",
+          "长成栋梁撑起屋"
+        ],
+        "reading": "你在压力中稳稳地成长，正悄悄变成真正的实力。今天不用急着证明自己，花一小时磨一磨以后会用到的本事。",
+        "keyword": "扎深根"
+      },
+      "9": {
+        "title": "月到中天",
+        "verse": [
+          "请把私心放一边",
+          "交给公道的人办",
+          "一片清心明又净",
+          "好似明月挂中天"
+        ],
+        "reading": "签意希望你心里清楚坦荡，像满月一样明亮。今天要是有分歧，就摆到桌面上，公平地说开。",
+        "keyword": "坦诚说开"
+      },
+      "10": {
+        "title": "提灯找火",
+        "verse": [
+          "石中本有无价玉",
+          "你却远方去寻找",
+          "好比提灯去找火",
+          "不如停下看身边"
+        ],
+        "reading": "你在远处追的东西，可能早就在手边了。今天先盘点一下自己已有的本事、工具和人脉，再考虑往别处找。",
+        "keyword": "向内看"
+      },
+      "11": {
+        "title": "路遇贵人",
+        "verse": [
+          "心想求件稀罕事",
+          "家中琐事却缠身",
+          "到头终能如所愿",
+          "贵人引路到佳处"
+        ],
+        "reading": "一些琐碎的事拖慢了你，但有经验的人能帮你找到方向。今天卡住的时候，就去问前辈或资深同事一个清楚的问题。",
+        "keyword": "请教前辈"
+      },
+      "12": {
+        "title": "转机将至",
+        "verse": [
+          "难关将过好事近",
+          "高人下山来相助",
+          "虎兔时节有音信",
+          "心定忙中自从容"
+        ],
+        "reading": "签意说，由难转易只差一步。今天要是有小事不顺，先别急着下结论，换个角度试试。",
+        "keyword": "扭转局面"
+      },
+      "13": {
+        "title": "金带加身",
+        "verse": [
+          "生在富足人家里",
+          "身边尽是好物件",
+          "紫袍金带加于身",
+          "名声远播传四海"
+        ],
+        "reading": "你脚下有实实在在的底子，也有机会因此被看见。今天大方展示一项你的长处，再配上随和谦虚的态度。",
+        "keyword": "亮出长处"
+      },
+      "14": {
+        "title": "鹤出樊笼",
+        "verse": [
+          "好似仙鹤出樊笼",
+          "脱开笼门路路通",
+          "东西南北无阻挡",
+          "一步直上青云中"
+        ],
+        "reading": "一直困住你的东西可以放下了，放下之后路就开了。今天丢掉一个旧习惯或一件拖着的旧事，把腾出来的空间留给真正想做的事。",
+        "keyword": "挣脱束缚"
+      },
+      "15": {
+        "title": "无巢之鸟",
+        "verse": [
+          "出门在外受委屈",
+          "是非起时莫靠近",
+          "巢破鸟儿无处躲",
+          "寻片深林好安身"
+        ],
+        "reading": "你心里可能憋着一口难咽的气，现在发作只会让自己更乱。今天先别争，找个安静的地方稳住自己，道理留到以后再讲。",
+        "keyword": "先稳住自己"
+      },
+      "16": {
+        "title": "尘中美玉",
+        "verse": [
+          "愁眉渐渐得舒展",
+          "喜气冲开云雾散",
+          "好比美玉埋土中",
+          "巧手捧出见天光"
+        ],
+        "reading": "烦心事开始散去，你的好作品正等着被发现。今天把手头的一件作品打磨一下，拿给懂行的人看看。",
+        "keyword": "走到台前"
+      },
+      "17": {
+        "title": "画饼充饥",
+        "verse": [
+          "闲言碎语莫要听",
+          "早晚静心守本分",
+          "若把狂言当真话",
+          "画饼岂能来充饥"
+        ],
+        "reading": "传言和空头承诺都靠不住。今天听到什么消息，先核实再行动，把力气花在实在的事上。",
+        "keyword": "先核实再说"
+      },
+      "18": {
+        "title": "日落月升",
+        "verse": [
+          "金乌西坠月东升",
+          "昼夜轮转自古今",
+          "各路求事皆如意",
+          "百业各自随本心"
+        ],
+        "reading": "就像昼夜交替，事情在按自己的节奏走，你的路也在其中。今天按自己的步调推进计划，做好分内的事，其余的顺其自然。",
+        "keyword": "保持节奏"
+      },
+      "19": {
+        "title": "急流行舟",
+        "verse": [
+          "急流滩头放小船",
+          "何必硬闯风和浪",
+          "若要平安过河去",
+          "且等水面静下来"
+        ],
+        "reading": "你面前的水又急又乱，这时候硬冲只会更冒险。今天要是有紧急又缠手的事找上门，先停一停，把情况弄清楚再动。",
+        "keyword": "等风平浪静"
+      },
+      "20": {
+        "title": "春雨初晴",
+        "verse": [
+          "春雨连绵终放晴",
+          "日月渐渐又光明",
+          "旧愁消散新事起",
+          "看准时机跃龙门"
+        ],
+        "reading": "漫长的阴天正在散去，正好收尾旧事、开启新篇。今天先了结一件拖着的事，再轻装开始下一件。",
+        "keyword": "翻开新篇"
+      },
+      "21": {
+        "title": "龙蛇相会",
+        "verse": [
+          "阴阳相合正相宜",
+          "两家相见喜盈盈",
+          "且看龙蛇来相会",
+          "熊罴入梦事圆满"
+        ],
+        "reading": "签意说两边很合拍，彼此成全。今天适合谈合作、敲定约定，也适合和亲近的人好好吃顿饭。",
+        "keyword": "携手同行"
+      },
+      "22": {
+        "title": "久旱逢雨",
+        "verse": [
+          "久旱田地正干裂",
+          "甘霖落下透心田",
+          "花果青草饮个饱",
+          "方知雨水值千金"
+        ],
+        "reading": "如果你正处在干旱期，帮助可能会以意想不到的样子到来。今天留意谁在向你伸手，也找个小机会帮帮别人。",
+        "keyword": "接受帮助"
+      },
+      "23": {
+        "title": "蟾宫折桂",
+        "verse": [
+          "伸手去折月中桂",
+          "天门并未对你关",
+          "忽然喜讯传过来",
+          "人人笑看头上花"
+        ],
+        "reading": "往上走的路比你想的更通畅，好消息可能在最不经意时到来。今天把一直压着没发的申请、方案或邀请发出去。",
+        "keyword": "勇敢一跃"
+      },
+      "24": {
+        "title": "水上落花",
+        "verse": [
+          "无缘无故无定所",
+          "好似落花随水流",
+          "求人帮忙费尽力",
+          "到头仍是一团麻"
+        ],
+        "reading": "眼下事情有点乱，你可能正被各种声音推着走。今天先别做大决定，远离八卦，把自己的事一件件理清。",
+        "keyword": "理清头绪"
+      },
+      "25": {
+        "title": "忧事已过",
+        "verse": [
+          "几番忧险都已过",
+          "从今脚下是平地",
+          "心宽自有好主意",
+          "遇上高人成大事"
+        ],
+        "reading": "你已经走过一段忧心的日子，可以在更稳的地方重新开始。今天放松肩膀，花点时间和信得过的人聊聊，好点子可能就在闲聊里。",
+        "keyword": "放宽心"
+      },
+      "26": {
+        "title": "远方来信",
+        "verse": [
+          "消息飘落化作烟",
+          "天边寄来一封信",
+          "信中许你好前程",
+          "到头终是一场空"
+        ],
+        "reading": "听起来很美的事，可能没看上去那么实在；比起漂亮的承诺，你脚下的稳当更要紧。今天在指望任何邀约之前，先追问一个清楚的问题，同时把自己的事继续做好。",
+        "keyword": "守住根本"
+      },
+      "27": {
+        "title": "背靠青山",
+        "verse": [
+          "一计一用一纸书",
+          "瞻前顾后心犹豫",
+          "时候到了有人帮",
+          "好似背靠一座山"
+        ],
+        "reading": "你想了很多、一直按兵不动，签意说时机对了，支持自然会来。今天把计划写在一页纸上，先请信得过的人说说真话，再决定什么时候动。",
+        "keyword": "先谋后动"
+      },
+      "28": {
+        "title": "云遮明月",
+        "verse": [
+          "东边月出正可爱",
+          "转眼云来遮月光",
+          "月有圆时也有缺",
+          "闲话终归是闲话"
+        ],
+        "reading": "原本清楚的事暂时被遮住了，也许是误会，也许是闲话，但光还在。今天忍住马上解释的冲动，等事情沉淀一下，云散了再回头说。",
+        "keyword": "等云散去"
+      },
+      "29": {
+        "title": "宝剑出鞘",
+        "verse": [
+          "宝剑出匣放光芒",
+          "藏在鞘中不染尘",
+          "如今稳手将它拔",
+          "锋芒气度惹人敬"
+        ],
+        "reading": "你私下一直磨着的本事可以亮出来了，尤其是在相信你的人身边。今天主动接一件有分量的事，让大家看你把它做好。",
+        "keyword": "亮出锋芒"
+      },
+      "30": {
+        "title": "草中藏蛇",
+        "verse": [
+          "莫向他人求人情",
+          "鹤来身后有暗箭",
+          "上山砍柴蛇在等",
+          "尖言利语扰人心"
+        ],
+        "reading": "这时候要小心行事，不是每只伸来的手、每句好话都像表面那样。今天重要的事自己办，少求人，说话留三分。",
+        "keyword": "说话留心"
+      },
+      "31": {
+        "title": "静处品茶",
+        "verse": [
+          "闲坐安静好地方",
+          "饭饱喝茶坐或躺",
+          "放下身心不着急",
+          "没有是非找上门"
+        ],
+        "reading": "眼下什么都不用硬来，平静就是你的优势。今天按平稳的节奏做完清单，再留十五分钟喝杯茶、什么也不做。",
+        "keyword": "放宽心"
+      },
+      "32": {
+        "title": "石中藏玉",
+        "verse": [
+          "前路虽远却稳当",
+          "谁知石中藏美玉",
+          "一朝巧手劈开来",
+          "碧玉终于见天日"
+        ],
+        "reading": "你的价值也许还没被看见，但它是真的，只等识货的人。今天把一项本事再磨一磨，把作品拿给真正懂行的人看看。",
+        "keyword": "等待识货人"
+      },
+      "33": {
+        "title": "宝在自身",
+        "verse": [
+          "身怀无价好宝贝",
+          "手中有玉何外求",
+          "不如静等识货人",
+          "放宽心来再放宽"
+        ],
+        "reading": "你在外面找的东西，很多其实早就在你身上。今天别跟人比，相信自己攒下的底子，全心做好眼前这件事。",
+        "keyword": "相信自己"
+      },
+      "34": {
+        "title": "红日当空",
+        "verse": [
+          "来来往往守礼节",
+          "言语忠厚守承诺",
+          "心中不明且静下",
+          "好似正午红太阳"
+        ],
+        "reading": "踏实守信是你最稳的立足点，心静了路就清楚。今天把答应过朋友或同事的一件事做到。",
+        "keyword": "说到做到"
+      },
+      "35": {
+        "title": "扫除荆棘",
+        "verse": [
+          "整好衣冠复旧规",
+          "路虽漫长终有报",
+          "扫净前方荆棘路",
+          "三人同心再同行"
+        ],
+        "reading": "现在适合整顿、重新出发，和身边的人找到共同目标。今天和团队坐下来，对齐一个目标，一起清掉一个小障碍。",
+        "keyword": "整顿再出发"
+      },
+      "36": {
+        "title": "猿脱金锁",
+        "verse": [
+          "莫为眼前烦恼愁",
+          "旷野之中收获多",
+          "好似猿猴脱金锁",
+          "回到山洞自逍遥"
+        ],
+        "reading": "压在你心上的事，其实没有感觉上那么紧。今天处理一件一直悬着的事，感受一下做完后轻松了多少。",
+        "keyword": "卸下包袱"
+      },
+      "37": {
+        "title": "风中之烛",
+        "verse": [
+          "静待风平好时节",
+          "风中烛火难长明",
+          "不如安坐内堂里",
+          "静焰长明不动摇"
+        ],
+        "reading": "这时候硬冲或出风头，只会让你的光摇摇晃晃。今天低调一点，按自己的节奏安静做事，少跑一趟不必要的差事，或少开一个可有可无的会。",
+        "keyword": "守静"
+      },
+      "38": {
+        "title": "月照书卷",
+        "verse": [
+          "月照书卷静无声",
+          "忽然云雾漫过来",
+          "宽心等到云雾散",
+          "再转方向正当时"
+        ],
+        "reading": "前路暂时看不清，但不用为此担心。今天先别做大的改变，让脑子歇一歇，等形势重新明朗了再走下一步。",
+        "keyword": "等天晴"
+      },
+      "39": {
+        "title": "磨石成镜",
+        "verse": [
+          "远方音信难看清",
+          "莫多思虑莫强求",
+          "磨石想要做成镜",
+          "只是白白费力气"
+        ],
+        "reading": "有些结果眼下就不是你能够得着的，硬去够只会把自己累坏。今天把一件你控制不了的事放一放，把力气花在你能掌控的事情上。",
+        "keyword": "别强求"
+      },
+      "40": {
+        "title": "日落月升",
+        "verse": [
+          "一轮红日向西沉",
+          "玉兔东边慢慢升",
+          "阴长阳消顺势流",
+          "柔和手段暖人心"
+        ],
+        "reading": "你周围的节奏正在变，这个转折点更适合柔和、肯接纳的做法。今天别硬扛变化，把一个计划调整得更合时宜；遇到难谈的话题，换个温和点的语气试试。",
+        "keyword": "顺势而变"
+      },
+      "41": {
+        "title": "甜中带钩",
+        "verse": [
+          "好言相劝要记牢",
+          "莫认贼人作至亲",
+          "莫贪眼前一时甜",
+          "想想多年后如何"
+        ],
+        "reading": "格外诱人的好处，答应之前值得再看一眼。今天遇到好得过头的事，先多了解一下对方是谁，再决定要不要点头。",
+        "keyword": "看清再答应"
+      },
+      "42": {
+        "title": "恩泽万物",
+        "verse": [
+          "恩泽从天洒下来",
+          "再问不减也不增",
+          "世间万物同沾光",
+          "天上人间路路通"
+        ],
+        "reading": "你身边的善意比你察觉到的更多，而且现在很容易传出去。今天把一些善意传下去：给家里人打个电话，或者帮朋友一个小忙。",
+        "keyword": "回馈"
+      },
+      "43": {
+        "title": "万事圆满",
+        "verse": [
+          "天地流转万物全",
+          "自养自持得安然",
+          "万千生命皆光彩",
+          "事事如意要感恩"
+        ],
+        "reading": "你已经具备独立做成事的条件，可以按自己的节奏往前推。今天把一个项目完全接到自己手里，定好自己的节奏，拿出真心的全力。",
+        "keyword": "自立"
+      },
+      "44": {
+        "title": "黑白棋局",
+        "verse": [
+          "棋逢对手两相当",
+          "黑白未分胜负难",
+          "一步落子定输赢",
+          "寻得妙手利自身"
+        ],
+        "reading": "你和眼前的挑战势均力敌，一步想清楚的棋比许多仓促的动作更有用。今天在有竞争的事情上出手前，先停一下，找到那关键一步，再认真走好。",
+        "keyword": "关键一步"
+      },
+      "45": {
+        "title": "渴时得泉",
+        "verse": [
+          "自古柔能胜过刚",
+          "积善人家福满堂",
+          "今日谁人抽此签",
+          "口渴恰逢甘泉水"
+        ],
+        "reading": "柔和与善意是你此刻真正的力量，也会让身边的人都觉得清爽。今天遇到分歧时，多一点耐心，多一分体谅。",
+        "keyword": "以柔克刚"
+      },
+      "46": {
+        "title": "枯木逢春",
+        "verse": [
+          "耐心守住旧时路",
+          "心定不起坏念头",
+          "等人轻轻推一把",
+          "枯枝也会再开花"
+        ],
+        "reading": "现在不是换方向的时候，你在原来的路上踏实做事，正一点点攒出成果。今天把日常的事做好，也留意那个可能帮你一把、让局面不同的人。",
+        "keyword": "坚持原路"
+      },
+      "47": {
+        "title": "锦上添花",
+        "verse": [
+          "锦上添花色更鲜",
+          "好运临门两边欢",
+          "莫怨赏识来得晚",
+          "一朝跃起名远传"
+        ],
+        "reading": "你努力了很久的事正在起势，来得晚不代表来得少。今天为你一直放在心上的目标，再坚定地推一把。",
+        "keyword": "坚持到底"
+      },
+      "48": {
+        "title": "大鹏展翅",
+        "verse": [
+          "秋来小鸟化大鹏",
+          "欢喜高飞爱攀升",
+          "一飞万里入云霄",
+          "众鸟难以追上它"
+        ],
+        "reading": "你能接住的挑战，比你允许自己去试的更大。今天定一个稍微超出舒适区的目标，给自己一点空间慢慢长到那个高度。",
+        "keyword": "乘风而起"
+      },
+      "49": {
+        "title": "水结成冰",
+        "verse": [
+          "天寒地冻水成冰",
+          "何必此时争功名",
+          "不如守己静静坐",
+          "时节一转自分明"
+        ],
+        "reading": "眼下的条件太冷，不适合硬推难事；这只是一个季节，不是定论。今天为一件一直拖着的事悄悄做准备，真正的力气留到回暖时再用。",
+        "keyword": "等冰化"
+      },
+      "50": {
+        "title": "满帆顺风",
+        "verse": [
+          "江湖四海任你游",
+          "高挂风帆自在行",
+          "顺风一到送你走",
+          "满船珍宝层层装"
+        ],
+        "reading": "势头站在你这边，开阔的水面在邀请你去探索。今天联系一个新朋友，或者去一个平时不常去的地方，看看这一趟会带来什么。",
+        "keyword": "顺风扬帆"
+      },
+      "51": {
+        "title": "夏日凉风",
+        "verse": [
+          "盛夏长日似火烧",
+          "人人都被热气熬",
+          "天知你心中所想",
+          "微风一来便清凉"
+        ],
+        "reading": "你也许正燥热不安，但往往等你不再和这股热较劲，凉意就来了。今天一冒火，先走开几分钟，让自己冷静下来再回应。",
+        "keyword": "心静自凉"
+      },
+      "52": {
+        "title": "水中捞月",
+        "verse": [
+          "伸手想捞水中月",
+          "费尽力气一场空",
+          "闲言碎语随它去",
+          "免得独自累坏身"
+        ],
+        "reading": "你可能正把力气花在一件看着真实、却抓不住的事上。今天确认一下目标够不够具体，那些改变不了什么的争论就别参与了。",
+        "keyword": "务实"
+      },
+      "53": {
+        "title": "龙虎相应",
+        "verse": [
+          "失意转眼变时机",
+          "龙吟虎啸相和鸣",
+          "晴空之下路宽广",
+          "机会还会再来临"
+        ],
+        "reading": "上一次的失望，并不决定你最终走向哪里。今天把同一件事再试一次，但换掉其中一个做法。",
+        "keyword": "再试一次"
+      },
+      "54": {
+        "title": "梦中得宝",
+        "verse": [
+          "梦中寻得宝满箱",
+          "醒来两手空荡荡",
+          "挖山只得一把锄",
+          "换条路走有人帮"
+        ],
+        "reading": "现在把一个计划抓得更紧，可能只会让你更累。今天换个角度看问题，或者请人搭把手，先把局面稳住。",
+        "keyword": "换条路"
+      },
+      "55": {
+        "title": "饿了就吃",
+        "verse": [
+          "父母积德传子孙",
+          "衣食丰足样样全",
+          "家中老人心安乐",
+          "饿了就吃困就眠"
+        ],
+        "reading": "你现在的生活不需要什么轰轰烈烈，只要把平常的事好好照顾。今天把家人和日常放在前面：好好吃顿饭，早点上床睡觉。",
+        "keyword": "平常好日子"
+      },
+      "56": {
+        "title": "溪过小石",
+        "verse": [
+          "小石滩上溪声响",
+          "风月之下贵人忙",
+          "先问前路向何方",
+          "莫随花香入林深"
+        ],
+        "reading": "你身边有好人，也有好路，只是方向还不太明显。今天出发前先想清楚要去哪儿，也留意一下是什么在引你偏离方向。",
+        "keyword": "先问再走"
+      },
+      "57": {
+        "title": "耳边风",
+        "verse": [
+          "闲话只是耳边风",
+          "该来的自会聚拢",
+          "旧事不必再抱紧",
+          "你我心思本相同"
+        ],
+        "reading": "旧怨和闲话占了你太多心思，它们不值得。今天放下一件过去的小委屈，聊天时多找找彼此的共同点，而不是盯着分歧。",
+        "keyword": "放下旧怨"
+      },
+      "58": {
+        "title": "种好自家田",
+        "verse": [
+          "记住这句朴实话",
+          "莫往远方做新行",
+          "守住熟悉老手艺",
+          "别的路子眼下难"
+        ],
+        "reading": "你此刻的安稳来自你已经熟悉的事，而不是陌生的新领域。今天别去做支线任务，把你本来就擅长的事再往深处做一层。",
+        "keyword": "精进本行"
+      },
+      "59": {
+        "title": "荆棘围楼",
+        "verse": [
+          "登上高楼想躲藏",
+          "四面荆棘长成墙",
+          "天高路远难测量",
+          "贪得一样失两样"
+        ],
+        "reading": "这时候硬往前冲，可能得不偿失。今天低调一点，别冒大风险，先照顾好自己的计划。",
+        "keyword": "暂且蛰伏"
+      },
+      "60": {
+        "title": "抱薪救火",
+        "verse": [
+          "抱着柴火去救火",
+          "火势烧过三千里",
+          "与其此时争荣光",
+          "不如收手养心神"
+        ],
+        "reading": "你为平息矛盾做的一些事，反而可能在火上浇油。今天要是气氛紧张起来，回应前先停一停，给它一点时间冷下来。",
+        "keyword": "降降温"
+      },
+      "61": {
+        "title": "月下放歌",
+        "verse": [
+          "日落吟诗月下歌",
+          "随兴说笑乐呵呵",
+          "有些相逢躲不过",
+          "众声齐唱一支歌"
+        ],
+        "reading": "缘分正通过轻松的社交时刻找上你，而不是靠精心安排。今天不管在什么聚会里，都放松一点、真诚一点，说不定有人会给你惊喜。",
+        "keyword": "随缘相逢"
+      },
+      "62": {
+        "title": "有惊无险",
+        "verse": [
+          "早晚暗中有人扶",
+          "看似危险实无险",
+          "可信之人牵你手",
+          "好事紧跟在后头"
+        ],
+        "reading": "眼前的难题，可能没有看上去那么糟。今天先稳住心神，找一个信得过的人聊聊，也许比你想的更快理清。",
+        "keyword": "沉着应对"
+      },
+      "63": {
+        "title": "海底捞针",
+        "verse": [
+          "昔日舟中失一针",
+          "今朝又向海中寻",
+          "纵然此针寻得到",
+          "也须费时又费心"
+        ],
+        "reading": "你想找回失去的东西，有可能，但快不了。今天把需要的步骤写下来，先只做第一步。",
+        "keyword": "耐心找回"
+      },
+      "64": {
+        "title": "鱼入网中",
+        "verse": [
+          "鱼游碧水绿潭中",
+          "忽然四面网来收",
+          "欲寻转身脱困处",
+          "此时挣扎反添忧"
+        ],
+        "reading": "你也许觉得处处受限，乱挣扎只会越缠越紧。今天别去挑起冲突，安静观察，看出口在哪里。",
+        "keyword": "静待出口"
+      },
+      "65": {
+        "title": "喜而未喜",
+        "verse": [
+          "眼前欢喜未成喜",
+          "不算凶险不算安",
+          "何须剜肉去补疮",
+          "守住旧规静待时"
+        ],
+        "reading": "有些事表面看起来不错，其实悄悄让你付出的比得到的多。今天别为了眼前的小赢丢了长远的好处，守住阵地，等更好的时机。",
+        "keyword": "守住等待"
+      },
+      "66": {
+        "title": "日暮逢霜",
+        "verse": [
+          "山路崎岖马已疲",
+          "人马四散力难支",
+          "浪高桨折舟难渡",
+          "日暮花残霜又降"
+        ],
+        "reading": "这段日子好几头都不太顺，这正是该放慢的理由，而不是硬冲。今天好好休息、补充能量，准备好了再出发。",
+        "keyword": "休整充电"
+      },
+      "67": {
+        "title": "一杆金秤",
+        "verse": [
+          "金线一杆称人心",
+          "不多不少恰均平",
+          "一生行事守正直",
+          "才华自会放光明"
+        ],
+        "reading": "公正和真诚是你眼下最大的底气。今天做决定时一视同仁、只看事实，大家都看在眼里。",
+        "keyword": "公正坦荡"
+      },
+      "68": {
+        "title": "喜临门",
+        "verse": [
+          "喜讯纷纷到门前",
+          "积善之家添光彩",
+          "谋事收成齐到手",
+          "病痛也得好良方"
+        ],
+        "reading": "你和身边人攒下的善意，正在长出好事。今天和家人或朋友聚一聚，分享一个好消息，把好心情传下去。",
+        "keyword": "分享喜悦"
+      },
+      "69": {
+        "title": "寒岭梅花",
+        "verse": [
+          "冬来岭上一枝梅",
+          "叶落枝空却未摧",
+          "等到春风匆匆至",
+          "百花丛中第一开"
+        ],
+        "reading": "如果你正处在低谷，那只是一个季节，不是结论。今天别放弃你在乎的事，做一件小事，让它撑到暖和的日子。",
+        "keyword": "熬到春来"
+      },
+      "70": {
+        "title": "忙碌的蜜蜂",
+        "verse": [
+          "日日如蜂去采花",
+          "飞到西南又向东",
+          "春尽花落无踪影",
+          "依旧来回老路中"
+        ],
+        "reading": "东奔西跑可能让你很累，却没多少收获。今天停下来，说清你真正想要的那一件事，把力气用在那里。",
+        "keyword": "专注一件事"
+      },
+      "71": {
+        "title": "一弓两箭",
+        "verse": [
+          "路口忽见一条龙",
+          "一心牵挂两处家",
+          "一张弓上搭两箭",
+          "马蹄徘徊定不下"
+        ],
+        "reading": "你也许想同时留着两个选项，这让你一直定不下心。今天把两者放在一起坦诚比较，然后选一个，全力以赴。",
+        "keyword": "二选一"
+      },
+      "72": {
+        "title": "蜜与刺",
+        "verse": [
+          "为求蜂蜜去寻巢",
+          "却怕尾上一根针",
+          "眼前或许另有路",
+          "暗处荆棘长得深"
+        ],
+        "reading": "看起来甜的机会，可能藏着你还没看到的代价。今天多问几个问题，弄清代价再做决定。",
+        "keyword": "三思而行"
+      },
+      "73": {
+        "title": "春雷唤醒",
+        "verse": [
+          "春雷一响百虫鸣",
+          "翻身跃出泥土中",
+          "方知来去有定数",
+          "一朝化作云中龙"
+        ],
+        "reading": "脚下的土地正在苏醒，你等了很久的转变已经可以动起来了。今天朝你一直想开始的事，迈出大胆、具体的一步。",
+        "keyword": "抓住时机"
+      },
+      "74": {
+        "title": "鸟入笼中",
+        "verse": [
+          "好比天鹅入笼中",
+          "想要转身无出路",
+          "东南西北门门难",
+          "此时只宜静等待"
+        ],
+        "reading": "你可能走进了一个窄处，现在硬闯只会更紧。今天先别做大动作、别许新承诺，花点时间看清自己的位置。",
+        "keyword": "静观其变"
+      },
+      "75": {
+        "title": "负虎上山",
+        "verse": [
+          "好比负虎过高山",
+          "战战兢兢胆已寒",
+          "忽然之间好事到",
+          "仍须稳当保平安"
+        ],
+        "reading": "你正承受着不小的压力，稳稳当当的每一步会带你走过去。今天按顺序来，站稳脚跟；好转也许就在下一步。",
+        "keyword": "小心前行"
+      },
+      "76": {
+        "title": "深水鲤鱼",
+        "verse": [
+          "鱼龙同在一池游",
+          "且在深水静静留",
+          "一朝抬头出水面",
+          "跃过龙门上云头"
+        ],
+        "reading": "你现在处在一个普普通通的位置，身边人很多，属于你的时刻还没到。今天踏实做好手边不起眼的事，让实力慢慢攒起来。",
+        "keyword": "深水蓄力"
+      },
+      "77": {
+        "title": "名在云外",
+        "verse": [
+          "梦中常说富贵事",
+          "名声飘在白云外",
+          "山长水远看不真",
+          "一句良言笑颜开"
+        ],
+        "reading": "大梦想现在还飘得太远，够不着，也没法动手。今天把一个计划变成一个具体的第一步；有人给建议时，敞开听听。",
+        "keyword": "迈出第一步"
+      },
+      "78": {
+        "title": "水正温",
+        "verse": [
+          "冷水未曾烧到开",
+          "不冷不热正温温",
+          "走遍天下无他物",
+          "百般手艺在双手"
+        ],
+        "reading": "你正处在一个不错、平衡的状态，内在的本事才是真正的底气。今天花点时间学习或打磨一项技能，走到哪儿都心里有底。",
+        "keyword": "打磨本事"
+      },
+      "79": {
+        "title": "未还的愿",
+        "verse": [
+          "当初许愿求平安",
+          "平安到手愿未还",
+          "昔日誓言莫忘记",
+          "一诺千金不是轻"
+        ],
+        "reading": "你许下的某个承诺，也许只是个小承诺，还在等着兑现。今天翻翻你答应过别人的事，至少把其中一件做到。",
+        "keyword": "说到做到"
+      },
+      "80": {
+        "title": "日月光明",
+        "verse": [
+          "登上高崖寻智慧",
+          "忽有召唤意外来",
+          "日月长照晴空里",
+          "清白名声传四海"
+        ],
+        "reading": "你走在一条路上，机会可能从你没留意的方向出现。今天继续用诚实的方式做事，好机会来时，随时准备说好。",
+        "keyword": "正直待机"
+      },
+      "81": {
+        "title": "顺风归",
+        "verse": [
+          "梧桐叶落秋将尽",
+          "游子如云飘回家",
+          "天借一阵好长风",
+          "满船珍宝载回乡"
+        ],
+        "reading": "一段辛苦的时节快结束了，风正从背后推着你。今天收尾一件做完的事，写下学到的东西，也让别人看到你的成果。",
+        "keyword": "满载而归"
+      },
+      "82": {
+        "title": "火中莲",
+        "verse": [
+          "烈焰熊熊冲上天",
+          "火中却开一朵莲",
+          "到头终究无损伤",
+          "依旧生叶长根枝"
+        ],
+        "reading": "身边的气氛也许有点火热，但你在乎的东西并没有被毁掉。今天压力上来时，放慢呼吸，一步一步回应。",
+        "keyword": "火中守静"
+      },
+      "83": {
+        "title": "等待月圆",
+        "verse": [
+          "好比初三那夜月",
+          "半明半缺未团圆",
+          "等到十五温柔夜",
+          "清光圆满照人间"
+        ],
+        "reading": "你手上的事才成形一半，这只是它所处的阶段。今天走好平平常常的下一步，让它按自己的节奏慢慢圆满。",
+        "keyword": "静待圆满"
+      },
+      "84": {
+        "title": "松下梦",
+        "verse": [
+          "为求名声失品行",
+          "好运也会转过头",
+          "醉中不认来时路",
+          "松荫底下梦悠悠"
+        ],
+        "reading": "这阵子很容易被面子、喧闹或别人的期待带着跑，一不小心就站不稳。今天保持清醒，推掉一个可去可不去的应酬，别在头脑发热时做大决定。",
+        "keyword": "保持清醒"
+      },
+      "85": {
+        "title": "山路迷雾",
+        "verse": [
+          "乌云浓雾锁山路",
+          "明月依旧会再圆",
+          "埋首书中梦方醒",
+          "自有良师引登高"
+        ],
+        "reading": "前路还不清楚，盲目硬冲也没用。今天投资自己，读点书或学点有用的东西，也留意身边谁可能为你指路。",
+        "keyword": "边等边学"
+      },
+      "86": {
+        "title": "平地惊雷",
+        "verse": [
+          "春花开满楼台前",
+          "车马从远方赶来",
+          "跃过龙门三级浪",
+          "好似平地一声雷"
+        ],
+        "reading": "能量正在你身边聚集，现在是出手的时候。今天把全部力气用在最重要的那场考试、提案或展示上。",
+        "keyword": "全力以赴"
+      },
+      "87": {
+        "title": "半山日暮",
+        "verse": [
+          "半山岭上日西沉",
+          "悬崖陡峭难歇脚",
+          "抬头天公仍照看",
+          "脚下原是平安地"
+        ],
+        "reading": "你正处在很累的一段，最难爬的路还在眼前。今天放慢脚步，专注把下一步踩稳，也找一个挺你的人聊聊。",
+        "keyword": "步步踏实"
+      },
+      "88": {
+        "title": "木雕老虎",
+        "verse": [
+          "木雕老虎守门前",
+          "看着凶猛碰无伤",
+          "其实这里无可怕",
+          "只因担忧心乱跳"
+        ],
+        "reading": "某件事或某个人，看起来比实际更有威胁。今天先别急着反应，冷静地再看一眼，核实一下事实。",
+        "keyword": "别自己吓自己"
+      },
+      "89": {
+        "title": "石中玉",
+        "verse": [
+          "来来往往都顺遂",
+          "好比美玉藏石中",
+          "幸得高人指方向",
+          "宝光闪耀喜盈门"
+        ],
+        "reading": "你身上有真正的价值还没被看见，也许连你自己都没发现。今天请一个信得过的人看看你做的东西，指出你可能漏掉的地方。",
+        "keyword": "多听良言"
+      },
+      "90": {
+        "title": "风中书信",
+        "verse": [
+          "忽然喜讯上云天",
+          "满船珍宝把家还",
+          "问起前路皆顺利",
+          "前方还有贵人帮"
+        ],
+        "reading": "势头在你这边，帮助比你想的更近。今天推进一件你一直等着开始的事，并联系一个能帮上忙的人。",
+        "keyword": "顺势而为"
+      },
+      "91": {
+        "title": "路宽如天",
+        "verse": [
+          "舒展愁眉向前行",
+          "前方道路渐光明",
+          "大道敞开宽如天",
+          "手松心也自开怀"
+        ],
+        "reading": "拖住你的那些顾虑正在松开，前路比看上去宽。今天迈出你一直犹豫的那一步，也大方地和别人分享点什么。",
+        "keyword": "大步向前"
+      },
+      "92": {
+        "title": "学成归来",
+        "verse": [
+          "自幼用心谋与建",
+          "所需不求自然来",
+          "与人同心谋所愿",
+          "出门学徒归作师"
+        ],
+        "reading": "你一直稳稳地规划和付出，即使看不见，也在一点点累积。今天写下一个长期目标，挑一个能推动它的小行动。",
+        "keyword": "用心经营"
+      },
+      "93": {
+        "title": "雨打凤羽",
+        "verse": [
+          "凤凰羽毛雨淋湿",
+          "一时被那雀儿笑",
+          "有朝一日云开散",
+          "重整羽翼再高飞"
+        ],
+        "reading": "你现在也许觉得被低估、受了委屈，心里难受。今天别让它压得太深；先照顾好自己，相信你会有再舒展的空间。",
+        "keyword": "静待天晴"
+      },
+      "94": {
+        "title": "琴遇知音",
+        "verse": [
+          "莫学小人那一套",
+          "事情一乱怨满天",
+          "琴声需要知音听",
+          "守静守稳得安然"
+        ],
+        "reading": "你身边有些摩擦或误会，争个明白也解决不了多少。今天先放下谁对谁错，花点时间和一个真正懂你的朋友聊聊。",
+        "keyword": "找到知音"
+      },
+      "95": {
+        "title": "金鸡报晓",
+        "verse": [
+          "志气要靠日日攒",
+          "贪杯贪玩消磨光",
+          "金鸡一声报天晓",
+          "好事出门来相迎"
+        ],
+        "reading": "分心的事和舒适的享受，正悄悄耗掉你的目标需要的能量。今天少一样放纵，早点起床，先做最重要的那件事。",
+        "keyword": "收拢心神"
+      },
+      "96": {
+        "title": "宝塔放光",
+        "verse": [
+          "宝塔高耸世无双",
+          "八面玲珑放光芒",
+          "立定心志勤修行",
+          "行善自有福来访"
+        ],
+        "reading": "善良和坚定的心意，是你眼下最闪光的地方。今天为同事或陌生人做一件小小的好事，留意它也会让你自己心情变好。",
+        "keyword": "一件善事"
+      },
+      "97": {
+        "title": "镜中花",
+        "verse": [
+          "风中点烛影儿薄",
+          "朦胧好似镜中花",
+          "一遍一遍去整理",
+          "不知原是水上筏"
+        ],
+        "reading": "让你忙个不停的事里，有些看着热闹，却未必通向真正的地方。今天放下一件只是做做样子的事，把力气留给真正重要的目标。",
+        "keyword": "选择实在"
+      },
+      "98": {
+        "title": "鸟近罗网",
+        "verse": [
+          "谋事出行宜慢行",
+          "急躁烦忧惹事端",
+          "好比飞鸟投罗网",
+          "要寻出路需时间"
+        ],
+        "reading": "眼下事情有点乱，着急很可能让结越拉越紧。今天先别开始新的事，稳住情绪，远离争执，等局面清楚再说。",
+        "keyword": "放慢脚步"
+      },
+      "99": {
+        "title": "火后逢雨",
+        "verse": [
+          "手握缰绳直向前",
+          "一半是忧一半难",
+          "好比屋里起了火",
+          "等到时雨浇清凉"
+        ],
+        "reading": "现在使劲往前冲，可能撞上比预期更多的麻烦。今天别那么猛，为一件重要的事准备好备选方案，也记住难熬的日子总会过去。",
+        "keyword": "提前准备"
+      },
+      "100": {
+        "title": "守旧路",
+        "verse": [
+          "签意早已说分明",
+          "心乱自把雾来生",
+          "老翁拿签回家去",
+          "守旧静待好时辰"
+        ],
+        "reading": "让你看不清的，更多是想太多和太着急，而不是外面的难题。今天别做大变动，保持现在的节奏，让对的时机自己到来。",
+        "keyword": "保持节奏"
+      }
+    },
+    "topics": {
+      "self": {
+        "name": "整体",
+        "advice": {
+          "1": {
+            "say": "这段时间偏低，用力过猛可能把自己耗光；先稳住。",
+            "do": [
+              "大决定先放一放",
+              "找信得过的人聊聊"
+            ]
+          },
+          "2": {
+            "say": "眼下势头偏慢，使劲也容易被摊薄；先把能量养起来。",
+            "do": [
+              "先不开新项目，专注一两件",
+              "休息、动一动，给自己留点余地"
+            ]
+          },
+          "3": {
+            "say": "不好不坏，平平稳稳；靠的是每天的用心。",
+            "do": [
+              "把眼前的事做好",
+              "作息规律，给自己留口气"
+            ]
+          },
+          "4": {
+            "say": "形势偏向你，但势头还需要你推一把。",
+            "do": [
+              "这个月定一个目标，每周看一次",
+              "遇到合适的先答应，再慢慢调整"
+            ]
+          },
+          "5": {
+            "say": "你的能量很足，付出容易有结果，适合大胆一点。",
+            "do": [
+              "重启搁置的计划，从最重要的开始",
+              "主动联系能帮你的人"
+            ]
+          }
+        }
+      },
+      "work": {
+        "name": "工作事业",
+        "advice": {
+          "1": {
+            "say": "这事现在很难落地，硬来可能要付出代价。",
+            "do": [
+              "先别做大变动，站稳脚跟",
+              "提升本事，为以后做准备"
+            ]
+          },
+          "2": {
+            "say": "现在阻力不小，答复可能来得慢，事情也可能拖。",
+            "do": [
+              "别急着决定或辞职，多比较",
+              "先做好功课，时机好转再推进"
+            ]
+          },
+          "3": {
+            "say": "有进展的可能，但要做好来回几轮的准备。",
+            "do": [
+              "条件和日期要白纸黑字定下来",
+              "留一个备选方案，心里更稳"
+            ]
+          },
+          "4": {
+            "say": "这事能顺顺利利谈成，正适合主动牵头。",
+            "do": [
+              "面试、提案或洽谈尽快约起来",
+              "用一页纸把你的想法讲清楚"
+            ]
+          },
+          "5": {
+            "say": "你的项目和洽谈前景不错，身边就有贵人。",
+            "do": [
+              "大方提出需要，别先让步",
+              "关键点现在定下，并落到书面"
+            ]
+          }
+        }
+      },
+      "money": {
+        "name": "财运",
+        "advice": {
+          "1": {
+            "say": "现在钱容易溜走，守住手里的最重要。",
+            "do": [
+              "不借钱、不作担保、不追热门",
+              "应急存款单独放，不去动它"
+            ]
+          },
+          "2": {
+            "say": "赚钱变难了，花出去的可能比进来的多。",
+            "do": [
+              "暂缓大笔开支，也先别借钱给人",
+              "签字或付款前再核对一遍"
+            ]
+          },
+          "3": {
+            "say": "有些进账，但不多；稳稳地赚、细细地花最要紧。",
+            "do": [
+              "记一周的开销",
+              "还没弄懂的投资先别碰"
+            ]
+          },
+          "4": {
+            "say": "钱有增长的空间，付出多半有回报。",
+            "do": [
+              "专注主业的稳定收入",
+              "小尝试可以，量力而行"
+            ]
+          },
+          "5": {
+            "say": "财路看起来很通，正职和副业都有机会。",
+            "do": [
+              "该收的钱收回来，价钱现在就谈",
+              "先存一部分再花"
+            ]
+          }
+        }
+      },
+      "love": {
+        "name": "感情",
+        "advice": {
+          "1": {
+            "say": "这段感情眼下阻碍不少，强求可能让你身心俱疲。",
+            "do": [
+              "给彼此空间，别在气头上做决定",
+              "把注意力放回自己的生活"
+            ]
+          },
+          "2": {
+            "say": "你们的节奏不同步，容易有误会或拖延。",
+            "do": [
+              "有分歧先冷一冷再谈",
+              "照顾好自己，别逼对方"
+            ]
+          },
+          "3": {
+            "say": "缘分是有的，但需要时间，别着急。",
+            "do": [
+              "保持沟通，别急着要答案",
+              "单身的话，多出去走走，留意身边人"
+            ]
+          },
+          "4": {
+            "say": "两人感情温暖又双向，适合往前走一步。",
+            "do": [
+              "好好安排一次约会，别聊工作",
+              "用行动表达关心，别斤斤计较"
+            ]
+          },
+          "5": {
+            "say": "你们非常合拍，感觉很对，好事可能近了。",
+            "do": [
+              "把心里话说出来，别再等",
+              "可以考虑见家长或聊聊未来"
+            ]
+          }
+        }
+      },
+      "health": {
+        "name": "健康",
+        "advice": {
+          "1": {
+            "say": "现在要多留意，别让小毛病拖成大问题。",
+            "do": [
+              "尽快看医生，必要时多问一位",
+              "让家人知道你的情况"
+            ]
+          },
+          "2": {
+            "say": "身体在提醒你放慢，别硬撑。",
+            "do": [
+              "该看医生就去，别拖",
+              "少熬夜，少应酬"
+            ]
+          },
+          "3": {
+            "say": "恢复需要些时间，不会一下子就好。",
+            "do": [
+              "作息规律，饮食清淡，按时复诊",
+              "记下不舒服的地方，告诉医生"
+            ]
+          },
+          "4": {
+            "say": "恢复得不错，有效的照顾继续保持。",
+            "do": [
+              "按医嘱把疗程做完",
+              "睡好觉，比吃补品更管用"
+            ]
+          },
+          "5": {
+            "say": "你的底子好，小毛小病容易恢复。",
+            "do": [
+              "保持现在的睡眠和运动习惯",
+              "按时做定期体检"
+            ]
+          }
+        }
+      },
+      "home": {
+        "name": "家庭",
+        "advice": {
+          "1": {
+            "say": "家里眼下不太安宁，先求平静。",
+            "do": [
+              "家里的大决定先放一放",
+              "请长辈或信得过的朋友帮忙调解"
+            ]
+          },
+          "2": {
+            "say": "家里可能有些不对劲，多花点心思。",
+            "do": [
+              "多听多陪，少给建议",
+              "检查一下门窗和水电"
+            ]
+          },
+          "3": {
+            "say": "家里大体平稳，偶尔有些小摩擦。",
+            "do": [
+              "小事放过，饭桌上别争论",
+              "常收拾，屋子清爽心也清爽"
+            ]
+          },
+          "4": {
+            "say": "家里安稳，大家互相照应。",
+            "do": [
+              "留时间陪家人，打个电话也好",
+              "发现小毛病就顺手修好"
+            ]
+          },
+          "5": {
+            "say": "家里温馨兴旺，有值得庆祝的事。",
+            "do": [
+              "办一次家庭聚会，拍张全家福",
+              "想搬家或装修的话，可以开始计划了"
+            ]
+          }
+        }
+      },
+      "move": {
+        "name": "出行搬家",
+        "advice": {
+          "1": {
+            "say": "现在不太适合远行或搬家。",
+            "do": [
+              "非去不可的话，每一步都提前确认",
+              "保持警觉，贵重物品随身带"
+            ]
+          },
+          "2": {
+            "say": "动身会遇到阻碍，很可能延误。",
+            "do": [
+              "搬家能缓就缓，准备好备选方案",
+              "别人可能迟到，别干等"
+            ]
+          },
+          "3": {
+            "say": "可以出发，但不必着急，计划里留点余地。",
+            "do": [
+              "空出半天，留作机动",
+              "搬家前把租约和费用说清楚"
+            ]
+          },
+          "4": {
+            "say": "出行多半顺利，也适合搬家。",
+            "do": [
+              "早订票和住宿，旅途更轻松",
+              "路上有人帮忙，就大方接受"
+            ]
+          },
+          "5": {
+            "say": "出行搬家都顺畅，新地方可能带来新开始。",
+            "do": [
+              "把想去的旅行或搬家定下来",
+              "留意你在等的那个人的消息"
+            ]
+          }
+        }
+      },
+      "dispute": {
+        "name": "纠纷",
+        "advice": {
+          "1": {
+            "say": "形势对你不利，早点止损是明智的。",
+            "do": [
+              "不挑起争端，能退就退",
+              "留好记录，维护自己的权益"
+            ]
+          },
+          "2": {
+            "say": "硬碰硬可能耗掉你的时间和精力。",
+            "do": [
+              "保持冷静，别在气头上说话",
+              "下一步之前先听听专业意见"
+            ]
+          },
+          "3": {
+            "say": "双方都有道理，各退一步可能对你更好。",
+            "do": [
+              "能和解就和解，省时又省心",
+              "找一个双方都信任的人调解"
+            ]
+          },
+          "4": {
+            "say": "你占了上风，但给对方留个台阶。",
+            "do": [
+              "说清你的诉求，保留聊天记录和凭据",
+              "先协商，必要时再走正式程序"
+            ]
+          },
+          "5": {
+            "say": "你站得住脚，事情可能朝你这边倾斜。",
+            "do": [
+              "收集好证据，把道理讲清楚",
+              "请专业人士帮你看看立场"
+            ]
+          }
+        }
+      },
+      "find": {
+        "name": "寻物寻人",
+        "advice": {
+          "1": {
+            "say": "找回的希望不大，放下也是一种止损。",
+            "do": [
+              "把重点放在减少损失上",
+              "重要物品固定放在一个地方"
+            ]
+          },
+          "2": {
+            "say": "可能不好找，也许要花上一阵子。",
+            "do": [
+              "该挂失就挂失，该补办就补办",
+              "别让它耗光你的精力"
+            ]
+          },
+          "3": {
+            "say": "多半能找到，但要花点功夫，耐心一点。",
+            "do": [
+              "常放的地方一处处找",
+              "换个方式联系对方"
+            ]
+          },
+          "4": {
+            "say": "找回的机会很大，顺着线索找。",
+            "do": [
+              "按签上提示的方向去找",
+              "问问附近的人有没有看见"
+            ]
+          },
+          "5": {
+            "say": "东西很可能很快出现，人也联系得上。",
+            "do": [
+              "回想最后一次用它是在哪儿",
+              "主动联系，对方可能也在等你"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "moods": {
+    "happy": "开心",
+    "full": "充实",
+    "calm": "平静",
+    "tired": "疲惫",
+    "upset": "心烦",
+    "low": "低落",
+    "grateful": "感恩",
+    "excited": "兴奋",
+    "loved": "被爱",
+    "proud": "自豪",
+    "anxious": "焦虑",
+    "stressed": "压力大",
+    "sad": "难过",
+    "angry": "生气",
+    "lonely": "孤单"
+  },
+  "ratings": [
+    "很糟",
+    "一般",
+    "还行",
+    "不错",
+    "很棒"
+  ],
+  "questions": [
+    "要不要接受新工作？",
+    "现在适合提加薪吗？",
+    "这段感情会更进一步吗？",
+    "今年该搬家吗？",
+    "这笔投资靠谱吗？",
+    "怎么和朋友和好？",
+    "要不要自己出来做？",
+    "我把它放哪儿了？"
+  ],
+  "decades": {
+    "正官": "规矩成形的十年：职位、头衔和承诺塑造着你。按规矩来，规矩就会帮你。",
+    "七杀": "在压力中变强的十年：挑战大，成长快，也需要找到同盟。",
+    "正印": "被支持的十年：学习、贵人和稳定的大本营。适合深耕技能。",
+    "偏印": "有洞见的十年：不寻常的路、独自钻研，想法常常走在时代前面。",
+    "比肩": "与同伴并肩的十年：独立、合作，靠自己站稳。",
+    "劫财": "竞争的十年：对手更多，干劲也更足。留意花销和与人共用的钱。",
+    "食神": "轻松又有手艺的十年：享受生活、动手做东西，让才华自然流露。",
+    "伤官": "表达的十年：敢于发声、打破常规，愿意为创意冒险。",
+    "正财": "稳定积累的十年：攒钱、养成习惯、打牢基础。",
+    "偏财": "机会多的十年：交易、出行和意外之财，青睐行动快的人。"
+  },
+  "pickFor": {
+    "work": "面试",
+    "money": "签约",
+    "love": "约会",
+    "home": "搬家",
+    "move": "出行",
+    "dispute": "谈判",
+    "health": "休息"
+  },
+  "dailyRelationships": {
+    "比肩": "今天带来{dayElement}，和你的本命五行相同，阴阳也一样。在八字里，这代表同伴、一起努力，以及和别人并肩。",
+    "劫财": "今天带来{dayElement}，和你的本命五行相同，但阴阳相反。在八字里，这代表分享资源、竞争，以及个人的边界。",
+    "食神": "你本命的{yourElement}生今天的{dayElement}。在八字里，这代表创造、享受过程，轻松自在地表达自己。",
+    "伤官": "你本命的{yourElement}生今天的{dayElement}。在八字里，这代表敢于发声、有自己的想法，并找到适合自己的表达方式。",
+    "正财": "你本命的{yourElement}克今天的{dayElement}，由你来掌控。在八字里，这代表踏实付出、打理资源，用心经营稳定的成果。",
+    "偏财": "你本命的{yourElement}克今天的{dayElement}，由你来掌控。在八字里，这代表发现机会、灵活思考，判断什么值得去追。",
+    "正官": "今天的{dayElement}克你本命的{yourElement}，为你带来框架。在八字里，这代表责任、清楚的边界，以及在预期之内做事。",
+    "七杀": "今天的{dayElement}克你本命的{yourElement}，给你带来挑战。在八字里，这代表压力、勇气，以及选择哪些要求值得你花力气。",
+    "正印": "今天的{dayElement}生你本命的{yourElement}，给你滋养。在八字里，这代表得到支持、学习，并给自己时间恢复。",
+    "偏印": "今天的{dayElement}生你本命的{yourElement}，给你滋养。在八字里，这代表新的领悟、反思，用适合自己的方式学习。"
+  },
+  "dailyRelationshipSummaries": {
+    "比肩": {
+      "title": "找到同伴",
+      "line": "今天的{dayElement}遇上你的{yourElement}。多和人合作，也保留自己的声音。"
+    },
+    "劫财": {
+      "title": "分享有分寸",
+      "line": "今天的{dayElement}遇上你的{yourElement}。对人大方，也说清自己的时间和资源。"
+    },
+    "食神": {
+      "title": "留点时间创作",
+      "line": "今天的{dayElement}遇上你的{yourElement}。享受动手做东西的过程，不急着要结果。"
+    },
+    "伤官": {
+      "title": "用心表达",
+      "line": "今天的{dayElement}遇上你的{yourElement}。说出你的想法，也留点空间倾听。"
+    },
+    "正财": {
+      "title": "把努力变成成果",
+      "line": "把力气用在能看到实际成果的事上——完成一件重要的事、推进一个实际目标，或把你的本事变成有价值的东西。"
+    },
+    "偏财": {
+      "title": "看看有哪些可能",
+      "line": "今天的{dayElement}遇上你的{yourElement}。留意身边的机会，再挑出值得投入的那个。"
+    },
+    "正官": {
+      "title": "稳住节奏",
+      "line": "今天的{dayElement}遇上你的{yourElement}。把责任拆成能应付的小步，一步一步来。"
+    },
+    "七杀": {
+      "title": "挑选你的挑战",
+      "line": "今天的{dayElement}遇上你的{yourElement}。先停一停，别再往身上加事，专注真正重要的。"
+    },
+    "正印": {
+      "title": "给自己充电",
+      "line": "今天的{dayElement}遇上你的{yourElement}。接受别人的支持，给自己留出学习或休息的空间。"
+    },
+    "偏印": {
+      "title": "跟着好奇心走",
+      "line": "今天的{dayElement}遇上你的{yourElement}。留点时间反思，换个新角度看看。"
+    }
+  },
+  "relationshipRoleGroups": [
+    {
+      "title": "和你同五行",
+      "same": "比肩",
+      "opposite": "劫财"
+    },
+    {
+      "title": "你生的五行",
+      "same": "食神",
+      "opposite": "伤官"
+    },
+    {
+      "title": "你克的五行",
+      "same": "偏财",
+      "opposite": "正财"
+    },
+    {
+      "title": "克你的五行",
+      "same": "七杀",
+      "opposite": "正官"
+    },
+    {
+      "title": "生你的五行",
+      "same": "偏印",
+      "opposite": "正印"
+    }
+  ],
+  "relationshipRoles": {
+    "比肩": {
+      "title": "同伴与独立",
+      "meaning": "与人并肩的角色：陪伴、合作，同时保有自己的声音。",
+      "prompt": "在哪件事上，你可以和人合作，又不失去独立？",
+      "short": "同伴"
+    },
+    "劫财": {
+      "title": "分享与边界",
+      "meaning": "资源共享、需求相争的角色：大方的同时划清界限，效果最好。",
+      "prompt": "哪些你乐意分享，哪些需要守住？",
+      "short": "分享"
+    },
+    "食神": {
+      "title": "创造与享受",
+      "meaning": "自然流露的角色：动手做、照顾人、享受过程，不强求结果。",
+      "prompt": "有什么事，你可以纯粹为了开心去做？",
+      "short": "创造"
+    },
+    "伤官": {
+      "title": "表达与创新",
+      "meaning": "新想法、敢于质疑常规的角色：坦诚说话，也留空间倾听。",
+      "prompt": "怎样用心地提出一个新想法？",
+      "short": "表达"
+    },
+    "正财": {
+      "title": "踏实付出与资源",
+      "meaning": "持续付出、务实打理资源、长期经营成果的角色。它不代表会有钱进账。",
+      "prompt": "哪件小事或哪笔开销值得你留意？",
+      "short": "资源"
+    },
+    "偏财": {
+      "title": "机会与主动",
+      "meaning": "发现可能、主动出击的角色：掂量一个机会需要投入多少资源。它不预示意外之财。",
+      "prompt": "哪个可能性值得在投入前先探一探？",
+      "short": "机会"
+    },
+    "正官": {
+      "title": "规矩与责任",
+      "meaning": "承诺、清楚的期待，以及在框架内踏实做事的角色。",
+      "prompt": "哪个承诺或责任，可以一步一步来完成？",
+      "short": "责任"
+    },
+    "七杀": {
+      "title": "挑战与勇气",
+      "meaning": "压力与果断行动的角色：挑选你的挑战，给各种要求设好界限。这个传统名称并不是在警告危险。",
+      "prompt": "哪个挑战值得接，哪个可以推掉？",
+      "short": "挑战"
+    },
+    "正印": {
+      "title": "支持与学习",
+      "meaning": "接受照顾、从经历中学习、给自己留出空间恢复能量的角色。",
+      "prompt": "你可以允许自己接受什么样的支持或指点？",
+      "short": "支持"
+    },
+    "偏印": {
+      "title": "洞察与探索",
+      "meaning": "独立思考、相信直觉，以及走不寻常的路去学习的角色。",
+      "prompt": "换个角度，你可能会注意到什么？",
+      "short": "洞察"
+    }
+  },
+  "energyCups": {
+    "_about": "Today page energy icons. Each day level (1–5) maps to one tea cup; images live in art/energy/.",
+    "full": {
+      "name": "满杯",
+      "note": "顺或极顺",
+      "levels": [
+        4,
+        5
+      ],
+      "art": "art/energy/cup-full.webp"
+    },
+    "half": {
+      "name": "半杯",
+      "note": "平稳",
+      "levels": [
+        3
+      ],
+      "art": "art/energy/cup-half.webp"
+    },
+    "low": {
+      "name": "续杯",
+      "note": "慢慢来",
+      "levels": [
+        1,
+        2
+      ],
+      "art": "art/energy/cup-low.webp"
+    }
+  },
+  "luckyColors": {
+    "_about": "English names for the lucky colors served by content/outfit.json, keyed by hex.",
+    "#789262": "竹青",
+    "#A4E2C6": "艾绿",
+    "#21A675": "松柏绿",
+    "#9ED048": "豆绿",
+    "#4F6F46": "苔绿",
+    "#48C0A3": "青碧",
+    "#C8463D": "朱砂",
+    "#DB5A6B": "海棠红",
+    "#9D2933": "胭脂",
+    "#CCA4E3": "丁香",
+    "#8C4356": "绛紫",
+    "#F9906F": "桃粉",
+    "#B08A5B": "驼色",
+    "#EEDEB0": "牙色",
+    "#CA6924": "琥珀",
+    "#F0C239": "蜜黄",
+    "#845A33": "赭石",
+    "#D9B611": "秋香",
+    "#D6ECF0": "月白",
+    "#A3A8B0": "银灰",
+    "#F2ECDE": "素白",
+    "#75878A": "苍色",
+    "#E9F1F6": "霜色",
+    "#EACD76": "淡金",
+    "#50616D": "墨灰",
+    "#4C8DAE": "群青",
+    "#3D3B4F": "玄青",
+    "#5AA4AE": "天水碧",
+    "#2E4E7E": "藏青",
+    "#177CB0": "靛青"
+  },
+  "pickGroups": {
+    "_about": "Plan sheet: activity groups (keys from pickTypes). quick: the chips on the Calendar Plan card.",
+    "groups": [
+      [
+        "感情与家庭",
+        [
+          "结婚",
+          "订婚",
+          "约会",
+          "聚会"
+        ]
+      ],
+      [
+        "工作与财务",
+        [
+          "面试",
+          "汇报",
+          "谈判",
+          "签约",
+          "发布",
+          "开业"
+        ]
+      ],
+      [
+        "居家",
+        [
+          "搬家",
+          "买房",
+          "买车"
+        ]
+      ],
+      [
+        "玩乐与放松",
+        [
+          "出行",
+          "露营",
+          "入学",
+          "理发",
+          "休息"
+        ]
+      ]
+    ],
+    "quick": [
+      "结婚",
+      "面试",
+      "露营",
+      "搬家",
+      "约会"
+    ]
+  },
+  "luck": {
+    "_about": "Grow your luck on the Luck page. wishes: English names for the wish names in content/amulets.json, with the pouch tint (a CSS filter). The counts (5 kind acts, 3 a day, 20 calm minutes, 3 minutes per Let it go) come from content/luck.json on the server.",
+    "wishes": {
+      "姻缘": {
+        "name": "姻缘",
+        "tint": "none"
+      },
+      "事业": {
+        "name": "事业",
+        "tint": "hue-rotate(95deg) saturate(.8)"
+      },
+      "财运": {
+        "name": "财运",
+        "tint": "hue-rotate(35deg) saturate(1.2)"
+      },
+      "健康": {
+        "name": "健康",
+        "tint": "hue-rotate(140deg) saturate(.7)"
+      },
+      "学业": {
+        "name": "学业",
+        "tint": "hue-rotate(220deg) saturate(.7)"
+      },
+      "平安": {
+        "name": "平安",
+        "tint": "hue-rotate(255deg) saturate(.6)"
+      }
+    },
+    "kindExamples": [
+      "给同事带了杯咖啡",
+      "给妈妈打了个电话",
+      "帮别人扶了门",
+      "捡起了地上的垃圾",
+      "写了一条暖心好评",
+      "真心感谢了一个人"
+    ],
+    "breatheMinutes": [
+      3,
+      5,
+      10
+    ],
+    "release": {
+      "topic": {
+        "title": "想一件压在心上的事",
+        "placeholder": "比如：明天要做汇报，有点紧张",
+        "hint": "写下来，或者只在心里想着也行。"
+      },
+      "before": "现在这种感觉有多强？",
+      "after": "现在呢，还有多强？",
+      "steps": [
+        "留意它在身体的哪个地方。只是留意就好。",
+        "让它待在那里。你不用解决它，也不用解释它。",
+        "慢慢呼气，呼气的同时，让它跟着离开一点。"
+      ],
+      "lighter": "比刚才轻了一些。",
+      "same": "Still there, and that's okay.",
+      "done": "情绪来来去去，你不必一直抓着它。",
+      "note": "这是放松练习，不是心理治疗。"
+    },
+    "note": "善事由你自己记录，我们从不评判。每天最多 3 件。“放下”是放松练习，不是心理治疗；如果情绪一直很沉重，请找信得过的人或专业人士聊聊。"
+  },
+  "checkin": {
+    "_about": "The Check in card on Today. good / heavy: the moods offered (keys from content/moods.json; older moods like full, upset, low still show on old notes). tags: names for the reasons (keys from content/moods.json → tags).",
+    "good": [
+      "happy",
+      "calm",
+      "grateful",
+      "excited",
+      "loved",
+      "proud"
+    ],
+    "heavy": [
+      "tired",
+      "anxious",
+      "stressed",
+      "sad",
+      "angry",
+      "lonely"
+    ],
+    "tags": {
+      "work": "工作",
+      "family": "家人",
+      "partner": "伴侣",
+      "friends": "朋友",
+      "health": "健康",
+      "sleep": "睡眠",
+      "money": "金钱",
+      "weather": "天气",
+      "me": "独处时光"
+    }
+  },
+  "pouches": {
+    "_about": "Blind-box lucky pouches. designs: English names (art in art/luck/pouches/<key>.webp); which ones are common, rare, secret or limited, and the odds, live in content/amulets.json → pouches. terms: English names of the 24 solar terms. focus: what a carried pouch spotlights on Today, by wish (the hour is your best hour of the day).",
+    "designs": {
+      "plum": "梅花",
+      "wave": "海浪",
+      "bamboo": "竹风",
+      "moon": "月夜",
+      "peach": "蜜桃",
+      "cloud": "祥云",
+      "gold": "金凤",
+      "clover": "四叶草",
+      "snow": "大雪",
+      "solstice": "冬至"
+    },
+    "limitedLines": {
+      "snow": "霜色丝绸，顶着一层新雪。",
+      "solstice": "一年最长的夜，太阳从此回来。"
+    },
+    "terms": {
+      "立春": "立春",
+      "雨水": "雨水",
+      "惊蛰": "惊蛰",
+      "春分": "春分",
+      "清明": "清明",
+      "谷雨": "谷雨",
+      "立夏": "立夏",
+      "小满": "小满",
+      "芒种": "芒种",
+      "夏至": "夏至",
+      "小暑": "小暑",
+      "大暑": "大暑",
+      "立秋": "立秋",
+      "处暑": "处暑",
+      "白露": "白露",
+      "秋分": "秋分",
+      "寒露": "寒露",
+      "霜降": "霜降",
+      "立冬": "立冬",
+      "小雪": "小雪",
+      "大雪": "大雪",
+      "冬至": "冬至",
+      "小寒": "小寒",
+      "大寒": "大寒"
+    },
+    "focus": {
+      "姻缘": [
+        "主动联系的好时段",
+        "把那条改了又改的消息发出去吧。"
+      ],
+      "事业": [
+        "聊工作的好时段",
+        "趁这个时段顺，把你的想法提出来。"
+      ],
+      "财运": [
+        "理理钱的好时段",
+        "今天核对一笔账单或一项订阅。"
+      ],
+      "健康": [
+        "适合动一动的时段",
+        "散步 20 分钟也算。"
+      ],
+      "学业": [
+        "你的专注时段",
+        "读一章，手机放到别的房间。"
+      ],
+      "平安": [
+        "你的安静时段",
+        "慢慢呼吸十次，别的什么都不做。"
+      ]
+    }
+  }
+}

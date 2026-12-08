@@ -1,6 +1,8 @@
 // Shared pieces for Flow Day (US). The backend is the same as the Chinese edition; this file turns its
 // structured answers (stems, ten gods, levels, hours) into English using content.json.
 import { cycleIndex } from './landing.js';
+import { t, zh, lang } from './i18n.js';
+export { t, zh, lang };
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -10,9 +12,14 @@ export const WX = { 木: 'Wood', 火: 'Fire', 土: 'Earth', 金: 'Metal', 水: '
 export const ZHI_EL = ['Water', 'Earth', 'Wood', 'Wood', 'Earth', 'Fire', 'Fire', 'Earth', 'Metal', 'Metal', 'Earth', 'Water'];
 export const ANIMAL = 'Rat Ox Tiger Rabbit Dragon Snake Horse Goat Monkey Rooster Dog Pig'.split(' ');
 export const STEM_PY = 'Jiǎ Yǐ Bǐng Dīng Wù Jǐ Gēng Xīn Rén Guǐ'.split(' ');
-export const MONTHS = 'January February March April May June July August September October November December'.split(' ');
-export const WEEK = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
-export const WEEK_LONG = 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+// display words. Element, animal and Yin/Yang names in code are English identifiers (keys into content.json);
+// show them through t() — e.g. t(el) — so 中文 reads 木/火/土/金/水.
+export const MONTHS = zh ? '1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月'.split(' ') : 'January February March April May June July August September October November December'.split(' ');
+export const WEEK = zh ? '周日 周一 周二 周三 周四 周五 周六'.split(' ') : 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
+export const WEEK_LONG = zh ? '星期日 星期一 星期二 星期三 星期四 星期五 星期六'.split(' ') : 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+export const WEEK_MIN = zh ? '日一二三四五六'.split('') : 'SMTWTFS'.split(''); // calendar column heads
+export const LOCALE = zh ? 'zh-CN' : 'en-US'; // for toLocaleString / toLocaleTimeString
+export const monthTitle = (y, m) => (zh ? `${y}年${m}月` : `${MONTHS[m - 1]} ${y}`);
 export const S = { C: null, me: null, guest: null, today: null }; // content, /api/me (signed in), guest (birthday kept on this phone only), last today
 
 // ---------- who is looking: an account, or a guest whose birthday stays on this phone ----------
@@ -35,14 +42,22 @@ export const localDay = (n = 0) => addDays(iso(new Date()), n);
 export const ymd = (o) => `${o.y}-${String(o.m).padStart(2, '0')}-${String(o.d).padStart(2, '0')}`;
 export function fmt(s, style = 'short') {
   const t = parse(s), m = MONTHS[t.getMonth()];
+  if (zh) {
+    const md = `${t.getMonth() + 1}月${t.getDate()}日`;
+    if (style === 'long') return `${t.getFullYear()}年${md}`;
+    if (style === 'full') return `${md} ${WEEK_LONG[t.getDay()]}`;
+    if (style === 'md') return md;
+    return `${md} ${WEEK[t.getDay()]}`;
+  }
   if (style === 'long') return `${m} ${t.getDate()}, ${t.getFullYear()}`;
   if (style === 'full') return `${WEEK_LONG[t.getDay()]}, ${m} ${t.getDate()}`;
   if (style === 'md') return `${m.slice(0, 3)} ${t.getDate()}`;
   return `${WEEK[t.getDay()]}, ${m.slice(0, 3)} ${t.getDate()}`;
 }
 const clock = (h) => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+const clockZh = (h) => `${h}点`;
 // the 12 two-hour blocks: block 0 is 11 PM – 1 AM
-export const hourRange = (i) => { const a = (i * 2 + 23) % 24, b = (a + 2) % 24; return (a < 12) === (b < 12) && b !== 0 ? `${a % 12 || 12}–${clock(b)}` : `${clock(a)}–${clock(b)}`; };
+export const hourRange = (i) => { const a = (i * 2 + 23) % 24, b = (a + 2) % 24; if (zh) return `${a}–${b || 24}点`; return (a < 12) === (b < 12) && b !== 0 ? `${a % 12 || 12}–${clock(b)}` : `${clock(a)}–${clock(b)}`; };
 export const hourNow = () => Math.floor(((new Date().getHours() + 1) % 24) / 2);
 
 // ---------- signs ----------
@@ -53,9 +68,9 @@ export const bySlug = (slug) => S.C.pillars.find((p) => p.slug === slug);
 export const stemOf = (p) => S.C.stems[p.stem];
 export const elOf = (p) => stemOf(p).element;
 export const signName = (p) => p.name;
-export const aSign = (p) => `${/^[AEIOU]/.test(signName(p)) ? 'an' : 'a'} ${signName(p)}`;
-export const fullName = (p) => `${stemOf(p).polarity} ${elOf(p)} ${p.animal}`;
-export const gzName = (gz) => { const g = GAN.indexOf(gz[0]), z = ZHI.indexOf(gz[1]); return `${g % 2 ? 'Yin' : 'Yang'} ${EL[g >> 1]} ${ANIMAL[z]}`; };
+export const aSign = (p) => (zh ? signName(p) : `${/^[AEIOU]/.test(signName(p)) ? 'an' : 'a'} ${signName(p)}`);
+export const fullName = (p) => (zh ? `${p.cn} · ${t(stemOf(p).polarity)}${t(elOf(p))}${t(p.animal)}` : `${stemOf(p).polarity} ${elOf(p)} ${p.animal}`);
+export const gzName = (gz) => { const g = GAN.indexOf(gz[0]), z = ZHI.indexOf(gz[1]); return zh ? gz : `${g % 2 ? 'Yin' : 'Yang'} ${EL[g >> 1]} ${ANIMAL[z]}`; };
 export const art = (p) => p.natureArt;
 export const artOf = (gz) => art(byGz(gz));
 export const elStyle = (el) => `--el:${S.C.elements[el].color};--el-tint:${S.C.elements[el].tint}`;
@@ -71,12 +86,14 @@ export function shishen(dm, g) {
   const a = GAN.indexOf(dm), b = GAN.indexOf(g), r = ((b >> 1) - (a >> 1) + 5) % 5, same = a % 2 === b % 2;
   return [['比肩', '劫财'], ['食神', '伤官'], ['偏财', '正财'], ['七杀', '正官'], ['偏印', '正印']][r][same ? 0 : 1];
 }
-export const toneWord = (tone) => (tone === 'xi' ? 'fuels you' : tone === 'ji' ? 'drains you a little' : 'keeps things even');
+export const toneWord = (tone) => (tone === 'xi' ? t('fuels you') : tone === 'ji' ? t('drains you a little') : t('keeps things even'));
 export const tenFull = (ten) => tenName(ten);
 
 // One reason from the engine, in English. The engine's own note ("t") stays as the small print.
 const SLOT = { 年: 'birth year', 月: 'birth month', 日: 'birth day', 时: 'birth hour' };
+const SLOT_ZH = { 年: '年柱', 月: '月柱', 日: '日柱', 时: '时柱' };
 export function whyEn(w) {
+  if (zh) return whyZh(w);
   const t = w.t || '';
   let m = t.match(/^(日|时)([干支])(.)（(.)）为(.{2})，属(喜用|忌神)/) || t.match(/^(日|时)([干支])(.)·(.{2})/);
   if (m && m.length === 7) {
@@ -96,6 +113,24 @@ export function whyEn(w) {
   if (/黄道/.test(t)) return 'A traditionally lucky hour in the old almanac.';
   return null;
 }
+// 中文：引擎原话本来就是中文，换成白话
+function whyZh(w) {
+  const s = w.t || '';
+  let m = s.match(/^(日|时)([干支])(.)（(.)）为(.{2})，属(喜用|忌神)/) || s.match(/^(日|时)([干支])(.)·(.{2})/);
+  if (m && m.length === 7) return `${m[1] === '日' ? '今天' : '这个时辰'}的${m[2] === '干' ? '主' : '底层'}能量是${m[4]}——对你来说是「${tenFull(m[5])}」。${m[6] === '喜用' ? '它给你加油。' : '它会消耗你一点。'}`;
+  if (m) return `${m[1] === '时' ? '这个时辰' : '今天'}的${m[2] === '干' ? '主' : '底层'}能量：${tenFull(m[4])}。`;
+  if (/合日主/.test(s)) return '今天的能量和你相合——容易得到理解和帮助。';
+  const slot = (s.match(/原局(.)支/) || [])[1];
+  const where = slot ? `你的${SLOT_ZH[slot]}` : '你的命盘';
+  if (/六合|半合|三合/.test(s)) return `和${where}相合。`;
+  if (/冲/.test(s)) return `冲到${where}——可能会有点颠簸。`;
+  if (/刑/.test(s)) return `和${where}有些紧张。`;
+  if (/害|破/.test(s)) return `和${where}有点摩擦。`;
+  if (/贵人/.test(s)) return '贵人日：开口求助，帮手就会出现。';
+  if (/黑道/.test(s)) return '老黄历里的黑道时辰，宜安静。';
+  if (/黄道/.test(s)) return '老黄历里的黄道时辰，传统上的好时辰。';
+  return null;
+}
 // the best and the weakest waking hours (7 AM – 9 PM) of a day
 export const wakeHours = (d) => d.hours.filter((h) => h.i >= 4 && h.i <= 10);
 export const bestHour = (d) => wakeHours(d).slice().sort((a, b) => b.score - a.score)[0];
@@ -104,9 +139,9 @@ export const worstHour = (d) => wakeHours(d).slice().sort((a, b) => a.score - b.
 export function weekRank(days, date) {
   const sorted = days.slice().sort((a, b) => b.day.score - a.day.score), i = sorted.findIndex((x) => x.date === date);
   if (i < 0) return '';
-  if (i === 0) return 'Best day this week';
-  if (i === sorted.length - 1) return 'Toughest day this week';
-  return `${['', '2nd', '3rd', '4th', '5th', '6th'][i]} best this week`;
+  if (i === 0) return t('Best day this week');
+  if (i === sorted.length - 1) return t('Toughest day this week');
+  return zh ? `本周第 ${i + 1} 好` : `${['', '2nd', '3rd', '4th', '5th', '6th'][i]} best this week`;
 }
 export const whyList = (why, n = 6) => why.map((w) => ({ v: w.v, en: whyEn(w), t: w.t })).filter((x) => x.en).slice(0, n);
 // lucky colors from the engine's pick (an element), in English
@@ -128,11 +163,13 @@ const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZon
 // Public links with previews for signs and invitations.
 export const shareBase = () => location.origin + location.pathname.replace(/(?:us\/)?(?:index\.html)?$/, '');
 export const SITE = shareBase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+// a public link (sign, invite) that opens in the sharer's language
+export const shareLink = (path) => shareBase() + path + (zh ? (path.includes('?') ? '&' : '?') + 'lang=zh' : '');
 export const ageOf = (date) => { const [y, m, d] = date.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
-export class ApiError extends Error { constructor(status, data) { super(ERR.find(([r]) => r.test(data?.message || ''))?.[1] || (status >= 500 ? 'Something went wrong. Please try again.' : data?.message && !/[一-鿿]/.test(data.message) ? data.message : 'Something went wrong.')); this.status = status; this.code = data?.error; } }
+export class ApiError extends Error { constructor(status, data) { super(zh ? (data?.message && /[一-鿿]/.test(data.message) ? data.message : status >= 500 ? '出了点问题，请再试一次。' : data?.message || '出了点问题。') : ERR.find(([r]) => r.test(data?.message || ''))?.[1] || (status >= 500 ? 'Something went wrong. Please try again.' : data?.message && !/[一-鿿]/.test(data.message) ? data.message : 'Something went wrong.')); this.status = status; this.code = data?.error; } }
 export async function api(method, path, body) {
   if (method !== 'GET' && !body) body = {}; // the server only takes JSON on writes (sign out, reset link…)
-  const headers = { 'X-TZ': TZ, ...(body ? { 'Content-Type': 'application/json' } : {}) };
+  const headers = { 'X-TZ': TZ, 'X-Lang': lang, ...(body ? { 'Content-Type': 'application/json' } : {}) };
   const r = await fetch('../api/' + path, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new ApiError(r.status, d);
@@ -201,7 +238,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
 // ---------- small html helpers ----------
 export const loading = (h = 120) => `<div class="skeleton" style="height:${h}px"></div>`;
-export const failed = (msg) => `<div class="card"><p class="muted" style="margin:0">${esc(msg)}</p><button class="btn ghost block" style="margin-top:12px" onclick="location.reload()">Try again</button></div>`;
+export const failed = (msg) => `<div class="card"><p class="muted" style="margin:0">${esc(msg)}</p><button class="btn ghost block" style="margin-top:12px" onclick="location.reload()">${t('Try again')}</button></div>`;
 export const chipEl = (el, text) => `<span class="chip el" style="${elStyle(el)}"><span class="dot"></span>${esc(text || el)}</span>`;
 export function ring(score, size = 64, w = 6) {
   const r = size / 2 - w / 2 - 1, c = 2 * Math.PI * r, f = Math.max(0.04, Math.min(1, score / 100));

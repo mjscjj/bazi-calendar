@@ -9,7 +9,7 @@
   --wood: #3F8F63; --fire: #E0573E; --earth: #B8893F; --metal: #7D8794; --water: #3A6FB0;
   --good: #2F6E4B; --good-bg: #E7F1EA; --bad: #A8412E; --bad-bg: #FBE9E4;
   --el: var(--ink); --el-tint: #EFEDE7;
-  --sans: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --sans: 'Nunito', ui-rounded, system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
   --cjk: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
   --pad: 16px; --col: 520px; --r: 16px; --tabs: 0px;
   --ease: cubic-bezier(.22, .8, .24, 1);

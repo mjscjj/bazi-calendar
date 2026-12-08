@@ -9,10 +9,18 @@ import { pageMe, pageCollection, pageSign, pageSixty, applyTheme, pageLegal, pag
 import { pageFriends, pagePair } from './js/friends.js';
 import { pageSettings } from './js/settings.js';
 import { pageOracle } from './js/oracle.js';
+import { t, lang, zh, chosen, loadLang, save as saveLang } from './js/i18n.js';
 
 applyTheme();
 const view = $('#view');
 
+// The account keeps the language: a saved account choice wins (and is remembered in this browser);
+// an account without one takes the language chosen here. Returns true when the page must reload.
+function syncLang(acct) {
+  if (acct && acct !== lang) { saveLang(acct); location.reload(); return true; }
+  if (!acct && chosen()) api('PUT', 'me/settings', { lang }).catch(() => {});
+  return false;
+}
 // who is looking. Called after content.json is loaded; clears the previous person's cached day.
 async function loadMe() {
   S.today = null; S.noBirth = false; S.guest = null;
@@ -21,6 +29,7 @@ async function loadMe() {
     const date = m.user?.birth?.date;
     if (m.user && !date) { S.me = null; S.noBirth = true; return; }
     S.me = date ? { ...m, p: pillarOf(date) } : null;
+    if (m.user && syncLang(m.user.lang)) return 'reload';
     // the real day pillar can differ from the date when birth time and place move it past midnight (true solar time)
     if (S.me && m.user.birth.time) { try { const { card } = await api('GET', 'me/card'); S.me.p = byGz(card.pillar.gz) || S.me.p; } catch {} }
   } catch { S.me = null; }
@@ -75,8 +84,8 @@ function render() {
 // top right: your avatar (opens You); "Sign in" for anyone without an account
 function topRight(page) {
   const p = you(), mine = ['me', 'settings', 'collection', 'recap', 'lockscreen'].includes(page);
-  $('#topRight').innerHTML = `${!S.me && !['signin', 'reveal'].includes(page) ? '<a class="toplink" href="#/signin">Sign in</a>' : ''}
-    ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip" href="#/me" aria-label="You · ${esc(p.name)} — your energy card"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>You</small>${esc(p.name)}</span></a>` : ''}`;
+  $('#topRight').innerHTML = `${!S.me && !['signin', 'reveal'].includes(page) ? `<a class="toplink" href="#/signin">${t('Sign in')}</a>` : ''}
+    ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip" href="#/me" aria-label="${esc(t('You · {name} — your energy card', { name: p.name }))}"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>${t('You')}</small>${esc(p.name)}</span></a>` : ''}`;
 }
 addEventListener('hashchange', render);
 // tapping the tab you're already on refreshes it (back to today on Today)
@@ -85,8 +94,8 @@ $$('.tabs a').forEach((a) => a.addEventListener('click', () => { if (location.ha
 let openedOn = new Date().toDateString();
 addEventListener('visibilitychange', () => { if (document.hidden || new Date().toDateString() === openedOn) return; openedOn = new Date().toDateString(); if (you()) { S.today = null; render(); } });
 // signing in or out, or changing birth details: reload who is looking, then redraw
-addEventListener('sixty:auth', async () => { await loadMe(); render(); });
+addEventListener('sixty:auth', async () => { if (await loadMe() !== 'reload') render(); });
 
-fetch('content.json').then((r) => r.json())
-  .then(async (c) => { S.C = c; await loadMe(); render(); })
-  .catch((e) => { console.error(e); delete view.dataset.ssr; view.innerHTML = '<div class="page"><p class="intro">Flow Day could not load. Please refresh.</p></div>'; });
+Promise.all([fetch(zh ? 'content.zh.json' : 'content.json').then((r) => r.json()), loadLang()])
+  .then(async ([c]) => { S.C = c; if (await loadMe() !== 'reload') render(); })
+  .catch((e) => { console.error(e); delete view.dataset.ssr; view.innerHTML = `<div class="page"><p class="intro">${t('Flow Day could not load. Please refresh.')}</p></div>`; });
