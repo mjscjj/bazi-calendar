@@ -47,7 +47,10 @@ export function pageSettings() {
   $$('[data-lang]').forEach((x) => x.addEventListener('click', async () => {
     const l = x.dataset.lang; if (l === lang) return;
     track('us_lang', { lang: l });
-    if (S.me) await api('PUT', 'me/settings', { lang: l }).catch(() => {});
+    if (S.me) {
+      // signed in: the account keeps the language; if saving fails, don't switch (it would flip back on reload)
+      try { await api('PUT', 'me/settings', { lang: l }); } catch (e) { toast(e.message || t("Couldn't save that. Try again.")); return; }
+    }
     setLang(l);
   }));
   $$('[data-theme]').forEach((x) => x.addEventListener('click', () => { store.set('theme', x.dataset.theme); applyTheme(); $$('[data-theme]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); }));

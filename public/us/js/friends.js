@@ -6,7 +6,7 @@ import { needAccount } from './onboard.js';
 
 const view = () => $('#view');
 const KIND = { 合: 'match', 同: 'same', 我生: 'lift', 生我: 'lifted', 我克: 'push', 克我: 'pushed' };
-const nameOf = (f) => (!f.name || /[一-鿿*]/.test(f.name) ? t('Friend') : f.name); // no first name yet: the server shows a masked email
+const nameOf = (f) => (!f.name || /\*/.test(f.name) || (!zh && /[一-鿿]/.test(f.name)) ? t('Friend') : f.name); // no first name yet: the server shows a masked email
 const bestDate = (b) => b.date || `${b.y}-${String(b.m).padStart(2, '0')}-${String(b.d).padStart(2, '0')}`;
 // a pair from the server, in English
 export function pairEn(pr, meImage, youImage) {

@@ -33,7 +33,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
   const CZ = (() => { try { return JSON.parse(fs.readFileSync(path.join(HERE, '../public/us/content.zh.json'), 'utf8')); } catch { return null; } })();
   const CL = (lang) => (lang === 'zh' && CZ) || C;
   const reqLang = (req) => (req.headers['x-lang'] === 'zh' ? 'zh' : 'en');
-  const L = (lang, en, zh) => (lang === 'zh' ? zh : en);
+  const say = (lang, en, zh) => (lang === 'zh' ? zh : en);
   const WEEK_ZH = '日一二三四五六';
   const pillar = (gz) => C.pillars.find((p) => p.cn === gz);
   const signName = (p) => p.name;
@@ -43,9 +43,9 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
   // ----- 重设密码：先发一封带链接的邮件，链接里的 token 1 小时有效、只能用一次 -----
   route('POST', '/api/auth/reset-request', async ({ req, body, ip }) => {
     const lg = reqLang(req);
-    if (!limit('reset:' + ip, 5, HOUR)) throw new HttpError(429, L(lg, 'Too many tries. Please wait a moment.', '尝试太频繁，请稍后再试。'));
+    if (!limit('reset:' + ip, 5, HOUR)) throw new HttpError(429, say(lg, 'Too many tries. Please wait a moment.', '尝试太频繁，请稍后再试。'));
     const email = String(body.email || '').trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw bad(L(lg, 'Please enter a valid email.', '请填写有效的邮箱。'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw bad(say(lg, 'Please enter a valid email.', '请填写有效的邮箱。'));
     const u = db.get("SELECT id, lang FROM users WHERE username = ? AND status = 'active'", email);
     // 不告诉对方这个邮箱有没有账号
     if (u) {
@@ -63,10 +63,10 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
   });
   route('POST', '/api/auth/reset', async ({ req, body }) => {
     const token = String(body.token || ''), pw = String(body.password || ''), lg = reqLang(req);
-    if (pw.length < 8) throw bad(L(lg, 'Use at least 8 characters for your password.', '密码至少 8 位。'));
-    if (pw.length > 72) throw bad(L(lg, 'That password is too long.', '密码太长了。'));
+    if (pw.length < 8) throw bad(say(lg, 'Use at least 8 characters for your password.', '密码至少 8 位。'));
+    if (pw.length > 72) throw bad(say(lg, 'That password is too long.', '密码太长了。'));
     const r = db.get('SELECT * FROM password_resets WHERE token_hash = ?', sha(token));
-    if (!r || r.used_at || r.expires_at < new Date().toISOString()) throw bad(L(lg, 'This link has expired. Please ask for a new one.', '链接已失效，请重新申请。'));
+    if (!r || r.used_at || r.expires_at < new Date().toISOString()) throw bad(say(lg, 'This link has expired. Please ask for a new one.', '链接已失效，请重新申请。'));
     db.tx(() => {
       db.run('UPDATE users SET pass_hash = ? WHERE id = ?', hashPassword(pw), r.user_id);
       db.run('UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL', new Date().toISOString(), r.user_id); // 这个人其他没用的链接也作废
@@ -101,7 +101,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const allDay = (uid, t, summary, desc) => L.push('BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${dv(t)}`, `DTEND;VALUE=DATE:${dv(t + DAY)}`,
       `SUMMARY:${icsText(summary)}`, `DESCRIPTION:${icsText(desc)}`, 'TRANSP:TRANSPARENT', `URL:${url}`, 'END:VEVENT');
     const [ty, tm, td] = today.split('-').map(Number), t0 = Date.UTC(ty, tm - 1, td);
-    if (expired) allDay(`expired-${userId}@mindflow.zone`, t0, L(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期'), `${L(lang, 'Renew to bring your daily readings back.', '续费后每天的解读会回来。')}\n${url}`);
+    if (expired) allDay(`expired-${userId}@mindflow.zone`, t0, say(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期'), `${say(lang, 'Renew to bring your daily readings back.', '续费后每天的解读会回来。')}\n${url}`);
     else {
       for (let k = 0; k < days; k++) {
         const t = t0 + k * DAY, d = new Date(t), x = dayOut(c, d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), true);
@@ -129,15 +129,16 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
 
   // ----- 会自己换的锁屏：iPhone 快捷指令每天早上来拿一张图设为壁纸。地址带用户的日历订阅 token 和时区 -----
   const validTz = (tz) => { if (!tz || tz.length > 64) return null; try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return tz; } catch { return null; } };
+  // canvas 和字体只加载一次，锁屏图和到期图共用（中文字体也在这里注册）
   let canvasMod = null;
-  async function wallpaper(u, tz, W, H) {
-    canvasMod = canvasMod || await import('@napi-rs/canvas').then((m) => {
+  const loadCanvas = async () => (canvasMod = canvasMod || await import('@napi-rs/canvas').then((m) => {
       for (const f of ['InstrumentSerif-400.ttf', 'InstrumentSerif-400i.ttf', 'Inter-500.ttf', 'Inter-600.ttf']) m.GlobalFonts.registerFromPath(path.join(HERE, 'fonts', f), f.startsWith('Inter') ? 'Inter' : 'Instrument Serif');
       // 中文锁屏用系统里的思源黑体 / 宋体（Ubuntu: apt install fonts-noto-cjk）；没有就退回英文字体（中文会缺字）
       for (const dir of [env.CJK_FONT_DIR, '/usr/share/fonts/opentype/noto'].filter(Boolean)) { try { if (fs.existsSync(dir)) m.GlobalFonts.loadFontsFromDir(dir); } catch {} }
       return m;
-    });
-    const { createCanvas, loadImage } = canvasMod;
+    }));
+  async function wallpaper(u, tz, W, H) {
+    const { createCanvas, loadImage } = await loadCanvas();
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: validTz(tz) || env.DAY_TZ || 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const [y, m, d] = date.split('-').map(Number), t = Date.UTC(y, m - 1, d);
     const zh = u.lang === 'zh', CC = CL(u.lang);
@@ -184,12 +185,12 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
   let busy = 0; const waiters = [];
   const slot = () => (busy < 2 ? (busy++, Promise.resolve()) : new Promise((r) => waiters.push(r)));
   const free = () => { const w = waiters.shift(); if (w) w(); else busy--; };
-  async function endedImage(W, H) {
-    const { createCanvas } = canvasMod || await import('@napi-rs/canvas').then((m) => (canvasMod = m));
+  async function endedImage(W, H, lang) {
+    const { createCanvas } = await loadCanvas(), zh = lang === 'zh';
     const cv = createCanvas(W, H), ctx = cv.getContext('2d'), k = W / 1179;
     ctx.fillStyle = '#16151A'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#F2F1EE'; ctx.textAlign = 'center';
-    ctx.font = `400 ${72 * k}px "Instrument Serif"`; ctx.fillText('Flow Day Plus has ended', W / 2, H * 0.6);
-    ctx.font = `500 ${32 * k}px Inter`; ctx.fillStyle = 'rgba(242,241,238,.7)'; ctx.fillText('Renew to bring your daily lock screen back.', W / 2, H * 0.6 + 70 * k);
+    ctx.font = zh ? `400 ${64 * k}px "Noto Serif CJK SC", "Noto Sans CJK SC"` : `400 ${72 * k}px "Instrument Serif"`; ctx.fillText(say(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期'), W / 2, H * 0.6);
+    ctx.font = zh ? `500 ${32 * k}px "Noto Sans CJK SC"` : `500 ${32 * k}px Inter`; ctx.fillStyle = 'rgba(242,241,238,.7)'; ctx.fillText(say(lang, 'Renew to bring your daily lock screen back.', '续费后，每天的锁屏会回来。'), W / 2, H * 0.6 + 70 * k);
     return cv.encode('jpeg', 85);
   }
   route('GET', '/api/us/wallpaper/:token', async ({ req, params, q, ip }) => {
@@ -209,7 +210,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     let buf = cache.get(key);
     if (!buf) {
       await slot();
-      try { buf = blocked ? await endedImage(W, H) : await wallpaper(u, tz, W, H); } finally { free(); }
+      try { buf = blocked ? await endedImage(W, H, u.lang) : await wallpaper(u, tz, W, H); } finally { free(); }
       cache.set(key, buf); if (cache.size > MAXC) cache.delete(cache.keys().next().value);
     }
     return { __raw: buf, __type: 'image/jpeg', __headers: headers };

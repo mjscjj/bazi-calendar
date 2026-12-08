@@ -7,6 +7,7 @@ import { $, esc, S, api, pillarOf, ageOf, store, track, toast, buzz, reduced, lo
 import { dateField, wireDateField, pickTime, pickCity, timeLabel } from './pickers.js';
 import { shareSign } from './share.js';
 import { landingHtml } from './landing.js';
+import { chosen } from './i18n.js';
 
 const view = () => $('#view');
 
@@ -154,7 +155,7 @@ export function signupSheet(note) {
     const f = e.target, err = f.querySelector('.err'), btn = f.querySelector('button[type=submit]');
     btn.disabled = true; err.textContent = '';
     try {
-      await api('POST', 'auth/register', { username: f.email.value.trim(), password: f.pw.value, agree: true, birth: g.birth, invite: g.invite || undefined, anonId: anonId(), lang });
+      await api('POST', 'auth/register', { username: f.email.value.trim(), password: f.pw.value, agree: true, birth: g.birth, invite: g.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined });
       track('us_signup', { invite: !!g.invite });
       store.del('guest'); store.del('reveal'); S.guest = null; closeSheet(); toast(t('Welcome to Flow Day'));
       window.dispatchEvent(new Event('sixty:auth'));

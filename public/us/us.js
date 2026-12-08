@@ -17,7 +17,11 @@ const view = $('#view');
 // The account keeps the language: a saved account choice wins (and is remembered in this browser);
 // an account without one takes the language chosen here. Returns true when the page must reload.
 function syncLang(acct) {
-  if (acct && acct !== lang) { saveLang(acct); location.reload(); return true; }
+  if (acct && acct !== lang) {
+    saveLang(acct);
+    let stuck = false; try { stuck = localStorage.getItem('fd.lang') === acct; } catch {}
+    if (stuck) { location.reload(); return true; } // a browser that can't store it stays as it is instead of reloading forever
+  }
   if (!acct && chosen()) api('PUT', 'me/settings', { lang }).catch(() => {});
   return false;
 }

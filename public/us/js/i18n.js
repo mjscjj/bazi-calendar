@@ -10,14 +10,20 @@ const saved = () => { try { return localStorage.getItem(KEY); } catch { return n
 export const save = (l) => { try { localStorage.setItem(KEY, l); } catch {} };
 
 export const lang = (() => {
-  const q = new URLSearchParams(location.search).get('lang');
+  const sp = new URLSearchParams(location.search), q = sp.get('lang');
+  if (sp.has('lang')) {
+    // a link's ?lang= is applied once and saved, then taken out of the address, so the account's language and
+    // the Settings switch aren't overridden on every reload
+    sp.delete('lang'); const rest = sp.toString();
+    try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch {}
+  }
   if (LANGS.includes(q)) { save(q); return q; }
   const s = saved();
   if (LANGS.includes(s)) return s;
-  return (navigator.languages || [navigator.language || '']).some((x) => /^zh\b/i.test(x)) ? 'zh' : 'en';
+  return /^zh\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'zh' : 'en'; // the phone's first language
 })();
 export const zh = lang === 'zh';
-// true when the language came from the browser default rather than a choice (the account may then set it)
+// true when this browser has a saved choice (a ?lang= link or the Settings switch), not just the phone's default
 export const chosen = () => LANGS.includes(saved());
 
 let dict = {};
