@@ -10,6 +10,8 @@ c=$(git rev-parse origin/master)
 [ "$(git rev-parse HEAD)" = "$c" ] || { echo "当前提交不是 origin/master 最新（$c）。先 push 到 master 再发布。" >&2; exit 1; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "有未提交的改动，先提交并 push。" >&2; exit 1; }
 
+cur=$($SSH "readlink -f /srv/flowday/current" || true)
+[ "$cur" != "/srv/flowday/releases/$c" ] || { echo "线上已经是 $c，不用再发。"; exit 0; }
 echo "发布 $c"
 git archive --format=tar.gz "$c" | $SSH "set -e; d=/srv/flowday/releases/$c; rm -rf \$d; mkdir -p \$d; tar -xzf - -C \$d"
 $SSH "set -e; d=/srv/flowday/releases/$c; cd \$d

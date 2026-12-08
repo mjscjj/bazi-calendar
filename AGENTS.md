@@ -2,6 +2,17 @@
 
 这个仓库现在只有一个产品：**Flow Day 英文版**，线上 https://flowday.mindflow.zone/ （后台 `/admin`）。中文版「流日历 / flowday」已于 2026-12-08 下线，不再部署到任何机器；`public/` 下的中文前端和 `/bazi` 相关代码只是历史，别再发布它。
 
+## 链接
+
+- 网站：https://flowday.mindflow.zone/ ，后台：https://flowday.mindflow.zone/admin （账号密码在美国服务器 `/etc/flowday.env` 的 `ADMIN_USER`、`ADMIN_PASS`）
+- 代码：https://github.com/mjscjj/bazi-calendar （只有 `master`）
+
+## 在腾讯云 150 上开发
+
+- 150 上的开发目录是 `/root/apps/flowday`（GitHub 仓库的 clone，只用来改代码，**不在 150 上跑服务**）。推送钥匙已配好，在目录里直接 `git pull --rebase origin master`、`git push origin master`。
+- 150 已经能免密登录美国服务器（`~/.ssh/config` 里配了 `flowday.mindflow.zone`），所以在这个目录里直接 `./scripts/deploy-flowday.sh` 就能发布。
+- 本地试运行：`npm ci`，再用美国版配置起一个临时服务，例如 `US_EDITION=1 BASE_PATH=/ PUBLIC_URL=http://127.0.0.1:3299 MEMBER_FOR_ALL=1 PAY_OFF=1 ASK_AI=fake COOKIE_SECURE=0 DB_PATH=/tmp/flowday-dev.db PORT=3299 HOST=127.0.0.1 ADMIN_PASSWORD=dev node server/index.js`，试完关掉，别做成常驻服务。
+
 ## 只用 master
 
 - 所有开发都在 `master` 上：改完提交，直接 push 到 GitHub `mjscjj/bazi-calendar` 的 `master`。
