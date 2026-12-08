@@ -22,14 +22,18 @@ export function visitorStats(db, settings, days = 30) {
   for (const r of rows) {
     const key = r.anon_id || (r.user_id ? 'u' + r.user_id : r.ip || '?');
     let d = by.get(key);
-    if (!d) by.set(key, (d = { id: key, first: r.created_at, last: r.created_at, ip: null, ua: null, user: null, events: 0, days: new Set(), pages: new Set(), did: new Set() }));
+    if (!d) by.set(key, (d = { id: key, first: r.created_at, last: r.created_at, ip: null, ua: null, user: null, events: 0, days: new Set(), pages: new Set(), did: new Set(), src: '', content: '', ref: '' }));
     d.last = r.created_at; d.events++; d.days.add(r.created_at.slice(0, 10)); d.did.add(r.name);
     if (r.ip) d.ip = r.ip; if (r.ua) d.ua = r.ua; if (r.username) d.user = r.username;
-    if (r.name === 'us_visit') { try { const p = JSON.parse(r.props).page; if (p) d.pages.add(p); } catch {} }
+    let p = {}; try { p = JSON.parse(r.props) || {}; } catch {}
+    if (r.name === 'us_visit' && p.page) d.pages.add(p.page);
+    // 来源按这台设备第一次带来的算（之后直接打开不覆盖）
+    if (!d.src && !d.ref && (p.src || p.ref)) { d.src = String(p.src || '').toLowerCase(); d.content = String(p.content || ''); d.ref = String(p.ref || ''); }
   }
   const list = [...by.values()].map((d) => {
     const why = !d.ip && !d.ua ? 'old' : BOT_UA.test(d.ua || '') ? 'bot' : ips.has(d.ip) ? 'ip' : /@example\.com$/i.test(d.user || '') ? 'account' : '';
-    return { id: d.id, first: d.first, last: d.last, ip: d.ip, ua: d.ua, device: device(d.ua), user: d.user, events: d.events, days: d.days.size,
+    const channel = d.src || (d.ref ? d.ref : '直接打开');
+    return { id: d.id, first: d.first, last: d.last, ip: d.ip, ua: d.ua, device: device(d.ua), user: d.user, events: d.events, days: d.days.size, channel, content: d.content, ref: d.ref,
       pages: [...d.pages], reveal: d.did.has('us_reveal'), today: d.did.has('us_guest_today') || d.pages.has('today'), share: d.did.has('us_share'), signup: d.did.has('us_signup'),
       kind: why === '' ? 'real' : why === 'old' ? 'old' : 'test', why };
   }).sort((a, b) => b.last.localeCompare(a.last));
@@ -41,12 +45,21 @@ export function visitorStats(db, settings, days = 30) {
     daily.get(day)[d.kind].add(d.id);
   }
   const real = list.filter((x) => x.kind === 'real');
+  // 按来源（只算真实访客）
+  const ch = new Map();
+  for (const x of real) {
+    const c = ch.get(x.channel) || { channel: x.channel, real: 0, reveal: 0, today: 0, share: 0, signup: 0, returning: 0, contents: {} };
+    c.real++; if (x.reveal) c.reveal++; if (x.today) c.today++; if (x.share) c.share++; if (x.signup) c.signup++; if (x.days >= 2) c.returning++;
+    if (x.content) c.contents[x.content] = (c.contents[x.content] || 0) + 1;
+    ch.set(x.channel, c);
+  }
   return {
     days,
     summary: { real: real.length, test: list.filter((x) => x.kind === 'test').length, old: list.filter((x) => x.kind === 'old').length,
       reveal: real.filter((x) => x.reveal).length, today: real.filter((x) => x.today).length, share: real.filter((x) => x.share).length,
       signup: real.filter((x) => x.signup).length, returning: real.filter((x) => x.days >= 2).length },
     daily: [...daily.values()].map((x) => ({ day: x.day, real: x.real.size, test: x.test.size, old: x.old.size })).sort((a, b) => a.day.localeCompare(b.day)),
+    channels: [...ch.values()].sort((a, b) => b.real - a.real),
     list: list.slice(0, 200),
     testIps: [...ips],
   };

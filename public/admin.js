@@ -259,14 +259,18 @@ function pageVisitors() {
       var tags = [v.reveal && '揭晓', v.today && '看今天', v.share && '分享', v.signup && '注册'].filter(Boolean).map(function (x) { return '<span class="tag2">' + x + '</span>'; }).join(' ');
       var kind = v.kind === 'real' ? '<span class="tag2 ok">真实</span>' : '<span class="tag2 ' + (v.kind === 'old' ? '' : 'warn') + '">' + WHY[v.why] + '</span>';
       var ipCell = v.ip ? esc(v.ip) + ' <button class="btn sm ghost" data-tip="' + esc(v.ip) + '" data-test="' + (d.testIps.indexOf(v.ip) < 0 ? 1 : 0) + '">' + (d.testIps.indexOf(v.ip) < 0 ? '记为测试' : '取消测试') + '</button>' : '<span class="muted">—</span>';
-      return '<tr><td>' + bj(v.last) + (v.first.slice(0, 10) !== v.last.slice(0, 10) ? '<br><small class="muted">首次 ' + bj(v.first) + '</small>' : '') + '</td><td>' + kind + '</td><td>' + esc(v.device || '—') + '</td><td>' + ipCell + '</td><td>' + esc(v.user || '') + '</td><td>' + v.days + ' 天 · ' + v.events + ' 次</td><td>' + tags + '</td></tr>';
+      var src = esc(v.channel) + (v.content ? '<br><small class="muted">' + esc(v.content) + '</small>' : '') + (v.ref && v.channel !== v.ref ? '<br><small class="muted">从 ' + esc(v.ref) + '</small>' : '');
+      return '<tr><td>' + bj(v.last) + (v.first.slice(0, 10) !== v.last.slice(0, 10) ? '<br><small class="muted">首次 ' + bj(v.first) + '</small>' : '') + '</td><td>' + kind + '</td><td>' + src + '</td><td>' + esc(v.device || '—') + '</td><td>' + ipCell + '</td><td>' + esc(v.user || '') + '</td><td>' + v.days + ' 天 · ' + v.events + ' 次</td><td>' + tags + '</td></tr>';
     }).join('');
     shell('<div class="bar2"><h1>访客</h1><span class="sub2">按设备算 · 近 ' + days + ' 天 · 北京时间</span></div>'
       + '<div class="kpis">' + kpi('真实访客', s.real) + kpi('看了自己的画像', s.reveal) + kpi('看了今天', s.today) + kpi('分享过', s.share) + kpi('注册', s.signup) + kpi('隔天又来', s.returning) + '</div>'
       + '<p class="muted" style="margin:6px 0 14px">另有测试 ' + s.test + ' 台、旧数据 ' + s.old + ' 台（12-08 之前没记 IP，分不出来）。测试 = 无头浏览器或脚本、下面「测试 IP」里的地址、@example.com 账号。</p>'
       + '<div class="chart"><h3>每天的访客（设备数）</h3><div class="vlegend"><i class="r"></i>真实 <i class="t"></i>测试 <i class="o"></i>旧数据</div>' + (bars || '<p class="muted">暂无</p>') + '</div>'
+      + '<div class="tbl" style="margin-top:16px"><table><thead><tr><th>来源（只算真实访客）</th><th>访客</th><th>看了画像</th><th>看了今天</th><th>分享</th><th>注册</th><th>隔天又来</th><th>具体内容</th></tr></thead><tbody>'
+      + (d.channels.map(function (c) { var ct = Object.keys(c.contents).sort(function (a, b) { return c.contents[b] - c.contents[a]; }).slice(0, 6).map(function (k) { return esc(k) + ' ' + c.contents[k]; }).join('、'); return '<tr><td><b>' + esc(c.channel) + '</b></td><td>' + c.real + '</td><td>' + c.reveal + '</td><td>' + c.today + '</td><td>' + c.share + '</td><td>' + c.signup + '</td><td>' + c.returning + '</td><td><small>' + ct + '</small></td></tr>'; }).join('') || '<tr><td colspan="8" class="muted">还没有带来源的真实访客</td></tr>') + '</tbody></table></div>'
+      + '<p class="muted" style="margin:6px 0 0">来源 = 链接里的 utm_source（没有就看从哪个网站点过来的，都没有算「直接打开」）；具体内容 = utm_content（比如哪张图）。</p>'
       + '<div class="btnrow" style="margin:16px 0 8px">' + link('show', 'real', '真实', show) + link('show', 'test', '测试', show) + link('show', 'old', '旧数据', show) + link('show', 'all', '全部', show) + '<span style="width:12px"></span>' + link('days', 7, '7 天', days) + link('days', 30, '30 天', days) + link('days', 90, '90 天', days) + '</div>'
-      + '<div class="tbl"><table><thead><tr><th>最近来访</th><th>类型</th><th>设备</th><th>IP</th><th>账号</th><th>来了几天</th><th>做过</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7" class="muted">暂无</td></tr>') + '</tbody></table></div>'
+      + '<div class="tbl"><table><thead><tr><th>最近来访</th><th>类型</th><th>来源</th><th>设备</th><th>IP</th><th>账号</th><th>来了几天</th><th>做过</th></tr></thead><tbody>' + (rows || '<tr><td colspan="8" class="muted">暂无</td></tr>') + '</tbody></table></div>'
       + '<p class="muted" style="margin-top:10px">测试 IP：' + (d.testIps.map(esc).join('、') || '无') + '。IP 和设备信息只留 90 天。</p>');
   });
 }

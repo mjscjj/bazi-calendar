@@ -45,8 +45,8 @@ test('a shared sign link with ?lang=zh previews and opens in Chinese; without it
 });
 
 test('visits are logged with IP and browser, and the admin view separates real visitors from tests', async () => {
-  const send = (anonId, ua, ip) => fetch(base + '/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': ua, 'X-Forwarded-For': ip }, body: JSON.stringify({ anonId, events: [{ name: 'us_visit', props: { page: 'home' } }, { name: 'us_reveal', props: {} }] }) });
-  await send('real1', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0', '203.0.113.7');
+  const send = (anonId, ua, ip, props = { page: 'home' }) => fetch(base + '/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': ua, 'X-Forwarded-For': ip }, body: JSON.stringify({ anonId, events: [{ name: 'us_visit', props }, { name: 'us_reveal', props: {} }] }) });
+  await send('real1', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0', '203.0.113.7', { page: 'home', src: 'pinterest', content: 'wushen', ref: 'pinterest.com' });
   await send('bot1', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0 Safari/537.36', '198.51.100.9');
   await send('ours', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15', '150.109.21.115');
   const row = db.get("SELECT ip, ua FROM events WHERE anon_id = 'real1' LIMIT 1");
@@ -60,4 +60,6 @@ test('visits are logged with IP and browser, and the admin view separates real v
   assert.deepEqual(kind.bot1.slice(0, 2), ['test', 'bot']);
   assert.deepEqual(kind.ours.slice(0, 2), ['test', 'ip']);
   assert.ok(v.summary.real >= 1 && v.summary.reveal >= 1);
+  const pin = v.channels.find((x) => x.channel === 'pinterest');
+  assert.ok(pin && pin.real === 1 && pin.reveal === 1 && pin.contents.wushen === 1, 'counted under its utm_source with its utm_content');
 });

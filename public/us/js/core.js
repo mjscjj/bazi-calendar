@@ -179,9 +179,16 @@ export async function api(method, path, body) {
 // ---------- analytics ----------
 const anon = () => { let a = store.get('anon'); if (!a) { a = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('anon', a); } return a; };
 export const anonId = anon;
-export const SRC = (new URLSearchParams(location.search).get('src') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 32);
+// Where this visit came from: the link's utm_source (or src=), utm_content / utm_campaign, and the referring site.
+// Sent with every event; the admin Visitors page counts each device by the first source it came with.
+const QS = new URLSearchParams(location.search), tag = (v, n = 40) => (v || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, n);
+export const SRC = tag(QS.get('utm_source') || QS.get('src'), 32);
+const ORIGIN = {
+  src: SRC || undefined, content: tag(QS.get('utm_content')) || undefined, campaign: tag(QS.get('utm_campaign')) || undefined,
+  ref: (() => { try { const h = document.referrer && new URL(document.referrer).hostname.replace(/^www\./, ''); return h && !/(^|\.)mindflow\.zone$/.test(h) ? h.slice(0, 60) : undefined; } catch { return undefined; } })(),
+};
 let queue = [], timer;
-export function track(name, props = {}) { queue.push({ name, props: { ...props, src: SRC || undefined } }); clearTimeout(timer); timer = setTimeout(flush, 1200); }
+export function track(name, props = {}) { queue.push({ name, props: { ...props, ...ORIGIN } }); clearTimeout(timer); timer = setTimeout(flush, 1200); }
 function flush() {
   if (!queue.length) return;
   const body = JSON.stringify({ anonId: anon(), events: queue.splice(0, 30) });
