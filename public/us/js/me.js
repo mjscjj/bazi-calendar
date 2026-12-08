@@ -2,7 +2,7 @@ import { portraitIdentity, familyExplorer, wireFamily } from './portraits.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
 // with what this one means. Also the collection of 60, all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
-import { $, $$, esc, S, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
+import { $, $$, esc, S, SITE, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
   WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf } from './core.js';
 import { shareSign, sharePair, shareImage } from './share.js';
 import { needAccount } from './onboard.js';
@@ -233,7 +233,7 @@ async function posterOf() {
   ctx.font = "400 40px 'Nunito'"; ctx.fillStyle = '#57545A'; ctx.fillText('The full cycle, one painting a day', 420, 118);
   const x0 = (W - cols * cell - (cols - 1) * gap) / 2;
   await Promise.all(S.C.pillars.map((p, i) => new Promise((ok) => { const im = new Image(); im.onload = () => { const x = x0 + (i % cols) * (cell + gap), y = top + Math.floor(i / cols) * (cell + gap); ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, cell, cell, 14); ctx.clip(); ctx.drawImage(im, x, y, cell, cell); ctx.restore(); ok(); }; im.onerror = ok; im.src = art(p); })));
-  ctx.fillStyle = '#16151A'; ctx.font = '600 26px Nunito'; ctx.fillText('mindflow.zone/sixty', 60, cv.height - 60);
+  ctx.fillStyle = '#16151A'; ctx.font = '600 26px Nunito'; ctx.fillText(SITE, 60, cv.height - 60);
   return cv;
 }
 

@@ -1,5 +1,6 @@
 // Shared pieces for Flow Day (US). The backend is the same as the Chinese edition; this file turns its
 // structured answers (stems, ten gods, levels, hours) into English using content.json.
+import { cycleIndex } from './landing.js';
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -12,7 +13,6 @@ export const STEM_PY = 'Jiǎ Yǐ Bǐng Dīng Wù Jǐ Gēng Xīn Rén Guǐ'.split
 export const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 export const WEEK = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
 export const WEEK_LONG = 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
-export const SITE = 'mindflow.zone/sixty';
 export const S = { C: null, me: null, guest: null, today: null }; // content, /api/me (signed in), guest (birthday kept on this phone only), last today
 
 // ---------- who is looking: an account, or a guest whose birthday stays on this phone ----------
@@ -46,7 +46,7 @@ export const hourRange = (i) => { const a = (i * 2 + 23) % 24, b = (a + 2) % 24;
 export const hourNow = () => Math.floor(((new Date().getHours() + 1) % 24) / 2);
 
 // ---------- signs ----------
-export const cycleIndex = (s) => { const [y, m, d] = s.split('-').map(Number); return ((Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 17) % 60 + 60) % 60; };
+export { cycleIndex };
 export const pillarOf = (s) => S.C.pillars[cycleIndex(s)];
 export const byGz = (gz) => S.C.pillars.find((p) => p.cn === gz);
 export const bySlug = (slug) => S.C.pillars.find((p) => p.slug === slug);
@@ -125,8 +125,9 @@ const ERR = [[/用户名或密码/, 'Wrong email or password.'], [/已经被用�
   [/连得有点多|提交得有点多|今天.*多了/, "That's a lot for one day — please try again tomorrow."], [/先摇一支签/, 'Draw a lot first.'], [/日期不对/, 'That date is out of range.']];
 // the server works out "today" in your own time zone
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
-// public links (with link previews): /sixty/s/<sign>, /sixty/i/<invite code>
-export const shareBase = () => location.origin + location.pathname.replace(/us\/(index\.html)?$/, '');
+// Public links with previews for signs and invitations.
+export const shareBase = () => location.origin + location.pathname.replace(/(?:us\/)?(?:index\.html)?$/, '');
+export const SITE = shareBase().replace(/^https?:\/\//, '').replace(/\/$/, '');
 export const ageOf = (date) => { const [y, m, d] = date.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
 export class ApiError extends Error { constructor(status, data) { super(ERR.find(([r]) => r.test(data?.message || ''))?.[1] || (status >= 500 ? 'Something went wrong. Please try again.' : data?.message && !/[一-鿿]/.test(data.message) ? data.message : 'Something went wrong.')); this.status = status; this.code = data?.error; } }
 export async function api(method, path, body) {

@@ -5,14 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#F6F5F1">
+<script>
+// The server sends the landing page as the first paint. Someone who will land elsewhere (a birthday kept on this
+// phone, signed in, or a link to a page inside the app) shouldn't see it flash first: keep it hidden until the app draws.
+try { var h = location.hash.replace(/^#\/?/, ''); if ((h && !/^home(\?|$)/.test(h)) || localStorage.getItem('sixty.guest')) document.documentElement.classList.add('boot'); setTimeout(function () { document.documentElement.classList.remove('boot'); }, 8000); } catch (e) {}
+</script>
+<style>.boot #view[data-ssr] { visibility: hidden; }</style>
+<!-- seo-head -->
 <title>Flow Day — your day sign</title>
 <meta name="description" content="An ancient calendar gives every day — and everyone — one of 60 signs. Find yours, get a daily reading, find your best days and see the painting you make with a friend.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Flow Day — your day sign">
 <meta property="og:description" content="There are 60 kinds of days. And 60 kinds of people. Which one are you?">
-<meta property="og:image" content="https://mindflow.zone/sixty/us/og.jpg">
-<meta property="og:url" content="https://mindflow.zone/sixty/us/">
+<meta property="og:image" content="https://flowday.mindflow.zone/og.jpg">
+<meta property="og:url" content="https://flowday.mindflow.zone/">
+<link rel="canonical" href="https://flowday.mindflow.zone/">
 <meta name="twitter:card" content="summary_large_image">
+<!-- /seo-head -->
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,6 +46,7 @@
 </nav>
 <main id="view"></main>
 <footer class="foot">
+  <!-- seo-links -->
   <p>Flow Day is based on the sexagenary calendar, which has counted days in cycles of 60 for over 3,000 years.</p>
   <p>For reflection and fun — not a prediction, and not advice. Your birth details are used only to calculate your readings. Paintings are AI-assisted.</p>
   <p><a href="#/terms">Terms</a> · <a href="#/privacy">Privacy</a></p>
