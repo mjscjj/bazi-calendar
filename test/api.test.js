@@ -1130,7 +1130,7 @@ test('美国版站点：不满 13 岁不能注册；按浏览器时区切天；�
     assert.equal((await fetch(`${B}/api/us/wallpaper/nope-nope-nope-nope-nope.jpg`)).status, 404);
     // 分享链接
     const s = await call('GET', '/s/guimao');
-    assert.equal(s.status, 200); assert.match(s.data, /og:title" content="Morning Dew/); assert.match(s.data, /og:image" content="https:\/\/example.com\/sixty\/us\/art\/nature\/guimao-v1.webp/); assert.match(s.data, /#\/sign\/guimao/);
+    assert.equal(s.status, 200); assert.match(s.data, /og:title" content="Morning Dew/); assert.match(s.data, /og:image" content="https:\/\/example.com\/sixty\/api\/us\/og\/s\/guimao.jpg/); assert.match(s.data, /#\/sign\/guimao/);
     assert.equal((await call('GET', '/s/nope')).status, 404);
     const code = (await call('GET', '/api/me/invite')).data.code;
     const inv = await call('GET', '/i/' + code.toLowerCase());

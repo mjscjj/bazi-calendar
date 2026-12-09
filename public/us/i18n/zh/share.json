@@ -13,5 +13,8 @@
  "Link copied": "链接已复制",
  "Copy this link": "复制这个链接",
  "My nature portrait": "我的自然画像",
- "No. {n} of 60": "第 {n} 号（共 60）"
+ "No. {n} of 60": "第 {n} 号（共 60）",
+ "I'm {sign}. Which of the 60 are you?": "我的日柱是「{sign}」。60 幅画里，哪一幅是你？",
+ "Press and hold the image to save it, then post it from your Photos. Or copy the link below.": "长按图片保存到相册，再从相册发出去；也可以复制下面的链接。",
+ "Sharing works best in Safari or Chrome: use the ··· menu in {app} to open this page there.": "在 Safari 或 Chrome 里分享更顺：点 {app} 右上角的 ··· ，选择用浏览器打开。"
 }

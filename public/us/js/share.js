@@ -1,5 +1,5 @@
 // Share images: a 1080 × 1920 story card for a sign or a pair painting.
-import { $, S, SITE, track, toast, openSheet, signName, fullName, elOf, shareLink, art, t } from './core.js';
+import { $, $$, S, SITE, track, toast, openSheet, signName, fullName, elOf, shareLink, shareBase, art, t, zh, IN_APP, IN_APP_NAME, aSign } from './core.js';
 import { familyName } from './portraits.js';
 
 // Nunito and Fraunces have no Chinese glyphs: every canvas font falls back to a CJK face
@@ -45,26 +45,53 @@ async function drawCard(o) {
   ctx.font = '600 28px Nunito' + CJK; ctx.textAlign = 'right'; ctx.fillText(SITE, W - X, 1850); ctx.textAlign = 'left';
   return cv;
 }
-export async function shareImage(make, filename, sign, link) {
+// share = { link, text, slug }: the link to send with it (made with shareLink), one line to go with it, and the sign
+// slug when there is one (Pinterest needs a public image, made on the server per sign)
+const ICON = {
+  whatsapp: '<path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.3L3.2 20.8l4.4-1.2A8.8 8.8 0 1 0 12 3.2Z"/><path d="M8.6 8.3c.2-.4.5-.4.8-.4h.5c.2 0 .4 0 .5.4l.7 1.6c0 .2 0 .4-.1.5l-.5.6c-.1.2-.1.3 0 .5a6 6 0 0 0 2.8 2.5c.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.3.4 0 .8-.6 1.8-1.6 1.9-2.8.2-6.6-2.8-6.9-5.5-.1-.8.1-1.6.6-2.1Z"/>',
+  x: '<path d="M4 4l16 16M20 4 4 20"/>',
+  facebook: '<path d="M14.5 8.5H16V5.6h-2.1c-2.3 0-3.4 1.4-3.4 3.4v1.6H8.5v2.9h2V21h3v-7.5h2.1l.4-2.9h-2.5V9.3c0-.5.3-.8 1-.8Z"/>',
+  pinterest: '<circle cx="12" cy="12" r="8.8"/><path d="M11 20.5 12.4 14m0 0c-.4-.6-.6-1.4-.4-2.2.4-1.5 2.8-1.6 3-.1.3 2-1.4 4.2-3 3.4"/><path d="M9 15a4.3 4.3 0 1 1 7.8-2.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+};
+const ico = (k) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+export async function shareImage(make, filename, kind, share = {}) {
+  const link = share.link || shareLink('', kind), text = share.text || t("What's your nature portrait?");
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Share')}</h2><p class="tip">${t('Getting it ready…')}</p>`);
   let cv;
   try { cv = await make(); } catch { toast(t('Could not make the image. Please try again.')); return; }
   const url = cv.toDataURL('image/jpeg', 0.9);
   const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.9));
   const file = new File([blob], filename, { type: 'image/jpeg' });
-  const canFiles = navigator.canShare && navigator.canShare({ files: [file] });
+  // app browsers (Instagram, TikTok…) usually can't share files or download: there, press-and-hold to save and copy the link
+  const canFiles = !IN_APP && navigator.canShare && navigator.canShare({ files: [file] });
   const touch = matchMedia('(pointer: coarse)').matches;
+  const enc = encodeURIComponent, pin = share.slug ? `${shareBase()}api/us/og/pin/${share.slug}.jpg${zh ? '?lang=zh' : ''}` : '';
+  const go = {
+    whatsapp: `https://wa.me/?text=${enc(text + ' ' + link)}`,
+    x: `https://x.com/intent/post?text=${enc(text)}&url=${enc(link)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${enc(link)}`,
+    ...(pin ? { pinterest: `https://www.pinterest.com/pin/create/button/?url=${enc(link)}&media=${enc(pin)}&description=${enc(text)}` } : {}),
+  };
+  const NAME = { whatsapp: 'WhatsApp', x: 'X', facebook: 'Facebook', pinterest: 'Pinterest' };
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Share')}</h2><p class="muted" style="margin:0">${t('Sized for Stories and TikTok.')}</p>
     <img class="shot" src="${url}" alt="${t('Your Flow Day image')}">
-    ${touch ? `<p class="tip">${t('Press and hold the image to save it to Photos.')}</p>` : ''}
+    ${IN_APP ? `<p class="tip">${t('Press and hold the image to save it, then post it from your Photos. Or copy the link below.')}${IN_APP_NAME ? ' ' + t('Sharing works best in Safari or Chrome: use the ··· menu in {app} to open this page there.', { app: IN_APP_NAME }) : ''}</p>`
+      : touch ? `<p class="tip">${t('Press and hold the image to save it to Photos.')}</p>` : ''}
     <div class="btns">${canFiles ? `<button class="btn block" id="doShare">${t('Share image')}</button>` : ''}
-    ${!touch || !canFiles ? `<a class="btn ${canFiles ? 'ghost ' : ''}block" id="doSave" href="${url}" download="${filename}">${t('Download image')}</a>` : ''}
-    ${link ? `<button class="btn ghost block" id="doLink">${t('Copy link')}</button>` : ''}</div>`);
-  track('us_share', { sign, step: 'open' });
-  $('#doShare')?.addEventListener('click', async () => { try { await navigator.share({ files: [file] }); track('us_share', { sign, step: 'shared' }); } catch {} });
-  $('#doSave')?.addEventListener('click', () => track('us_share', { sign, step: 'saved' }));
-  $('#doLink')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast(t('Link copied')); } catch { prompt(t('Copy this link'), link); } track('us_share', { sign, step: 'link' }); });
+    ${!touch && !IN_APP ? `<a class="btn ${canFiles ? 'ghost ' : ''}block" id="doSave" href="${url}" download="${filename}">${t('Download image')}</a>` : ''}</div>
+    <div class="sharerow">${Object.entries(go).map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener" data-to="${k}">${ico(k)}<span>${NAME[k]}</span></a>`).join('')}
+      <button type="button" id="doLink">${ico('link')}<span>${t('Copy link')}</span></button></div>`);
+  track('us_share', { sign: kind, step: 'open' });
+  $('#doShare')?.addEventListener('click', async () => {
+    // the image plus one line and the link, so whoever sees it knows where to go (some apps keep only the image)
+    const withText = { files: [file], text: `${text} ${link}` };
+    try { await navigator.share(navigator.canShare(withText) ? withText : { files: [file] }); track('us_share', { sign: kind, step: 'shared' }); } catch {}
+  });
+  $('#doSave')?.addEventListener('click', () => track('us_share', { sign: kind, step: 'saved' }));
+  $$('.sharerow [data-to]').forEach((a) => a.addEventListener('click', () => track('us_share', { sign: kind, step: a.dataset.to })));
+  $('#doLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast(t('Link copied')); } catch { prompt(t('Copy this link'), link); } track('us_share', { sign: kind, step: 'link' }); });
 }
-export const shareSign = (p) => shareImage(() => drawCard({ art: art(p), el: elOf(p), kicker: t('My nature portrait'), title: signName(p), sub: familyName(p), meta: `${fullName(p)} · ${t('No. {n} of 60', { n: p.no })}`, body: p.intro }), `flowday-${p.slug}.jpg`, p.slug, shareLink(`s/${p.slug}`));
-export const sharePair = (o) => shareImage(() => drawCard(o), `flowday-pair.jpg`, 'pair');
+export const shareSign = (p) => shareImage(() => drawCard({ art: art(p), el: elOf(p), kicker: t('My nature portrait'), title: signName(p), sub: familyName(p), meta: `${fullName(p)} · ${t('No. {n} of 60', { n: p.no })}`, body: p.intro }), `flowday-${p.slug}.jpg`, 'sign', { link: shareLink(`s/${p.slug}`, 'sign'), slug: p.slug, text: t("I'm {sign}. Which of the 60 are you?", { sign: zh ? signName(p) : aSign(p) }) });
+export const sharePair = (o, share) => shareImage(() => drawCard(o), `flowday-pair.jpg`, share?.kind || 'pair', share);
 export const drawCardPublic = drawCard;

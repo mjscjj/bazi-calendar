@@ -52,5 +52,6 @@
  "You don't have to carry it.": "不用再带着它了。",
  "Tomorrow brings a new lot.": "明天会有一支新签。",
  "Done": "完成",
- "Let it go": "放下"
+ "Let it go": "放下",
+ "I drew lot No. {n} on Flow Day today: “{title}”.": "今天在 Flow Day 求到第 {n} 签：「{title}」。"
 }

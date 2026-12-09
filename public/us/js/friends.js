@@ -6,6 +6,9 @@ import { needAccount } from './onboard.js';
 
 const view = () => $('#view');
 const KIND = { 合: 'match', 同: 'same', 我生: 'lift', 生我: 'lifted', 我克: 'push', 克我: 'pushed' };
+// a pair share sends my invite link (the friend sees our painting once they add a birthday); without an account, my sign
+const pairShare = () => ({ kind: 'pair', link: S.me?.user?.inviteCode ? shareLink(`i/${S.me.user.inviteCode}`, 'pair') : you() ? shareLink(`s/${you().slug}`, 'pair') : shareLink('', 'pair'),
+  text: t('Every pair of signs makes its own painting. Want to see ours?') });
 const nameOf = (f) => (!f.name || /\*/.test(f.name) || (!zh && /[一-鿿]/.test(f.name)) ? t('Friend') : f.name); // no first name yet: the server shows a masked email
 const bestDate = (b) => b.date || `${b.y}-${String(b.m).padStart(2, '0')}-${String(b.d).padStart(2, '0')}`;
 // a pair from the server, in English
@@ -89,7 +92,7 @@ function friendSheet(f) {
     <div class="card" style="margin-top:12px">${f.today ? `<p class="today2" style="margin:0 0 10px"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You today: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(name), level: level(f.today.them.k).word })}</span></p>` : ''}
       ${f.pair.best ? `<p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:2px">${fmt(bestDate(f.pair.best), 'full')}</h3><p class="small" style="margin:2px 0 0">${t('The day in the next two weeks that is strongest for both of you.')}</p>` : ''}</div>
     <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share our painting')}</button>`);
-  $('#fShare').addEventListener('click', () => sharePair({ art: e.art, el: elOf(p), kicker: t('Me & {name}', { name }), title: e.name, sub: e.tag, meta: signName(p), body: t('Every pair of signs makes a painting of its own. What do you make with your people?') }));
+  $('#fShare').addEventListener('click', () => sharePair({ art: e.art, el: elOf(p), kicker: t('Me & {name}', { name }), title: e.name, sub: e.tag, meta: signName(p), body: t('Every pair of signs makes a painting of its own. What do you make with your people?') }, pairShare()));
 }
 
 // ---------- a pair painting: #/pair/CODE (after opening an invite) ----------
@@ -110,6 +113,6 @@ export function pagePair(code, reveal) {
         : `<a class="btn block" href="#/today">${t('See my day today')}</a><button class="btn ghost block" id="pairSignup">${t('Save this painting — free account')}</button>`}
         <button class="btn ghost block" id="pairShare">${t('Share our painting')}</button></div></div></div>`;
   $('#pairSignup')?.addEventListener('click', () => needAccount(t('Save your sign and your painting with {name} — and see their day next to yours.', { name: pv.who || t('your friend') })));
-  $('#pairShare').addEventListener('click', () => sharePair({ art: e.art, el: mine ? elOf(mine) : 'Earth', kicker: t('Me & {name}', { name: pv.who || t('a friend') }), title: e.name, sub: e.tag, meta: mine && them ? `${signName(mine)} & ${signName(them)}` : 'Flow Day', body: t('Every pair of signs makes a painting of its own. What do you make with your people?') }));
+  $('#pairShare').addEventListener('click', () => sharePair({ art: e.art, el: mine ? elOf(mine) : 'Earth', kicker: t('Me & {name}', { name: pv.who || t('a friend') }), title: e.name, sub: e.tag, meta: mine && them ? `${signName(mine)} & ${signName(them)}` : 'Flow Day', body: t('Every pair of signs makes a painting of its own. What do you make with your people?') }, pairShare()));
   if (reveal) setTimeout(() => buzz(16), 1200);
 }

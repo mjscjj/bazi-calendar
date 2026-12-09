@@ -4,7 +4,7 @@
 // then toss the moon blocks to confirm (one up one down = yes; both up = ask more clearly; both down = not yet;
 // three "not yet" = rephrase) → 3. the reading. Every lot is kept in My lots to read again; a Lower lot can be burned
 // (an old temple custom), which hides it from My lots and the monthly recap.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, artOf, pillarOf, you, data, openSheet, closeSheet, t, zh } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, artOf, pillarOf, you, data, openSheet, closeSheet, t, zh, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
 import { shareImage } from './share.js';
 import { growHtml, bindGrow, loadLuck, luckStrip } from './luck.js';
@@ -189,7 +189,8 @@ function readingView(d, fresh) {
   $('#burnToday')?.addEventListener('click', () => burn(drawDay || localDay()));
   $('#shareLot').addEventListener('click', () => {
     const p = pillarOf(localDay());
-    shareImage(() => import('./share.js').then((m) => m.drawCardPublic({ art: artOf(p.cn), el: elOf(you()), kicker: t('Daily Oracle · {grade}', { grade: g }), title: en.title, sub: en.keyword, meta: t('Lot No. {n} · {date}', { n: d.no, date: fmt(localDay(), 'long') }), body: en.verse.join(' / ') })), `flowday-oracle-${d.no}.jpg`, 'oracle');
+    shareImage(() => import('./share.js').then((m) => m.drawCardPublic({ art: artOf(p.cn), el: elOf(you()), kicker: t('Daily Oracle · {grade}', { grade: g }), title: en.title, sub: en.keyword, meta: t('Lot No. {n} · {date}', { n: d.no, date: fmt(localDay(), 'long') }), body: en.verse.join(' / ') })), `flowday-oracle-${d.no}.jpg`, 'oracle',
+      { link: shareLink(`s/${p.slug}`, 'oracle'), slug: p.slug, text: t('I drew lot No. {n} on Flow Day today: “{title}”.', { n: d.no, title: en.title }) });
   });
 }
 function closedView(d) {

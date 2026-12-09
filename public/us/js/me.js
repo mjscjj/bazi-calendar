@@ -3,7 +3,7 @@ import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits
 // with what this one means. Also the collection of 60, all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
 import { $, $$, esc, S, SITE, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
-  WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, LOCALE, MONTHS } from './core.js';
+  WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, LOCALE, MONTHS, shareLink } from './core.js';
 import { shareSign, sharePair, shareImage, CJK } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
@@ -117,7 +117,7 @@ export async function pageCollection() {
     $('#colBar').innerHTML = `<div class="card" style="margin-top:14px"><div class="progress"><i style="--w:${Math.round(j.n / 60 * 100)}%"></i></div>
       ${j.n >= 60 ? `<button class="btn block" id="poster" style="margin-top:12px">${t('Download your full-cycle poster')}</button>` : `<p class="small" style="margin:8px 0 0">${t('Collect all 60 to unlock your full-cycle poster — {n} to go.', { n: 60 - j.n })}</p>`}</div>`;
     requestAnimationFrame(() => $('.progress i')?.classList.add('grow'));
-    $('#poster')?.addEventListener('click', () => shareImage(posterOf, 'flowday-full-cycle.jpg', 'poster'));
+    $('#poster')?.addEventListener('click', () => shareImage(posterOf, 'flowday-full-cycle.jpg', 'poster', { link: shareLink(`s/${you().slug}`, 'poster'), text: t('I collected all 60 day paintings on Flow Day.') }));
     $('#wall').innerHTML = S.C.pillars.map((x, i) => { const has = got.has(x.cn); return `<a href="#/sign/${x.slug}" class="${has ? 'has' : 'empty'}${x.slug === today.slug ? ' now' : ''}" style="--i:${i}">
       ${has ? `<img src="${art(x)}" alt="" loading="lazy" width="180" height="180">` : `<span class="ph">${x.no}</span>`}<div class="nm">${signName(x)}</div><div class="sub">${has ? fmt(got.get(x.cn), 'md') : x.slug === today.slug ? t('Today') : zh ? '未收集' : 'Not yet'}</div></a>`; }).join('');
   } catch (e) { $('#wall').innerHTML = failed(e.message); }
@@ -223,7 +223,7 @@ export async function pageRecap(month) {
     </div>
     <button class="btn block" id="recapShare" style="margin-top:18px">${t('Share my {month}', { month: name })}</button></div>`;
   $$('[data-n]').forEach((x) => countUp(x, +x.dataset.n, 800));
-  $('#recapShare').addEventListener('click', () => sharePair({ art: art(best ? pillarOf(best.day) : you()), el: elOf(you()), kicker: t('My {month}', { month: name }), title: t('{days} days · {n} paintings', { days: r.opened, n: r.arts.length }), sub: t('{sign} on Flow Day', { sign: signName(you()) }), meta: best ? t('Strongest day: {day}', { day: fmt(best.day, 'md') }) : 'Flow Day', body: t('Every day has one of 60 paintings. Collect them all — one a day.') }));
+  $('#recapShare').addEventListener('click', () => sharePair({ art: art(best ? pillarOf(best.day) : you()), el: elOf(you()), kicker: t('My {month}', { month: name }), title: t('{days} days · {n} paintings', { days: r.opened, n: r.arts.length }), sub: t('{sign} on Flow Day', { sign: signName(you()) }), meta: best ? t('Strongest day: {day}', { day: fmt(best.day, 'md') }) : 'Flow Day', body: t('Every day has one of 60 paintings. Collect them all — one a day.') }, { kind: 'recap', link: shareLink(`s/${you().slug}`, 'recap'), slug: you().slug, text: t('My month on Flow Day.') }));
   track('us_recap');
 }
 

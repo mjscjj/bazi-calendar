@@ -83,7 +83,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="${esc(desc)}">
 ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Flow Day"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(base + image)}"><meta property="og:url" content="${esc(base + to)}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${esc(base + image)}">${/\/og\/s\//.test(image) ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">' : ''}<meta property="og:url" content="${esc(base + to)}"><meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=${esc(base + to)}"></head><body><script>location.replace(${JSON.stringify(base + to)})</script><a href="${esc(base + to)}">${lang === 'zh' ? '打开 Flow Day' : 'Open Flow Day'}</a></body></html>`;
   };
   // 手机日历订阅（英文）：未来 60 天每天一条全天日程；定了时段的计划按手机本地时间（不带时区）
@@ -132,7 +132,8 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
   // canvas 和字体只加载一次，锁屏图和到期图共用（中文字体也在这里注册）
   let canvasMod = null;
   const loadCanvas = async () => (canvasMod = canvasMod || await import('@napi-rs/canvas').then((m) => {
-      for (const f of ['InstrumentSerif-400.ttf', 'InstrumentSerif-400i.ttf', 'Inter-500.ttf', 'Inter-600.ttf']) m.GlobalFonts.registerFromPath(path.join(HERE, 'fonts', f), f.startsWith('Inter') ? 'Inter' : 'Instrument Serif');
+      // 斜体单独起名：同名注册正体和斜体时 skia 会挑到斜体
+      for (const [f, name] of [['InstrumentSerif-400.ttf', 'Instrument Serif'], ['InstrumentSerif-400i.ttf', 'Instrument Serif Italic'], ['Inter-500.ttf', 'Inter'], ['Inter-600.ttf', 'Inter']]) m.GlobalFonts.registerFromPath(path.join(HERE, 'fonts', f), name);
       // 中文锁屏用系统里的思源黑体 / 宋体（Ubuntu: apt install fonts-noto-cjk）；没有就退回英文字体（中文会缺字）
       for (const dir of [env.CJK_FONT_DIR, '/usr/share/fonts/opentype/noto'].filter(Boolean)) { try { if (fs.existsSync(dir)) m.GlobalFonts.loadFontsFromDir(dir); } catch {} }
       return m;
@@ -165,7 +166,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const dateLine = zh ? `${m}月${d}日 周${WEEK_ZH[new Date(t).getUTCDay()]}  ·  ${pz.name}` : `${new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}  ·  ${signName(p).toUpperCase()}`;
     ctx.fillText(dateLine, cx, ty);
     ty += 104 * k; ctx.fillStyle = '#fff'; ctx.font = `400 ${(zh ? 84 : 96) * k}px ${fSerif}`; ctx.fillText(`${CC.levels[x.level.k].word} · ${x.score}`, cx, ty);
-    ty += 70 * k; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = zh ? `400 ${48 * k}px ${fSerif}` : `italic 400 ${54 * k}px "Instrument Serif"`; ctx.fillText(th.title, cx, ty);
+    ty += 70 * k; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = zh ? `400 ${48 * k}px ${fSerif}` : `400 ${54 * k}px "Instrument Serif Italic"`; ctx.fillText(th.title, cx, ty);
     ty += 74 * k; ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = `500 ${34 * k}px ${fSans}`; ctx.fillText(zh ? `好时段 ${best.join('  ·  ')}` : `Best ${best.join('  ·  ')}`, cx, ty);
     return cv.encode('jpeg', 88);
   }
@@ -216,18 +217,61 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     return { __raw: buf, __type: 'image/jpeg', __headers: headers };
   });
 
+  // ----- 分享预览图：每幅画一张。s = 1200×630（链接卡片），pin = 1000×1500（Pinterest 竖图）；同一张只画一次 -----
+  const ogCache = new Map();
+  async function ogImage(kind, x, lang) {
+    const { createCanvas, loadImage } = await loadCanvas(), zh = lang === 'zh', z = (zh && CZ?.pillars.find((y) => y.cn === x.cn)) || x;
+    const [W, H] = kind === 'pin' ? [1000, 1500] : [1200, 630];
+    const cv = createCanvas(W, H), ctx = cv.getContext('2d'), img = await loadImage(path.join(HERE, '../public/us', x.natureArt));
+    const serif = zh ? '"Noto Serif CJK SC", "Noto Sans CJK SC"' : '"Instrument Serif"', sans = zh ? '"Noto Sans CJK SC", Inter' : 'Inter';
+    ctx.fillStyle = '#FAF6EE'; ctx.fillRect(0, 0, W, H);
+    const fit = (text, font, size, max, min) => { let n = size; ctx.font = font(n); while (ctx.measureText(text).width > max && n > min) { n -= 2; ctx.font = font(n); } return n; };
+    const wrap = (text, max) => { const parts = zh ? [...text] : text.split(' '), out = []; let cur = ''; for (const w of parts) { const nx = cur ? cur + (zh ? '' : ' ') + w : w; if (ctx.measureText(nx).width > max && cur) { out.push(cur); cur = w; } else cur = nx; } if (cur) out.push(cur); return out; };
+    const site = String(env.PUBLIC_URL || 'flowday.mindflow.zone').replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const hook = zh ? '60 幅自然画像，哪一幅是你？' : 'Which of the 60 are you?';
+    if (kind === 'pin') {
+      const iw = W, ih = Math.round(iw * img.height / img.width); ctx.fillStyle = '#FFF8ED'; ctx.fillRect(0, 0, W, ih + 40); ctx.drawImage(img, 0, 40, iw, ih);
+      let y = ih + 210; ctx.fillStyle = '#514638';
+      const n = fit(z.name, (k) => `normal 400 ${k}px ${serif}`, 104, W - 140, 56); ctx.fillText(z.name, 70, y + 20); y += 50;
+      ctx.font = `500 44px ${sans}`; ctx.fillStyle = '#72685B'; for (const l of wrap(z.intro || '', W - 140).slice(0, 5)) { y += 66; ctx.fillText(l, 70, y); }
+      ctx.fillStyle = '#514638'; ctx.font = `600 42px ${sans}`; ctx.fillText(hook, 70, H - 118); ctx.fillStyle = '#837666'; ctx.font = `500 34px ${sans}`; ctx.fillText(site, 70, H - 66);
+      void n;
+    } else {
+      const bw = 640, bh = Math.round(bw * img.height / img.width), bx = W - bw - 30, by = (H - bh) / 2;
+      ctx.save(); ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 28); ctx.fillStyle = '#FFF8ED'; ctx.fill(); ctx.clip(); ctx.drawImage(img, bx, by, bw, bh); ctx.restore();
+      const tx = 60, tw = bx - tx - 40; ctx.fillStyle = '#837666'; ctx.font = `600 24px ${sans}`; ctx.fillText(zh ? 'FLOW DAY · 你的日柱' : 'FLOW DAY · DAY SIGN', tx, 120);
+      ctx.fillStyle = '#514638'; const n = fit(z.name, (k) => `normal 400 ${k}px ${serif}`, 76, tw, 40);
+      const nameLines = ctx.measureText(z.name).width > tw ? wrap(z.name, tw).slice(0, 2) : [z.name]; let y = 120; for (const l of nameLines) { y += n * 1.08; ctx.fillText(l, tx, y); }
+      ctx.font = `500 26px ${sans}`; ctx.fillStyle = '#72685B'; for (const l of wrap(z.intro || '', tw).slice(0, 3)) { y += 40; ctx.fillText(l, tx, y + 14); }
+      ctx.fillStyle = '#514638'; ctx.font = `600 28px ${sans}`; ctx.fillText(hook, tx, H - 92); ctx.fillStyle = '#837666'; ctx.font = `500 24px ${sans}`; ctx.fillText(site, tx, H - 54);
+    }
+    return cv.encode('jpeg', 86);
+  }
+  route('GET', '/api/us/og/:kind/:file', async ({ params, q }) => {
+    const kind = params.kind === 'pin' ? 'pin' : params.kind === 's' ? 's' : null, slug = String(params.file).replace(/\.jpe?g$/, '');
+    const x = kind && C.pillars.find((y) => y.slug === slug);
+    if (!x) throw new HttpError(404, 'Not found');
+    const lang = q.get('lang') === 'zh' ? 'zh' : 'en', key = `${kind}:${slug}:${lang}`;
+    let buf = ogCache.get(key);
+    if (!buf) { buf = await ogImage(kind, x, lang); ogCache.set(key, buf); }
+    return { __raw: buf, __type: 'image/jpeg', __headers: { 'Cache-Control': 'public, max-age=86400' } };
+  });
+
   return {
     ics,
     seo,
     page(p, req) {
       // ?lang=zh：分享的人用的是中文，预览和打开后的页面都用中文
-      const zh = new URL(req.url, 'http://x').searchParams.get('lang') === 'zh', q = zh ? '?lang=zh' : '';
+      const sp = new URL(req.url, 'http://x').searchParams, zh = sp.get('lang') === 'zh';
+      // 链接里的语言和来源（utm_*、src）原样带进应用，访客统计才知道这个人是被分享带来的
+      const keep = new URLSearchParams([...sp].filter(([k]) => k === 'lang' || k === 'src' || k.startsWith('utm_'))).toString(), q = keep ? '?' + keep : '';
+      const og = (slug) => `/api/us/og/s/${slug}.jpg${zh ? '?lang=zh' : ''}`;
       let m = p.match(/^\/s\/([a-z]{3,12})\/?$/);
       if (m) {
         const x = C.pillars.find((y) => y.slug === m[1]);
         if (!x) return null;
-        if (zh) { const z = CZ?.pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} 60 幅自然画像，看看哪一幅是你？`, `${homePath}${x.natureArt}`, `${homePath}${q}#/sign/${x.slug}`, null, 'zh'); }
-        return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, `${homePath}${x.natureArt}`, `${homePath}#/sign/${x.slug}`, seo?.sharePath(x.slug));
+        if (zh) { const z = CZ?.pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} 60 幅自然画像，看看哪一幅是你？`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, null, 'zh'); }
+        return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, seo?.sharePath(x.slug));
       }
       m = p.match(/^\/i\/([A-Za-z0-9]{4,12})\/?$/);
       if (m) {
@@ -237,10 +281,10 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
         if (zh) {
           const z = x && (CZ?.pillars.find((y) => y.cn === x.cn) || x), whoZ = inv?.nickname || '你的朋友';
           return sharePage(req, z ? `${whoZ}的日柱是「${z.name}」，你们俩会是怎样的一幅画？` : '朋友邀请你来 Flow Day',
-            '每两个日柱都会组成一幅独一无二的画。填上你的生日，看看你们的那一幅。', z ? `${homePath}${x.natureArt}` : homePath + 'og-zh.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`, null, 'zh');
+            '每两个日柱都会组成一幅独一无二的画。填上你的生日，看看你们的那一幅。', z ? og(x.slug) : homePath + 'og-zh.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`, null, 'zh');
         }
         return sharePage(req, x ? `${who} is a${/^[AEIOU]/.test(signName(x)) ? 'n' : ''} ${signName(x)}. What do you two make?` : 'You are invited to Flow Day',
-          'Every pair of signs makes a painting of its own. Add your birthday to see yours.', x ? `${homePath}${x.natureArt}` : homePath + 'og.jpg', `${homePath}#/i/${m[1].toUpperCase()}`);
+          'Every pair of signs makes a painting of its own. Add your birthday to see yours.', x ? og(x.slug) : homePath + 'og.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`);
       }
       return null;
     },

@@ -5,7 +5,7 @@ import { readingWhy, bindRoleMap } from './reading-why.js';
 // Yesterday's page waits at the top to be torn off — or ignored.
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, t, zh, LOCALE, byGz, signName, art, elStyle, elOf, stemOf,
-  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet } from './core.js';
+  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
 
 const view = () => $('#view');
@@ -307,7 +307,8 @@ function wireTonight() {
 function shareDay(x, th, lv) {
   const d = x.day, dp = byGz(d.gz), best = bestHour(d);
   shareImage(() => drawCardPublic({ art: art(dp), el: elOf(you()), kicker: sel === localDay() ? t('My day') : fmt(sel, 'md'), title: `${lv.word} · ${d.score}`, sub: th.title,
-    meta: t('{date} · best {h}', { date: fmt(sel, 'full'), h: hourRange(best.i) }), body: th.line }), `flowday-${sel}.jpg`, 'day');
+    meta: t('{date} · best {h}', { date: fmt(sel, 'full'), h: hourRange(best.i) }), body: th.line }), `flowday-${sel}.jpg`, 'today',
+    { link: shareLink(`s/${dp.slug}`, 'today'), slug: dp.slug, text: t("My day on Flow Day: {level} · {score}. What's yours today?", { level: lv.word, score: d.score }) });
 }
 
 // ---------- yesterday's page: pull it down (or tap) to tear it off ----------
