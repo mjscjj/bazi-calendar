@@ -294,7 +294,7 @@ function shakeOpen(by, wish) {
     reveal(res, wish, b); refresh();
   });
 }
-function reveal(r, wish, b = null) {
+function reveal(r, wish, b = null, quiet = false) {
   const a = r.amulet, k = a.design, tier = a.rarity, isNew = r.same === 1, w = wishEn(wish);
   const col = tier === 'limited' ? ['#9cc7ec', '#ffffff', '#e05a4f'] : tier === 'secret' ? ['#7bc96f', '#f29bd0', '#8ec5ff', '#ffd56b'] : tier === 'rare' ? ['#f0b429', '#ffdf7e', '#e0573e'] : ['#e8b23a', '#f7c9a8'];
   const n = tier === 'common' ? 14 : 26, burst = Array.from({ length: n }, (_, i) => { const g = (i / n) * 6.283, d = 90 + (i % 3) * 30; return `<i style="--x:${Math.round(Math.cos(g) * d)}px;--y:${Math.round(Math.sin(g) * d)}px;--d:${(i % 4) * 0.05}s;--s:${14 + (i % 3) * 6}px;--c:${col[i % col.length]}">${i % 2 ? '✦' : '✧'}</i>`; }).join('');
@@ -310,11 +310,12 @@ function reveal(r, wish, b = null) {
     <p class="lk-c">${esc(line)}</p>
     <div class="pz-two"><button class="btn lk-btn" id="pzCarryNow">${t('Carry it today')}</button><button class="btn ghost lk-btn" id="pzKeep">${t('Keep it')}</button></div>
     <button class="${tier === 'common' ? 'linkbtn pz-share' : 'btn block pz-share hot'}" id="pzShare" type="button">${tier === 'common' ? t('Share it') : t('Show it off')}</button>`, 'lkpanel pz-panel');
-  buzz(tier === 'common' ? [20, 40, 20] : [30, 60, 30, 60, 60]); sfx('chime');
+  if (!quiet) { buzz(tier === 'common' ? [20, 40, 20] : [30, 60, 30, 60, 60]); sfx('chime'); }
   $('#pzKeep').addEventListener('click', () => closeSheet());
   // a rare, secret or limited pouch is the moment people want to show: the share button is up front then
   $('#pzShare').addEventListener('click', () => import('./share.js').then((m) => m.shareImage(() => m.drawCardPublic({ art: art(k), el: 'Earth', kicker: t('My {wish} pouch', { wish: w.name }), title: dname(k), sub: TAG(tier),
     meta: t('Earned with kind acts and calm minutes on Flow Day'), body: line }), `flowday-pouch-${k}.jpg`, 'pouch',
-    { link: shareLink('', 'pouch'), text: tier === 'common' ? t('I opened a {name} pouch on Flow Day.', { name: dname(k) }) : t('I got the {tier} {name} pouch on Flow Day!', { tier: TAG(tier).toLowerCase(), name: dname(k) }) })));
+    { link: shareLink('', 'pouch'), text: tier === 'common' ? t('I opened the {name} pouch on Flow Day.', { name: dname(k) }) : t('I got the {tier} {name} pouch on Flow Day!', { tier: TAG(tier).toLowerCase(), name: dname(k) }),
+      onClose: () => reveal(r, wish, b, true) })).catch(() => toast(t('Could not make the image. Please try again.'))));
   $('#pzCarryNow').addEventListener('click', () => carry(a.id, k));
 }

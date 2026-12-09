@@ -44,13 +44,19 @@ const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'me', 'se
 const ACCOUNT = ['collection', 'recap', 'lockscreen']; // these keep things, so they need an account
 const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'needbirth'];
 const WITH_FOOT = ['home', 'terms', 'privacy', 'sign', 'sixty', 'how'];
-let lastPath = '';
+let lastPath = '', firstRender = false;
 function render() {
   const h = location.hash.replace(/^#/, '') || '/', [path, qs] = h.split('?'), parts = path.split('/').filter(Boolean), q = new URLSearchParams(qs || '');
   closeSheet();
   document.querySelectorAll('.theater').forEach((x) => x.remove());
   const reveal = q.get('r') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let page = parts[0] || (you() ? 'today' : 'home');
+  // a shared link into the app (e.g. #/calendar?t=…) opened by someone with no birthday yet: remember it, show the landing,
+  // and go there once they have a birthday (they arrive on Today after the reveal)
+  if (!firstRender && APP.includes(page) && !you() && parts[0] && page !== 'today' && /[?&](utm_source|src)=/.test(location.search)) store.set('after', { h, at: Date.now() });
+  firstRender = true; // only the page a shared link opened with counts, not pages tapped later
+  const after = you() && page === 'today' && store.get('after');
+  if (after) { store.del('after'); if (Date.now() - after.at < 86400000) { location.hash = '#' + after.h; return; } }
   if (S.noBirth && !['terms', 'privacy'].includes(page)) page = 'needbirth';
   else if (APP.includes(page) && !you()) page = 'home';
   else if (ACCOUNT.includes(page) && !S.me) page = you() ? 'me' : 'home';

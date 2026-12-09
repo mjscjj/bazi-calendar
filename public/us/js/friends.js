@@ -1,6 +1,6 @@
 // Friends: your people, how each of you is doing today, and who to reach; the painting each pair makes;
 // inviting; and the pair page after opening a friend's link.
-import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, stemOf, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, stemOf, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, WEEK_LONG } from './core.js';
 import { sharePair } from './share.js';
 import { needAccount } from './onboard.js';
 
@@ -95,7 +95,7 @@ function friendSheet(f) {
     <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share our painting')}</button>`);
   $('#fBest')?.addEventListener('click', () => {
     const d = bestDate(f.pair.best);
-    sharePair({ art: e.art, el: elOf(p), kicker: t('Our best day'), title: fmt(d, 'md'), sub: fmt(d, 'full'), meta: e.name,
+    sharePair({ art: e.art, el: elOf(p), kicker: t('Our best day'), title: fmt(d, 'md'), sub: WEEK_LONG[new Date(d + 'T12:00:00').getDay()], meta: e.name,
       body: t('The strongest day for both of us in the next two weeks. Shall we do something together?'), cta: t('Find your best days together') },
       { kind: 'together', link: S.me?.user?.inviteCode ? shareLink(`i/${S.me.user.inviteCode}`, 'together') : shareLink('', 'together'),
         text: t('Our best day together in the next two weeks: {date}. Shall we do something?', { date: fmt(d, 'full') }) });

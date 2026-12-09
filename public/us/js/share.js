@@ -37,16 +37,19 @@ async function drawCard(o) {
   const y2 = 1290 + size * 0.95 + 80;
   ctx.fillStyle = '#57545A'; ctx.font = "400 64px 'Nunito'" + CJK; ctx.fillText(o.sub, X, y2, IW);
   ctx.fillStyle = '#96928C'; ctx.font = '500 28px Nunito' + CJK; ctx.fillText(o.meta, X, y2 + 60, IW);
-  let by = y2 + 140;
+  const by = y2 + 140;
   // o.bars = [{ label, pct, color }]: one stacked bar (the five elements), labels under it
   if (o.bars?.length) {
     const total = o.bars.reduce((a, b) => a + b.pct, 0) || 1; let bx = X;
     ctx.save(); rrect(ctx, X, y2 + 96, IW, 40, 20); ctx.clip();
     for (const b of o.bars) { const w = IW * b.pct / total; ctx.fillStyle = b.color; ctx.fillRect(bx, y2 + 96, w + 1, 40); bx += w; }
     ctx.restore();
-    ctx.font = '600 30px Nunito' + CJK; let lx = X;
-    for (const b of o.bars) { const s = `${b.label} ${b.pct}%`; ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(lx + 8, y2 + 178, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#57545A'; ctx.fillText(s, lx + 24, y2 + 188); lx += ctx.measureText(s).width + 52; }
-    by = y2 + 260;
+    // the legend shrinks until it fits on one line (five labels in English can be wider than the card)
+    const items = o.bars.map((b) => `${b.label} ${b.pct}%`); let fs = 30, gap = 52;
+    const rowW = () => items.reduce((w, s) => w + ctx.measureText(s).width + 24 + gap, -gap);
+    ctx.font = `600 ${fs}px Nunito` + CJK; while (rowW() > IW && fs > 20) { fs -= 2; gap = Math.max(32, gap - 4); ctx.font = `600 ${fs}px Nunito` + CJK; }
+    let lx = X;
+    o.bars.forEach((b, i) => { ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(lx + 8, y2 + 178, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#57545A'; ctx.fillText(items[i], lx + 24, y2 + 188); lx += ctx.measureText(items[i]).width + gap + 24; });
   }
   ctx.fillStyle = '#16151A'; ctx.font = "400 46px 'Nunito'" + CJK;
   if (!o.bars?.length) wrapLines(ctx, o.body, IW).slice(0, 3).forEach((l, i) => ctx.fillText(l, X, by + i * 58)); // with bars there is no room for a body
@@ -95,7 +98,7 @@ export async function shareImage(make, filename, kind, share = {}) {
     ${!IN_APP && (!touch || !canFiles) ? `<a class="btn ${canFiles ? 'ghost ' : ''}block" id="doSave" href="${url}" download="${filename}">${t('Download image')}</a>` : ''}
     ${canText ? `<button class="btn ghost block" id="doShareLink">${t('Share link')}</button>` : ''}</div>
     <div class="sharerow">${Object.entries(go).map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener" data-to="${k}">${ico(k)}<span>${NAME[k]}</span></a>`).join('')}
-      <button type="button" id="doLink">${ico('link')}<span>${t('Copy link')}</span></button></div>`);
+      <button type="button" id="doLink">${ico('link')}<span>${t('Copy link')}</span></button></div>`, '', share.onClose || null);
   track('us_share', { sign: kind, slug: share.slug, step: 'open' });
   $('#doShare')?.addEventListener('click', async () => {
     try { await navigator.share({ files: [file] }); track('us_share', { sign: kind, slug: share.slug, step: 'shared' }); } catch {}
