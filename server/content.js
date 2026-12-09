@@ -142,7 +142,14 @@ export function loadContent(dir = DIR) {
   if (P) {
     need(['common', 'rare', 'secret'].every((k) => Array.isArray(P[k]) && P[k].length && P[k].every((x) => /^[a-z]+$/.test(x))), '盲盒福袋缺少 common / rare / secret 款式');
     need(P.limited && Object.values(P.limited).every((x) => /^[a-z]+$/.test(x)), '盲盒福袋的 limited 要是「节气名 → 款式 key」');
-    need(['common', 'limited', 'rare', 'secret'].every((k) => Number(P.odds?.[k]) >= 0), '盲盒福袋缺少 odds');
+    const sum100 = (o, keys) => o && keys.every((k) => Number(o[k]) >= 0) && keys.reduce((t, k) => t + Number(o[k]), 0) === 100;
+    need(sum100(P.odds, ['common', 'rare', 'secret']), '盲盒福袋的 odds 要有 common / rare / secret，加起来 100');
+    const B = P.boxes;
+    if (B) {
+      need(Number.isInteger(B.everyday_gap_days) && B.everyday_gap_days >= 0, '特殊盲盒的 everyday_gap_days 要是整数');
+      need(Number.isInteger(B.lucky?.per_month) && B.lucky.per_month >= 1 && sum100(B.lucky.odds, Object.keys(B.lucky.odds || {})) && Object.keys(B.lucky.odds).every((k) => ['common', 'rare', 'secret'].includes(k)), '特殊盲盒 lucky 要有 per_month 和 odds（common / rare / secret，加起来 100）');
+      need(Number.isInteger(B.turn?.valid_days) && B.turn.valid_days >= 1 && Number.isInteger(B.turn.gap_days) && sum100(B.turn.odds, Object.keys(B.turn.odds || {})) && Object.keys(B.turn.odds).every((k) => ['common', 'rare', 'secret'].includes(k)), '特殊盲盒 turn 要有 valid_days、gap_days 和 odds（加起来 100）');
+    }
     need(Number.isInteger(P.carry_days) && P.carry_days >= 1 && P.carry_days <= 7, '盲盒福袋的 carry_days 要在 1–7 天');
   }
   need(Array.isArray(amulets.minutes) && amulets.minutes.length && Array.isArray(amulets.breath) && amulets.breath.length, '御守缺少时长或呼吸引导');

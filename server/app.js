@@ -1201,31 +1201,74 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
         : { colors: A.birthday.colors, ink: A.birthday.ink, motif: 'star' };
     return { ...look, monthCn: info.monthCn };
   }
-  // ----- 盲盒福袋（美国版）：换福袋时抽一个款式；节气限定款只在那个节气里能抽到；可以「带在身上」几天 -----
+  // ----- 盲盒福袋（美国版）：换福袋时抽一个款式；节气限定款只从那个节气的 Season Box 里开出来；可以「带在身上」几天 -----
   const PZ = C.amulets.pouches || null;
   const rarityOf = (k) => (!PZ || !k ? 'common' : PZ.rare.includes(k) ? 'rare' : PZ.secret.includes(k) ? 'secret' : Object.values(PZ.limited).includes(k) ? 'limited' : 'common');
-  // 今天的节气、它的限定款和下一个节气；抽签的实际概率（这个节气没有限定款时，其余三档按比例分）
+  // 今天的节气、它的限定款和下一个节气；普通福袋的概率（不含限定款）
   function pouchSeason(day) {
     const t = termSpan(day), lim = PZ?.limited[t.name] || null, nextLim = PZ?.limited[t.next.name] || null;
-    const raw = { common: PZ?.odds.common || 0, limited: lim ? PZ.odds.limited : 0, rare: PZ?.odds.rare || 0, secret: PZ?.odds.secret || 0 };
-    const sum = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
-    const odds = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round((v / sum) * 100)]));
+    const odds = PZ ? { common: PZ.odds.common, rare: PZ.odds.rare, secret: PZ.odds.secret } : {};
     const tiers = PZ ? { common: PZ.common, rare: PZ.rare, secret: PZ.secret } : null;
     return { term: t.name, start: t.start, ends: t.next.start, limited: lim, next: { term: t.next.name, start: t.next.start, limited: nextLim }, odds, tiers };
   }
-  function drawDesign(day) {
-    if (!PZ) return null;
-    const s = pouchSeason(day), r = crypto.randomInt(100);
+  // 按概率表抽一个款式：secret → rare → limited → common 依次累加
+  function drawFrom(odds, limited = null) {
+    const r = crypto.randomInt(100);
     let acc = 0;
     for (const tier of ['secret', 'rare', 'limited', 'common']) {
-      acc += s.odds[tier];
-      if (r < acc) return tier === 'limited' ? s.limited : PZ[tier][crypto.randomInt(PZ[tier].length)];
+      acc += odds[tier] || 0;
+      if (r < acc) return tier === 'limited' ? limited : PZ[tier][crypto.randomInt(PZ[tier].length)];
     }
     return PZ.common[crypto.randomInt(PZ.common.length)];
   }
+  const drawDesign = () => (PZ ? drawFrom(PZ.odds) : null);
+  // ----- 特殊好运盲盒：Lucky Day（每月日运最高的几天）、Turnaround（送走坏运气之后）、Season（有限定款的节气）。同一时间只露一个 -----
+  const BX = PZ?.boxes || null;
+  const dayAdd = (d, n) => new Date(Date.parse(d) + n * DAY_MS).toISOString().slice(0, 10);
+  const boxTaken = (u, kind, key) => !!db.get('SELECT 1 x FROM amulets WHERE user_id = ? AND box = ? AND box_key = ?', u.id, kind, key);
+  // 这个月个人日运最高的 per_month 天（分数一样取早的）；按人、月份、生日和打分版本缓存
+  const luckyCache = new Map();
+  function luckyDays(u, ym) {
+    const ck = [u.id, ym, u.birth_date, u.birth_time, u.birth_tz, u.xi_override, engineVer()].join('|');
+    if (luckyCache.has(ck)) return luckyCache.get(ck);
+    const [y, m] = ym.split('-').map(Number), c = chartOf(u), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const days = Array.from({ length: n }, (_, i) => ({ d: `${ym}-${String(i + 1).padStart(2, '0')}`, s: dayOut(c, y, m, i + 1, false).score }))
+      .sort((a, b) => b.s - a.s || (a.d < b.d ? -1 : 1)).slice(0, BX.lucky.per_month).map((x) => x.d).sort();
+    if (luckyCache.size > 5000) luckyCache.clear();
+    luckyCache.set(ck, days);
+    return days;
+  }
+  // 最近一次「坏运气」的日子（since 到今天）：烧掉下签的那天，或者自己给那天打了 1 分（Rough）
+  function roughDay(u, since, today) {
+    const burned = db.all('SELECT burned_at FROM draws WHERE user_id = ? AND burned_at >= ?', u.id, dayAdd(since, -1)).map((r) => bjDay(new Date(r.burned_at)));
+    const rated = db.all("SELECT day FROM ratings WHERE user_id = ? AND score = 1 AND src = 'score' AND day >= ?", u.id, since).map((r) => r.day);
+    return [...burned, ...rated].filter((d) => d >= since && d <= today).sort().pop() || null;
+  }
+  function boxNow(u) {
+    if (!BX || !u.birth_date) return null;
+    const today = bjDay();
+    if (BX.lucky && luckyDays(u, today.slice(0, 7)).includes(today) && !boxTaken(u, 'lucky', today)) return { kind: 'lucky', key: today, until: today, odds: BX.lucky.odds };
+    if (BX.turn) {
+      const v = BX.turn.valid_days, d = roughDay(u, dayAdd(today, -(v - 1)), today);
+      const recent = db.get("SELECT 1 x FROM amulets WHERE user_id = ? AND box = 'turn' AND created_at >= ?", u.id, new Date(Date.now() - BX.turn.gap_days * DAY_MS).toISOString());
+      if (d && !recent && !boxTaken(u, 'turn', d)) return { kind: 'turn', key: d, until: dayAdd(d, v - 1), odds: BX.turn.odds };
+    }
+    const s = pouchSeason(today);
+    if (s.limited && !boxTaken(u, 'season', s.start)) return { kind: 'season', key: s.start, until: dayAdd(s.ends, -1), design: s.limited, term: s.term, odds: { limited: 100 } };
+    return null;
+  }
+  // 普通福袋（善行、静心换的）两次之间至少隔 everyday_gap_days 天：返回下一个能开的日子，现在就能开时是 null
+  function everydayNext(u) {
+    const gap = BX?.everyday_gap_days || 0;
+    const last = gap && db.get("SELECT created_at FROM amulets WHERE user_id = ? AND way IN ('deed', 'energy') ORDER BY id DESC LIMIT 1", u.id);
+    if (!last) return null;
+    const next = dayAdd(bjDay(new Date(last.created_at)), gap);
+    return next > bjDay() ? next : null;
+  }
+  const boxRules = () => (BX ? { everydayGap: BX.everyday_gap_days, luckyPerMonth: BX.lucky.per_month, turnDays: BX.turn.valid_days, turnGap: BX.turn.gap_days, luckyOdds: BX.lucky.odds, turnOdds: BX.turn.odds } : null);
   const carryLeft = (a) => { if (!a.carry_until) return 0; const t = bjDay(); return a.carry_until < t ? 0 : Math.round((Date.parse(a.carry_until) - Date.parse(t)) / DAY_MS) + 1; };
   // 以前换的福袋没有款式，算成梅花款
-  const amuletOut = (a) => ({ id: a.id, month: a.month, wish: a.wish, way: a.way, minutes: a.minutes, style: a.style, look: JSON.parse(a.look), design: a.design || (PZ ? PZ.common[0] : null), rarity: rarityOf(a.design || PZ?.common[0]), carryLeft: carryLeft(a), createdAt: a.created_at });
+  const amuletOut = (a) => ({ id: a.id, month: a.month, wish: a.wish, way: a.way, minutes: a.minutes, style: a.style, look: JSON.parse(a.look), design: a.design || (PZ ? PZ.common[0] : null), rarity: rarityOf(a.design || PZ?.common[0]), box: a.box || null, carryLeft: carryLeft(a), createdAt: a.created_at });
   const carriedOf = (u) => { const a = db.get('SELECT * FROM amulets WHERE user_id = ? AND carry_until >= ? ORDER BY carry_until DESC LIMIT 1', u.id, bjDay()); return a ? amuletOut(a) : null; };
   route('GET', '/api/amulets', async ({ req }) => {
     const u = requireUser(req);
@@ -1236,7 +1279,22 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       looks: { basic: lookOf('basic', info), term: lookOf('term', info), birthday: lookOf('birthday', info) },
       list: db.all('SELECT * FROM amulets WHERE user_id = ? ORDER BY id DESC', u.id).map(amuletOut),
       season: PZ ? pouchSeason(bjDay()) : null, carried: carriedOf(u), carryDays: PZ?.carry_days || 0,
+      box: boxNow(u), everydayNext: everydayNext(u), rules: boxRules(),
     };
+  });
+  // 开特殊盲盒：只能开现在露出来的那一个；Season Box 开出来就是这个节气的限定款
+  route('POST', '/api/boxes/open', async ({ req, body }) => {
+    const u = requireUser(req);
+    luckGate(u);
+    const info = amuletInfo(u), wish = wishOf(body.wish);
+    const id = db.tx(() => {
+      const b = boxNow(u);
+      if (!b || b.kind !== body.kind) throw new HttpError(409, '这个盲盒已经不在了', { error: 'no_box', box: b });
+      const design = b.kind === 'season' ? b.design : drawFrom(b.odds);
+      return Number(db.run('INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, design, box, box_key, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+        u.id, info.month, wish.name, 'box', 0, 'box', JSON.stringify(lookOf('deed', info)), design, b.kind, b.key, nowIso()).lastInsertRowid);
+    });
+    return { amulet: amuletOut(db.get('SELECT * FROM amulets WHERE id = ?', id)), same: sameDesign(u, id), box: boxNow(u) };
   });
   // 访客也能看到这个节气的限定款和概率
   route('GET', '/api/pouches/season', async () => ({ season: PZ ? pouchSeason(bjDay()) : null }));
@@ -1335,13 +1393,15 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     luckGate(u);
     const info = amuletInfo(u), wish = wishOf(body.wish), per = LK.deeds.per_amulet;
+    const wait = everydayNext(u);
+    if (wait) throw new HttpError(409, `下一个普通福袋 ${wait} 才能开`, { error: 'everyday_wait', next: wait });
     if (body.by === 'energy') {
       const need = LK.energy.per_amulet_minutes;
       const eid = db.tx(() => {
         const have = energyHave(u);
         if (have < need) throw new HttpError(409, `还差 ${need - have} 分钟`);
         return Number(db.run('INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, design, created_at) VALUES(?,?,?,?,?,?,?,?,?)',
-          u.id, info.month, wish.name, 'energy', need, 'energy', JSON.stringify(lookOf('energy', info)), drawDesign(bjDay()), nowIso()).lastInsertRowid);
+          u.id, info.month, wish.name, 'energy', need, 'energy', JSON.stringify(lookOf('energy', info)), drawDesign(), nowIso()).lastInsertRowid);
       });
       return { amulet: amuletOut(db.get('SELECT * FROM amulets WHERE id = ?', eid)), same: sameDesign(u, eid), practice: practiceInfo(u) };
     }
@@ -1349,7 +1409,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       const ids = db.all('SELECT id FROM deeds WHERE user_id = ? AND amulet_id IS NULL ORDER BY id LIMIT ?', u.id, per).map((r) => r.id);
       if (ids.length < per) throw new HttpError(409, `还差 ${per - ids.length} 件善行`);
       const aid = Number(db.run('INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, design, created_at) VALUES(?,?,?,?,?,?,?,?,?)',
-        u.id, info.month, wish.name, 'deed', 0, 'deed', JSON.stringify(lookOf('deed', info)), drawDesign(bjDay()), nowIso()).lastInsertRowid);
+        u.id, info.month, wish.name, 'deed', 0, 'deed', JSON.stringify(lookOf('deed', info)), drawDesign(), nowIso()).lastInsertRowid);
       db.run(`UPDATE deeds SET amulet_id = ? WHERE id IN (${ids.map(() => '?').join(',')})`, aid, ...ids);
       return aid;
     });

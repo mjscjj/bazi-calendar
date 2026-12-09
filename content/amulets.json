@@ -137,12 +137,18 @@
   "ink": "#6B4A12"
  },
  "pouches": {
-  "_说明": "美国版盲盒福袋：换福袋时服务器按 odds 抽一个款式（common 平分 common 的份额）；limited 只在对应节气期间能抽到（节气名 → 款式 key），没有限定款的节气就不抽限定；carry_days 是「带在身上」的天数（含当天）。款式英文名和插画在 public/us/content.json 的 pouches。",
+  "_说明": "美国版盲盒福袋：普通福袋（善行、静心换的）按 odds 抽一个款式（common 平分 common 的份额），抽不到 limited；limited 是节气限定款（节气名 → 款式 key），只从那个节气的 Season Box 里开出来；carry_days 是「带在身上」的天数（含当天）。boxes 是特殊好运盲盒，见里面的说明。款式英文名和插画在 public/us/content.json 的 pouches。",
   "common": ["plum", "wave", "bamboo", "moon", "peach", "cloud"],
   "rare": ["gold"],
   "secret": ["clover"],
   "limited": { "大雪": "snow", "冬至": "solstice" },
-  "odds": { "common": 70, "limited": 14, "rare": 12, "secret": 4 },
-  "carry_days": 3
+  "odds": { "common": 80, "rare": 15, "secret": 5 },
+  "carry_days": 3,
+  "boxes": {
+   "_说明": "特殊好运盲盒：同一时间只露一个，按 lucky → turn → season 的顺序。everyday_gap_days：普通福袋两次之间至少隔几天。lucky：每月个人日运最高的 per_month 天各掉一个，当天有效。turn：烧掉下签或给当天打 1 分（Rough）后掉一个，valid_days 天内有效，两个之间至少隔 gap_days 天。season：有限定款的节气里掉一个，开出来就是那个限定款。odds 是盒子里各档的概率（加起来 100）。",
+   "everyday_gap_days": 7,
+   "lucky": { "per_month": 2, "odds": { "common": 68, "rare": 24, "secret": 8 } },
+   "turn": { "valid_days": 3, "gap_days": 7, "odds": { "rare": 80, "secret": 20 } }
+  }
  }
 }

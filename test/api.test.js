@@ -809,8 +809,8 @@ test('转运御守：4 件善行换一枚（四叶草的四片叶子）；冥想
   assert.equal((await c('DELETE', '/api/deeds/' + x.data.deeds.list[0].id)).status, 400, '换过的不能删');
   // 盲盒：换出来的福袋有款式；能「带在身上」3 天，同一时间只带一个
   const P = JSON.parse(fs.readFileSync(new URL('../content/amulets.json', import.meta.url))).pouches;
-  const pool = [...P.common, ...P.rare, ...P.secret, ...Object.values(P.limited)];
-  assert.ok(pool.includes(x.data.amulet.design), '款式在池子里');
+  const pool = [...P.common, ...P.rare, ...P.secret];
+  assert.ok(pool.includes(x.data.amulet.design), '款式在池子里（普通福袋开不出节气限定款）');
   assert.equal(x.data.same, 1);
   const shelf = await c('GET', '/api/amulets');
   assert.ok(shelf.data.season.term && shelf.data.season.ends > shelf.data.season.start);
@@ -844,6 +844,14 @@ test('转运御守：4 件善行换一枚（四叶草的四片叶子）；冥想
   assert.equal(t2.status, 200);
   assert.equal(t2.data.amulet.look.term, g.data.amulets.term);
   assert.equal((await c('GET', '/api/amulets')).data.list.length, 2);
+  // 普通福袋一周最多一个：刚换过，下一个要等 7 天
+  const wait = await c('POST', '/api/amulets/exchange', { wish: '平安', by: 'energy' });
+  assert.equal(wait.status, 409);
+  assert.equal(wait.data.error, 'everyday_wait');
+  assert.ok(wait.data.next > bjDay());
+  assert.equal((await c('GET', '/api/amulets')).data.everydayNext, wait.data.next);
+  db.run("UPDATE amulets SET created_at = ? WHERE user_id = ? AND way = 'deed'", new Date(Date.now() - 8 * 864e5).toISOString(), uid);
+  assert.equal((await c('GET', '/api/amulets')).data.everydayNext, null, '过了 7 天又能开');
   // 提能量：冥想累计 20 分钟换一枚，释放练习每次算 3 分钟，多出来的留到下一枚
   assert.equal((await c('POST', '/api/practices', { kind: 'meditate', minutes: 10, way: 'bowl' })).status, 200);
   assert.equal((await c('POST', '/api/practices', { kind: 'meditate', minutes: 7 })).status, 400);
@@ -866,6 +874,44 @@ test('转运御守：4 件善行换一枚（四叶草的四片叶子）；冥想
   assert.equal(b.status, 200);
   assert.equal(b.data.amulet.way, 'buy');
   assert.equal((await c('GET', '/api/amulets')).data.list.length, 4);
+});
+
+test('特殊好运盲盒：同一时间只露一个、每个只开一次；Turnaround 在打了 Rough 之后掉、保底稀有、一周最多一个；Season 开出节气限定款', async () => {
+  const c = client();
+  await c('POST', '/api/auth/register', { username: 'boxer', password: '12345678', agree: true, birth: { date: '1990-05-20', time: '09:00', gender: '女' } });
+  const P = JSON.parse(fs.readFileSync(new URL('../content/amulets.json', import.meta.url))).pouches;
+  let a = (await c('GET', '/api/amulets')).data;
+  assert.equal(a.rules.everydayGap, 7);
+  assert.equal(a.rules.luckyPerMonth, 2);
+  assert.equal((await c('POST', '/api/boxes/open', { kind: 'nope', wish: '平安' })).status, 409, '没露出来的盒子开不了');
+  // 今天可能正好是日运最高的两天之一，也可能在有限定款的节气里：把露出来的都开掉
+  for (let i = 0; a.box && i < 3; i++) {
+    const b = a.box, r = await c('POST', '/api/boxes/open', { kind: b.kind, wish: '平安' });
+    assert.equal(r.status, 200);
+    assert.equal(r.data.amulet.box, b.kind);
+    if (b.kind === 'season') { assert.equal(r.data.amulet.design, a.season.limited); assert.equal(r.data.amulet.rarity, 'limited'); }
+    assert.equal((await c('POST', '/api/boxes/open', { kind: b.kind, wish: '平安' })).status, 409, '同一个只开一次');
+    a = (await c('GET', '/api/amulets')).data;
+  }
+  assert.equal(a.box, null);
+  // 给今天打 1 分（Rough）：掉一个 Turnaround Box，3 天内有效，开出来至少是稀有款
+  assert.equal((await c('POST', '/api/ratings', { day: bjDay(), score: 1 })).status, 200);
+  a = (await c('GET', '/api/amulets')).data;
+  assert.equal(a.box.kind, 'turn');
+  assert.equal(a.box.key, bjDay());
+  assert.ok(a.box.until > bjDay());
+  const t = await c('POST', '/api/boxes/open', { kind: 'turn', wish: '财运' });
+  assert.equal(t.status, 200);
+  assert.ok(['rare', 'secret'].includes(t.data.amulet.rarity));
+  assert.ok([...P.rare, ...P.secret].includes(t.data.amulet.design));
+  assert.equal(t.data.box, null);
+  // 一周内再遇到坏日子也不再掉
+  const uid = db.get("SELECT id FROM users WHERE username = 'boxer'").id;
+  db.run("INSERT INTO ratings(user_id, day, score, sys_score, sys_level, created_at, src) VALUES(?, ?, 1, 50, 3, '', 'score') ON CONFLICT(user_id, day) DO UPDATE SET score = 1", uid, new Date(Date.parse(bjDay()) - 864e5).toISOString().slice(0, 10));
+  assert.equal((await c('GET', '/api/amulets')).data.box, null);
+  // 盒子开出来的福袋不占普通福袋的每周名额
+  assert.equal((await c('GET', '/api/amulets')).data.everydayNext, null);
+  assert.equal((await client()('POST', '/api/boxes/open', { kind: 'turn', wish: '平安' })).status, 401);
 });
 
 test('农历月份表：闰月和每月天数（出生日期滚轮用）', async () => {

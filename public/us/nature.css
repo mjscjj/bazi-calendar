@@ -582,18 +582,12 @@
 .checkin .ci-cancel { display:block; margin:4px auto 0; }
 @media (max-width: 359px) { .checkin .moodrow { grid-template-columns:repeat(2, 1fr); } .checkin .rate button { font-size:11px; } }
 
-/* Lucky pouches: blind box, limited row, collection, the opening, and the one you carry on Today (pz-) */
+/* Lucky pouches: blind box, special boxes, shelf, the opening, and the one you carry on Today (pz-) */
 .pz-mys { position:relative; display:inline-block; border:0; background:none; padding:0; }
 .pz-mys img { width:100%; height:100%; object-fit:contain; filter:brightness(0) opacity(.16); }
 .pz-mys b { position:absolute; inset:0; display:grid; place-items:center; padding-top:14%; font:900 var(--q, 22px)/1 var(--sans); color:#fffdf7; text-shadow:0 0 10px #ffd98a, 0 0 2px #b88a2a; }
 .lk-grow .ready .pz-mys { width:48px; height:48px; flex:none; } .lk-grow .ready .pz-mys img { filter:brightness(0) invert(1) opacity(.35); }
 .lk-grow .pz-sub { font-size:13px; color:var(--ink-2); margin:-2px 0 12px; }
-.lk-grow .pz-limrow { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 8px; }
-.lk-grow .pz-lim { border-radius:18px; padding:12px; display:flex; gap:10px; align-items:center; box-shadow:0 0 0 1px var(--line); }
-.lk-grow .pz-lim.now { background:linear-gradient(160deg, color-mix(in srgb, #dbe9f6 70%, var(--card)), var(--card)); } .lk-grow .pz-lim.next { background:linear-gradient(160deg, color-mix(in srgb, #e3e1f2 70%, var(--card)), var(--card)); }
-.lk-grow .pz-lim > img, .lk-grow .pz-lim .pz-mys { width:58px; height:58px; flex:none; object-fit:contain; }
-.lk-grow .pz-lim b { display:block; font-size:14px; } .lk-grow .pz-lim small { display:block; font-size:11.5px; color:var(--ink-2); line-height:1.35; margin-top:2px; }
-.lk-grow .pz-badge { display:inline-block; font:900 9.5px/1 var(--sans); letter-spacing:.1em; border-radius:99px; padding:3px 7px; background:#2f5d8a; color:#fff; margin-bottom:4px; } .lk-grow .pz-lim.next .pz-badge { background:#6b5fa8; }
 .lk-grow .pz-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
 .lk-grow .pz-slot { position:relative; border:0; font:inherit; color:inherit; background:var(--card); border-radius:18px; padding:10px 6px; text-align:center; box-shadow:0 0 0 1px var(--line); display:flex; flex-direction:column; align-items:center; gap:2px; }
 button.pz-slot { cursor:pointer; }
@@ -605,7 +599,28 @@ button.pz-slot { cursor:pointer; }
 .lk-grow .pz-x { position:absolute; right:6px; top:6px; font-size:10.5px; font-weight:800; background:#59664f; color:#fff; border-radius:99px; padding:1px 6px; }
 .lk-grow .pz-with { position:absolute; left:6px; top:6px; font-size:9.5px; font-weight:900; background:#d9733f; color:#fff; border-radius:99px; padding:1px 6px; }
 .lk-grow .pz-odds { font-size:11.5px; color:var(--ink-3); margin-top:10px; } .lk-grow .pz-odds summary { cursor:pointer; }
-@media (max-width: 420px) { .lk-grow .pz-limrow { grid-template-columns:1fr; } }
+/* special boxes: one card at the top of Grow luck when a box is out (pz-bx-) */
+.pz-bx { position:relative; overflow:hidden; border-radius:24px; padding:16px; margin:0 0 12px; display:grid; grid-template-columns:84px 1fr; gap:12px; align-items:center; color:#3d3426; }
+.pz-bx-lucky { background:radial-gradient(120% 120% at 85% 0%, #fff6d6, #f6dc8e 60%, #ecc56a); }
+.pz-bx-turn { background:radial-gradient(120% 120% at 85% 0%, #f1f8e8, #cfe6b8 60%, #b2d49a); }
+.pz-bx-season { background:radial-gradient(120% 120% at 85% 0%, #f4f8fc, #dbe7f3 60%, #c6d8ec); }
+.pz-bx::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.8; background:radial-gradient(circle at 15% 20%, #fff 0 1.3px, transparent 2px), radial-gradient(circle at 75% 25%, #fff 0 1px, transparent 2px), radial-gradient(circle at 45% 80%, #fff 0 1.5px, transparent 2.4px), radial-gradient(circle at 90% 60%, #fff 0 1px, transparent 2px); }
+.pz-bx .pz-mys { width:84px; height:84px; --q:28px; } .pz-bx .pz-mys img { filter:brightness(0) invert(1) opacity(.75); }
+.pz-bx-eye { margin:0; font:900 10.5px/1.3 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:#6b5a2e; }
+.pz-bx-turn .pz-bx-eye { color:#4c6a3a; } .pz-bx-season .pz-bx-eye { color:#4d6c90; }
+.lk-grow .pz-bx h3 { font:500 24px/1.1 'Fraunces', Georgia, serif; font-variation-settings:'SOFT' 100, 'opsz' 72; margin:3px 0 4px; color:#3d3426; }
+.pz-bx p { margin:0; font-size:13px; line-height:1.45; }
+.pz-bx-chip { display:inline-block; margin-top:7px; font:900 10px/1 var(--sans); letter-spacing:.06em; background:#fffdf7c4; border-radius:99px; padding:4px 9px; }
+.pz-bx > button { position:relative; z-index:1; grid-column:1 / -1; height:44px; border:0; border-radius:99px; background:#3d3426; color:#fffdf7; font:800 15px/1 var(--sans); cursor:pointer; }
+.lk-grow .ready.pz-wait { background:var(--soft); color:var(--ink); } .lk-grow .ready.pz-wait > div { color:var(--ink-2); } .lk-grow .ready.pz-wait b { color:var(--ink); }
+.lk-grow .ready.pz-wait button { display:none; } .lk-grow .ready.pz-wait .pz-mys img { filter:brightness(0) opacity(.16); }
+/* how pouches find you */
+.lk-grow .pz-how { margin-top:22px; border-radius:18px; background:var(--soft); padding:12px 14px; }
+.lk-grow .pz-how-h { margin:0 0 6px; font:900 10.5px/1.3 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); }
+.lk-grow .pz-how ul { list-style:none; margin:0; padding:0; display:grid; gap:6px; font-size:13px; }
+.lk-grow .pz-how li { display:flex; justify-content:space-between; gap:10px; } .lk-grow .pz-how li b { white-space:nowrap; } .lk-grow .pz-how li span { color:var(--ink-2); text-align:right; }
+.lk-grow .pz-how li i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+@media (max-width: 420px) { .lk-grow .pz-how li { flex-direction:column; gap:0; } .lk-grow .pz-how li span { text-align:left; padding-left:15px; font-size:12px; } }
 /* the opening sheet */
 .pz-panel { text-align:center; overflow:hidden; } .pz-center { margin-right:0 !important; }
 .pz-wishes { grid-template-columns:repeat(3, 1fr); } .pz-wishes button { padding:14px 4px; }

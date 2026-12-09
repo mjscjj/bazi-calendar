@@ -148,7 +148,7 @@ if (dbPath) {
   const design = (await p.textContent('.pz-name')).replace('NEW', '').trim(); console.log('  pouch opened:', design, '·', (await p.textContent('.pz-panel .pz-tag')).trim());
   check(rx('Your Health pouch').test(await p.textContent('.pz-panel .eyebrow')) && rx('NEW').test(await p.textContent('.pz-name')), 'a new design opens for the Health wish');
   await p.click('#pzCarryNow'); await p.waitForFunction(() => document.querySelector('#sheet').hidden);
-  await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#luckStrip').textContent), tx('1 pouch')); check(rx('Health').test(await p.textContent('#pouches')) && rx('WITH YOU').test(await p.textContent('#pouches')), 'the pouch is in My charms, carried'); check(!!(await p.$('#pzLimited .pz-lim')), 'the limited row shows this term'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'kind acts start again');
+  await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#luckStrip').textContent), tx('1 pouch')); check(rx('Health').test(await p.textContent('#pouches')) && rx('WITH YOU').test(await p.textContent('#pouches')), 'the pouch is in My charms, carried'); check(!!(await p.$('#pzHow li')), 'the shelf says how pouches find you'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'kind acts start again');
 }
 // Let it go: think of it → rate → three steps → rate again → +3 calm minutes
 await p.click('#goRelease'); await p.fill('#rt', 'Nervous about tomorrow'); await p.click('#n1'); await p.fill('#rr', '7'); await p.click('#n2');
