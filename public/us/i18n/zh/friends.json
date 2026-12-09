@@ -44,5 +44,10 @@
  "Save your sign and your painting with {name} — and see their day next to yours.": "保存你的日柱和你与{name}的画，还能把 TA 的今天和你的并排看。",
  "your friend": "朋友",
  "a friend": "朋友",
- "Every pair of signs makes its own painting. Want to see ours?": "每两个日柱都会组成一幅画。想看看我们俩的吗？"
+ "Every pair of signs makes its own painting. Want to see ours?": "每两个日柱都会组成一幅画。想看看我们俩的吗？",
+ "Send {name} our best day": "把我们的好日子发给{name}",
+ "Our best day": "我们的好日子",
+ "The strongest day for both of us in the next two weeks. Shall we do something together?": "接下来两周，对我们俩都最顺的一天。要不要一起做点什么？",
+ "Our best day together in the next two weeks: {date}. Shall we do something?": "接下来两周我们俩最顺的一天是 {date}，要不要一起做点什么？",
+ "Find your best days together": "找找你们俩的好日子"
 }

@@ -6,7 +6,7 @@
 // best days of the month, a Turnaround Box after you send bad luck away, a Season Box holding a solar term's limited pouch.
 // Carry one to put its wish in focus on Today for a few days. Earned only, never sold. The server decides which box is out.
 // The counts come from the server (content/luck.json); the English text lives in content.json → luck.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, addDays, fmt, openSheet, closeSheet, t, zh } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, addDays, fmt, openSheet, closeSheet, t, zh, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
 
 const CLOVER = 'art/luck/clover-full.webp';
@@ -308,8 +308,13 @@ function reveal(r, wish, b = null) {
     <div class="pz-stage" style="--ray:${ray}">${tier !== 'common' ? '<span class="pz-rays"></span>' : ''}<span class="pz-burst">${burst}</span><img class="pz-reveal" src="${art(k)}" alt=""></div>
     <p class="pz-name">${esc(dname(k))}${isNew ? `<span class="pz-new">${t('NEW')}</span>` : ''}</p><span class="pz-tag pz-${tier}">${TAG(tier)}</span>
     <p class="lk-c">${esc(line)}</p>
-    <div class="pz-two"><button class="btn lk-btn" id="pzCarryNow">${t('Carry it today')}</button><button class="btn ghost lk-btn" id="pzKeep">${t('Keep it')}</button></div>`, 'lkpanel pz-panel');
+    <div class="pz-two"><button class="btn lk-btn" id="pzCarryNow">${t('Carry it today')}</button><button class="btn ghost lk-btn" id="pzKeep">${t('Keep it')}</button></div>
+    <button class="${tier === 'common' ? 'linkbtn pz-share' : 'btn block pz-share hot'}" id="pzShare" type="button">${tier === 'common' ? t('Share it') : t('Show it off')}</button>`, 'lkpanel pz-panel');
   buzz(tier === 'common' ? [20, 40, 20] : [30, 60, 30, 60, 60]); sfx('chime');
   $('#pzKeep').addEventListener('click', () => closeSheet());
+  // a rare, secret or limited pouch is the moment people want to show: the share button is up front then
+  $('#pzShare').addEventListener('click', () => import('./share.js').then((m) => m.shareImage(() => m.drawCardPublic({ art: art(k), el: 'Earth', kicker: t('My {wish} pouch', { wish: w.name }), title: dname(k), sub: TAG(tier),
+    meta: t('Earned with kind acts and calm minutes on Flow Day'), body: line }), `flowday-pouch-${k}.jpg`, 'pouch',
+    { link: shareLink('', 'pouch'), text: tier === 'common' ? t('I opened a {name} pouch on Flow Day.', { name: dname(k) }) : t('I got the {tier} {name} pouch on Flow Day!', { tier: TAG(tier).toLowerCase(), name: dname(k) }) })));
   $('#pzCarryNow').addEventListener('click', () => carry(a.id, k));
 }

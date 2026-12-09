@@ -677,3 +677,7 @@ a.pz-today { display:block; text-decoration:none; color:inherit; }
 .sharerow { display:grid; grid-template-columns:repeat(auto-fit,minmax(64px,1fr)); gap:6px; margin-top:12px; }
 .sharerow a, .sharerow button { display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 2px 8px; border-radius:14px; border:0; background:var(--soft); color:var(--ink); font:600 11.5px/1.2 var(--sans); text-decoration:none; cursor:pointer; }
 .sharerow a:active, .sharerow button:active { transform:scale(.96); }
+/* share entries next to the moments worth showing */
+.pz-share { margin-top:10px; }
+.pz-share.hot { background:linear-gradient(90deg,#f0b429,#e0573e); border-color:transparent; color:#fff; box-shadow:0 8px 20px -10px #e0573e; }
+.linkbtn.pz-share, .plan-share { display:block; margin:12px auto 0; }

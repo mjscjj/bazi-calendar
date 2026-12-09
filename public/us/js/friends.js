@@ -91,7 +91,15 @@ function friendSheet(f) {
     <p class="intro" style="font-size:19px">${esc(e.text)}</p>
     <div class="card" style="margin-top:12px">${f.today ? `<p class="today2" style="margin:0 0 10px"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You today: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(name), level: level(f.today.them.k).word })}</span></p>` : ''}
       ${f.pair.best ? `<p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:2px">${fmt(bestDate(f.pair.best), 'full')}</h3><p class="small" style="margin:2px 0 0">${t('The day in the next two weeks that is strongest for both of you.')}</p>` : ''}</div>
+    ${f.pair.best ? `<button class="btn block" id="fBest" style="margin-top:12px">${t('Send {name} our best day', { name: esc(name) })}</button>` : ''}
     <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share our painting')}</button>`);
+  $('#fBest')?.addEventListener('click', () => {
+    const d = bestDate(f.pair.best);
+    sharePair({ art: e.art, el: elOf(p), kicker: t('Our best day'), title: fmt(d, 'md'), sub: fmt(d, 'full'), meta: e.name,
+      body: t('The strongest day for both of us in the next two weeks. Shall we do something together?'), cta: t('Find your best days together') },
+      { kind: 'together', link: S.me?.user?.inviteCode ? shareLink(`i/${S.me.user.inviteCode}`, 'together') : shareLink('', 'together'),
+        text: t('Our best day together in the next two weeks: {date}. Shall we do something?', { date: fmt(d, 'full') }) });
+  });
   $('#fShare').addEventListener('click', () => sharePair({ art: e.art, el: elOf(p), kicker: t('Me & {name}', { name }), title: e.name, sub: e.tag, meta: signName(p), body: t('Every pair of signs makes a painting of its own. What do you make with your people?') }, pairShare()));
 }
 

@@ -37,11 +37,22 @@ async function drawCard(o) {
   const y2 = 1290 + size * 0.95 + 80;
   ctx.fillStyle = '#57545A'; ctx.font = "400 64px 'Nunito'" + CJK; ctx.fillText(o.sub, X, y2, IW);
   ctx.fillStyle = '#96928C'; ctx.font = '500 28px Nunito' + CJK; ctx.fillText(o.meta, X, y2 + 60, IW);
+  let by = y2 + 140;
+  // o.bars = [{ label, pct, color }]: one stacked bar (the five elements), labels under it
+  if (o.bars?.length) {
+    const total = o.bars.reduce((a, b) => a + b.pct, 0) || 1; let bx = X;
+    ctx.save(); rrect(ctx, X, y2 + 96, IW, 40, 20); ctx.clip();
+    for (const b of o.bars) { const w = IW * b.pct / total; ctx.fillStyle = b.color; ctx.fillRect(bx, y2 + 96, w + 1, 40); bx += w; }
+    ctx.restore();
+    ctx.font = '600 30px Nunito' + CJK; let lx = X;
+    for (const b of o.bars) { const s = `${b.label} ${b.pct}%`; ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(lx + 8, y2 + 178, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#57545A'; ctx.fillText(s, lx + 24, y2 + 188); lx += ctx.measureText(s).width + 52; }
+    by = y2 + 260;
+  }
   ctx.fillStyle = '#16151A'; ctx.font = "400 46px 'Nunito'" + CJK;
-  wrapLines(ctx, o.body, IW).slice(0, 3).forEach((l, i) => ctx.fillText(l, X, y2 + 140 + i * 58));
+  if (!o.bars?.length) wrapLines(ctx, o.body, IW).slice(0, 3).forEach((l, i) => ctx.fillText(l, X, by + i * 58)); // with bars there is no room for a body
   ctx.fillStyle = '#E9E6DF'; ctx.fillRect(X, 1784, IW, 2);
   ctx.fillStyle = '#16151A'; ctx.font = '600 28px Nunito' + CJK; const sw = ctx.measureText(SITE).width;
-  ctx.font = "400 48px 'Nunito'" + CJK; ctx.fillText(t("What's your nature portrait?"), X, 1856, IW - sw - 40);
+  ctx.font = "400 48px 'Nunito'" + CJK; ctx.fillText(o.cta || t("What's your nature portrait?"), X, 1856, IW - sw - 40);
   ctx.font = '600 28px Nunito' + CJK; ctx.textAlign = 'right'; ctx.fillText(SITE, W - X, 1850); ctx.textAlign = 'left';
   return cv;
 }

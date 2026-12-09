@@ -54,5 +54,11 @@
  "Top pick": "首选",
  "Choose": "就选这天",
  "Create a free account to save plans. They show here and in your phone calendar.": "免费注册就能保存计划，计划会显示在这里和你的手机日历里。",
- "Saved · {what}": "已保存 · {what}"
+ "Saved · {what}": "已保存 · {what}",
+ "Send these days to someone": "把这几天发给别人",
+ "Best day for {what}": "{what}的好日子",
+ "Also good: {days}": "也不错：{days}",
+ "Flow Day picks the days that suit you for what you have planned.": "Flow Day 按你要做的事，挑出适合你的日子。",
+ "My best day for {what}: {when}. Find yours on Flow Day.": "我{what}的好日子是 {when}。来 Flow Day 挑挑你的。",
+ "When is your best day?": "你的好日子是哪天？"
 }

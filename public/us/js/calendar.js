@@ -1,8 +1,9 @@
 // Calendar: the month at a glance. Each day is one of three cups (full = honey, half = soft, refill = rose stripes)
 // with its score; tapping a day opens its full reading on Today. Below: the month's shine days and
 // cozy days side by side, then Plan — pick what you're planning, the best-day finder offers three days, save one.
+import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, track, toast, buzz, reduced, localDay, fmt, parse, ymd, WEEK, WEEK_MIN, monthTitle, pillarOf,
-  level, theme, toneOf, hourRange, loading, failed, elStyle, elOf, you, bestHour, openSheet, closeSheet, t, zh } from './core.js';
+  level, theme, toneOf, hourRange, loading, failed, elStyle, elOf, you, bestHour, openSheet, closeSheet, t, zh, shareLink, art } from './core.js';
 import { needAccount } from './onboard.js';
 
 const view = () => $('#view');
@@ -202,7 +203,16 @@ async function findDays(type) {
     const h = p.hours?.[0], th = theme(p.ssG, toneOf(r.chart || cal?.chart, pillarOf(p.date).cn), p.date);
     return `<div class="planopt${i === 0 ? ' top' : ''}"><img src="${cup(cupOf(p.level.k)).art}" alt="" width="40" height="40">
       <div><b>${fmt(p.date)}${h != null ? ` · ${hourRange(h)}` : ''}</b><small>${i === 0 ? `${t('Top pick')} · ` : ''}${level(p.level.k).word} ${p.score} · ${esc(th.title)}</small></div>
-      <button class="btn sm" data-save="${i}">${t('Choose')}</button></div>`; }).join('')}`;
+      <button class="btn sm" data-save="${i}">${t('Choose')}</button></div>`; }).join('')}
+    <button class="linkbtn plan-share" id="pickShare" type="button">${t('Send these days to someone')}</button>`;
+  $('#pickShare').addEventListener('click', () => {
+    const top = list[0], h = top.hours?.[0], what = lower(S.C.pickTypes[type]), dp = pillarOf(top.date);
+    const when = `${fmt(top.date)}${h != null ? ` · ${hourRange(h)}` : ''}`;
+    shareImage(() => drawCardPublic({ art: art(dp), el: elOf(you()), kicker: t('Best day for {what}', { what }), title: fmt(top.date, 'md'), sub: h != null ? hourRange(h) : level(top.level.k).word,
+      meta: list.slice(1).map((p) => fmt(p.date, 'md')).join(zh ? '、' : ' · ') ? t('Also good: {days}', { days: list.slice(1).map((p) => fmt(p.date, 'md')).join(zh ? '、' : ' · ') }) : '',
+      body: t('Flow Day picks the days that suit you for what you have planned.'), cta: t('When is your best day?') }), 'flowday-best-day.jpg', 'pick',
+      { link: shareLink('', 'pick') + '#/calendar?t=' + encodeURIComponent(type), slug: dp.slug, text: t('My best day for {what}: {when}. Find yours on Flow Day.', { what, when }) });
+  });
   $$('[data-save]', box).forEach((b) => b.addEventListener('click', () => { const p = list[+b.dataset.save]; savePlan(type, p.date, p.hours?.[0] ?? null); }));
 }
 async function savePlan(type, date, hour) {

@@ -3,8 +3,8 @@ import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits
 // with what this one means. Also the collection of 60, all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
 import { $, $$, esc, S, SITE, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
-  WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, LOCALE, MONTHS, shareLink } from './core.js';
-import { shareSign, sharePair, shareImage, CJK } from './share.js';
+  WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, LOCALE, MONTHS, shareLink, aSign } from './core.js';
+import { shareSign, sharePair, shareImage, drawCardPublic, CJK } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
@@ -56,6 +56,14 @@ export async function pageMe() {
     $('#elemsCard').innerHTML = `<div class="elems"><div class="penta-wrap">${pentagon(force)}</div>
       <div><h3 class="h3">${card.strong ? t('You run strong') : t('You run gentle')}</h3><p class="small" style="margin:4px 0 12px;color:var(--ink-2)">${esc((card.strong ? S.C.strength.strong : S.C.strength.weak).replace(/^You run (strong|gentle): (.)/, (m, w, c) => c.toUpperCase()).replace(zh ? /^[^：，。]{1,12}：/ : /^$/, ''))}</p>
         <p class="label" style="margin-bottom:8px">${t('What fuels you')}</p><div class="fuels">${(card.lucky || []).map((x) => { const e = S.C.elements[WX[x]]; return `<div class="fuel"><i style="background:${e.color}"></i><div><b>${t(WX[x])}</b><p>${e.fuels}</p></div></div>`; }).join('')}</div></div></div>`;
+    $('#elemsCard').insertAdjacentHTML('beforeend', `<button class="btn ghost block" id="shareFive" style="margin-top:14px">${t('Share my elements')}</button>`);
+    $('#shareFive').addEventListener('click', () => {
+      const bars = force.map((f) => ({ label: t(WX[f.el] || f.el), pct: f.pct, color: S.C.elements[WX[f.el] || f.el]?.color || '#999' })).filter((b) => b.pct > 0).sort((a, b) => b.pct - a.pct);
+      const mix = bars.map((b) => `${b.label} ${b.pct}%`).join(zh ? '、' : ', ');
+      shareImage(() => drawCardPublic({ art: art(p), el: elOf(p), kicker: t('My five elements'), title: signName(p), sub: card.strong ? t('You run strong') : t('You run gentle'),
+        meta: t('Fuels me: {els}', { els: (card.lucky || []).map((x) => t(WX[x])).join(zh ? '、' : ', ') }), bars, body: '', cta: t("What's your mix?") }),
+        'flowday-elements.jpg', 'elements', { link: shareLink(`s/${p.slug}`, 'elements'), slug: p.slug, text: t("I'm {sign}: {mix}. What's your mix?", { sign: zh ? signName(p) : aSign(p), mix }) });
+    });
     if (!reduced()) requestAnimationFrame(() => $('#elemsCard .penta-wrap')?.classList.add('go'));
     else $('#elemsCard .penta-wrap')?.classList.add('go');
     decades(ch);
@@ -116,8 +124,12 @@ export async function pageCollection() {
     const j = await api('GET', 'jiazi'), got = new Map(j.list.map((x) => [x.gz, x.day])), today = pillarOf(localDay());
     $('#colTitle').innerHTML = `<span data-n>0</span> <em>${t('of 60')}</em>`; countUp($('[data-n]'), j.n, 800);
     $('#colBar').innerHTML = `<div class="card" style="margin-top:14px"><div class="progress"><i style="--w:${Math.round(j.n / 60 * 100)}%"></i></div>
+      ${j.n >= 10 && j.n < 60 ? `<button class="btn ghost block" id="shareCol" style="margin-top:12px">${t('Share my collection')}</button>` : ''}
       ${j.n >= 60 ? `<button class="btn block" id="poster" style="margin-top:12px">${t('Download your full-cycle poster')}</button>` : `<p class="small" style="margin:8px 0 0">${t('Collect all 60 to unlock your full-cycle poster — {n} to go.', { n: 60 - j.n })}</p>`}</div>`;
     requestAnimationFrame(() => $('.progress i')?.classList.add('grow'));
+    $('#shareCol')?.addEventListener('click', () => shareImage(() => drawCardPublic({ art: art(today), el: elOf(you()), kicker: t('My collection'), title: t('{n} of 60', { n: j.n }),
+      sub: t('day paintings collected'), meta: t('One painting for every day of the 60-day cycle'), body: t('Open Flow Day on a day and its painting is yours. Start your own collection.') }),
+      'flowday-collection.jpg', 'collection', { link: shareLink(`s/${today.slug}`, 'collection'), slug: today.slug, text: t("I've collected {n} of the 60 day paintings on Flow Day.", { n: j.n }) }));
     $('#poster')?.addEventListener('click', () => shareImage(posterOf, 'flowday-full-cycle.jpg', 'poster', { link: shareLink(`s/${you().slug}`, 'poster'), text: t('I collected all 60 day paintings on Flow Day.') }));
     $('#wall').innerHTML = S.C.pillars.map((x, i) => { const has = got.has(x.cn); return `<a href="#/sign/${x.slug}" class="${has ? 'has' : 'empty'}${x.slug === today.slug ? ' now' : ''}" style="--i:${i}">
       ${has ? `<img src="${art(x)}" alt="" loading="lazy" width="180" height="180">` : `<span class="ph">${x.no}</span>`}<div class="nm">${signName(x)}</div><div class="sub">${has ? fmt(got.get(x.cn), 'md') : x.slug === today.slug ? t('Today') : zh ? '未收集' : 'Not yet'}</div></a>`; }).join('');
