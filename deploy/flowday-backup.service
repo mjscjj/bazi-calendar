@@ -4,4 +4,5 @@ Description=Flow Day database backup
 
 [Service]
 Type=oneshot
+UMask=0077
 ExecStart=/opt/node24/bin/node --disable-warning=ExperimentalWarning /srv/flowday/current/scripts/backup.mjs /var/lib/flowday/app.db /var/backups/flowday/daily
