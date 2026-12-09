@@ -32,7 +32,7 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------- top bar ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) var(--pad) 6px; max-width: 1120px; width: 100%; margin: 0 auto; }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
-.brand .word { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 27px; line-height: 1; letter-spacing: -.01em; font-variation-settings: 'SOFT' 100, 'WONK' 0, 'opsz' 72; }
+.brand .word { font-family: var(--sans); font-weight: 800; font-size: 27px; line-height: 1; letter-spacing: -.02em; }
 .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; box-shadow: 0 1px 3px rgba(80, 50, 20, .18); }
 .topright { display: flex; align-items: center; gap: 12px; }
 .toplink { font: 600 14px/1 var(--sans); text-decoration: none; color: var(--ink); padding: 10px 2px; }

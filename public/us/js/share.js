@@ -20,12 +20,12 @@ function wrapLines(ctx, text, max) {
 }
 function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 async function drawCard(o) {
-  await Promise.all(["500 64px 'Fraunces'", "400 120px 'Nunito'", "400 64px 'Nunito'", '600 28px Nunito', '500 28px Nunito'].map((f) => document.fonts.load(f + CJK)));
+  await Promise.all(["800 64px 'Nunito'", "400 120px 'Nunito'", "400 64px 'Nunito'", '600 28px Nunito', '500 28px Nunito'].map((f) => document.fonts.load(f + CJK)));
   const W = 1080, H = 1920, X = 90, IW = 900, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'), img = await loadImg(o.art), E = S.C.elements[o.el];
   ctx.fillStyle = '#F6F5F1'; ctx.fillRect(0, 0, W, H);
   ctx.save(); rrect(ctx, X, 100, 64, 64, 16); ctx.clip(); ctx.drawImage(await loadImg('logo-96.png'), X, 100, 64, 64); ctx.restore();
-  ctx.fillStyle = '#16151A'; ctx.font = "500 66px 'Fraunces'"; ctx.fillText('flow day', X + 84, 154);
+  ctx.fillStyle = '#16151A'; ctx.font = "800 66px 'Nunito'"; ctx.fillText('flow day', X + 84, 154);
   ctx.save(); ctx.shadowColor = 'rgba(20,18,14,.25)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 26; rrect(ctx, X, 230, IW, IW, 44); ctx.fillStyle = '#EFEDE7'; ctx.fill(); ctx.restore();
   ctx.save(); rrect(ctx, X, 230, IW, IW, 44); ctx.clip(); const ih = IW * img.height / img.width; ctx.drawImage(img, X, 230 + (IW - ih) / 2, IW, ih); ctx.restore();
   ctx.font = '600 28px Nunito' + CJK; const kt = o.kicker.toUpperCase(), kw = ctx.measureText(kt).width + 56;
