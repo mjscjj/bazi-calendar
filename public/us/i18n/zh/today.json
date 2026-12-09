@@ -113,5 +113,7 @@
  "Set it once — your phone wakes up to the day's painting and your best hours.": "设置一次，以后每天点亮手机，就能看到当天的画和你的好时段。",
  "See the painting you make with a friend": "看看你和朋友的画",
  "Every pair of signs has its own. Send your link — you both see yours.": "每一对日柱都有自己的画。发出你的链接，你们俩都能看到。",
- "Invite a friend": "邀请朋友"
+ "Invite a friend": "邀请朋友",
+ "My day on Flow Day: {level} · {score}. What's yours today?": "我今天在 Flow Day 是「{level}」· {score} 分。你今天呢？",
+ "{date} on Flow Day: {level} · {score}. How does it look for you?": "{date} 在 Flow Day 是「{level}」· {score} 分。你那天怎么样？"
 }

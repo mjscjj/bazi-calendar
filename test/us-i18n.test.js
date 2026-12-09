@@ -63,3 +63,16 @@ test('visits are logged with IP and browser, and the admin view separates real v
   const pin = v.channels.find((x) => x.channel === 'pinterest');
   assert.ok(pin && pin.real === 1 && pin.reveal === 1 && pin.contents.wushen === 1, 'counted under its utm_source with its utm_content');
 });
+
+test('share links: preview images are JPGs, and the link opens the app with its source kept', async () => {
+  const r = await fetch(base + '/api/us/og/s/jiazi.jpg');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'image/jpeg');
+  assert.equal((await fetch(base + '/api/us/og/pin/jiazi.jpg?lang=zh')).status, 200);
+  assert.equal((await fetch(base + '/api/us/og/s/nope.jpg')).status, 404);
+  const html = await (await fetch(base + '/s/jiazi?utm_source=share&utm_content=sign&lang=zh&x=1')).text();
+  assert.match(html, /og:image" content="[^"]*\/api\/us\/og\/s\/jiazi\.jpg\?lang=zh"/);
+  assert.match(html, /og:image:width" content="1200"/);
+  assert.match(html, /\/\?utm_source=share&amp;utm_content=sign&amp;lang=zh#\/sign\/jiazi"/, 'language and source go along; other params do not');
+  assert.match(html, /og:url" content="https:\/\/flowday\.mindflow\.zone\/s\/jiazi\?utm_source=share&amp;utm_content=sign&amp;lang=zh"/, 'og:url is the share page itself, so Facebook scrapes its preview');
+});

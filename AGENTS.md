@@ -19,6 +19,7 @@
 - **不要新建分支**，不要推别的远程分支；本地需要隔离就开 worktree，但提交最后进 master。以前的 `us-mvp`、`us-flowday-seo` 等分支已合并进 master 并删除。
 - 提交身份用 `mjscjj <23208628+mjscjj@users.noreply.github.com>`。
 - 同一时间可能有别的 Agent 在改：push 前先 `git pull --rebase origin master`，不要强推，不要改写历史。
+- 不要拿旧副本整文件覆盖（复制别处的文件、补丁包、旧 worktree）：提交前看 `git diff --cached`，里面只能有你自己这次的改动；看到你没动过的删改，说明你的副本旧了，先 `git pull --rebase` 再改。2026-12-09 就有一次提交用旧文件冲掉了刚上线的分享功能。
 
 ## 只发美国服务器
 

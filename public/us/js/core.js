@@ -164,7 +164,12 @@ const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZon
 export const shareBase = () => location.origin + location.pathname.replace(/(?:us\/)?(?:index\.html)?$/, '');
 export const SITE = shareBase().replace(/^https?:\/\//, '').replace(/\/$/, '');
 // a public link (sign, invite) that opens in the sharer's language
-export const shareLink = (path) => shareBase() + path + (zh ? (path.includes('?') ? '&' : '?') + 'lang=zh' : '');
+// a public link that keeps the sharer's language and says it came from a share (utm_content = what was shared)
+export const shareLink = (path, content = 'link') => { const q = new URLSearchParams({ utm_source: 'share', utm_content: content }); if (zh) q.set('lang', 'zh'); return shareBase() + path + (path.includes('?') ? '&' : '?') + q; };
+// opened inside an app's own browser (Instagram, TikTok, Facebook, WeChat…): sharing files and downloads often don't work there
+const UA = navigator.userAgent || '';
+export const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|MicroMessenger|Line\/|Snapchat|Pinterest|Twitter|; wv\)/.test(UA);
+export const IN_APP_NAME = (() => { const m = UA.match(/Instagram|TikTok|musical_ly|FBAN|FBAV|FB_IAB|MicroMessenger|Snapchat|Pinterest|Twitter|Line\//); return m ? ({ musical_ly: 'TikTok', FBAN: 'Facebook', FBAV: 'Facebook', FB_IAB: 'Facebook', MicroMessenger: 'WeChat', Twitter: 'X', 'Line/': 'LINE' })[m[0]] || m[0] : ''; })();
 export const ageOf = (date) => { const [y, m, d] = date.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
 export class ApiError extends Error { constructor(status, data) { super(zh ? (data?.message && /[一-鿿]/.test(data.message) ? data.message : status >= 500 ? '出了点问题，请再试一次。' : data?.message || '出了点问题。') : ERR.find(([r]) => r.test(data?.message || ''))?.[1] || (status >= 500 ? 'Something went wrong. Please try again.' : data?.message && !/[一-鿿]/.test(data.message) ? data.message : 'Something went wrong.')); this.status = status; this.code = data?.error; } }
 export async function api(method, path, body) {
