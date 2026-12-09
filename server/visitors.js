@@ -2,7 +2,7 @@
 // 测试的判断：无头浏览器/脚本的 UA、后台设置里的「测试 IP」、@example.com 的账号。
 // 2026-12-08 之前的事件没记 IP 和 UA，算「旧数据」，单独列出不计入真实用户。
 const BOT_UA = /HeadlessChrome|Playwright|puppeteer|Lighthouse|curl\/|python-|python\/|node-fetch|undici|Go-http|okhttp|bot\b|crawler|spider|preview|facebookexternalhit|Slackbot|Discordbot|WhatsApp|TelegramBot/i;
-const APPS = [[/Instagram/, 'Instagram'], [/FBAN|FBAV|FB_IAB/, 'Facebook'], [/TikTok|musical_ly|trill/, 'TikTok'], [/Pinterest/, 'Pinterest'], [/Twitter/, 'X'], [/Snapchat/, 'Snapchat'], [/Reddit/, 'Reddit'], [/MicroMessenger/, '微信'], [/Line\//, 'LINE'], [/Threads/, 'Threads']];
+const APPS = [[/Instagram/, 'Instagram'], [/FBAN|FBAV|FB_IAB/, 'Facebook'], [/TikTok|musical_ly|BytedanceWebview|trill/, 'TikTok'], [/Pinterest/, 'Pinterest'], [/Twitter/, 'X'], [/Snapchat/, 'Snapchat'], [/Reddit/, 'Reddit'], [/MicroMessenger/, '微信'], [/Line\//, 'LINE'], [/Threads/, 'Threads']];
 
 export function device(ua) {
   if (!ua) return '';

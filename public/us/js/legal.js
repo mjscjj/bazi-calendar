@@ -1,0 +1,23 @@
+// Terms of Use and Privacy Policy: the one copy of the text. The app shows it at #/terms and #/privacy (me.js),
+// the server also serves it as plain pages at /terms and /privacy (us-seo.js) for app reviewers and search.
+// t is the translator: the app passes its t(); the server passes the identity, so those pages are in English.
+export const LEGAL_UPDATED = '2026-11-26';
+export const legal = (t) => ({
+  terms: [t('Terms of Use'), [
+    [null, t('Flow Day is a daily calendar and reflection app based on the traditional Chinese sexagenary calendar. By creating an account you agree to these terms.')],
+    [t('For reflection and fun'), t('Readings, scores, best days and pairings are generated from calendar rules. They are not predictions and not medical, legal, financial or professional advice. Please make important decisions with your own judgment.')],
+    [t('Your account'), t('You must be 13 or older. Keep your password private. You can delete your account at any time in Settings.')],
+    [t('Fair use'), t('Don\'t misuse the service, try to break it, or scrape it. We may suspend accounts that do.')],
+    [t('Flow Day Plus'), t('Paid features, when offered, are billed by Gumroad as the merchant of record. Subscriptions renew automatically until you cancel from your Gumroad receipt. During the beta, everything is free.')],
+    [t('Changes'), t('We may update the service and these terms. If the changes are significant we will tell you in the app.')]]],
+  privacy: [t('Privacy Policy'), [
+    [null, t('We keep this short and plain.')],
+    [t('Without an account'), t('Your birth details stay on your phone. They are sent to our server only to calculate your readings, and we don\'t store them.')],
+    [t('With an account'), t('Your email and password (stored hashed), your birth date and optionally birth time, birth place and sex at birth, the first name you choose, and what you do in the app (like which days you open it). We also record anonymous usage events to understand which features help.')],
+    [t('Visit logs'), t('Like most websites, we log the IP address and browser type of each visit, to keep Flow Day secure and to count real visitors. These logs are kept for 90 days.')],
+    [t('Why'), t('Only to calculate your readings, remember your collection and friends, and improve Flow Day. We don\'t sell your data or use it for advertising.')],
+    [t('Friends'), t('When you connect with a friend, each of you sees your sign and the painting you make together — never each other\'s birthday.')],
+    [t('Deleting'), t('Delete your account any time in Settings; we remove your data from our database right away (backups roll over within 14 days).')],
+    [t('Children'), t('Flow Day is not for children under 13, and we don\'t knowingly collect their information.')],
+    [t('Contact'), t('Questions or requests: use the feedback option in Settings.')]]],
+});

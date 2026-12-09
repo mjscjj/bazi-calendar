@@ -2,6 +2,7 @@
 import http from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { registerUsSite, ageOf } from './us-site.js';
+import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1697,6 +1698,12 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
 
   // 公开文本
   route('GET', '/api/legal', async () => {
+    // Flow Day: the same Terms and Privacy as the app and /terms, /privacy (public/us/js/legal.js), not the old edition's text
+    if (env.US_EDITION === '1') {
+      const text = ([title, parts]) => [title, ...parts.map(([h, p]) => (h ? h + '\n' : '') + p)].join('\n\n');
+      const L = legal((x) => x);
+      return { terms: text(L.terms), privacy: text(L.privacy), updated: LEGAL_UPDATED };
+    }
     const s = settings.all();
     return { disclaimer: s.disclaimer, terms: s.terms, privacy: s.privacy, ...priceInfo(), freeUses: parseInt(s.free_uses, 10) };
   });

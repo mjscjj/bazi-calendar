@@ -9,7 +9,7 @@ if (!dbPath || !dir) { console.error('用法：node scripts/backup.mjs <dbPath> 
 fs.mkdirSync(dir, { recursive: true });
 const stamp = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 16).replace(/\D/g, '');
 const out = path.join(dir, `app-${stamp}.db`);
-const db = new DatabaseSync(dbPath);
+const db = new DatabaseSync(dbPath, { readOnly: true }); // 只读：用 root 跑也不会在库旁边生成 root 的 -wal、-shm
 db.exec(`VACUUM INTO '${out.replace(/'/g, "''")}'`);
 db.close();
 const check = new DatabaseSync(out, { readOnly: true });

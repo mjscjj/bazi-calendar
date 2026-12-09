@@ -1,0 +1,7 @@
+# Daily copy of the Flow Day database (scripts/backup.mjs keeps the newest 14). Run by flowday-backup.timer.
+[Unit]
+Description=Flow Day database backup
+
+[Service]
+Type=oneshot
+ExecStart=/opt/node24/bin/node --disable-warning=ExperimentalWarning /srv/flowday/current/scripts/backup.mjs /var/lib/flowday/app.db /var/backups/flowday/daily

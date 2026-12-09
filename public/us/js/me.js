@@ -3,10 +3,11 @@ import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits
 // with what this one means. Also the collection of 60, all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
 import { $, $$, esc, S, SITE, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
-  WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, LOCALE, MONTHS, shareLink } from './core.js';
+  WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, LOCALE, MONTHS } from './core.js';
 import { shareSign, sharePair, shareImage, CJK } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
+import { legal, LEGAL_UPDATED } from './legal.js';
 
 const view = () => $('#view');
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
@@ -117,7 +118,7 @@ export async function pageCollection() {
     $('#colBar').innerHTML = `<div class="card" style="margin-top:14px"><div class="progress"><i style="--w:${Math.round(j.n / 60 * 100)}%"></i></div>
       ${j.n >= 60 ? `<button class="btn block" id="poster" style="margin-top:12px">${t('Download your full-cycle poster')}</button>` : `<p class="small" style="margin:8px 0 0">${t('Collect all 60 to unlock your full-cycle poster — {n} to go.', { n: 60 - j.n })}</p>`}</div>`;
     requestAnimationFrame(() => $('.progress i')?.classList.add('grow'));
-    $('#poster')?.addEventListener('click', () => shareImage(posterOf, 'flowday-full-cycle.jpg', 'poster', { link: shareLink(`s/${you().slug}`, 'poster'), text: t('I collected all 60 day paintings on Flow Day.') }));
+    $('#poster')?.addEventListener('click', () => shareImage(posterOf, 'flowday-full-cycle.jpg', 'poster'));
     $('#wall').innerHTML = S.C.pillars.map((x, i) => { const has = got.has(x.cn); return `<a href="#/sign/${x.slug}" class="${has ? 'has' : 'empty'}${x.slug === today.slug ? ' now' : ''}" style="--i:${i}">
       ${has ? `<img src="${art(x)}" alt="" loading="lazy" width="180" height="180">` : `<span class="ph">${x.no}</span>`}<div class="nm">${signName(x)}</div><div class="sub">${has ? fmt(got.get(x.cn), 'md') : x.slug === today.slug ? t('Today') : zh ? '未收集' : 'Not yet'}</div></a>`; }).join('');
   } catch (e) { $('#wall').innerHTML = failed(e.message); }
@@ -174,31 +175,11 @@ export function pageHow() {
     <div class="btns"><a class="btn block" href="${you() ? '#/today' : '#/'}">${you() ? t('Back to my day') : t('Find your sign')}</a></div></div>`;
 }
 
-// ---------- terms and privacy ----------
-// built when the page opens (not at import) so the Chinese lines are loaded by then
-const LEGAL = {
-  terms: () => [t('Terms of Use'), [
-    [null, t('Flow Day is a daily calendar and reflection app based on the traditional Chinese sexagenary calendar. By creating an account you agree to these terms.')],
-    [t('For reflection and fun'), t('Readings, scores, best days and pairings are generated from calendar rules. They are not predictions and not medical, legal, financial or professional advice. Please make important decisions with your own judgment.')],
-    [t('Your account'), t('You must be 13 or older. Keep your password private. You can delete your account at any time in Settings.')],
-    [t('Fair use'), t('Don\'t misuse the service, try to break it, or scrape it. We may suspend accounts that do.')],
-    [t('Flow Day Plus'), t('Paid features, when offered, are billed by Gumroad as the merchant of record. Subscriptions renew automatically until you cancel from your Gumroad receipt. During the beta, everything is free.')],
-    [t('Changes'), t('We may update the service and these terms. If the changes are significant we will tell you in the app.')]]],
-  privacy: () => [t('Privacy Policy'), [
-    [null, t('We keep this short and plain.')],
-    [t('Without an account'), t('Your birth details stay on your phone. They are sent to our server only to calculate your readings, and we don\'t store them.')],
-    [t('With an account'), t('Your email and password (stored hashed), your birth date and optionally birth time, birth place and sex at birth, the first name you choose, and what you do in the app (like which days you open it). We also record anonymous usage events to understand which features help.')],
-    [t('Visit logs'), t('Like most websites, we log the IP address and browser type of each visit, to keep Flow Day secure and to count real visitors. These logs are kept for 90 days.')],
-    [t('Why'), t('Only to calculate your readings, remember your collection and friends, and improve Flow Day. We don\'t sell your data or use it for advertising.')],
-    [t('Friends'), t('When you connect with a friend, each of you sees your sign and the painting you make together — never each other\'s birthday.')],
-    [t('Deleting'), t('Delete your account any time in Settings; we remove your data from our database right away (backups roll over within 14 days).')],
-    [t('Children'), t('Flow Day is not for children under 13, and we don\'t knowingly collect their information.')],
-    [t('Contact'), t('Questions or requests: use the feedback option in Settings.')]]],
-};
+// ---------- terms and privacy (text in legal.js) ----------
 export function pageLegal(kind) {
-  const [title, parts] = (LEGAL[kind] || LEGAL.terms)();
+  const L = legal(t), [title, parts] = L[kind] || L.terms;
   const body = parts.map(([h, p]) => `${h ? `<h3 class="h3">${h}</h3>` : ''}<p>${p}</p>`).join('\n    ');
-  view().innerHTML = `<div class="page legal"><p class="label" style="margin-top:6px">${t('Last updated {date}', { date: fmt('2026-11-26', 'long') })}</p><h1 class="display" style="font-size:clamp(36px,9vw,50px)">${title}</h1>${body}</div>`;
+  view().innerHTML = `<div class="page legal"><p class="label" style="margin-top:6px">${t('Last updated {date}', { date: fmt(LEGAL_UPDATED, 'long') })}</p><h1 class="display" style="font-size:clamp(36px,9vw,50px)">${title}</h1>${body}</div>`;
 }
 
 // ---------- your month: #/recap ----------
@@ -223,7 +204,7 @@ export async function pageRecap(month) {
     </div>
     <button class="btn block" id="recapShare" style="margin-top:18px">${t('Share my {month}', { month: name })}</button></div>`;
   $$('[data-n]').forEach((x) => countUp(x, +x.dataset.n, 800));
-  $('#recapShare').addEventListener('click', () => sharePair({ art: art(best ? pillarOf(best.day) : you()), el: elOf(you()), kicker: t('My {month}', { month: name }), title: t('{days} days · {n} paintings', { days: r.opened, n: r.arts.length }), sub: t('{sign} on Flow Day', { sign: signName(you()) }), meta: best ? t('Strongest day: {day}', { day: fmt(best.day, 'md') }) : 'Flow Day', body: t('Every day has one of 60 paintings. Collect them all — one a day.') }, { kind: 'recap', link: shareLink(`s/${you().slug}`, 'recap'), slug: you().slug, text: t('My month on Flow Day.') }));
+  $('#recapShare').addEventListener('click', () => sharePair({ art: art(best ? pillarOf(best.day) : you()), el: elOf(you()), kicker: t('My {month}', { month: name }), title: t('{days} days · {n} paintings', { days: r.opened, n: r.arts.length }), sub: t('{sign} on Flow Day', { sign: signName(you()) }), meta: best ? t('Strongest day: {day}', { day: fmt(best.day, 'md') }) : 'Flow Day', body: t('Every day has one of 60 paintings. Collect them all — one a day.') }));
   track('us_recap');
 }
 

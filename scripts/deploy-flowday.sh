@@ -17,6 +17,7 @@ git archive --format=tar.gz "$c" | $SSH "set -e; d=/srv/flowday/releases/$c; rm 
 $SSH "set -e; d=/srv/flowday/releases/$c; cd \$d
   PATH=/opt/node24/bin:/usr/bin:/bin npm ci --no-audit --no-fund --omit=dev >/tmp/flowday-npm.log 2>&1 || { tail -20 /tmp/flowday-npm.log; exit 1; }
   PATH=/opt/node24/bin:/usr/bin:/bin node --test test/us-seo.test.js >/tmp/flowday-test.log 2>&1 || { tail -30 /tmp/flowday-test.log; exit 1; }
+  PATH=/opt/node24/bin:/usr/bin:/bin node --disable-warning=ExperimentalWarning scripts/backup.mjs /var/lib/flowday/app.db /var/backups/flowday/deploy
   prev=\$(readlink -f /srv/flowday/current || true)
   ln -sfn \$d /srv/flowday/current.new && mv -T /srv/flowday/current.new /srv/flowday/current
   systemctl restart flowday

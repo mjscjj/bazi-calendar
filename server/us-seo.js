@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { cycleIndex, landingHtml } from '../public/us/js/landing.js';
+import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 
 const homeTemplate = new URL('../public/us/index.html', import.meta.url);
 const htmlType = 'text/html; charset=utf-8';
@@ -143,7 +144,7 @@ ${head({ path, title, summary, image, graph: [website, entity] })}
 <header class="top"><a class="brand" href="/"><img class="logo" src="/logo-96.png" width="24" height="24" alt=""><span class="word">flow day</span></a>
 <nav class="topright" aria-label="Explore"><a class="toplink" href="/signs">Day signs</a><a class="toplink" href="/faq">FAQ</a></nav></header>
 <main class="page wide public-page">${body}</main>
-<footer class="foot"><p>${disclaimer}</p></footer>
+<footer class="foot"><p>${disclaimer}</p><p><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a></p></footer>
 </body>
 </html>` });
   }
@@ -215,6 +216,14 @@ ${questions.map(([q, a]) => `<section class="public-section"><h2 class="h2">${es
       ...pageEntity('WebPage', path, `${label} Day Sign`, summary),
       primaryImageOfPage: { '@type': 'ImageObject', url: url('/' + sign.natureArt) },
     }, '/' + sign.natureArt);
+  }
+
+  // Terms and Privacy as plain pages (the same text the app shows), so reviewers and search can open them by URL
+  for (const [kind, [title, parts]] of Object.entries(legal((s) => s))) {
+    const summary = `Flow Day ${title}.`;
+    addPage('/' + kind, `${title} | Flow Day`, summary, `<h1 class="display">${esc(title)}</h1><p class="lede">Last updated ${esc(LEGAL_UPDATED)}</p>
+${parts.map(([h, para]) => `<section class="public-section">${h ? `<h2 class="h2">${esc(h)}</h2>` : ''}<p>${esc(para)}</p></section>`).join('\n')}`,
+    pageEntity('WebPage', '/' + kind, title, summary));
   }
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

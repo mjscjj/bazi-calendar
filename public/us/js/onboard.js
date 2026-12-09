@@ -181,7 +181,11 @@ export function pageSignin() {
       <form id="forgotForm"><input class="input" name="email" type="email" required placeholder="you@example.com" value="${esc($('#signin [name=email]').value)}"><p class="err"></p><button class="btn block" type="submit" style="margin-top:10px">${t('Send the link')}</button></form>`);
     $('#forgotForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      try { await api('POST', 'auth/reset-request', { email: e.target.email.value.trim() }); closeSheet(); toast(t('Check your email for the link')); track('us_reset_request'); }
+      try {
+        const r = await api('POST', 'auth/reset-request', { email: e.target.email.value.trim() }); track('us_reset_request');
+        if (r.mail === false) { e.target.querySelector('.err').textContent = t("We can't send email right now. Please try again later."); return; }
+        closeSheet(); toast(t('Check your email for the link'));
+      }
       catch (x) { e.target.querySelector('.err').textContent = x.message; }
     });
   });

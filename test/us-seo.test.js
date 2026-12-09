@@ -29,10 +29,16 @@ function schema(html) {
 test('Flow Day renders every canonical page, with all 60 signs linked from the sign directory', async () => {
   const sitemap = await (await fetch(base + '/sitemap.xml')).text();
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 63);
-  assert.equal(new Set(urls).size, 63);
+  assert.equal(urls.length, 65);
+  assert.equal(new Set(urls).size, 65);
   assert.deepEqual(urls.slice(0, 3), [origin + '/', origin + '/signs', origin + '/faq']);
-  assert.ok(urls.slice(3).every((url) => url.startsWith(origin + '/signs/')));
+  assert.ok(urls.slice(3, 63).every((url) => url.startsWith(origin + '/signs/')));
+  assert.deepEqual(urls.slice(63), [origin + '/terms', origin + '/privacy']);
+  // Terms and Privacy open by URL (app reviewers need a link), with the same text as the app
+  const privacy = await (await fetch(base + '/privacy')).text();
+  assert.match(privacy, /<h1 class="display">Privacy Policy<\/h1>/);
+  assert.match(privacy, /backups roll over within 14 days/);
+  assert.match(await (await fetch(base + '/terms')).text(), /<h1 class="display">Terms of Use<\/h1>/);
 
   const home = await (await fetch(base + '/?src=campaign')).text();
   // the raw HTML is the real landing page people use, not a separate page for crawlers

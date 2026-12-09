@@ -103,7 +103,7 @@ export function readingWhy(d, chart, me, dp, today = true) {
   return `<section class="reading-explainer">
     <h3>1. ${t(today?'Today’s {b} brings {role} to your {a}':'This day’s {b} brings {role} to your {a}',{b:B,role:esc(role.short),a:A})}</h3>
     <div class="tg-hero">
-      <p>${t(today?'Today is {day}, a {b} day. You are {me}, a {a} nature.':'This day is {day}, a {b} day. You are {me}, a {a} nature.',{day:`<b>${esc(dp.name)}</b>`,b:B,me:`<b>${esc(me.name)}</b>`,a:A})}</p>
+      <p>${t(today?'Today is {day}, a {b} day. You are {me}, a {a} nature.':'This day is {day}, a {b} day. You are {me}, a {a} nature.',{day:`<b>${esc(dp.name)}</b>`,b:B,me:`<b>${esc(me.name)}</b>`,a:A}).replace(/\ba (Earth)\b/g,'an $1')}</p>
       <ol class="role-steps"><li>${t('{rel}: it {feel} ({how}).',{rel:`<b>${esc(rel)}</b>`,feel:esc(t(GROUP_FEEL[g][0]).toLowerCase()),how:esc(t(GROUP_FEEL[g][1]))})}</li><li>${t('{day} is the {pol} kind of {b}; {me} is the {pol2} kind of {a}.',{day:esc(dp.name),pol:t(POL[ds.polarity]),b:B,me:esc(me.name),pol2:t(POL[ms.polarity]),a:A})}${SP}${t(same?'The same style makes it the stronger, more intense kind: {role}.':'Opposite styles make it the gentler, steadier kind: {role}.',{role:`<b>${esc(role.short)}</b>`})}</li></ol>
       <p class="tg-meaning">${esc(role.meaning)}</p>
     </div>

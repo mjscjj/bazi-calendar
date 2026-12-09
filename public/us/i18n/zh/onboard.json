@@ -77,5 +77,6 @@
  "One more thing": "还差一步",
  "Your sign comes from your birthday. Add it to see your days.": "你的日柱来自你的生日。填上它，就能看到你的每一天。",
  "Continue": "继续",
- "Sign out": "退出登录"
+ "Sign out": "退出登录",
+ "We can't send email right now. Please try again later.": "现在发不了邮件，请稍后再试。"
 }

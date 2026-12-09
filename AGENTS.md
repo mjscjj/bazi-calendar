@@ -23,6 +23,7 @@
 ## 只发美国服务器
 
 - 唯一的线上机器是美国服务器（`flowday.mindflow.zone` 解析到的那台）。服务 `flowday.service`（`deploy/flowday.service`），程序在 `/srv/flowday/current`，配置 `/etc/flowday.env`，数据库 `/var/lib/flowday/app.db`，Caddy 站点 `/etc/caddy/sites/flowday.caddy`（来自 `deploy/Caddyfile.flowday`）。
+- 数据库备份：每天 09:30 UTC 由 `flowday-backup.timer`（`deploy/flowday-backup.*`）备份到 `/var/backups/flowday/daily`，每次发布前再备份到 `/var/backups/flowday/deploy`，各留最近 14 份（`scripts/backup.mjs`）。恢复：停服务，把备份拷回 `/var/lib/flowday/app.db`（属主 flowday），删掉同名的 `-wal`、`-shm`，再启动。
 - 发布只用：`./scripts/deploy-flowday.sh`。它只发 `origin/master` 的最新提交：解包到 `/srv/flowday/releases/<提交>`、`npm ci`、跑 `test/us-seo.test.js`、切换 `current`、重启、健康检查，失败自动回滚。
 - **不要**在服务器上直接改代码，不要用 `git am`/补丁在服务器上另起炉灶，不要把服务部署到别的机器或别的路径。
 - 腾讯云 150（`mindflow.zone/bazi`、`mindflow.zone/sixty`）已经不跑这个项目，不要往那里部署、也不要恢复那边的路由。
