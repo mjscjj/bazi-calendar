@@ -108,7 +108,6 @@
  "Your {name} is up for 24 hours ✦": "{name}挂好了，陪你 24 小时 ✦",
  "Saved ✿": "记下了 ✿",
  "The rarest pouch of all. Big luck is turning your way.": "最难得的一款，超级好运正朝你来。",
- "It only shows up around the holiday.": "只在节日前后才会出现。",
  "A new color for your shelf.": "收纳架上又多了一种颜色。",
  "You have {n} of these now.": "这一款你已经有 {n} 个了。",
  "This week's pouch": "本周福袋",
@@ -116,8 +115,6 @@
  "Save for later": "先收起来",
  "My lucky pouch": "我的福袋",
  "I opened the {name} on Flow Day.": "我在 Flow Day 开出了{name}。",
- "Odds right now: an everyday color {everyday}%, this micro-season's pouch {season}%, a holiday pouch {holiday}%, the Lucky Clover {lucky}%.": "现在的概率：普通福袋 {everyday}%，当前节气福袋 {season}%，节日福袋 {holiday}%，转运福袋 {lucky}%。",
- "Odds right now: an everyday color {everyday}%, this micro-season's pouch {season}%, the Lucky Clover {lucky}%. In the {d} days before a holiday, its own pouch joins in.": "现在的概率：普通福袋 {everyday}%，当前节气福袋 {season}%，转运福袋 {lucky}%。节日前 {d} 天起，还能抽到节日福袋。",
  "MICRO-SEASON": "节气",
  "{from} – {to}": "{from}–{to}",
  "Only here until {date}.": "能抽到 {date} 为止。",
@@ -125,5 +122,10 @@
  "The traditional Chinese calendar splits the year into 24 micro-seasons, about two weeks each, named after what happens in nature. Each one has its own pouch.": "一年二十四个节气，每个大约两周，各有一款自己的福袋。",
  "Now · {i} of 24": "当前节气 · 第 {i} 个",
  "{n} day left": "还剩 {n} 天",
- "{n} days left": "还剩 {n} 天"
+ "{n} days left": "还剩 {n} 天",
+ "Odds: an everyday color {everyday}%, this micro-season's pouch {season}%, the Lucky Clover {lucky}%.": "盲盒概率：普通福袋 {everyday}%，当前节气福袋 {season}%，转运福袋 {lucky}%。",
+ "Holiday pouches hang themselves on Today, on the day.": "节日福袋不用攒，节日当天自动挂在「今天」。",
+ "Open Flow Day on the day and it hangs itself on Today.": "节日当天打开 Flow Day，就会自动挂在「今天」。",
+ "It stays until midnight, then goes back to the shelf.": "挂到今天结束，然后放回收纳架。",
+ "Your {name} is back up ✦": "{name}又挂上了 ✦"
 }

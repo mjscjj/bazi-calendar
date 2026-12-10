@@ -877,14 +877,31 @@ test('挂福袋：挂 24 小时、只能用一次、一次一个，过期算用�
   assert.equal((await c('POST', `/api/amulets/${b}/hang`)).status, 200);
   assert.equal((await client()('POST', `/api/amulets/${b}/hang`)).status, 401);
   assert.equal((await c('POST', '/api/amulets/999999/hang')).status, 404);
-  // 收纳架：6 + 24 + 12 + 1 款，每款都有插画和中英文名字，普通和节日两套概率各 100
+  // 收纳架：6 + 24 + 12 + 1 款，每款都有插画和中英文名字，盲盒概率加起来 100
   s = (await client()('GET', '/api/pouches/shelf')).data.shelf;
   assert.deepEqual([s.everyday.length, s.season.length, s.holiday.length, s.lucky.length], [6, 24, 12, 1]);
-  assert.ok(s.season[0].now && s.season.filter((x) => x.now).length === 1 && s.holiday.every((x) => x.start && x.date >= bjDay()));
+  assert.ok(s.season[0].now && s.season.filter((x) => x.now).length === 1 && s.holiday.every((x) => x.date >= bjDay()));
   assert.equal(Object.values(s.odds).reduce((x, y) => x + y, 0), 100);
   const keys = [...s.everyday, ...s.season.map((x) => x.key), ...s.holiday.map((x) => x.key), ...s.lucky, 'peach', 'gold'];
   for (const f of ['content.json', 'content.zh.json']) { const D = JSON.parse(fs.readFileSync(new URL('../public/us/' + f, import.meta.url))).pouches; for (const k of keys) assert.ok(D.designs[k], `${f} ${k}`); for (const x of [...s.season, ...s.holiday]) assert.ok(D.tips[x.key]); }
   for (const k of keys) assert.ok(fs.existsSync(new URL(`../public/us/art/luck/pouches/${k}.webp`, import.meta.url)), k);
+  // 节日当天自动挂上；自己挂的排在前面；节日福袋能收回去、再挂上，不会重复发，过期算用过
+  const X = client(), today = async () => (await X('GET', '/api/today?date=' + bjDay())).data.luck.hanging;
+  await X('POST', '/api/auth/register', { username: 'santa', password: '12345678', agree: true, birth: { date: '1990-05-20', time: '09:00', gender: '女' } });
+  // 抽款按天缓存：直接放一条当天的记录，等于今天是圣诞
+  const sid = db.get("SELECT id FROM users WHERE username = 'santa'").id, end = new Date(Date.now() + 3600000).toISOString();
+  const x1 = Number(db.run("INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, design, box, box_key, hung_at, expires_at, created_at) VALUES(?, '2026-12', '', 'holiday', 0, 'deed', '{}', 'christmas', 'holiday', ?, ?, ?, ?)", sid, bjDay(), new Date().toISOString(), end, new Date().toISOString()).lastInsertRowid);
+  assert.deepEqual([(await today()).id, (await today()).kind], [x1, 'holiday']);
+  assert.equal((await X('POST', `/api/amulets/${x1}/down`)).data.hanging, null);
+  assert.equal((await X('GET', '/api/amulets')).data.list[0].status, 'ready');
+  const again = await X('POST', `/api/amulets/${x1}/hang`);
+  assert.equal(again.data.hanging.expiresAt, end, '再挂上还是到当天结束');
+  const own = Number(db.run("INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, design, created_at) VALUES(?, '2026-12', '平安', 'deed', 0, 'deed', '{}', 'cloud', '2026-11-01T00:00:00.000Z')", sid).lastInsertRowid);
+  assert.equal((await X('POST', `/api/amulets/${own}/hang`)).data.hanging.id, own, '节日福袋不挡自己挂');
+  assert.equal((await X('POST', `/api/amulets/${own}/down`)).status, 404, '只有节日福袋能提前收');
+  db.run('UPDATE amulets SET expires_at = ? WHERE id IN (?, ?)', new Date(Date.now() - 1000).toISOString(), own, x1);
+  assert.equal(await today(), null);
+  assert.equal((await X('GET', '/api/amulets')).data.list.find((v) => v.id === x1).status, 'used');
   // 改规则那一周，已经按老规则开过福袋的，这周不再给
   add('wave', 'deed', new Date().toISOString());
   assert.equal((await c('GET', '/api/luck')).data.pouch.earned, true);

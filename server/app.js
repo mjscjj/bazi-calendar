@@ -824,7 +824,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     t.moodKit = moodKit();
     t.jiazi = jiazi;
     t.prev = prev;
-    t.luck = { unused: deedsHave(u), per: C.luck.deeds.per_amulet, energy: energyHave(u), energyPer: C.luck.energy.per_amulet_minutes, hanging: hangingOf(u) };
+    t.luck = { unused: deedsHave(u), per: C.luck.deeds.per_amulet, energy: energyHave(u), energyPer: C.luck.energy.per_amulet_minutes, hanging: hangHoliday(u) };
     withMoods(u, t.strip);
     t.news = newsFor(u);
     return t;
@@ -1209,24 +1209,22 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   const KIND = Object.fromEntries([...Object.values(PZ.everyday).map((k) => [k, 'everyday']), ...Object.values(PZ.season).map((k) => [k, 'season']), ...Object.keys(PZ.holiday).map((k) => [k, 'holiday']), ...PZ.lucky.map((k) => [k, 'lucky'])]);
   // 一个节日从 day 起（含当天）最近的一次
   const holidayNext = (k, day) => { const d = PZ.holiday[k], y = +day.slice(0, 4); return (Array.isArray(d) ? d : [`${y}-${d}`, `${y + 1}-${d}`]).find((x) => x >= day) || null; };
-  // 今天能抽到什么：当前节气、正在过的节日、对应的概率；还有收纳架上每一款下次什么时候来
+  // 当前节气、今天是不是节日，还有收纳架上每一款下次什么时候来
   let poolCache = { day: '' };
   function pouchPool(day = bjDay()) {
     if (poolCache.day === day) return poolCache;
     const season = [], now = termSpan(day);
     for (let i = 0, t = now; i < 24; i++) { season.push({ key: PZ.season[t.name], term: t.name, no: Object.keys(PZ.season).indexOf(t.name) + 1, start: t.start, end: dayAdd(t.next.start, -1), now: i === 0 }); t = termSpan(t.next.start); }
-    const holiday = Object.keys(PZ.holiday).map((k) => { const date = holidayNext(k, day), start = date && dayAdd(date, -PZ.holiday_days); return { key: k, date, start, now: !!start && start <= day }; })
+    const holiday = Object.keys(PZ.holiday).map((k) => { const date = process.env.HOLIDAY_FAKE === k ? day : holidayNext(k, day); return { key: k, date, now: date === day }; })
       .sort((x, y) => ((x.date || '9') < (y.date || '9') ? -1 : 1));
-    const festive = holiday.filter((h) => h.now).map((h) => h.key);
-    poolCache = { day, season, holiday, festive, odds: festive.length ? PZ.odds.festive : PZ.odds.normal };
+    poolCache = { day, season, holiday };
     return poolCache;
   }
   const oneOf = (a) => a[crypto.randomInt(a.length)];
   function drawDesign() {
-    const p = pouchPool();
     let r = crypto.randomInt(100);
-    const kind = Object.keys(p.odds).find((k) => (r -= p.odds[k]) < 0);
-    return kind === 'season' ? p.season[0].key : kind === 'holiday' ? oneOf(p.festive) : kind === 'lucky' ? oneOf(PZ.lucky) : oneOf(Object.values(PZ.everyday));
+    const kind = Object.keys(PZ.odds).find((k) => (r -= PZ.odds[k]) < 0);
+    return kind === 'season' ? pouchPool().season[0].key : kind === 'lucky' ? oneOf(PZ.lucky) : oneOf(Object.values(PZ.everyday));
   }
   // 这一周的福袋拿到没有；改规则那一周，按老规则开过普通福袋的也算拿到了
   const grantOf = (u) => db.get('SELECT * FROM pouch_grants WHERE user_id = ? AND week = ?', u.id, monday())
@@ -1248,10 +1246,22 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   }
   // 以前换的福袋没有款式，算成姻缘款
   const designOf = (a) => a.design || PZ.everyday['姻缘'];
-  const statusOf = (a) => (!a.hung_at ? 'ready' : a.expires_at > nowIso() ? 'on' : 'used');
+  const statusOf = (a) => (!a.hung_at ? 'ready' : a.expires_at <= nowIso() ? 'used' : a.down_at ? 'ready' : 'on');
   const amuletOut = (a) => ({ id: a.id, month: a.month, wish: a.wish, way: a.way, minutes: a.minutes, style: a.style, look: JSON.parse(a.look), design: designOf(a), kind: KIND[designOf(a)] || 'everyday',
     status: statusOf(a), hungDay: a.hung_at ? bjDay(new Date(a.hung_at)) : null, expiresAt: a.expires_at || null, createdAt: a.created_at });
-  const hangingOf = (u) => { const a = db.get('SELECT * FROM amulets WHERE user_id = ? AND expires_at > ? LIMIT 1', u.id, nowIso()); return a ? amuletOut(a) : null; };
+  // 今天挂着的：自己挂的排在节日福袋前面（盖住它，到期后节日福袋再露出来）
+  const hangingOf = (u) => { const a = db.get("SELECT * FROM amulets WHERE user_id = ? AND expires_at > ? AND down_at IS NULL ORDER BY COALESCE(box, '') = 'holiday', id LIMIT 1", u.id, nowIso()); return a ? amuletOut(a) : null; };
+  // 用户当地今天结束的时刻
+  function dayEnd() { const day = bjDay(); let lo = Date.now(), hi = lo + 27 * 3600000; while (hi - lo > 1000) { const m = (lo + hi) / 2; if (bjDay(new Date(m)) > day) hi = m; else lo = m; } return new Date(hi).toISOString(); }
+  // 节日福袋：节日当天打开 App 就自动得到并挂上，到当天结束；不占每周的盲盒名额
+  function hangHoliday(u) {
+    const day = bjDay();
+    for (const h of pouchPool(day).holiday) {
+      if (!h.now || db.get("SELECT 1 x FROM amulets WHERE user_id = ? AND box = 'holiday' AND box_key = ? AND design = ?", u.id, day, h.key)) continue;
+      db.run("INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, design, box, box_key, hung_at, expires_at, created_at) VALUES(?,?,'','holiday',0,'deed','{}',?,'holiday',?,?,?,?)", u.id, day.slice(0, 7), h.key, day, nowIso(), dayEnd(), nowIso());
+    }
+    return hangingOf(u);
+  }
   route('GET', '/api/amulets', async ({ req }) => {
     const u = requireUser(req);
     if (!u.birth_date) throw new HttpError(409, '请先填写出生信息', { error: 'need_birth' });
@@ -1259,11 +1269,11 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     return {
       ...info, mode: access(u).mode, wishes: A.wishes, minutes: A.minutes, breath: A.breath,
       looks: { basic: lookOf('basic', info), term: lookOf('term', info), birthday: lookOf('birthday', info) },
-      list: db.all('SELECT * FROM amulets WHERE user_id = ? ORDER BY id DESC', u.id).map(amuletOut),
-      pouch: pouchState(u), hanging: hangingOf(u), hangHours: PZ.hang_hours, shelf: shelfInfo(),
+      pouch: pouchState(u), hanging: hangHoliday(u),
+      list: db.all('SELECT * FROM amulets WHERE user_id = ? ORDER BY id DESC', u.id).map(amuletOut), hangHours: PZ.hang_hours, shelf: shelfInfo(),
     };
   });
-  const shelfInfo = () => { const p = pouchPool(); return { everyday: Object.values(PZ.everyday), season: p.season, holiday: p.holiday, lucky: PZ.lucky, odds: p.odds, festive: PZ.odds.festive, holidayDays: PZ.holiday_days }; };
+  const shelfInfo = () => { const p = pouchPool(); return { everyday: Object.values(PZ.everyday), season: p.season, holiday: p.holiday, lucky: PZ.lucky, odds: PZ.odds }; };
   // 访客也能看到收纳架上有哪些款
   route('GET', '/api/pouches/shelf', async () => ({ shelf: shelfInfo(), hangHours: PZ.hang_hours }));
   // 打开一个等着的福袋。普通款的心愿就是它的类别；旧客户端会自己带一个心愿来
@@ -1291,9 +1301,19 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     const a = db.get('SELECT * FROM amulets WHERE id = ? AND user_id = ?', Number(params.id), u.id);
     if (!a) throw new HttpError(404, 'Pouch not found');
-    if (a.hung_at) throw new HttpError(409, '这个福袋已经用过了', { error: 'used' });
-    if (hangingOf(u)) throw new HttpError(409, '今天已经挂着一个福袋了', { error: 'busy' });
-    db.run('UPDATE amulets SET hung_at = ?, expires_at = ? WHERE id = ? AND hung_at IS NULL', nowIso(), new Date(Date.now() + PZ.hang_hours * 3600000).toISOString(), a.id);
+    if (statusOf(a) !== 'ready') throw new HttpError(409, '这个福袋已经用过了', { error: 'used' });
+    const cur = hangingOf(u);
+    if (cur && cur.kind !== 'holiday') throw new HttpError(409, '今天已经挂着一个福袋了', { error: 'busy' });
+    if (a.down_at) db.run('UPDATE amulets SET down_at = NULL WHERE id = ?', a.id); // 收回去的节日福袋再挂上，还是到当天结束
+    else db.run('UPDATE amulets SET hung_at = ?, expires_at = ? WHERE id = ? AND hung_at IS NULL', nowIso(), new Date(Date.now() + PZ.hang_hours * 3600000).toISOString(), a.id);
+    return { hanging: hangingOf(u) };
+  });
+  // 把自动挂上的节日福袋收回收纳架
+  route('POST', '/api/amulets/:id/down', async ({ req, params }) => {
+    const u = requireUser(req);
+    const a = db.get("SELECT * FROM amulets WHERE id = ? AND user_id = ? AND box = 'holiday'", Number(params.id), u.id);
+    if (!a || statusOf(a) !== 'on') throw new HttpError(404, 'Pouch not found');
+    db.run('UPDATE amulets SET down_at = ? WHERE id = ?', nowIso(), a.id);
     return { hanging: hangingOf(u) };
   });
   const luckGate = (u) => {

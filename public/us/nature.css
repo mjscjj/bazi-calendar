@@ -626,7 +626,7 @@ button.pz-slot { cursor:pointer; }
 @keyframes pzPop { from { transform:scale(.2) rotate(-12deg); opacity:0; } }
 .pz-name { font:800 22px/1.2 var(--sans); margin:4px 0 2px; } .pz-new { display:inline-block; font-size:11px; font-weight:900; background:#e0573e; color:#fff; border-radius:99px; padding:2px 9px; margin-left:6px; vertical-align:3px; }
 .pz-two { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .pz-two .lk-btn { margin-top:14px; } #sheet .pz-two .btn.ghost { background:var(--soft); border-color:var(--soft); color:var(--ink); }
-.pz-big { width:160px; height:160px; object-fit:contain; display:block; margin:10px auto 0; }
+.pz-big { clear:both; width:160px; height:160px; object-fit:contain; display:block; margin:10px auto 0; }
 /* on Today: the pouch you're carrying */
 /* the shelf: a wooden rack in a sheet, used pouches in grey, the ones still to find as shadows */
 .pz-open { display:block; width:100%; height:44px; margin-top:12px; border:1px solid var(--line); border-radius:99px; background:var(--card); color:var(--ink); font:800 14px/1 var(--sans); cursor:pointer; }
@@ -643,7 +643,7 @@ button.pz-slot { cursor:pointer; }
 .pz-shelf .rk .used img, .pz-big.used { filter:grayscale(1) opacity(.5); } .pz-shelf .rk .no img { filter:brightness(0) opacity(.1); } [data-theme=dark] .pz-shelf .rk .no img { filter:brightness(0) invert(1) opacity(.14); }
 .pz-shelf .rl { display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; text-align:center; font:700 12px/1.25 var(--sans); padding:6px 2px 8px; } .pz-shelf .rl small { display:block; font:600 11px/1.3 var(--sans); color:var(--ink-3); } .pz-shelf .rl .no { color:var(--ink-3); }
 [data-theme=dark] .pz-shelf .rk { border-color:#8a6a42; }
-.pz-back { border:0; background:none; padding:4px 0; font:800 13.5px/1.3 var(--sans); color:var(--ink-2); cursor:pointer; }
+.pz-back { float:left; border:0; background:none; padding:4px 0; font:800 13.5px/1.3 var(--sans); color:var(--ink-2); cursor:pointer; }
 /* hanging on today's card: a nail on the dashed line, a cord, the pouch beside the score and the time it has left; the text flows around it */
 .pz-hang { position:relative; z-index:2; float:right; width:96px; margin:-21px -6px 2px 8px; text-align:center; text-decoration:none; transform-origin:50% 5px; animation:pzSway 5s ease-in-out infinite; }
 @keyframes pzSway { 0%, 100% { transform:rotate(-1.6deg); } 50% { transform:rotate(1.6deg); } }
@@ -651,8 +651,8 @@ button.pz-slot { cursor:pointer; }
 .pz-hang img { display:block; width:94px; height:94px; margin:17px auto 0; object-fit:contain; transform:rotate(4deg); filter:drop-shadow(0 6px 8px #5a3c1430); }
 .pz-hang span { position:relative; display:inline-block; margin-top:-3px; padding:4px 9px; border-radius:99px; background:var(--card); color:var(--ink); font:800 11.5px/1 var(--sans); white-space:nowrap; box-shadow:0 2px 8px #5a3c1422; }
 .hashang .dodont { clear:both; } @media (max-width: 480px) { .dc-hero.hashang .dc-step.day-relationship .focus-top { gap:10px; } .dc-hero.hashang .dc-step.day-relationship .focus-top h2 { font-size:21px; } }
-a.pz-today { display:flex; gap:12px; align-items:center; text-decoration:none; color:inherit; background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } [data-theme=dark] a.pz-today { background:color-mix(in srgb, #d9733f 14%, var(--card)); }
-.pz-today img { width:64px; height:64px; object-fit:contain; flex:none; } .pz-today b { font-size:15.5px; } .pz-today p { margin:3px 0 0; font-size:14px; line-height:1.45; color:var(--ink-2); }
+div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-today a { display:flex; gap:12px; align-items:center; text-decoration:none; color:inherit; } [data-theme=dark] div.pz-today { background:color-mix(in srgb, #d9733f 14%, var(--card)); }
+.pz-today img { width:64px; height:64px; object-fit:contain; flex:none; } .pz-today b { font-size:15.5px; } .pz-today button { display:block; width:100%; height:38px; margin-top:10px; border:0; border-radius:99px; background:var(--card); color:var(--ink); font:800 13px/1 var(--sans); cursor:pointer; } .pz-today p { margin:3px 0 0; font-size:14px; line-height:1.45; color:var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .pz-shakeme, .pz-burst i, .pz-rays, .pz-reveal, .pz-hang { animation:none !important; } }
 
 /* One page header for every tab (Today, Calendar, Luck, Friends, Settings): a small uppercase label, a 28px title,

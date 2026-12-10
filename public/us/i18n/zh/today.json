@@ -108,5 +108,7 @@
  "Invite a friend": "邀请朋友",
  "My day on Flow Day: {level} · {score}. What's yours today?": "我今天在 Flow Day 是「{level}」· {score} 分。你今天呢？",
  "{date} on Flow Day: {level} · {score}. How does it look for you?": "{date} 在 Flow Day 是「{level}」· {score} 分。你那天怎么样？",
- "Your {name} is with you": "{name}陪着你"
+ "Your {name} is with you": "{name}陪着你",
+ "Your {name} is here for the day": "{name}今天陪着你",
+ "It’s on your shelf. You can hang it again today.": "已经放到收纳架，今天还能再挂上。"
 }

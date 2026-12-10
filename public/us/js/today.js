@@ -233,6 +233,7 @@ function renderBelow(x) {
       <a class="card" href="#/calendar"><p class="label">${t('Plan something')}</p><h3 class="h3">${t('Find your best day')}</h3><p>${t('Interview, date, launch…')}</p></a>
     </div>`;
   if (isToday) { wireTonight(); wireCheckin(td); }
+  $('#pzDown')?.addEventListener('click', () => takeDown(hung()));
   $('#tmr')?.addEventListener('click', () => { go(addDays(today, 1), 1); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#backToday')?.addEventListener('click', () => { go(today, -1); scrollTo({ top: 0, behavior: 'smooth' }); });
   if (extrasHtml != null) { $('#peopleSlot').innerHTML = extrasHtml.people; $('#promoSlot').innerHTML = extrasHtml.promo; wireExtras(); }
@@ -240,11 +241,18 @@ function renderBelow(x) {
 
 // ---------- the lucky pouch hanging on today's card for 24 hours, and one small thing to do with it (never changes the score) ----------
 const hung = () => { const h = S.today?.luck?.hanging; return h && Date.parse(h.expiresAt) > Date.now() ? h : null; };
+// a holiday pouch hangs itself; you can put it away before the day is over (and hang it again from the shelf)
+async function takeDown(h) {
+  if (!h) return;
+  try { S.today.luck.hanging = (await api('POST', `amulets/${h.id}/down`)).hanging; track('us_luck_down', { design: h.design }); toast(t('It’s on your shelf. You can hang it again today.')); renderDay(false); renderBelow(dayOf(sel)); }
+  catch { toast(t("Couldn't do that. Try again.")); }
+}
 const hangHtml = (h) => `<a class="pz-hang" href="#/oracle?tab=grow" aria-label="${esc(pouchName(h.design))}"><img src="art/luck/pouches/${h.design}.webp" alt=""><span>${timeLeft(h.expiresAt)}</span></a>`;
 function hungHtml(h, x) {
   const P = S.C.pouches, f = P.focus[h.wish], best = x?.day ? bestHour(x.day) : null;
   const tip = P.tips[h.design] || (f ? `${best ? f[0] + (zh ? '：' + hourRange(best.i) + '。' : ': ' + hourRange(best.i) + '. ') : ''}${f[1]}` : '');
-  return `<a class="card pz-today" href="#/oracle?tab=grow"><img src="art/luck/pouches/${h.design}.webp" alt=""><div><b>${t('Your {name} is with you', { name: esc(pouchName(h.design)) })}</b><p>${esc(tip)}</p></div></a>`;
+  const hol = h.kind === 'holiday';
+  return `<div class="card pz-today"><a href="#/oracle?tab=grow"><img src="art/luck/pouches/${h.design}.webp" alt=""><div><b>${hol ? t('Your {name} is here for the day', { name: esc(pouchName(h.design)) }) : t('Your {name} is with you', { name: esc(pouchName(h.design)) })}</b><p>${esc(tip)}</p></div></a>${hol ? `<button type="button" id="pzDown">${t('Put it on the shelf')}</button>` : ''}</div>`;
 }
 
 // ---------- check in: how you feel (any time, up to 3 moods and what's behind them) and, from 6 PM, how the day went ----------

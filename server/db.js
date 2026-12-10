@@ -268,7 +268,8 @@ const COLUMNS = [
   ['amulets', 'carry_until', 'TEXT'], // 以前的「带在身上」，已停用
   ['amulets', 'hung_at', 'TEXT'], // 挂到今天的时刻和到期时刻（UTC）；每个福袋只挂一次，过期就算用过
   ['amulets', 'expires_at', 'TEXT'],
-  ['amulets', 'box', 'TEXT'], // 以前的特殊盲盒（2026-12 停用）：lucky / turn / season，只留旧记录
+  ['amulets', 'down_at', 'TEXT'], // 节日福袋被用户提前收回收纳架的时刻；当天结束前还能再挂上
+  ['amulets', 'box', 'TEXT'], // holiday：节日当天自动得到的，box_key 是那天的日期；lucky / turn / season 是以前的特殊盲盒（2026-12 停用），只留旧记录
   ['amulets', 'box_key', 'TEXT'],
   ['users', 'amulet_credits', 'INTEGER NOT NULL DEFAULT 0'],
   ['orders', 'product', "TEXT NOT NULL DEFAULT 'member'"],
