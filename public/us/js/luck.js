@@ -93,11 +93,10 @@ function drawGrow() {
   const lb = $('#logKind'); lb.disabled = left <= 0; lb.textContent = left <= 0 ? t('Come back tomorrow') : t('＋ Log a kind act');
   $('#ring').style.setProperty('--p', `${Math.min(100, (p.have / p.per) * 100)}%`); $('#minNow').textContent = Math.min(p.have, p.per); $('#minPer').textContent = p.per;
   $('#goRelease').textContent = t('Let it go · {n} min', { n: p.releaseMinutes || 3 });
-  // this week's pouch: waiting to be opened, or already yours (the next one starts on Monday)
-  const done = z.earned && !z.ready;
-  $('#ready').classList.toggle('on', !!z.ready || done); $('#ready').classList.toggle('pz-wait', done);
-  $('#readyTitle').textContent = done ? t("This week's pouch is yours ✦") : z.ready === 'deed' ? t('Your four-leaf clover is complete') : t('A mystery pouch is ready');
-  $('#readySub').textContent = done ? t('The next one starts {date}. You can keep logging until then.', { date: fmt(z.next, 'md') }) : t('Shake it open to see which one you got.');
+  // a pouch waiting to be opened; once this week's is yours, the "How pouches find you" card says so, and when the next one starts
+  $('#ready').classList.toggle('on', !!z.ready);
+  $('#readyTitle').textContent = z.ready === 'deed' ? t('Your four-leaf clover is complete') : t('A mystery pouch is ready');
+  $('#readySub').textContent = t('Shake it open to see which one you got.');
   drawShelf();
 }
 async function refresh() { await loadLuck(); }
@@ -113,11 +112,13 @@ function drawShelf() {
   $('#pouches').innerHTML = live.slice(0, 8).map((k) => { const s = slot(k, owned[k]);
     return `<button type="button" class="pz-slot pz-${owned[k][0].kind}" data-k="${k}">${s.n > 1 ? `<span class="pz-x">×${s.n}</span>` : ''}<img src="${art(k)}" alt=""><b>${esc(dname(k))}</b><small>${s.on ? s.note.join('<br>') : t('ready')}</small></button>`; }).join('');
   $$('#pouches [data-k]').forEach((b) => b.addEventListener('click', () => pouchSheet(b.dataset.k)));
-  $('#pzHow').innerHTML = `<p class="pz-how-h">${t('How pouches find you')}</p><ul>
-    <li><b><i style="background:#8fbf73"></i>${t('Kind acts')}</b><span>${t('{n} clover leaves', { n: L.deeds.per })}</span></li>
-    <li><b><i style="background:#a892d6"></i>${t('Calm energy')}</b><span>${t('{n} calm minutes', { n: L.practice.per })}</span></li>
-    <li><b><i style="background:#d9733f"></i>${t('Let a Lower lot go')}</b><span>${t('burn it after you draw one')}</span></li></ul>
-    <p class="pz-how-n">${t('One mystery pouch a week, whichever comes first. A new week starts on Monday.')} ${t('Holiday pouches hang themselves on Today, on the day.')}</p>`;
+  // how to earn it first, then where you are this week: got it (and when the next one starts), or not yet
+  const z = L.pouch, way = (w, c, name, how) => `<li class="${z.way === w ? 'got' : ''}"><b><i style="background:${c}"></i>${name}</b><span>${z.way === w ? t('✓ got this week’s') : how}</span></li>`;
+  $('#pzHow').innerHTML = `<p class="pz-how-h">${t('How pouches find you')}</p><p class="pz-how-n pz-how-lead">${t('One mystery pouch a week. Do any one of these, whichever comes first:')}</p><ul>
+    ${way('deed', '#8fbf73', t('Kind acts'), t('{n} clover leaves', { n: L.deeds.per }))}${way('energy', '#a892d6', t('Calm energy'), t('{n} calm minutes', { n: L.practice.per }))}${way('burn', '#d9733f', t('Let a Lower lot go'), t('burn it after you draw one'))}</ul>
+    ${z.ready && z.earned ? `<p class="pz-how-n">${t('Open it above. The next one starts Monday, {date}.', { date: fmt(z.next, 'md') })}</p>` : z.earned ? `<div class="pz-how-done">${z.design ? `<img src="${art(z.design)}" alt="">` : '<b class="pz-tick">✓</b>'}<div><b>${t("You got this week's pouch ✦")}</b><span>${t('The next one starts Monday, {date}. Kind acts and calm minutes still count; they just won’t bring another pouch this week.', { date: fmt(z.next, 'md') })}</span></div></div>`
+      : `<p class="pz-how-n">${t('A new week starts every Monday. What you log carries over until you get one.')}</p>`}
+    <p class="pz-how-n">${t('Holiday pouches hang themselves on Today, on the day.')}</p>`;
   if (!shelf) return;
   const o = shelf.odds;
   $('#pzOdds').textContent = `${t("Odds: an everyday color {everyday}%, this micro-season's pouch {season}%, the Lucky Clover {lucky}%.", o)}${zh ? '' : ' '}${t("Hang one on Today and it stays for 24 hours, once. It never changes your score. Pouches are earned, never sold. They're keepsakes, not a promise of luck.")}`;

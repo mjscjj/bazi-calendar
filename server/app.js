@@ -1242,7 +1242,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   function pouchState(u) {
     earnPouch(u);
     const wait = db.get('SELECT way FROM pouch_grants WHERE user_id = ? AND amulet_id IS NULL ORDER BY week LIMIT 1', u.id);
-    return { ready: wait?.way || null, earned: !!grantOf(u), next: dayAdd(monday(), 7) };
+    const g = grantOf(u), a = g?.amulet_id && db.get('SELECT design FROM amulets WHERE id = ?', g.amulet_id);
+    return { ready: wait?.way || null, earned: !!g, way: g?.way || null, design: a ? designOf(a) : null, next: dayAdd(monday(), 7) };
   }
   // 以前换的福袋没有款式，算成姻缘款
   const designOf = (a) => a.design || PZ.everyday['姻缘'];
