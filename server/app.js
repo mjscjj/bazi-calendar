@@ -1214,7 +1214,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   function pouchPool(day = bjDay()) {
     if (poolCache.day === day) return poolCache;
     const season = [], now = termSpan(day);
-    for (let i = 0, t = now; i < 24; i++) { season.push({ key: PZ.season[t.name], term: t.name, start: t.start, now: i === 0 }); t = termSpan(t.next.start); }
+    for (let i = 0, t = now; i < 24; i++) { season.push({ key: PZ.season[t.name], term: t.name, no: Object.keys(PZ.season).indexOf(t.name) + 1, start: t.start, end: dayAdd(t.next.start, -1), now: i === 0 }); t = termSpan(t.next.start); }
     const holiday = Object.keys(PZ.holiday).map((k) => { const date = holidayNext(k, day), start = date && dayAdd(date, -PZ.holiday_days); return { key: k, date, start, now: !!start && start <= day }; })
       .sort((x, y) => ((x.date || '9') < (y.date || '9') ? -1 : 1));
     const festive = holiday.filter((h) => h.now).map((h) => h.key);

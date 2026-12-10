@@ -108,7 +108,7 @@ function renderDay(animate, dir = 1) {
         </div>
         <h3 class="meet-bond">${esc(bond)} · ${esc(tenName(d.ssG))}</h3>
       </section>
-      <section class="dc-step day-relationship scoreline lv${k}">
+      <section class="dc-step day-relationship scoreline lv${k}">${h ? hangHtml(h) : ''}
         <div class="focus-top">${ring(d.score, 76, 7)}
           <div><p class="label">${isToday ? t('Today’s focus') : t('Focus for this day')}</p><h2 class="h1">${esc(summary.title)}</h2></div></div>
         <p class="focus-line">${esc(focusLine)}</p>
@@ -120,7 +120,6 @@ function renderDay(animate, dir = 1) {
       <div class="why" hidden>
         ${readingWhy(d, S.today.chart, me, dp, isToday)}
       </div>
-      ${h ? hangHtml(h) : ''}
     </div>
     <div class="dc-body">
       <p class="sec-title moments"><span aria-hidden="true">◷</span> ${t('Your best moments')}</p>

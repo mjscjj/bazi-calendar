@@ -24,7 +24,11 @@ export const timeLeft = (iso) => { const m = Math.max(1, Math.ceil((Date.parse(i
 // the server's messages are Chinese; show our own English line instead
 const say = (e, fallback) => (/[㐀-鿿]/.test(e?.message || '') ? fallback : e?.message || fallback);
 const howEn = (way) => (way === 'deed' ? t('{n} kind acts', { n: L.deeds.per }) : way === 'energy' ? t('{n} calm minutes', { n: L.practice.per }) : t('a burned lot'));
-const TAG = (x) => ({ everyday: t('EVERYDAY'), season: t('SEASON'), holiday: t('HOLIDAY'), lucky: t('SUPER LUCKY') })[x];
+// one of the 24 micro-seasons (solar terms): what happens outside, and the two weeks it lasts
+const seasonOf = (k) => shelf?.season.find((x) => x.key === k);
+const span = (x) => t('{from} – {to}', { from: mdShort(x.start), to: mdShort(x.end) });
+const seasonLine = (k) => { const x = seasonOf(k); return PZ().seasons[k] + (x?.now ? (zh ? '' : ' ') + t('Only here until {date}.', { date: mdShort(x.end) }) : ''); };
+const TAG = (x) => ({ everyday: t('EVERYDAY'), season: t('MICRO-SEASON'), holiday: t('HOLIDAY'), lucky: t('SUPER LUCKY') })[x];
 
 // ---- the progress strip under the tabs (shown on both tabs) ----
 export function luckStrip() {
@@ -116,7 +120,7 @@ function drawShelf() {
     <p class="pz-how-n">${t('One mystery pouch a week, whichever comes first. A new week starts on Monday.')}</p>`;
   if (!shelf) return;
   const o = shelf.odds, base = { everyday: o.everyday, season: o.season, lucky: o.lucky };
-  $('#pzOdds').textContent = `${o.holiday ? t("Odds right now: an everyday color {everyday}%, this season's pouch {season}%, a holiday pouch {holiday}%, the Lucky Clover {lucky}%.", { ...base, holiday: o.holiday }) : t("Odds right now: an everyday color {everyday}%, this season's pouch {season}%, the Lucky Clover {lucky}%. In the {d} days before a holiday, its own pouch joins in.", { ...base, d: shelf.holidayDays })}${zh ? '' : ' '}${t("Hang one on Today and it stays for 24 hours, once. It never changes your score. Pouches are earned, never sold. They're keepsakes, not a promise of luck.")}`;
+  $('#pzOdds').textContent = `${o.holiday ? t("Odds right now: an everyday color {everyday}%, this micro-season's pouch {season}%, a holiday pouch {holiday}%, the Lucky Clover {lucky}%.", { ...base, holiday: o.holiday }) : t("Odds right now: an everyday color {everyday}%, this micro-season's pouch {season}%, the Lucky Clover {lucky}%. In the {d} days before a holiday, its own pouch joins in.", { ...base, d: shelf.holidayDays })}${zh ? '' : ' '}${t("Hang one on Today and it stays for 24 hours, once. It never changes your score. Pouches are earned, never sold. They're keepsakes, not a promise of luck.")}`;
 }
 // ---- the shelf: every design there is, how many you have, and which are used ----
 function shelfSheet() {
@@ -127,15 +131,18 @@ function shelfSheet() {
     const s = slot(k, list), n = list.length, last = list.find((c) => c.status === 'used');
     const note = s.on ? s.note.join('<br>') : s.n ? t('{n} ready', { n: s.n }) + (s.used ? ` · ${t('{n} used', { n: s.used })}` : '') : n === 1 ? t('used {date}', { date: mdShort(last.hungDay) }) : t('{n} used', { n });
     return [`<button type="button" data-k="${k}" class="${s.on || s.n ? '' : 'used'}" aria-label="${esc(pouchName(k))}">${n > 1 ? `<span class="pz-x">×${n}</span>` : ''}<img src="${art(k)}" alt="" loading="lazy"></button>`, `<div>${esc(dname(k))}<small>${note}</small></div>`]; };
-  const group = (title, sub, items) => { const a = [...items.filter((x) => owned[x[0]]), ...items.filter((x) => !owned[x[0]])].map((x) => cell(...x)), rows = [];
+  const group = (title, sub, items, intro = '') => { const a = [...items.filter((x) => owned[x[0]]), ...items.filter((x) => !owned[x[0]])].map((x) => cell(...x)), rows = [];
     for (let i = 0; i < a.length; i += 4) rows.push(`<div class="rk">${a.slice(i, i + 4).map((x) => x[0]).join('')}</div><div class="rl">${a.slice(i, i + 4).map((x) => x[1]).join('')}</div>`);
-    return `<div class="rh"><b>${title}</b><span>${sub}</span></div>${rows.join('')}`; };
+    return `<div class="rh"><b>${title}</b><span>${sub}</span></div>${intro}${rows.join('')}`; };
   const found = (a) => t('{n} of {m} found', { n: a.filter((k) => owned[k]).length, m: a.length }), when = (x) => (x.now ? t('out now') : x.start ? t('from {date}', { date: mdShort(x.start) }) : '');
+  const cur = shelf.season[0], left = Math.max(1, Math.round((Date.parse(cur.end) - Date.parse(localDay())) / 864e5) + 1);
+  const nowHtml = `<p class="rn">${t('The traditional Chinese calendar splits the year into 24 micro-seasons, about two weeks each, named after what happens in nature. Each one has its own pouch.')}</p>
+    <div class="rnow"><img class="${owned[cur.key] ? '' : 'no'}" src="${art(cur.key)}" alt=""><div><small>${t('Now · {i} of 24', { i: cur.no })}</small><b>${esc(dname(cur.key))}</b><p>${esc(PZ().seasons[cur.key])}</p><small>${span(cur)} · ${t(left === 1 ? '{n} day left' : '{n} days left', { n: left })}</small></div></div>`;
   const known = new Set([...shelf.everyday, ...shelf.season.map((x) => x.key), ...shelf.holiday.map((x) => x.key), ...shelf.lucky]), old = Object.keys(owned).filter((k) => !known.has(k));
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h2 lk-h">${t('My shelf')}</h2>
     <div class="pz-sum"><div><b>${charms.length}</b><small>${t('in all')}</small></div><div><b>${count('ready')}</b><small>${t('ready')}</small></div><div><b>${count('on')}</b><small>${t('hanging')}</small></div><div><b>${count('used')}</b><small>${t('used')}</small></div></div>
     ${group(t('Everyday'), found(shelf.everyday), [...shelf.everyday, ...old].map((k) => [k, t('not found yet')]))}
-    ${group(t('Seasons'), found(shelf.season.map((x) => x.key)), shelf.season.map((x) => [x.key, when(x)]))}
+    ${group(t('Micro-seasons'), found(shelf.season.map((x) => x.key)), shelf.season.map((x) => [x.key, x.now || zh ? when(x) : span(x)]), nowHtml)}
     ${group(t('Holidays'), found(shelf.holiday.map((x) => x.key)), shelf.holiday.map((x) => [x.key, when(x)]))}
     ${group(t('Super lucky'), t('very rare'), shelf.lucky.map((k) => [k, t('not found yet')]))}`, 'lkpanel pz-shelf');
   $$('.pz-shelf [data-k]').forEach((b) => b.addEventListener('click', () => pouchSheet(b.dataset.k, true)));
@@ -144,9 +151,9 @@ function shelfSheet() {
 function pouchSheet(k, back = false) {
   const list = byDesign()[k], s = slot(k, list), next = list.filter((c) => c.status === 'ready').pop(), last = list.find((c) => c.status === 'used');
   openSheet(`${back ? `<button class="pz-back" id="pzBack">‹ ${t('My shelf')}</button>` : ''}<button class="x" aria-label="${t('Close')}">×</button>
-    <img class="pz-big${s.on || s.n ? '' : ' used'}" src="${art(k)}" alt=""><p class="pz-name">${esc(pouchName(k))}</p><p class="lk-c"><span class="pz-tag pz-${list[0].kind}">${TAG(list[0].kind)}</span></p>
+    <img class="pz-big${s.on || s.n ? '' : ' used'}" src="${art(k)}" alt=""><p class="pz-name">${esc(pouchName(k))}</p><p class="lk-c"><span class="pz-tag pz-${list[0].kind}">${TAG(list[0].kind)}</span></p>${seasonOf(k) ? `<p class="lk-c">${esc(PZ().seasons[k])}<br><small>${span(seasonOf(k))}</small></p>` : ''}
     <p class="lk-c">${[s.n ? t('{n} ready', { n: s.n }) : '', s.on ? s.note.join(' · ') : '', s.used ? (s.used === 1 ? t('used {date}', { date: mdShort(last.hungDay) }) : t('{n} used', { n: s.used })) : ''].filter(Boolean).join(' · ')}</p>
-    ${next ? (hanging ? `<p class="small lk-c">${t('One pouch hangs at a time. This one waits until the {name} comes down.', { name: esc(pouchName(hanging.design)) })}</p>` : `<button class="btn block lk-btn" id="pzHang">${t('Hang it on Today')}</button><p class="small lk-c">${t('It stays for 24 hours, then goes back to the shelf.')}</p>`) : ''}`, 'lkpanel');
+    ${next ? (hanging ? `<p class="small lk-c">${t('One pouch hangs at a time. This one waits until the {name} comes down.', { name: esc(pouchName(hanging.design)) })}</p>` : `<button class="btn block lk-btn" id="pzHang">${t('Hang it on Today')}</button><p class="small lk-c">${t('It stays for 24 hours, then goes back to the shelf.')}</p>`) : ''}`, 'lkpanel pz-panel');
   $('#pzHang')?.addEventListener('click', () => hang(next));
   $('#pzBack')?.addEventListener('click', shelfSheet);
 }
@@ -303,7 +310,7 @@ function reveal(r, quiet = false) {
   const col = { lucky: ['#7bc96f', '#f29bd0', '#8ec5ff', '#ffd56b'], holiday: ['#f0b429', '#ffdf7e', '#e0573e'], season: ['#9cc7ec', '#ffffff', '#e05a4f'], everyday: ['#e8b23a', '#f7c9a8'] }[kind];
   const n = kind === 'everyday' ? 14 : 26, burst = Array.from({ length: n }, (_, i) => { const g = (i / n) * 6.283, d = 90 + (i % 3) * 30; return `<i style="--x:${Math.round(Math.cos(g) * d)}px;--y:${Math.round(Math.sin(g) * d)}px;--d:${(i % 4) * 0.05}s;--s:${14 + (i % 3) * 6}px;--c:${col[i % col.length]}">${i % 2 ? '✦' : '✧'}</i>`; }).join('');
   const ray = { everyday: '#f6e3b4', holiday: '#f7d77a', season: '#cfe3f6', lucky: '#bfe6b3' }[kind];
-  const line = lucky ? t('The rarest pouch of all. Big luck is turning your way.') : kind === 'holiday' ? t('It only shows up around the holiday.') : kind === 'season' ? t('It only shows up in this season.')
+  const line = lucky ? t('The rarest pouch of all. Big luck is turning your way.') : kind === 'holiday' ? t('It only shows up around the holiday.') : kind === 'season' ? seasonLine(k)
     : isNew ? t('A new color for your shelf.') : t('You have {n} of these now.', { n: r.same });
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t("This week's pouch")}</p>
     <div class="pz-stage" style="--ray:${ray}">${kind !== 'everyday' ? '<span class="pz-rays"></span>' : ''}<span class="pz-burst">${burst}</span><img class="pz-reveal" src="${art(k)}" alt=""></div>

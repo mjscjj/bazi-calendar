@@ -139,7 +139,7 @@
  "pouches": {
   "_说明": "盲盒福袋。每周（周一到周日）一个：做满善行、静心满分钟数、烧掉一支下签，哪个先到就得；得到后照常记录，不再触发。打开时抽款：先按 odds 抽一类（normal 平时，festive 有节日时，各加起来 100），再在类里抽。everyday：普通福袋，心愿 → 款式；season：24 节气 → 款式，只出当前节气那款；holiday：节日 → 款式同名，日期写 MM-DD（每年固定）或每年一个 YYYY-MM-DD（快用完时补后面的年份），节日前 holiday_days 天到当天能抽到；lucky：转运福袋；legacy：以前的款式，不再出，收纳架上照样显示。hang_hours：挂在今天的小时数，用一次。名字和提示语在 public/us/content.json 的 pouches。",
   "everyday": { "姻缘": "plum", "财运": "money", "事业": "wave", "学业": "moon", "健康": "bamboo", "平安": "cloud" },
-  "season": {"小寒": "xiaohan", "大寒": "dahan", "立春": "lichun", "雨水": "yushui", "惊蛰": "jingzhe", "春分": "chunfen", "清明": "qingming", "谷雨": "guyu", "立夏": "lixia", "小满": "xiaoman", "芒种": "mangzhong", "夏至": "xiazhi", "小暑": "xiaoshu", "大暑": "dashu", "立秋": "liqiu", "处暑": "chushu", "白露": "bailu", "秋分": "qiufen", "寒露": "hanlu", "霜降": "shuangjiang", "立冬": "lidong", "小雪": "xiaoxue", "大雪": "snow", "冬至": "solstice"},
+  "season": {"立春": "lichun", "雨水": "yushui", "惊蛰": "jingzhe", "春分": "chunfen", "清明": "qingming", "谷雨": "guyu", "立夏": "lixia", "小满": "xiaoman", "芒种": "mangzhong", "夏至": "xiazhi", "小暑": "xiaoshu", "大暑": "dashu", "立秋": "liqiu", "处暑": "chushu", "白露": "bailu", "秋分": "qiufen", "寒露": "hanlu", "霜降": "shuangjiang", "立冬": "lidong", "小雪": "xiaoxue", "大雪": "snow", "冬至": "solstice", "小寒": "xiaohan", "大寒": "dahan"},
   "holiday": {
    "christmas": "12-25",
    "newyear": "01-01",

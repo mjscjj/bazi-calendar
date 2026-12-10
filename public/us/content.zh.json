@@ -4194,7 +4194,7 @@
     }
   },
   "pouches": {
-    "_about": "Lucky pouches. designs: the name of each pouch (art in art/luck/pouches/<key>.webp); which ones are everyday, season, holiday or lucky, the dates and the odds live in content/amulets.json → pouches. focus: what an everyday pouch spotlights on Today, by category (the hour is your best hour of the day). tips: one small thing to do while any other pouch hangs on Today.",
+    "_about": "Lucky pouches. designs: the name of each pouch (art in art/luck/pouches/<key>.webp); which ones are everyday, season, holiday or lucky, the dates and the odds live in content/amulets.json → pouches. focus: what an everyday pouch spotlights on Today, by category (the hour is your best hour of the day). tips: one small thing to do while any other pouch hangs on Today. seasons: what happens in nature in each of the 24 micro-seasons (the solar terms of the Chinese calendar; the English names follow the painting on the pouch).",
     "designs": {
       "plum": "姻缘",
       "money": "财运",
@@ -4306,6 +4306,32 @@
       "xiaoxue": "给周末安排一件暖和的小事。",
       "snow": "待在家里，安心休息。",
       "solstice": "白天从今天开始变长，许一个愿吧。"
+    },
+    "seasons": {
+      "xiaohan": "松枝挂霜，知更鸟还在唱。",
+      "dahan": "一年最冷的几天，山茶照样开。",
+      "lichun": "第一点新绿冒出来了。",
+      "yushui": "雪化成雨，柳条开始返青。",
+      "jingzhe": "第一声春雷，小虫都醒了。",
+      "chunfen": "昼夜一样长，燕子回来了。",
+      "qingming": "天清气明，风筝飞起来了。",
+      "guyu": "暖雨落下，牡丹开了。",
+      "lixia": "樱桃红了，蛙声响起来。",
+      "xiaoman": "麦子快熟了，虞美人正红。",
+      "mangzhong": "麦田金黄，萤火虫出来了。",
+      "xiazhi": "一年里白天最长的一天。",
+      "xiaoshu": "热风来了，荷花开了。",
+      "dashu": "一年最热的几天，西瓜最甜。",
+      "liqiu": "清晨有了凉意，牵牛花爬上来。",
+      "chushu": "暑气退去，傍晚的天是粉色的。",
+      "bailu": "夜里转凉，草叶上有了露水。",
+      "qiufen": "昼夜又一样长，果子都熟了。",
+      "hanlu": "露水变冷，菊花开了。",
+      "shuangjiang": "初霜，红叶，柿子甜了。",
+      "lidong": "小刺猬蜷起来，睡到春天。",
+      "xiaoxue": "第一场小雪落下来。",
+      "snow": "大雪落下，世界安静了。",
+      "solstice": "一年最长的夜，从此白天变长。"
     }
   }
 }
