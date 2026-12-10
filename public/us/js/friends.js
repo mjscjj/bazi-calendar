@@ -57,10 +57,10 @@ export async function pageFriends() {
   $('#invite').addEventListener('click', inviteSheet);
   if (!S.me) { $('#flist').innerHTML = emptyHtml(); return; }
   try {
-    const { list } = await api('GET', 'friends');
+    const { list, opened = [] } = await api('GET', 'friends');
     const ok = list.filter((f) => f.pair);
     if (!$('#flist')) return;
-    if (!ok.length) { $('#flist').innerHTML = emptyHtml(); return; }
+    if (!ok.length && !opened.length) { $('#flist').innerHTML = emptyHtml(); return; }
     // who to reach today: both of you strong first, then whoever is strongest
     const ranked = ok.filter((f) => f.today).sort((a, b) => (b.today.them.k + b.today.me.k) - (a.today.them.k + a.today.me.k));
     const top = ranked[0];
@@ -68,12 +68,21 @@ export async function pageFriends() {
       const e = pairEn(top.pair, p.stem, realName(top.name));
       $('#reach').innerHTML = `<button class="card row-link" style="margin-top:12px" data-f="${list.indexOf(top)}"><img class="thumb" src="${e.art}" alt=""><div><p class="label">${t('Reach out today')}</p><h3 class="h3" style="margin-top:2px">${t('{name} is having a {level} day', { name: esc(nameOf(top)), level: level(top.today.them.k).word.toLowerCase() })}</h3><p class="small" style="margin:2px 0 0">${top.today.me.k >= 4 ? t('So are you — do something together.') : t('A good day to ask them for help.')}</p></div><span class="go">›</span></button>`;
     }
-    $('#flist').innerHTML = `<div class="card"><div class="sec-h"><h2 class="h3">${t(ok.length === 1 ? '{n} friend' : '{n} friends', { n: ok.length })}</h2><span class="small">${t('Today')}</span></div>${ok.map((f) => { const e = pairEn(f.pair, p.stem, realName(f.name)); return `
+    $('#flist').innerHTML = (ok.length ? `<div class="card"><div class="sec-h"><h2 class="h3">${t(ok.length === 1 ? '{n} friend' : '{n} friends', { n: ok.length })}</h2><span class="small">${t('Today')}</span></div>${ok.map((f) => { const e = pairEn(f.pair, p.stem, realName(f.name)); return `
       <button class="friend" data-f="${list.indexOf(f)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;padding-left:0;padding-right:0${f === ok[0] ? ';border-top:0' : ''}">
         <img src="${e.art}" alt="" width="56" height="56"><div><h3>${esc(nameOf(f))}</h3><p>${esc(e.title)}</p>
-        ${f.today ? `<p class="today2"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(nameOf(f)), level: level(f.today.them.k).word })}</span></p>` : ''}</div><span class="go">›</span></button>`; }).join('')}</div>`;
+        ${f.today ? `<p class="today2"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(nameOf(f)), level: level(f.today.them.k).word })}</span></p>` : ''}</div><span class="go">›</span></button>`; }).join('')}</div>` : '') + openedHtml(opened, p, ok.length);
     $$('[data-f]').forEach((b) => b.addEventListener('click', () => friendSheet(list[+b.dataset.f])));
+    $$('[data-o]').forEach((b) => b.addEventListener('click', () => friendSheet({ name: '', pair: opened[+b.dataset.o].pair, opened: true })));
   } catch (e) { $('#flist').innerHTML = failed(e.message); }
+}
+// friends who opened my link and saw our painting but haven't signed up: only the painting and the day they opened it
+function openedHtml(opened, p, after) {
+  if (!opened.length) return '';
+  return `<div class="card"${after ? ' style="margin-top:12px"' : ''}><div class="sec-h"><h2 class="h3">${t('{n} opened your link', { n: opened.length })}</h2></div>${opened.map((f, i) => { const e = pairEn(f.pair, p.stem, ''); return `
+    <button class="friend" data-o="${i}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;padding-left:0;padding-right:0${i ? '' : ';border-top:0'}">
+      <img src="${e.art}" alt="" width="56" height="56"><div><h3>${t('A friend')}</h3><p>${esc(e.title)}</p><p class="small" style="margin:2px 0 0">${t('Opened your link · {date}', { date: fmt(f.at.slice(0, 10), 'md') })}</p></div><span class="go">›</span></button>`; }).join('')}
+    <p class="hint" style="margin:10px 0 0">${t('Once they sign up, you’ll see their day next to yours and your best days to do things together.')}</p></div>`;
 }
 // no friends yet: show what a pair painting looks like, and what you get
 function emptyHtml() {
@@ -113,7 +122,8 @@ function friendSheet(f) {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="pairhead"><p class="label">${t('You & {name}', { name: esc(name) })}</p><h2 class="h1">${esc(e.title)}</h2></div>
     <div class="art" style="margin-top:12px"><img src="${e.art}" alt="${esc(e.name)}" width="1200" height="800"></div>
     ${duoHtml(e, name)}
-    <div class="card" style="margin-top:12px">${f.today ? `<p class="today2" style="margin:0 0 10px"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You today: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(name), level: level(f.today.them.k).word })}</span></p>` : ''}
+    ${f.opened ? `<div class="card" style="margin-top:12px"><p class="small" style="margin:0">${t('This friend opened your link and saw this painting. Once they sign up, you’ll see their day next to yours and your best days to do things together.')}</p></div>` : ''}
+    <div class="card" style="margin-top:12px${f.opened ? ';display:none' : ''}">${f.today ? `<p class="today2" style="margin:0 0 10px"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You today: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(name), level: level(f.today.them.k).word })}</span></p>` : ''}
       ${f.pair.best ? `<p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:2px">${fmt(bestDate(f.pair.best), 'full')}</h3><p class="small" style="margin:2px 0 0">${t('The day in the next two weeks that is strongest for both of you.')}</p>` : ''}</div>
     ${f.pair.best ? `<button class="btn block" id="fBest" style="margin-top:12px">${t('Send {name} our best day', { name: esc(name) })}</button>` : ''}
     <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share')}</button>`);

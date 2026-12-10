@@ -227,6 +227,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const anon = String(anonId || '').slice(0, 64);
     const sameDevice = anon && (db.get('SELECT 1 x FROM invites WHERE anon_id = ?', anon) || db.get('SELECT 1 x FROM events WHERE user_id = ? AND anon_id = ? LIMIT 1', inviter.id, anon));
     db.run('INSERT OR IGNORE INTO invites(inviter_id, invitee_id, anon_id, status, created_at) VALUES(?,?,?,?,?)', inviter.id, uid, anon, sameDevice ? 'blocked' : 'pending', nowIso());
+    if (anon) db.run('DELETE FROM invite_views WHERE inviter_id = ? AND anon_id = ?', inviter.id, anon); // 注册了，就是真正的朋友
   }
   // 被邀请人测完能量卡、并在第二天再次打开：双方各加天数；邀请人每月封顶，超过的只给被邀请人
   function activateInvite(u) {
@@ -1480,11 +1481,16 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const card = inv.birth_date ? C.energyCard(chartOf(inv)) : null;
     return { name: inv.nickname || '你的朋友', days: settings.int('invite_days'), card: card && { symbol: card.symbol, element: card.element, image: card.image, traits: card.traits, pillar: { gz: card.pillar.gz, name: card.pillar.name, art: card.pillar.art } } };
   });
-  route('POST', '/api/pair', async ({ body, ip }) => {
+  route('POST', '/api/pair', async ({ req, body, ip }) => {
     if (!limit('preview:' + ip, 30, 3600000)) throw new HttpError(429, '操作太频繁，请稍后再试');
     const inv = db.get("SELECT * FROM users WHERE invite_code = ? AND status = 'active'", String(body.code || '').toUpperCase());
     if (!inv || !inv.birth_date) throw new HttpError(404, '邀请链接已失效');
     const me = chart(validBirth(body.birth)), you = chartOf(inv);
+    // 没登录的朋友看了画：在邀请人的朋友页留一张「打开了你的链接」（同一设备只留一张，邀请人自己的设备不算，每人最多 50 张）
+    const anon = String(body.anonId || '').slice(0, 64), u = currentUser(req);
+    if (anon && !u && !db.get('SELECT 1 x FROM events WHERE user_id = ? AND anon_id = ? LIMIT 1', inv.id, anon)
+      && (db.get('SELECT 1 x FROM invite_views WHERE inviter_id = ? AND anon_id = ?', inv.id, anon) || db.get('SELECT COUNT(*) n FROM invite_views WHERE inviter_id = ?', inv.id).n < 50))
+      db.run('INSERT OR REPLACE INTO invite_views(inviter_id, anon_id, dm, created_at) VALUES(?,?,?,?)', inv.id, anon, me.dm, nowIso());
     return { name: inv.nickname || '你的朋友', pair: C.pair(me.dm, you.dm), best: pairBest(me, you) };
   });
   // 朋友的画：通过链接连上的人——你邀请的、邀请你的、已经注册后点链接互相配的。双方只看到对方的日干形象和这张画
@@ -1506,7 +1512,13 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...C.pair(mine.dm, fc.dm), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null };
     }).filter(Boolean);
   }
-  route('GET', '/api/friends', async ({ req, q }) => ({ list: friendsOf(requireUser(req), q.get('brief') === '1') }));
+  // 打开了我的链接、还没注册的朋友：只有两人的画和打开的日子
+  function openedOf(u) {
+    if (!u.birth_date) return [];
+    const mine = chartOf(u);
+    return db.all('SELECT dm, created_at FROM invite_views WHERE inviter_id = ? ORDER BY created_at DESC LIMIT 50', u.id).map((r) => ({ at: r.created_at, pair: C.pair(mine.dm, r.dm) }));
+  }
+  route('GET', '/api/friends', async ({ req, q }) => { const u = requireUser(req), brief = q.get('brief') === '1'; return brief ? { list: friendsOf(u, true) } : { list: friendsOf(u), opened: openedOf(u) }; });
   // 已经注册的人打开朋友的邀请链接：两人连上，互相看到你们俩的画（不算邀请奖励）
   route('POST', '/api/friends/link', async ({ req, body }) => {
     const u = requireUser(req);
@@ -1579,6 +1591,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       for (const t of ['sessions', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, u.id);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', u.id, u.id);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', u.id, u.id);
+      db.run('DELETE FROM invite_views WHERE inviter_id = ?', u.id);
       db.run("UPDATE orders SET status = 'closed', closed_at = ? WHERE user_id = ? AND status = 'pending'", nowIso(), u.id);
       db.run('UPDATE orders SET user_id = 0, buyer = NULL, notify_raw = NULL, qr_code = NULL WHERE user_id = ?', u.id);
       db.run('DELETE FROM users WHERE id = ?', u.id);

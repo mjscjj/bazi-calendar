@@ -227,7 +227,7 @@ export async function pageInvite(code) {
     if (!field.dataset.v) { field.click(); return; }
     try {
       const date = field.dataset.v, birth = S.guest?.birth?.date === date ? S.guest.birth : { date };
-      const pr = await api('POST', 'pair', { code, birth: { date } });
+      const pr = await api('POST', 'pair', { code, birth: { date }, anonId: anonId() });
       await startReveal(birth, { invite: code, quick: true, stay: true });
       store.set('pairPreview', { code, who, pair: pr.pair, best: pr.best, them: them?.cn });
       track('us_pair', { from: 'invite' });

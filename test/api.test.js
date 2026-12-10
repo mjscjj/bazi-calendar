@@ -957,9 +957,18 @@ test('两个人的画：被邀请的朋友测完就能看；邀请人在邀请�
   const days = (Date.parse(r.data.best.date) - Date.parse(bjDay())) / 86400000;
   assert.ok(days >= 1 && days <= 14, '一起做事的日子在未来两周里');
   assert.equal((await client()('POST', '/api/pair', { birth: friend, code: 'XXXXX' })).status, 404);
+  // 没注册的朋友看了画：邀请人的朋友页多一张「打开了你的链接」，只有画和日子；同一设备再看不重复
+  await client()('POST', '/api/pair', { birth: friend, code, anonId: 'pair-anon-1' });
+  await client()('POST', '/api/pair', { birth: friend, code, anonId: 'pair-anon-1' });
+  let fr = (await a('GET', '/api/friends')).data;
+  assert.equal(fr.opened.length, 1);
+  assert.equal(fr.opened[0].pair.art, p.art);
+  assert.deepEqual(Object.keys(fr.opened[0]).sort(), ['at', 'pair'], '不给生日和日柱');
+  assert.equal((await a('GET', '/api/friends?brief=1')).data.opened, undefined);
   // 朋友注册后，两边都在「朋友的画」里看到同一张画，关系从各自的角度说
   const e = client();
-  await e('POST', '/api/auth/register', { username: 'pairee', password: '12345678', agree: true, birth: friend, invite: code });
+  await e('POST', '/api/auth/register', { username: 'pairee', password: '12345678', agree: true, birth: friend, invite: code, anonId: 'pair-anon-1' });
+  assert.equal((await a('GET', '/api/friends')).data.opened.length, 0, '注册了就从「打开了你的链接」挪到朋友里');
   const row = (await a('GET', '/api/friends')).data.list[0];
   assert.equal(row.src, 'invited');
   assert.equal(row.pair.name, p.name);

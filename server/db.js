@@ -57,6 +57,14 @@ CREATE TABLE IF NOT EXISTS friend_links (
   created_at TEXT NOT NULL,
   PRIMARY KEY (a, b)
 );
+-- 打开了邀请链接、填生日看了两人的画、但还没注册的朋友：只记对方的日干（不存生日），注册后删掉
+CREATE TABLE IF NOT EXISTS invite_views (
+  inviter_id INTEGER NOT NULL,
+  anon_id TEXT NOT NULL,
+  dm TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (inviter_id, anon_id)
+);
 CREATE TABLE IF NOT EXISTS usage_days (
   user_id INTEGER NOT NULL,
   day TEXT NOT NULL,

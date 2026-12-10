@@ -155,10 +155,10 @@ if (dbPath) {
 await p.click('#goRelease'); await p.fill('#rt', 'Nervous about tomorrow'); await p.click('#n1'); await p.fill('#rr', '7'); await p.click('#n2');
 for (let i = 0; i < 3; i++) await p.click('#n3');
 await p.fill('#rr', '4'); await p.click('#n2'); check(/7 → 4/.test(await p.textContent('.lk-big')), 'Let it go shows 7 → 4'); await shot(p, 'l4-release'); await p.click('#n4');
-await p.waitForFunction(() => /3\/20/.test(document.querySelector('#luckStrip').textContent)); check(true, 'Let it go adds 3 calm minutes');
+await p.waitForFunction(() => /(^|\D)3(\/20)? /.test(document.querySelector('#luckStrip').textContent)); check(true, 'Let it go adds 3 calm minutes');
 // Breathe: 3 minutes on a fast-forwarded clock
 await p.clock.install(); await p.click('#goBreathe'); await p.click('#bStart'); await p.clock.runFor(2000); await shot(p, 'l5-breathe');
-await p.clock.runFor(3 * 60000); await p.waitForFunction(() => /6\/20/.test(document.querySelector('#luckStrip').textContent), null, { timeout: 8000 }); check(true, 'Breathe adds 3 calm minutes');
+await p.clock.runFor(3 * 60000); await p.waitForFunction(() => /(^|\D)6(\/20)? /.test(document.querySelector('#luckStrip').textContent), null, { timeout: 8000 }); check(true, 'Breathe adds 3 calm minutes');
 await p.clock.resume(); await p.waitForTimeout(300); await shot(p, 'l6-grow', true);
 step('lockscreen'); await p.goto(base + '#/lockscreen'); await p.waitForFunction(() => document.querySelector('.phone img')?.naturalWidth > 0, null, { timeout: 20000 }); await shot(p, 'f5-lockscreen', true); console.log('lock screen preview loaded');
 step('recap'); await p.goto(base + '#/recap'); await p.waitForSelector('.recap h1'); await p.waitForTimeout(900); await shot(p, 'f3-recap', true);
