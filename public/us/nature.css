@@ -449,10 +449,6 @@
 .lk-grow .ready.on { display:flex; } .lk-grow .ready img { width:48px; height:48px; object-fit:contain; } .lk-grow .ready > div { flex:1; font-size:13px; color:#e7ecdc; } .lk-grow .ready b { display:block; color:#fff; font-size:15px; }
 .lk-grow .ready button { height:36px; padding:0 14px; border:0; border-radius:99px; background:#fffdf7; color:#4c5843; font:800 13px/1 var(--sans); cursor:pointer; }
 .lk-grow .shelf h3 { font:800 17px/1.3 var(--sans); margin:22px 0 8px; }
-.lk-grow .pouches { display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px; scrollbar-width:none; } .lk-grow .pouches::-webkit-scrollbar { display:none; }
-.lk-grow .pouch { flex:none; width:104px; background:var(--card); border-radius:18px; padding:10px 8px; text-align:center; box-shadow:0 3px 10px #5b4e3214; }
-.lk-grow .pouch img { width:70px; height:70px; object-fit:contain; } .lk-grow .pouch b { display:block; font-size:13px; } .lk-grow .pouch small { font-size:10.5px; color:var(--ink-3); }
-.lk-grow .pouches .empty { margin:0; }
 .lk-grow .shelf .note { font-size:11.5px; color:var(--ink-3); margin-top:14px; line-height:1.5; }
 [data-theme=dark] .lk-grow .mood.kind { background:linear-gradient(160deg,#33402a,#2a3424); color:#e6efd8; } [data-theme=dark] .lk-grow .mood.calm { background:linear-gradient(160deg,#3a344a,#2f2b3c); color:#e9e3f3; }
 [data-theme=dark] .lk-grow .tape { background:#fffdf7e6; }
@@ -587,36 +583,22 @@
 .checkin .ci-cancel { display:block; margin:4px auto 0; }
 @media (max-width: 359px) { .checkin .moodrow { grid-template-columns:repeat(2, 1fr); } .checkin .rate button { font-size:11px; } }
 
-/* Lucky pouches: blind box, special boxes, shelf, the opening, and the one you carry on Today (pz-) */
+/* Lucky pouches: the weekly mystery pouch, the opening, the shelf, and the one hanging on Today (pz-) */
 .pz-mys { position:relative; display:inline-block; border:0; background:none; padding:0; }
 .pz-mys img { width:100%; height:100%; object-fit:contain; filter:brightness(0) opacity(.16); }
 .pz-mys b { position:absolute; inset:0; display:grid; place-items:center; padding-top:14%; font:900 var(--q, 22px)/1 var(--sans); color:#fffdf7; text-shadow:0 0 10px #ffd98a, 0 0 2px #b88a2a; }
-.lk-grow .ready .pz-mys { width:48px; height:48px; flex:none; } .lk-grow .ready .pz-mys img { filter:brightness(0) invert(1) opacity(.35); }
+.lk-grow .ready .pz-mys { width:48px; height:48px; flex:none; } .lk-grow .ready .pz-mys b { display:grid; color:#fffdf7; font-size:22px; } .lk-grow .ready .pz-mys img { filter:brightness(0) invert(1) opacity(.35); }
 .lk-grow .pz-sub { font-size:13px; color:var(--ink-2); margin:-2px 0 12px; }
 .lk-grow .pz-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
 .lk-grow .pz-slot { position:relative; border:0; font:inherit; color:inherit; background:var(--card); border-radius:18px; padding:10px 6px; text-align:center; box-shadow:0 0 0 1px var(--line); display:flex; flex-direction:column; align-items:center; gap:2px; }
 button.pz-slot { cursor:pointer; }
 .lk-grow .pz-slot > img, .lk-grow .pz-slot .pz-mys { width:100%; aspect-ratio:1; object-fit:contain; } .lk-grow .pz-slot .pz-mys { --q:24px; }
 .lk-grow .pz-slot b { font-size:12px; line-height:1.2; margin-top:2px; } .lk-grow .pz-slot small { font-size:10.5px; color:var(--ink-3); }
-.lk-grow .pz-slot.pz-rare { background:linear-gradient(160deg, color-mix(in srgb, #fff0c4 70%, var(--card)), var(--card)); } .lk-grow .pz-slot.pz-secret { background:linear-gradient(160deg, color-mix(in srgb, #dff0da 70%, var(--card)), var(--card)); } .lk-grow .pz-slot.pz-limited { background:linear-gradient(160deg, color-mix(in srgb, #dbe9f6 70%, var(--card)), var(--card)); }
+.lk-grow .pz-slot.pz-holiday { background:linear-gradient(160deg, color-mix(in srgb, #fff0c4 70%, var(--card)), var(--card)); } .lk-grow .pz-slot.pz-lucky { background:linear-gradient(160deg, color-mix(in srgb, #dff0da 70%, var(--card)), var(--card)); } .lk-grow .pz-slot.pz-season { background:linear-gradient(160deg, color-mix(in srgb, #dbe9f6 70%, var(--card)), var(--card)); }
 .pz-tag { display:inline-block; font:900 9.5px/1 var(--sans); letter-spacing:.08em; border-radius:99px; padding:3px 7px; margin-top:4px; }
-.pz-tag.pz-common { background:var(--soft); color:var(--ink-2); } .pz-tag.pz-rare { background:#f6e3a6; color:#8a6412; } .pz-tag.pz-secret { background:#cfe8c6; color:#2f6b2a; } .pz-tag.pz-limited { background:#d6e6f5; color:#2f5d8a; }
-.lk-grow .pz-x { position:absolute; right:6px; top:6px; font-size:10.5px; font-weight:800; background:#59664f; color:#fff; border-radius:99px; padding:1px 6px; }
-.lk-grow .pz-with { position:absolute; left:6px; top:6px; font-size:9.5px; font-weight:900; background:#d9733f; color:#fff; border-radius:99px; padding:1px 6px; }
+.pz-tag.pz-everyday { background:var(--soft); color:var(--ink-2); } .pz-tag.pz-holiday { background:#f6e3a6; color:#8a6412; } .pz-tag.pz-lucky { background:#cfe8c6; color:#2f6b2a; } .pz-tag.pz-season { background:#d6e6f5; color:#2f5d8a; }
+.pz-x { position:absolute; right:6px; top:6px; font-size:10.5px; font-weight:800; background:#59664f; color:#fff; border-radius:99px; padding:1px 6px; }
 .lk-grow .pz-odds { font-size:11.5px; color:var(--ink-3); margin-top:10px; } .lk-grow .pz-odds summary { cursor:pointer; }
-/* special boxes: one card at the top of Grow luck when a box is out (pz-bx-) */
-.pz-bx { position:relative; overflow:hidden; border-radius:24px; padding:16px; margin:0 0 12px; display:grid; grid-template-columns:84px 1fr; gap:12px; align-items:center; color:#3d3426; }
-.pz-bx-lucky { background:radial-gradient(120% 120% at 85% 0%, #fff6d6, #f6dc8e 60%, #ecc56a); }
-.pz-bx-turn { background:radial-gradient(120% 120% at 85% 0%, #f1f8e8, #cfe6b8 60%, #b2d49a); }
-.pz-bx-season { background:radial-gradient(120% 120% at 85% 0%, #f4f8fc, #dbe7f3 60%, #c6d8ec); }
-.pz-bx::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.8; background:radial-gradient(circle at 15% 20%, #fff 0 1.3px, transparent 2px), radial-gradient(circle at 75% 25%, #fff 0 1px, transparent 2px), radial-gradient(circle at 45% 80%, #fff 0 1.5px, transparent 2.4px), radial-gradient(circle at 90% 60%, #fff 0 1px, transparent 2px); }
-.pz-bx .pz-mys { width:84px; height:84px; --q:28px; } .pz-bx .pz-mys img { filter:brightness(0) invert(1) opacity(.75); }
-.pz-bx-eye { margin:0; font:900 10.5px/1.3 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:#6b5a2e; }
-.pz-bx-turn .pz-bx-eye { color:#4c6a3a; } .pz-bx-season .pz-bx-eye { color:#4d6c90; }
-.lk-grow .pz-bx h3 { font:500 24px/1.1 'Fraunces', Georgia, serif; font-variation-settings:'SOFT' 100, 'opsz' 72; margin:3px 0 4px; color:#3d3426; }
-.pz-bx p { margin:0; font-size:13px; line-height:1.45; }
-.pz-bx-chip { display:inline-block; margin-top:7px; font:900 10px/1 var(--sans); letter-spacing:.06em; background:#fffdf7c4; border-radius:99px; padding:4px 9px; }
-.pz-bx > button { position:relative; z-index:1; grid-column:1 / -1; height:44px; border:0; border-radius:99px; background:#3d3426; color:#fffdf7; font:800 15px/1 var(--sans); cursor:pointer; }
 .lk-grow .ready.pz-wait { background:var(--soft); color:var(--ink); } .lk-grow .ready.pz-wait > div { color:var(--ink-2); } .lk-grow .ready.pz-wait b { color:var(--ink); }
 .lk-grow .ready.pz-wait button { display:none; } .lk-grow .ready.pz-wait .pz-mys img { filter:brightness(0) opacity(.16); }
 /* how pouches find you */
@@ -628,7 +610,6 @@ button.pz-slot { cursor:pointer; }
 @media (max-width: 420px) { .lk-grow .pz-how li { flex-direction:column; gap:0; } .lk-grow .pz-how li span { text-align:left; padding-left:15px; font-size:12px; } }
 /* the opening sheet */
 .pz-panel { text-align:center; overflow:hidden; } .pz-center { margin-right:0 !important; }
-.pz-wishes { grid-template-columns:repeat(3, 1fr); } .pz-wishes button { padding:14px 4px; }
 .pz-stage { position:relative; height:240px; display:grid; place-items:center; margin:4px 0; }
 .pz-shakeme { width:180px; height:180px; --q:54px; cursor:pointer; }
 .pz-shakeme.s1 { animation:pzShake1 .45s ease-in-out; } .pz-shakeme.s2 { animation:pzShake2 .45s ease-in-out; } .pz-shakeme.s3 { animation:pzShake3 .6s ease-in-out forwards; }
@@ -647,14 +628,29 @@ button.pz-slot { cursor:pointer; }
 .pz-two { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .pz-two .lk-btn { margin-top:14px; } #sheet .pz-two .btn.ghost { background:var(--soft); border-color:var(--soft); color:var(--ink); }
 .pz-big { width:160px; height:160px; object-fit:contain; display:block; margin:10px auto 0; }
 /* on Today: the pouch you're carrying */
-a.pz-today { display:block; text-decoration:none; color:inherit; }
-.pz-carry { display:flex; gap:12px; align-items:center; margin-top:8px; border-radius:16px; padding:10px 12px; background:color-mix(in srgb, #fbe3cf 55%, var(--card)); }
-[data-theme=dark] .pz-carry { background:color-mix(in srgb, #d9733f 14%, var(--card)); }
-.pz-carry img { width:58px; height:58px; object-fit:contain; flex:none; animation:pzSway 3s ease-in-out infinite; } @keyframes pzSway { 50% { transform:rotate(6deg); } }
-.pz-carry b { display:block; font-size:14.5px; } .pz-carry .pz-tip { margin:3px 0 0; font-size:13.5px; color:var(--ink); line-height:1.4; } .pz-carry .pz-tip span { font-weight:800; }
-.pz-days { display:flex; gap:4px; margin:6px 0 2px; } .pz-days i { width:8px; height:8px; border-radius:50%; background:#e9c9a8; } .pz-days i.on { background:#d9733f; }
-.pz-carry small { font-size:11.5px; color:var(--ink-3); }
-@media (prefers-reduced-motion: reduce) { .pz-shakeme, .pz-burst i, .pz-rays, .pz-reveal, .pz-carry img { animation:none !important; } }
+/* the shelf: a wooden rack in a sheet, used pouches in grey, the ones still to find as shadows */
+.pz-open { display:block; width:100%; height:44px; margin-top:12px; border:1px solid var(--line); border-radius:99px; background:var(--card); color:var(--ink); font:800 14px/1 var(--sans); cursor:pointer; }
+.lk-grow .pz-how-n { margin:8px 0 0; font-size:12px; line-height:1.45; color:var(--ink-3); }
+.pz-sum { clear:both; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:4px 0 6px; } .pz-sum div { background:var(--card); border:1px solid var(--line); border-radius:18px; text-align:center; padding:10px 4px; } .pz-sum b { display:block; font:800 24px/1.1 var(--sans); } .pz-sum small { font-size:12px; color:var(--ink-3); }
+.pz-shelf .rh { display:flex; justify-content:space-between; align-items:baseline; margin:18px 2px 4px; font-size:15px; } .pz-shelf .rh span { font-size:13px; color:var(--ink-3); }
+.pz-shelf .rk { display:grid; grid-template-columns:repeat(4, 1fr); border-bottom:11px solid #d8b07a; border-radius:0 0 8px 8px; box-shadow:0 7px 10px -5px #5a3c1440; padding:4px 4px 0; }
+.pz-shelf .rk > * { position:relative; border:0; padding:0; background:none; text-align:center; } .pz-shelf .rk button { cursor:pointer; }
+.pz-shelf .rk img { width:76px; height:76px; max-width:100%; object-fit:contain; display:block; margin:0 auto -3px; }
+.pz-shelf .rk .used img, .pz-big.used { filter:grayscale(1) opacity(.5); } .pz-shelf .rk .no img { filter:brightness(0) opacity(.1); } [data-theme=dark] .pz-shelf .rk .no img { filter:brightness(0) invert(1) opacity(.14); }
+.pz-shelf .rl { display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; text-align:center; font:700 12px/1.25 var(--sans); padding:6px 2px 8px; } .pz-shelf .rl small { display:block; font:600 11px/1.3 var(--sans); color:var(--ink-3); } .pz-shelf .rl .no { color:var(--ink-3); }
+[data-theme=dark] .pz-shelf .rk { border-color:#8a6a42; }
+.pz-back { border:0; background:none; padding:4px 0; font:800 13.5px/1.3 var(--sans); color:var(--ink-2); cursor:pointer; }
+/* hanging on today's card: a nail, a cord, the pouch and the time it has left; the two signs stack to make room */
+.dc-hero > .pz-hang { position:absolute; z-index:2; right:12px; top:0; width:124px; text-align:center; text-decoration:none; transform-origin:50% 12px; animation:pzSway 5s ease-in-out infinite; }
+@keyframes pzSway { 0%, 100% { transform:rotate(-1.6deg); } 50% { transform:rotate(1.6deg); } }
+.pz-hang::before { content:""; position:absolute; left:50%; top:12px; width:2px; height:26px; margin-left:-1px; background:#c9965a; } .pz-hang::after { content:""; position:absolute; left:50%; top:8px; width:11px; height:11px; margin-left:-5.5px; border-radius:50%; background:#e2b84f; box-shadow:0 2px 3px #0003; }
+.pz-hang img { display:block; width:120px; height:120px; margin:32px auto 0; object-fit:contain; transform:rotate(4deg); filter:drop-shadow(0 8px 10px #5a3c1430); }
+.pz-hang span { position:relative; display:inline-block; margin-top:-2px; padding:5px 11px; border-radius:99px; background:var(--card); color:var(--ink); font:800 12px/1 var(--sans); white-space:nowrap; box-shadow:0 2px 8px #5a3c1422; }
+.hashang .dc-meet { padding-right:132px; min-height:186px; } .hashang .dc-step-head { flex-wrap:wrap; justify-content:flex-start; }
+.hashang .meet-row { flex-direction:column; align-items:stretch; gap:6px; } .hashang .meet-who { flex:none; } .hashang .meet-arrow { display:none; }
+a.pz-today { display:flex; gap:12px; align-items:center; text-decoration:none; color:inherit; background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } [data-theme=dark] a.pz-today { background:color-mix(in srgb, #d9733f 14%, var(--card)); }
+.pz-today img { width:64px; height:64px; object-fit:contain; flex:none; } .pz-today b { font-size:15.5px; } .pz-today p { margin:3px 0 0; font-size:14px; line-height:1.45; color:var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .pz-shakeme, .pz-burst i, .pz-rays, .pz-reveal, .pz-hang { animation:none !important; } }
 
 /* One page header for every tab (Today, Calendar, Luck, Friends, Settings): a small uppercase label, a 28px title,
    an optional one-line note; and one style for section titles. Keeps the pages reading as one app. */

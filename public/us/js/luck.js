@@ -1,32 +1,30 @@
 // Luck · Grow your luck: two ways to earn a lucky pouch, side by side.
 // Kind acts: note a kind thing you did (up to 3 a day); each one grows a leaf of a four-leaf clover, a full clover makes a pouch.
 // Calm energy: Breathe (3, 5 or 10 minutes) or Let it go (about 3 minutes); 20 calm minutes make a pouch.
-// A full pouch is a blind box: tie in a wish, shake it open, and see which design you got (everyday, rare or secret).
-// Everyday pouches come once a week at most. Special boxes drop on special days, one at a time: a Lucky Day Box on your
-// best days of the month, a Turnaround Box after you send bad luck away, a Season Box holding a solar term's limited pouch.
-// Carry one to put its wish in focus on Today for a few days. Earned only, never sold. The server decides which box is out.
+// One mystery pouch a week (Monday to Sunday): a full clover, 20 calm minutes or a burned Lower lot, whichever comes first.
+// After that you can keep logging, it just doesn't bring another one until Monday. Shake it open to see which one it is:
+// an everyday color, this solar term's, a holiday's (around the day), or very rarely the Lucky Clover.
+// Hang one on Today for 24 hours, once; then it turns grey on the shelf. Earned only, never sold. The server decides everything.
 // The counts come from the server (content/luck.json); the English text lives in content.json → luck.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, addDays, fmt, openSheet, closeSheet, t, zh, shareLink, store, soundOn, ac } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, t, zh, shareLink, store, soundOn, ac } from './core.js';
 import { calmSound, BREATH } from './calm.js';
 import { needAccount } from './onboard.js';
 
 const CLOVER = 'art/luck/clover-full.webp';
 const T = () => S.C.luck;
 // what the server says when nobody is signed in yet: nothing saved, nothing earned
-const EMPTY = { deeds: { per: 4, dailyMax: 3, maxLen: 60, unused: 0, today: 0, list: [] }, practice: { have: 0, per: 20, releaseMinutes: 3 }, amulets: { count: 0, wishes: [] } };
-let L = EMPTY, charms = [], season = null, carried = null, box = null, wait = null, rules = null;
+const EMPTY = { pouch: { ready: null, earned: false }, deeds: { per: 4, dailyMax: 3, maxLen: 60, unused: 0, today: 0, list: [] }, practice: { have: 0, per: 20, releaseMinutes: 3 }, amulets: { count: 0, wishes: [] } };
+let L = EMPTY, charms = [], shelf = null, hanging = null;
 const PZ = () => S.C.pouches;
 const art = (k) => `art/luck/pouches/${k}.webp`, MYSTERY = 'art/luck/pouches/plum.webp';
-const dname = (k) => PZ().designs[k] || k, term = (cn) => PZ().terms[cn] || cn;
+export const pouchName = (k) => t('{name} pouch', { name: PZ().designs[k] || k });
+const dname = (k) => PZ().designs[k] || k;
 const mdShort = (d) => fmt(d, 'md');
-// the term's last day is the day before the next term starts
-const lastDay = () => addDays(season.ends, -1);
+export const timeLeft = (iso) => { const m = Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 60000)); return m > 60 ? t('{n}h left', { n: Math.ceil(m / 60) }) : t('{n} min left', { n: m }); };
 // the server's messages are Chinese; show our own English line instead
 const say = (e, fallback) => (/[㐀-鿿]/.test(e?.message || '') ? fallback : e?.message || fallback);
-const wishEn = (cn) => T().wishes[cn] || { name: cn, tint: 'none' };
-const howEn = (way) => (way === 'deed' ? t('{n} kind acts', { n: L.deeds.per }) : way === 'energy' ? t('{n} calm minutes', { n: L.practice.per }) : t('a gift'));
-// the rarity tag on a pouch
-const TAG = (x) => ({ common: t('COMMON'), rare: t('RARE'), secret: t('SECRET'), limited: t('LIMITED') })[x] || x.toUpperCase();
+const howEn = (way) => (way === 'deed' ? t('{n} kind acts', { n: L.deeds.per }) : way === 'energy' ? t('{n} calm minutes', { n: L.practice.per }) : t('a burned lot'));
+const TAG = (x) => ({ everyday: t('EVERYDAY'), season: t('SEASON'), holiday: t('HOLIDAY'), lucky: t('SUPER LUCKY') })[x];
 
 // ---- the progress strip under the tabs (shown on both tabs) ----
 export function luckStrip() {
@@ -37,18 +35,18 @@ export function luckStrip() {
     <span><img src="${art('plum')}" alt=""><b>${n}</b> ${t(n === 1 ? 'pouch' : 'pouches')}</span>`;
 }
 export async function loadLuck() {
-  if (!S.me) { L = EMPTY; charms = []; carried = null; box = null; wait = null; try { season = (await api('GET', 'pouches/season')).season; } catch { season = null; } luckStrip(); drawGrow(); return; }
+  if (!S.me) { L = EMPTY; charms = []; hanging = null; try { shelf = (await api('GET', 'pouches/shelf')).shelf; } catch { shelf = null; } luckStrip(); drawGrow(); return; }
   try {
     const [l, a] = await Promise.all([api('GET', 'luck'), api('GET', 'amulets')]);
-    L = l; charms = a.list || []; season = a.season; carried = a.carried; box = a.box || null; wait = a.everydayNext || null; rules = a.rules || null;
-  } catch { L = EMPTY; charms = []; box = null; wait = null; }
+    L = l; charms = a.list || []; shelf = a.shelf; hanging = a.hanging;
+  } catch { L = EMPTY; charms = []; }
   luckStrip(); drawGrow();
 }
+export const pouchReady = () => !!L.pouch.ready;
 
 // ---- Grow your luck ----
 export function growHtml() {
   return `<div class="growwrap"><div>
-    <div id="pzBox"></div>
     <div class="duo">
       <section class="mood kind"><img class="cupart" src="${CLOVER}" alt=""><span class="tape">${t('Kind acts')}</span><p class="sub" id="kindSub"></p>
         <div class="lk-clover" id="clover"></div><div class="lk-leafdots" id="leafDots"></div><p class="small kindleft" id="kindLeft"></p>
@@ -58,26 +56,25 @@ export function growHtml() {
         <div class="lk-ring" id="ring"><div><span>${t('{now}of {per} min', { now: '<b id="minNow">0</b>', per: '<i id="minPer">20</i>' })}</span></div></div>
         <button class="go" id="goBreathe">${t('Breathe')}</button><button class="go" id="goRelease">${t('Let it go · {n} min', { n: 3 })}</button></section>
     </div>
-    <div class="ready" id="ready"><span class="pz-mys"><img src="${MYSTERY}" alt=""><b>?</b></span><div><b id="readyTitle">${t('Your lucky pouch is ready')}</b><span id="readySub">${t('Pick a wish to tie into it.')}</span></div><button id="openPouch">${t('Open')}</button></div>
+    <div class="ready" id="ready"><span class="pz-mys"><img src="${MYSTERY}" alt=""><b>?</b></span><div><b id="readyTitle">${t('Your lucky pouch is ready')}</b><span id="readySub"></span></div><button id="openPouch">${t('Open')}</button></div>
   </div>
   <div class="shelf"><div class="pz-how" id="pzHow"></div>
-    <h3>${t('My charms')}</h3><p class="pz-sub" id="pzFound"></p><div class="pz-grid" id="pouches"></div>
+    <h3>${t('My pouches')}</h3><p class="pz-sub" id="pzFound"></p><div class="pz-grid" id="pouches"></div>
+    <button type="button" class="pz-open" id="openShelf">${t('Open the shelf')} ›</button>
     <details class="pz-odds"><summary>${t("What's inside?")}</summary><p id="pzOdds"></p></details>
     <p class="note">${esc(T().note)}</p></div></div>`;
 }
 export function bindGrow() {
-  $('#logKind').addEventListener('click', () => (ready() === 'deed' ? openPouch() : kindSheet()));
+  $('#logKind').addEventListener('click', kindSheet);
   $('#goBreathe').addEventListener('click', breatheSheet);
   $('#goRelease').addEventListener('click', releaseSheet);
-  $('#openPouch').addEventListener('click', () => openPouch());
+  $('#openPouch').addEventListener('click', openPouch);
+  $('#openShelf').addEventListener('click', shelfSheet);
   drawGrow();
 }
-// an everyday pouch is ready when the clover or the calm minutes are full, and a week has passed since the last one
-const fullBy = () => (L.deeds.unused >= L.deeds.per ? 'deed' : L.practice.have >= L.practice.per ? 'energy' : null);
-const ready = () => (wait ? null : fullBy());
 function drawGrow() {
   if (!$('#clover')) return;
-  const d = L.deeds, p = L.practice, full = d.unused >= d.per;
+  const d = L.deeds, p = L.practice, z = L.pouch, full = d.unused >= d.per;
   $('#kindSub').textContent = t('Each kind act grows a leaf. {n} leaves → 1 lucky pouch', { n: d.per });
   $('#calmSub').textContent = t('{n} calm minutes → 1 lucky pouch', { n: p.per });
   // the clover: one leaf slot per kind act needed, turned around the little face; lit leaves are the kind acts you have
@@ -86,79 +83,82 @@ function drawGrow() {
   $('#clover').classList.toggle('full', full); $('#clover').setAttribute('role', 'img'); $('#clover').setAttribute('aria-label', t('{lit} of {n} clover leaves', { lit, n: d.per }));
   $('#leafDots').innerHTML = Array.from({ length: d.per }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('');
   const left = d.dailyMax - d.today;
-  $('#kindLeft').textContent = full ? t('Clover complete!') : t('{more} more · {left} left today', { more: d.per - d.unused, left: Math.max(0, left) });
+  $('#kindLeft').textContent = full ? t('Clover complete!') : z.earned ? t('{left} left today', { left: Math.max(0, left) }) : t('{more} more · {left} left today', { more: d.per - d.unused, left: Math.max(0, left) });
   $('#kindList').innerHTML = d.list.length ? d.list.slice(0, 2).map((x) => `<div><img src="${CLOVER}" alt=""><span>${esc(x.text)}</span><span class="small">${x.day === localDay() ? t('today') : fmt(x.day, 'md')}</span></div>`).join('')
     : `<p class="small empty">${t('Nothing yet. Small things count.')}</p>`;
-  const deedReady = ready() === 'deed', lb = $('#logKind'); lb.disabled = !deedReady && left <= 0; lb.textContent = deedReady ? t('Open your pouch') : left <= 0 ? t('Come back tomorrow') : t('＋ Log a kind act');
+  const lb = $('#logKind'); lb.disabled = left <= 0; lb.textContent = left <= 0 ? t('Come back tomorrow') : t('＋ Log a kind act');
   $('#ring').style.setProperty('--p', `${Math.min(100, (p.have / p.per) * 100)}%`); $('#minNow').textContent = Math.min(p.have, p.per); $('#minPer').textContent = p.per;
   $('#goRelease').textContent = t('Let it go · {n} min', { n: p.releaseMinutes || 3 });
-  // full but the week isn't up yet: say when the next everyday pouch opens; what you earned stays saved
-  const waiting = !!fullBy() && !!wait;
-  $('#ready').classList.toggle('on', !!ready() || waiting); $('#ready').classList.toggle('pz-wait', waiting);
-  $('#readyTitle').textContent = waiting ? t('Your next pouch opens {date}', { date: mdShort(wait) }) : ready() === 'deed' ? t('Your four-leaf clover is complete') : t('A mystery pouch is ready');
-  $('#readySub').textContent = waiting ? t("Everyday pouches come once a week, so each one counts. What you've grown is saved.") : t('Tie in a wish, then shake it open to see which one you got.');
-  drawBox(); drawShelf();
+  // this week's pouch: waiting to be opened, or already yours (the next one starts on Monday)
+  const done = z.earned && !z.ready;
+  $('#ready').classList.toggle('on', !!z.ready || done); $('#ready').classList.toggle('pz-wait', done);
+  $('#readyTitle').textContent = done ? t("This week's pouch is yours ✦") : z.ready === 'deed' ? t('Your four-leaf clover is complete') : t('A mystery pouch is ready');
+  $('#readySub').textContent = done ? t('The next one starts {date}. You can keep logging until then.', { date: fmt(z.next, 'md') }) : t('Shake it open to see which one you got.');
+  drawShelf();
 }
 async function refresh() { await loadLuck(); }
 
-// ---- the special box: at most one is out at a time; the server says which ----
-const BOXES = {
-  lucky: { art: 'gold', ray: '#f7d77a' },
-  turn: { art: 'clover', ray: '#bfe3a6' },
-  season: { art: null, ray: '#cfe3f6' },
-};
-const boxArt = (b) => art(b.kind === 'season' ? b.design : BOXES[b.kind].art);
-const boxName = (b) => (b.kind === 'lucky' ? t('Lucky Day Box') : b.kind === 'turn' ? t('Turnaround Box') : t('{name} Box', { name: dname(b.design) }));
-const daysLeft = (d) => Math.max(0, Math.round((Date.parse(d) - Date.parse(localDay())) / 864e5));
-function boxText(b) {
-  const n = daysLeft(b.until);
-  if (b.kind === 'lucky') return { eye: t('Special · today only'), line: t('Today is one of your {n} best days this month. Open it before midnight.', { n: rules?.luckyPerMonth || 2 }), chip: t('RARE POUCHES ×2 MORE LIKELY') };
-  if (b.kind === 'turn') return { eye: n ? t(n === 1 ? 'Special · {n} more day' : 'Special · {n} more days', { n }) : t('Special · last day'), line: t("You sent bad luck away. Here's something good to replace it."), chip: t('ALWAYS RARE OR BETTER') };
-  return { eye: t('Special · until {date}', { date: mdShort(b.until) }), line: t("A pouch made just for these two weeks. When they're over, it's gone."), chip: t("HOLDS THIS SEASON'S POUCH") };
-}
-function drawBox() {
-  const el = $('#pzBox'); if (!el) return;
-  if (!box) { el.innerHTML = ''; return; }
-  const x = boxText(box);
-  el.innerHTML = `<div class="pz-bx pz-bx-${box.kind}"><span class="pz-mys"><img src="${boxArt(box)}" alt=""><b>?</b></span><div><p class="pz-bx-eye">${esc(x.eye)}</p><h3>${esc(boxName(box))}</h3><p>${esc(x.line)}</p><span class="pz-bx-chip">${esc(x.chip)}</span></div><button type="button" id="openBox">${t('Open the box')}</button></div>`;
-  $('#openBox').addEventListener('click', () => openPouch('box'));
-}
-// ---- your shelf: only the pouches you've opened, with their rarity ----
+// ---- My pouches: the ones you can hang, newest first; the whole collection is on the shelf ----
+const byDesign = () => { const o = {}; for (const c of charms) (o[c.design] ||= []).push(c); return o; };
+const slot = (k, list) => { const on = list.find((c) => c.status === 'on'), n = list.filter((c) => c.status === 'ready').length;
+  return { on, n, used: list.length - n - (on ? 1 : 0), note: on ? [t('hanging'), timeLeft(on.expiresAt)] : null }; };
 function drawShelf() {
   if (!$('#pouches')) return;
-  const owned = {};
-  for (const c of charms) (owned[c.design] ||= []).push(c);
-  const order = { secret: 0, limited: 1, rare: 2, common: 3 }, keys = Object.keys(owned).sort((a, b) => order[owned[a][0].rarity] - order[owned[b][0].rarity] || owned[b][0].id - owned[a][0].id);
-  $('#pzFound').textContent = charms.length ? t(charms.length === 1 ? '1 pouch opened so far. Tap one to carry it.' : '{n} pouches opened so far. Tap one to carry it.', { n: charms.length }) : t("Pouches you open will live here. They're rare on purpose.");
-  $('#pouches').innerHTML = keys.map((k) => { const list = owned[k], tier = list[0].rarity, last = list[0], w = wishEn(last.wish), withYou = carried && list.some((c) => c.id === carried.id);
-    return `<button type="button" class="pz-slot pz-${tier}" data-k="${k}">${withYou ? `<span class="pz-with">${t('WITH YOU')}</span>` : ''}${list.length > 1 ? `<span class="pz-x">×${list.length}</span>` : ''}<img src="${art(k)}" alt=""><b>${esc(dname(k))}</b><small>${esc(w.name)}</small><span class="pz-tag pz-${tier}">${TAG(tier)}</span></button>`; }).join('');
-  $$('#pouches [data-k]').forEach((b) => b.addEventListener('click', () => pouchSheet(b.dataset.k, owned[b.dataset.k])));
-  // how pouches find you: the four ways and how often, so a pouch feels like something
-  const R = rules || { luckyPerMonth: 2 };
+  const owned = byDesign(), count = (s) => charms.filter((c) => c.status === s).length, live = Object.keys(owned).filter((k) => owned[k].some((c) => c.status !== 'used'));
+  $('#pzFound').textContent = charms.length ? [t('{n} ready to hang', { n: count('ready') }), t('{n} used', { n: count('used') })].join(' · ') : t('Pouches you open will live here.');
+  $('#pouches').innerHTML = live.slice(0, 8).map((k) => { const s = slot(k, owned[k]);
+    return `<button type="button" class="pz-slot pz-${owned[k][0].kind}" data-k="${k}">${s.n > 1 ? `<span class="pz-x">×${s.n}</span>` : ''}<img src="${art(k)}" alt=""><b>${esc(dname(k))}</b><small>${s.on ? s.note.join('<br>') : t('ready')}</small></button>`; }).join('');
+  $$('#pouches [data-k]').forEach((b) => b.addEventListener('click', () => pouchSheet(b.dataset.k)));
   $('#pzHow').innerHTML = `<p class="pz-how-h">${t('How pouches find you')}</p><ul>
-    <li><b><i style="background:#9b9184"></i>${t('Everyday pouch')}</b><span>${t('{n} kind acts or {m} calm minutes · 1 a week at most', { n: L.deeds.per, m: L.practice.per })}</span></li>
-    <li><b><i style="background:#e2b84f"></i>${t('Lucky Day Box')}</b><span>${t('your {n} best days each month', { n: R.luckyPerMonth })}</span></li>
-    <li><b><i style="background:#8fbf73"></i>${t('Turnaround Box')}</b><span>${t('after a rough day or a burned lot · 1 a week at most')}</span></li>
-    <li><b><i style="background:#8fb0d6"></i>${t('Season Box')}</b><span>${t('during a season with its own pouch')}</span></li></ul>`;
-  if (!season) return;
-  const o = season.odds;
-  $('#pzOdds').textContent = t("Everyday pouch odds: everyday designs {common}% together, rare {rare}%, secret {secret}%. A Lucky Day Box doubles the rare and secret odds, a Turnaround Box is always rare or secret, and a Season Box always holds that season's limited pouch. Pouches are earned, never sold. Carrying one puts its wish in focus on your Today page; it never changes your score. They're keepsakes, not a promise of luck.", { common: o.common, rare: o.rare, secret: o.secret });
+    <li><b><i style="background:#8fbf73"></i>${t('Kind acts')}</b><span>${t('{n} clover leaves', { n: L.deeds.per })}</span></li>
+    <li><b><i style="background:#a892d6"></i>${t('Calm energy')}</b><span>${t('{n} calm minutes', { n: L.practice.per })}</span></li>
+    <li><b><i style="background:#d9733f"></i>${t('Let a Lower lot go')}</b><span>${t('burn it after you draw one')}</span></li></ul>
+    <p class="pz-how-n">${t('One mystery pouch a week, whichever comes first. A new week starts on Monday.')}</p>`;
+  if (!shelf) return;
+  const o = shelf.odds, base = { everyday: o.everyday, season: o.season, lucky: o.lucky };
+  $('#pzOdds').textContent = `${o.holiday ? t("Odds right now: an everyday color {everyday}%, this season's pouch {season}%, a holiday pouch {holiday}%, the Lucky Clover {lucky}%.", { ...base, holiday: o.holiday }) : t("Odds right now: an everyday color {everyday}%, this season's pouch {season}%, the Lucky Clover {lucky}%. In the {d} days before a holiday, its own pouch joins in.", { ...base, d: shelf.holidayDays })}${zh ? '' : ' '}${t("Hang one on Today and it stays for 24 hours, once. It never changes your score. Pouches are earned, never sold. They're keepsakes, not a promise of luck.")}`;
 }
-// tap a pouch you have: see it, and carry it for a few days
-function pouchSheet(k, list) {
-  const last = list[0], w = wishEn(last.wish), on = carried && list.some((c) => c.id === carried.id);
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${list.length > 1 ? t('You have {n}', { n: list.length }) : t('In your collection')}</p>
-    <img class="pz-big" src="${art(k)}" alt=""><p class="pz-name">${esc(dname(k))}</p><p class="lk-c">${t('Your latest is a {wish} wish, from {date}.', { wish: esc(w.name), date: fmt(last.createdAt.slice(0, 10), 'md') })}</p>
-    ${on ? `<p class="lk-c"><b>${t('With you today')}</b> · ${t(carried.carryLeft === 1 ? '{n} day left' : '{n} days left', { n: carried.carryLeft })}</p>` : `<button class="btn block lk-btn" id="pzCarry">${t('Carry it today')}</button><p class="small lk-c">${t('It stays with you for 3 days and puts its wish in focus on Today.')}</p>`}`, 'lkpanel');
-  $('#pzCarry')?.addEventListener('click', () => carry(last.id, k));
+// ---- the shelf: every design there is, how many you have, and which are used ----
+function shelfSheet() {
+  if (!shelf) return;
+  const owned = byDesign(), count = (s) => charms.filter((c) => c.status === s).length;
+  const cell = (k, when) => { const list = owned[k];
+    if (!list) return [`<div class="no"><img src="${art(k)}" alt="" loading="lazy"></div>`, `<div class="no">${esc(dname(k))}<small>${when}</small></div>`];
+    const s = slot(k, list), n = list.length, last = list.find((c) => c.status === 'used');
+    const note = s.on ? s.note.join('<br>') : s.n ? t('{n} ready', { n: s.n }) + (s.used ? ` · ${t('{n} used', { n: s.used })}` : '') : n === 1 ? t('used {date}', { date: mdShort(last.hungDay) }) : t('{n} used', { n });
+    return [`<button type="button" data-k="${k}" class="${s.on || s.n ? '' : 'used'}" aria-label="${esc(pouchName(k))}">${n > 1 ? `<span class="pz-x">×${n}</span>` : ''}<img src="${art(k)}" alt="" loading="lazy"></button>`, `<div>${esc(dname(k))}<small>${note}</small></div>`]; };
+  const group = (title, sub, items) => { const a = [...items.filter((x) => owned[x[0]]), ...items.filter((x) => !owned[x[0]])].map((x) => cell(...x)), rows = [];
+    for (let i = 0; i < a.length; i += 4) rows.push(`<div class="rk">${a.slice(i, i + 4).map((x) => x[0]).join('')}</div><div class="rl">${a.slice(i, i + 4).map((x) => x[1]).join('')}</div>`);
+    return `<div class="rh"><b>${title}</b><span>${sub}</span></div>${rows.join('')}`; };
+  const found = (a) => t('{n} of {m} found', { n: a.filter((k) => owned[k]).length, m: a.length }), when = (x) => (x.now ? t('out now') : x.start ? t('from {date}', { date: mdShort(x.start) }) : '');
+  const known = new Set([...shelf.everyday, ...shelf.season.map((x) => x.key), ...shelf.holiday.map((x) => x.key), ...shelf.lucky]), old = Object.keys(owned).filter((k) => !known.has(k));
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h2 lk-h">${t('My shelf')}</h2>
+    <div class="pz-sum"><div><b>${charms.length}</b><small>${t('in all')}</small></div><div><b>${count('ready')}</b><small>${t('ready')}</small></div><div><b>${count('on')}</b><small>${t('hanging')}</small></div><div><b>${count('used')}</b><small>${t('used')}</small></div></div>
+    ${group(t('Everyday'), found(shelf.everyday), [...shelf.everyday, ...old].map((k) => [k, t('not found yet')]))}
+    ${group(t('Seasons'), found(shelf.season.map((x) => x.key)), shelf.season.map((x) => [x.key, when(x)]))}
+    ${group(t('Holidays'), found(shelf.holiday.map((x) => x.key)), shelf.holiday.map((x) => [x.key, when(x)]))}
+    ${group(t('Super lucky'), t('very rare'), shelf.lucky.map((k) => [k, t('not found yet')]))}`, 'lkpanel pz-shelf');
+  $$('.pz-shelf [data-k]').forEach((b) => b.addEventListener('click', () => pouchSheet(b.dataset.k, true)));
 }
-async function carry(id, k) {
+// tap a pouch you have: see it, and hang it on Today
+function pouchSheet(k, back = false) {
+  const list = byDesign()[k], s = slot(k, list), next = list.filter((c) => c.status === 'ready').pop(), last = list.find((c) => c.status === 'used');
+  openSheet(`${back ? `<button class="pz-back" id="pzBack">‹ ${t('My shelf')}</button>` : ''}<button class="x" aria-label="${t('Close')}">×</button>
+    <img class="pz-big${s.on || s.n ? '' : ' used'}" src="${art(k)}" alt=""><p class="pz-name">${esc(pouchName(k))}</p><p class="lk-c"><span class="pz-tag pz-${list[0].kind}">${TAG(list[0].kind)}</span></p>
+    <p class="lk-c">${[s.n ? t('{n} ready', { n: s.n }) : '', s.on ? s.note.join(' · ') : '', s.used ? (s.used === 1 ? t('used {date}', { date: mdShort(last.hungDay) }) : t('{n} used', { n: s.used })) : ''].filter(Boolean).join(' · ')}</p>
+    ${next ? (hanging ? `<p class="small lk-c">${t('One pouch hangs at a time. This one waits until the {name} comes down.', { name: esc(pouchName(hanging.design)) })}</p>` : `<button class="btn block lk-btn" id="pzHang">${t('Hang it on Today')}</button><p class="small lk-c">${t('It stays for 24 hours, then goes back to the shelf.')}</p>`) : ''}`, 'lkpanel');
+  $('#pzHang')?.addEventListener('click', () => hang(next));
+  $('#pzBack')?.addEventListener('click', shelfSheet);
+}
+async function hang(a) {
   try {
-    const r = await api('POST', `amulets/${id}/carry`); carried = r.carried; if (S.today?.luck) S.today.luck.carried = r.carried;
-    track('us_luck_carry', { design: k }); closeSheet(); toast(t('Carrying your {name} pouch ✦', { name: dname(k) })); drawShelf();
-  } catch (e) { toast(say(e, t("Couldn't do that. Try again."))); }
+    hanging = (await api('POST', `amulets/${a.id}/hang`)).hanging; if (S.today?.luck) S.today.luck.hanging = hanging;
+    track('us_luck_hang', { design: a.design }); closeSheet(); toast(t('Your {name} is up for 24 hours ✦', { name: pouchName(a.design) })); location.hash = '#/today';
+  } catch (e) { toast(say(e, t("Couldn't do that. Try again."))); refresh(); }
 }
 
+// did this one bring the week's pouch? (asked before the new state is kept)
+const took = (r) => r.pouch.earned && !L.pouch.earned;
 // ---- log a kind act ----
 function kindSheet() {
   const d = L.deeds;
@@ -174,13 +174,13 @@ function kindSheet() {
     if (needAccount(t('Create a free account to keep your kind acts and earn a lucky pouch.'))) return;
     $('#kSave').disabled = true;
     try {
-      const r = await api('POST', 'deeds', { text });
-      L = { ...L, deeds: r.deeds }; track('us_luck_deed');
+      const r = await api('POST', 'deeds', { text }), got = took(r), was = L.pouch.earned;
+      L = { ...L, deeds: r.deeds, pouch: r.pouch }; track('us_luck_deed');
       closeSheet(); buzz([10, 30, 10]);
       const full = r.deeds.unused >= r.deeds.per;
-      toast(full ? t('Four leaves! Your clover is complete ✦') : t('A new leaf ✿ {have}/{per}', { have: Math.min(r.deeds.unused, r.deeds.per), per: r.deeds.per }));
+      toast(was ? t('Saved ✿') : full ? t('Four leaves! Your clover is complete ✦') : t('A new leaf ✿ {have}/{per}', { have: Math.min(r.deeds.unused, r.deeds.per), per: r.deeds.per }));
       luckStrip(); drawGrow();
-      if (full && !wait) setTimeout(() => openPouch('deed'), 700);
+      if (got) setTimeout(openPouch, 700);
     } catch (e) { $('#kSave') && ($('#kSave').disabled = false); toast(say(e, t("That's {n} for today. Come back tomorrow.", { n: d.dailyMax }))); }
   });
 }
@@ -230,10 +230,10 @@ async function finishBreathe(m) {
   sfx('chime'); buzz([20, 40, 20]);
   if (needAccount(t('Nice, {n} calm minutes. Create a free account to keep them and earn a lucky pouch.', { n: m }))) return;
   try {
-    const r = await api('POST', 'practices', { kind: 'meditate', minutes: m });
-    L = { ...L, practice: r.practice }; track('us_luck_breathe', { m });
+    const r = await api('POST', 'practices', { kind: 'meditate', minutes: m }), got = took(r);
+    L = { ...L, practice: r.practice, pouch: r.pouch }; track('us_luck_breathe', { m });
     closeSheet(); toast(t('+{n} calm minutes', { n: m })); luckStrip(); drawGrow();
-    if (r.practice.have >= r.practice.per && !wait) setTimeout(() => openPouch('energy'), 700);
+    if (got) setTimeout(openPouch, 700);
   } catch (e) { toast(say(e, t("That's plenty of practice for today. Take a rest."))); }
 }
 
@@ -269,68 +269,53 @@ function releaseSheet() {
       if (needAccount(t('Create a free account to keep your {n} calm minutes and earn a lucky pouch.', { n: min }))) return;
       $('#n4').disabled = true;
       try {
-        const r = await api('POST', 'practices', { kind: 'release', before, after, rounds: 1 });
-        L = { ...L, practice: r.practice }; track('us_luck_release', { drop: before - after });
+        const r = await api('POST', 'practices', { kind: 'release', before, after, rounds: 1 }), got = took(r);
+        L = { ...L, practice: r.practice, pouch: r.pouch }; track('us_luck_release', { drop: before - after });
         closeSheet(); toast(t('+{n} calm minutes', { n: min })); luckStrip(); drawGrow();
-        if (r.practice.have >= r.practice.per && !wait) setTimeout(() => openPouch('energy'), 700);
+        if (got) setTimeout(openPouch, 700);
       } catch (err) { $('#n4') && ($('#n4').disabled = false); toast(say(err, t("That's plenty of practice for today. Take a rest."))); }
     });
   };
   a();
 }
 
-// ---- the lucky pouch: tie in a wish, shake it open, see which one you got ----
-function openPouch(by = ready()) {
-  if (!by || (by === 'box' && !box)) return;
-  const wishes = Object.keys(T().wishes);
-  let wish = wishes[0];
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${by === 'box' ? esc(boxName(box)) : t('Mystery pouch · {how}', { how: howEn(by) })}</p>
-    <h2 class="h2 lk-h">${t('First, tie in a wish')}</h2>
-    <div class="lk-wishes pz-wishes">${wishes.map((w) => `<button type="button" aria-pressed="${w === wish}" data-w="${esc(w)}">${esc(wishEn(w).name)}</button>`).join('')}</div>
-    <button class="btn block lk-btn" id="tie">${t('Tie it ✿')}</button>`, 'lkpanel');
-  $$('.lk-wishes [data-w]').forEach((b) => b.addEventListener('click', () => { wish = b.dataset.w; $$('.lk-wishes [data-w]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); buzz(4); }));
-  $('#tie').addEventListener('click', () => shakeOpen(by, wish));
-}
-function shakeOpen(by, wish) {
-  let taps = 0, res = null, err = null;
-  const b = by === 'box' ? box : null;
-  // ask the server now, so the reveal is ready by the third shake
-  const p = (b ? api('POST', 'boxes/open', { kind: b.kind, wish }) : api('POST', 'amulets/exchange', { wish, by })).then((r) => { res = r; }).catch((e) => { err = e; });
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Your {wish} pouch', { wish: esc(wishEn(wish).name) })}</p><h2 class="h2 lk-h pz-center">${t('Tap to shake it open')}</h2>
-    <div class="pz-stage"><button type="button" class="pz-mys pz-shakeme" id="pzM" aria-label="${t('Shake the pouch')}"><img src="${b ? boxArt(b) : MYSTERY}" alt=""><b>?</b></button></div><div class="pz-taps">${'<i></i>'.repeat(3)}</div>`, 'lkpanel pz-panel');
+// ---- the week's pouch: shake it open, see which one you got ----
+export function openPouch() {
+  const by = L.pouch.ready; if (!by) return;
+  let taps = 0, res = null, err = null, p = null;
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Mystery pouch · {how}', { how: howEn(by) })}</p><h2 class="h2 lk-h pz-center">${t('Tap to shake it open')}</h2>
+    <div class="pz-stage"><button type="button" class="pz-mys pz-shakeme" id="pzM" aria-label="${t('Shake the pouch')}"><img src="${MYSTERY}" alt=""><b>?</b></button></div><div class="pz-taps">${'<i></i>'.repeat(3)}</div>`, 'lkpanel pz-panel');
   $('#pzM').addEventListener('click', async () => {
     if (taps >= 3) return;
+    // ask the server at the first shake, so the reveal is ready by the third
+    p ||= api('POST', 'pouches/open').then((r) => { res = r; new Image().src = art(r.amulet.design); }).catch((e) => { err = e; });
     taps++; const m = $('#pzM'); m.classList.remove('s1', 's2', 's3'); void m.offsetWidth; m.classList.add(`s${taps}`); buzz(taps * 15);
     $$('.pz-taps i').forEach((x, i) => x.classList.toggle('on', i < taps));
     if (taps < 3) return;
     await new Promise((ok) => setTimeout(ok, reduced() ? 0 : 560)); await p;
-    if (err) { closeSheet(); toast(say(err, b ? t('That box is gone now.') : t('Not quite yet. Keep going and try again.'))); refresh(); return; }
-    track('us_luck_pouch', { by: b ? 'box_' + b.kind : by, wish: wishEn(wish).name, design: res.amulet.design, rarity: res.amulet.rarity });
-    reveal(res, wish, b); refresh();
+    if (err) { closeSheet(); toast(say(err, t("Couldn't do that. Try again."))); refresh(); return; }
+    track('us_luck_pouch', { by, design: res.amulet.design, kind: res.amulet.kind });
+    reveal(res); refresh();
   });
 }
-function reveal(r, wish, b = null, quiet = false) {
-  const a = r.amulet, k = a.design, tier = a.rarity, isNew = r.same === 1, w = wishEn(wish);
-  const col = tier === 'limited' ? ['#9cc7ec', '#ffffff', '#e05a4f'] : tier === 'secret' ? ['#7bc96f', '#f29bd0', '#8ec5ff', '#ffd56b'] : tier === 'rare' ? ['#f0b429', '#ffdf7e', '#e0573e'] : ['#e8b23a', '#f7c9a8'];
-  const n = tier === 'common' ? 14 : 26, burst = Array.from({ length: n }, (_, i) => { const g = (i / n) * 6.283, d = 90 + (i % 3) * 30; return `<i style="--x:${Math.round(Math.cos(g) * d)}px;--y:${Math.round(Math.sin(g) * d)}px;--d:${(i % 4) * 0.05}s;--s:${14 + (i % 3) * 6}px;--c:${col[i % col.length]}">${i % 2 ? '✦' : '✧'}</i>`; }).join('');
-  const ray = b ? BOXES[b.kind].ray : { common: '#f6e3b4', rare: '#f7d77a', limited: '#cfe3f6', secret: '#bfe6b3' }[tier];
-  const wl = w.name.toLowerCase();
-  const boxLine = b?.kind === 'lucky' ? t('Opened on one of your best days.') : b?.kind === 'turn' ? t('Bad luck out, good luck in. Carry it while things turn around.') : '';
-  const line = (boxLine ? boxLine + (zh ? '' : ' ') : '') + (tier === 'limited' ? (season ? t('The {name} pouch! It only appears until {date}.', { name: dname(k), date: mdShort(lastDay()) }) : t('The {name} pouch! It only appears until the term ends.', { name: dname(k) }))
-    : tier === 'secret' ? t('You found the secret pouch! Only a lucky few ever see it.') : tier === 'rare' ? t('A rare one! It glows for your {wish} wish.', { wish: wl })
-    : isNew ? t('A new design for your collection.') : t('You have this one ×{n}. A double wish for {wish}.', { n: r.same, wish: wl }));
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Your {wish} pouch', { wish: esc(w.name) })}</p>
-    <div class="pz-stage" style="--ray:${ray}">${tier !== 'common' ? '<span class="pz-rays"></span>' : ''}<span class="pz-burst">${burst}</span><img class="pz-reveal" src="${art(k)}" alt=""></div>
-    <p class="pz-name">${esc(dname(k))}${isNew ? `<span class="pz-new">${t('NEW')}</span>` : ''}</p><span class="pz-tag pz-${tier}">${TAG(tier)}</span>
+function reveal(r, quiet = false) {
+  const a = r.amulet, k = a.design, kind = a.kind, isNew = r.same === 1, lucky = kind === 'lucky';
+  const col = { lucky: ['#7bc96f', '#f29bd0', '#8ec5ff', '#ffd56b'], holiday: ['#f0b429', '#ffdf7e', '#e0573e'], season: ['#9cc7ec', '#ffffff', '#e05a4f'], everyday: ['#e8b23a', '#f7c9a8'] }[kind];
+  const n = kind === 'everyday' ? 14 : 26, burst = Array.from({ length: n }, (_, i) => { const g = (i / n) * 6.283, d = 90 + (i % 3) * 30; return `<i style="--x:${Math.round(Math.cos(g) * d)}px;--y:${Math.round(Math.sin(g) * d)}px;--d:${(i % 4) * 0.05}s;--s:${14 + (i % 3) * 6}px;--c:${col[i % col.length]}">${i % 2 ? '✦' : '✧'}</i>`; }).join('');
+  const ray = { everyday: '#f6e3b4', holiday: '#f7d77a', season: '#cfe3f6', lucky: '#bfe6b3' }[kind];
+  const line = lucky ? t('The rarest pouch of all. Big luck is turning your way.') : kind === 'holiday' ? t('It only shows up around the holiday.') : kind === 'season' ? t('It only shows up in this season.')
+    : isNew ? t('A new color for your shelf.') : t('You have {n} of these now.', { n: r.same });
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t("This week's pouch")}</p>
+    <div class="pz-stage" style="--ray:${ray}">${kind !== 'everyday' ? '<span class="pz-rays"></span>' : ''}<span class="pz-burst">${burst}</span><img class="pz-reveal" src="${art(k)}" alt=""></div>
+    <p class="pz-name">${esc(pouchName(k))}${isNew ? `<span class="pz-new">${t('NEW')}</span>` : ''}</p><span class="pz-tag pz-${kind}">${TAG(kind)}</span>
     <p class="lk-c">${esc(line)}</p>
-    <div class="pz-two"><button class="btn lk-btn" id="pzCarryNow">${t('Carry it today')}</button><button class="btn ghost lk-btn" id="pzKeep">${t('Keep it')}</button></div>
-    <button class="${tier === 'common' ? 'linkbtn pz-share' : 'btn block pz-share hot'}" id="pzShare" type="button">${t('Share')}</button>`, 'lkpanel pz-panel');
-  if (!quiet) { buzz(tier === 'common' ? [20, 40, 20] : [30, 60, 30, 60, 60]); sfx('chime'); }
+    ${hanging ? `<button class="btn block lk-btn" id="pzKeep">${t('Put it on the shelf')}</button>` : `<div class="pz-two"><button class="btn lk-btn" id="pzHangNow">${t('Hang it on Today')}</button><button class="btn ghost lk-btn" id="pzKeep">${t('Save for later')}</button></div>`}
+    <button class="${kind === 'everyday' ? 'linkbtn pz-share' : 'btn block pz-share hot'}" id="pzShare" type="button">${t('Share')}</button>`, 'lkpanel pz-panel');
+  if (!quiet) { buzz(kind === 'everyday' ? [20, 40, 20] : [30, 60, 30, 60, 60]); sfx('chime'); }
   $('#pzKeep').addEventListener('click', () => closeSheet());
-  // a rare, secret or limited pouch is the moment people want to show: the share button is up front then
-  $('#pzShare').addEventListener('click', () => import('./share.js').then((m) => m.shareImage(() => m.drawCardPublic({ art: art(k), el: 'Earth', kicker: t('My {wish} pouch', { wish: w.name }), title: dname(k), sub: TAG(tier),
+  // a season, holiday or lucky pouch is the moment people want to show: the share button is up front then
+  $('#pzShare').addEventListener('click', () => import('./share.js').then((m) => m.shareImage(() => m.drawCardPublic({ art: art(k), el: 'Earth', kicker: t('My lucky pouch'), title: dname(k), sub: TAG(kind),
     meta: t('Earned with kind acts and calm minutes on Flow Day'), body: line }), `flowday-pouch-${k}.jpg`, 'pouch',
-    { link: shareLink('', 'pouch'), text: tier === 'common' ? t('I opened the {name} pouch on Flow Day.', { name: dname(k) }) : t('I got the {tier} {name} pouch on Flow Day!', { tier: TAG(tier).toLowerCase(), name: dname(k) }),
-      onClose: () => reveal(r, wish, b, true) })).catch(() => toast(t('Could not make the image. Please try again.'))));
-  $('#pzCarryNow').addEventListener('click', () => carry(a.id, k));
+    { link: shareLink('', 'pouch'), text: t('I opened the {name} on Flow Day.', { name: pouchName(k) }), onClose: () => reveal(r, true) })).catch(() => toast(t('Could not make the image. Please try again.'))));
+  $('#pzHangNow')?.addEventListener('click', () => hang(a));
 }

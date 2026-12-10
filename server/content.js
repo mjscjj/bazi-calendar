@@ -140,17 +140,13 @@ export function loadContent(dir = DIR) {
   need(Array.isArray(amulets.wishes) && amulets.wishes.every((w) => w.name && w.text && w.char), '御守缺少心愿');
   const P = amulets.pouches;
   if (P) {
-    need(['common', 'rare', 'secret'].every((k) => Array.isArray(P[k]) && P[k].length && P[k].every((x) => /^[a-z]+$/.test(x))), '盲盒福袋缺少 common / rare / secret 款式');
-    need(P.limited && Object.values(P.limited).every((x) => /^[a-z]+$/.test(x)), '盲盒福袋的 limited 要是「节气名 → 款式 key」');
-    const sum100 = (o, keys) => o && keys.every((k) => Number(o[k]) >= 0) && keys.reduce((t, k) => t + Number(o[k]), 0) === 100;
-    need(sum100(P.odds, ['common', 'rare', 'secret']), '盲盒福袋的 odds 要有 common / rare / secret，加起来 100');
-    const B = P.boxes;
-    if (B) {
-      need(Number.isInteger(B.everyday_gap_days) && B.everyday_gap_days >= 0, '特殊盲盒的 everyday_gap_days 要是整数');
-      need(Number.isInteger(B.lucky?.per_month) && B.lucky.per_month >= 1 && sum100(B.lucky.odds, Object.keys(B.lucky.odds || {})) && Object.keys(B.lucky.odds).every((k) => ['common', 'rare', 'secret'].includes(k)), '特殊盲盒 lucky 要有 per_month 和 odds（common / rare / secret，加起来 100）');
-      need(Number.isInteger(B.turn?.valid_days) && B.turn.valid_days >= 1 && Number.isInteger(B.turn.gap_days) && sum100(B.turn.odds, Object.keys(B.turn.odds || {})) && Object.keys(B.turn.odds).every((k) => ['common', 'rare', 'secret'].includes(k)), '特殊盲盒 turn 要有 valid_days、gap_days 和 odds（加起来 100）');
-    }
-    need(Number.isInteger(P.carry_days) && P.carry_days >= 1 && P.carry_days <= 7, '盲盒福袋的 carry_days 要在 1–7 天');
+    const key = (x) => /^[a-z]+$/.test(x), sum100 = (o, keys) => o && Object.keys(o).every((k) => keys.includes(k) && o[k] >= 0) && Object.values(o).reduce((t, v) => t + v, 0) === 100;
+    need(P.everyday && amulets.wishes.every((w) => key(P.everyday[w.name] || '')), '盲盒福袋的 everyday 要给每个心愿一个款式');
+    need(P.season && Object.keys(P.season).length === 24 && Object.values(P.season).every(key), '盲盒福袋的 season 要有 24 个节气的款式');
+    need(P.holiday && Object.entries(P.holiday).every(([k, d]) => key(k) && (Array.isArray(d) ? d.length && d.every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)) : /^\d{2}-\d{2}$/.test(d))), '盲盒福袋的 holiday 要是「款式 → MM-DD 或每年的 YYYY-MM-DD」');
+    need(['lucky', 'legacy'].every((k) => Array.isArray(P[k]) && P[k].every(key)) && P.lucky.length, '盲盒福袋缺少 lucky 或 legacy 款式');
+    need(sum100(P.odds?.normal, ['everyday', 'season', 'lucky']) && sum100(P.odds?.festive, ['everyday', 'season', 'holiday', 'lucky']), '盲盒福袋的 odds 要有 normal 和 festive，各加起来 100');
+    need(Number.isInteger(P.holiday_days) && P.holiday_days >= 0 && Number.isInteger(P.hang_hours) && P.hang_hours >= 1, '盲盒福袋缺少 holiday_days 或 hang_hours');
   }
   need(Array.isArray(amulets.minutes) && amulets.minutes.length && Array.isArray(amulets.breath) && amulets.breath.length, '御守缺少时长或呼吸引导');
   for (const w of WX) need(amulets.element_colors?.[w]?.length === 2, `御守缺少五行颜色 ${w}`);

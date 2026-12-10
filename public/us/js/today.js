@@ -7,6 +7,7 @@ import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, t, zh, LOCALE, byGz, signName, art, elStyle, elOf, stemOf,
   level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
+import { pouchName, timeLeft } from './luck.js';
 
 const view = () => $('#view');
 let strip = null, sel = null;
@@ -94,8 +95,9 @@ function renderDay(animate, dir = 1) {
   const c = cupOf(k), luck = x.luck || [];
   const card = $('#daycard');
   card.style.cssText = luckStyle(x);
+  const h = isToday ? hung() : null;
   card.innerHTML = `
-    <div class="dc-hero">
+    <div class="dc-hero${h ? ' hashang' : ''}">
       <section class="dc-step dc-meet">
         <div class="dc-step-head"><p class="label">${isToday ? t('Today') : esc(fmt(sel, 'md'))} × ${t('You')}</p>
           <button class="luck-tape" data-luck aria-label="${t('Lucky colors: {c}', { c: luck.map((v) => esc(luckName(v))).join(zh ? '、' : ', ') })}">${luck.map((v) => `<i style="background:${v.hex}"></i>`).join('')}<span>${esc(luck[0] ? luckName(luck[0]) : '')}</span></button></div>
@@ -118,6 +120,7 @@ function renderDay(animate, dir = 1) {
       <div class="why" hidden>
         ${readingWhy(d, S.today.chart, me, dp, isToday)}
       </div>
+      ${h ? hangHtml(h) : ''}
     </div>
     <div class="dc-body">
       <p class="sec-title moments"><span aria-hidden="true">◷</span> ${t('Your best moments')}</p>
@@ -222,7 +225,7 @@ function renderBelow(x) {
   const night = isToday && (new Date().getHours() >= 18 || td?.rate?.today);
   const tm = td?.tomorrow, tmP = tm ? pillarOf(ymd(tm)) : null;
   $('#below').innerHTML = `
-    ${isToday && td?.luck?.carried ? carriedHtml(td.luck.carried, x) : ''}
+    ${isToday && hung() ? hungHtml(hung(), x) : ''}
     ${isToday ? checkinHtml(td, night) : ''}
     <div id="peopleSlot"></div><div id="promoSlot"></div>
     <div class="ahead">
@@ -236,14 +239,13 @@ function renderBelow(x) {
   if (extrasHtml != null) { $('#peopleSlot').innerHTML = extrasHtml.people; $('#promoSlot').innerHTML = extrasHtml.promo; wireExtras(); }
 }
 
-// ---------- the lucky pouch you're carrying: its wish in focus, with your best hour today (never changes the score) ----------
-function carriedHtml(c, x) {
-  const P = S.C.pouches, f = P.focus[c.wish] || [t('Best hour today'), ''], wish = S.C.luck.wishes[c.wish]?.name || c.wish, best = x?.day ? bestHour(x.day) : null;
-  return `<a class="card pz-today" href="#/oracle?tab=grow"><p class="label">${t('With you today')}</p><div class="pz-carry"><img src="art/luck/pouches/${c.design}.webp" alt=""><div>
-    <b>${esc(P.designs[c.design] || c.design)} · ${t('{wish} wish', { wish: esc(wish) })}</b>
-    <p class="pz-tip">${best ? (zh ? `<span>${esc(f[0])}：</span>${hourRange(best.i)}。` : `<span>${esc(f[0])}:</span> ${hourRange(best.i)}. `) : ''}${esc(f[1])}</p>
-    <span class="pz-days" aria-label="${t(c.carryLeft === 1 ? '{n} day left' : '{n} days left', { n: c.carryLeft })}">${Array.from({ length: 3 }, (_, i) => `<i class="${i < c.carryLeft ? 'on' : ''}"></i>`).join('')}</span>
-    <small>${t(c.carryLeft === 1 ? '{n} day left · your score stays the same, the wish just gets a spotlight' : '{n} days left · your score stays the same, the wish just gets a spotlight', { n: c.carryLeft })}</small></div></div></a>`;
+// ---------- the lucky pouch hanging on today's card for 24 hours, and one small thing to do with it (never changes the score) ----------
+const hung = () => { const h = S.today?.luck?.hanging; return h && Date.parse(h.expiresAt) > Date.now() ? h : null; };
+const hangHtml = (h) => `<a class="pz-hang" href="#/oracle?tab=grow" aria-label="${esc(pouchName(h.design))}"><img src="art/luck/pouches/${h.design}.webp" alt=""><span>${timeLeft(h.expiresAt)}</span></a>`;
+function hungHtml(h, x) {
+  const P = S.C.pouches, f = P.focus[h.wish], best = x?.day ? bestHour(x.day) : null;
+  const tip = P.tips[h.design] || (f ? `${best ? f[0] + (zh ? '：' + hourRange(best.i) + '。' : ': ' + hourRange(best.i) + '. ') : ''}${f[1]}` : '');
+  return `<a class="card pz-today" href="#/oracle?tab=grow"><img src="art/luck/pouches/${h.design}.webp" alt=""><div><b>${t('Your {name} is with you', { name: esc(pouchName(h.design)) })}</b><p>${esc(tip)}</p></div></a>`;
 }
 
 // ---------- check in: how you feel (any time, up to 3 moods and what's behind them) and, from 6 PM, how the day went ----------
@@ -398,6 +400,10 @@ function nowHour(d) {
 }
 // keep the living painting and the band in step with the clock while Today is open
 let lastSlot = hourNow();
+setInterval(() => { // the pouch's countdown; it comes down when its 24 hours are over
+  const el = $('.pz-hang'); if (!el) return;
+  const h = hung(); if (h) el.querySelector('span').textContent = timeLeft(h.expiresAt); else { renderDay(false); $('.pz-today')?.remove(); }
+}, 30000);
 setInterval(() => {
   const s = new Date().getHours() === 23 ? 'late' : hourNow();
   if (s === lastSlot) return; lastSlot = s;

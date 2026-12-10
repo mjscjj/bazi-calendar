@@ -46,13 +46,6 @@
  "Plan something": "安排一件事",
  "Find your best day": "挑个好日子",
  "Interview, date, launch…": "面试、约会、上线……",
- "Best hour today": "今天的好时段",
- "With you today": "今天随身",
- "{wish} wish": "{wish}心愿",
- "{n} day left": "还剩 {n} 天",
- "{n} days left": "还剩 {n} 天",
- "{n} day left · your score stays the same, the wish just gets a spotlight": "还剩 {n} 天 · 分数不会变，只是让这个心愿更显眼",
- "{n} days left · your score stays the same, the wish just gets a spotlight": "还剩 {n} 天 · 分数不会变，只是让这个心愿更显眼",
  "You rated today {r}": "你给今天打了「{r}」",
  "Flow Day matched {p} of your days this month": "这个月 Flow Day 猜中了你 {p} 的日子",
  "rate a few more evenings to see how often Flow Day matches": "再给几个晚上打打分，就能看到 Flow Day 有多准",
@@ -114,5 +107,6 @@
  "Every pair of signs has its own. Send your link — you both see yours.": "每一对日柱都有自己的画。发出你的链接，你们俩都能看到。",
  "Invite a friend": "邀请朋友",
  "My day on Flow Day: {level} · {score}. What's yours today?": "我今天在 Flow Day 是「{level}」· {score} 分。你今天呢？",
- "{date} on Flow Day: {level} · {score}. How does it look for you?": "{date} 在 Flow Day 是「{level}」· {score} 分。你那天怎么样？"
+ "{date} on Flow Day: {level} · {score}. How does it look for you?": "{date} 在 Flow Day 是「{level}」· {score} 分。你那天怎么样？",
+ "Your {name} is with you": "{name}陪着你"
 }

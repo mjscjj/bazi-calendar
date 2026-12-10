@@ -224,6 +224,16 @@ CREATE TABLE IF NOT EXISTS amulets (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS amulets_user ON amulets(user_id, month);
+-- 每周得到的盲盒福袋：一周（周一的日期）一个，way 是怎么得到的（deed / energy / burn）；打开后 amulet_id 指向开出来的那个
+CREATE TABLE IF NOT EXISTS pouch_grants (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  week TEXT NOT NULL,
+  way TEXT NOT NULL,
+  amulet_id INTEGER,
+  created_at TEXT NOT NULL,
+  UNIQUE(user_id, week)
+);
 CREATE TABLE IF NOT EXISTS admin_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   action TEXT NOT NULL,
@@ -255,8 +265,10 @@ const COLUMNS = [
   ['moods', 'extra', "TEXT NOT NULL DEFAULT '[]'"],
   ['moods', 'tags', "TEXT NOT NULL DEFAULT '[]'"],
   ['amulets', 'design', 'TEXT'],
-  ['amulets', 'carry_until', 'TEXT'],
-  ['amulets', 'box', 'TEXT'], // 特殊好运盲盒开出来的：lucky / turn / season，box_key 是那个盒子的日子（同一个只开一次）
+  ['amulets', 'carry_until', 'TEXT'], // 以前的「带在身上」，已停用
+  ['amulets', 'hung_at', 'TEXT'], // 挂到今天的时刻和到期时刻（UTC）；每个福袋只挂一次，过期就算用过
+  ['amulets', 'expires_at', 'TEXT'],
+  ['amulets', 'box', 'TEXT'], // 以前的特殊盲盒（2026-12 停用）：lucky / turn / season，只留旧记录
   ['amulets', 'box_key', 'TEXT'],
   ['users', 'amulet_credits', 'INTEGER NOT NULL DEFAULT 0'],
   ['orders', 'product', "TEXT NOT NULL DEFAULT 'member'"],

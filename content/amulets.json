@@ -137,18 +137,30 @@
   "ink": "#6B4A12"
  },
  "pouches": {
-  "_说明": "美国版盲盒福袋：普通福袋（善行、静心换的）按 odds 抽一个款式（common 平分 common 的份额），抽不到 limited；limited 是节气限定款（节气名 → 款式 key），只从那个节气的 Season Box 里开出来；carry_days 是「带在身上」的天数（含当天）。boxes 是特殊好运盲盒，见里面的说明。款式英文名和插画在 public/us/content.json 的 pouches。",
-  "common": ["plum", "wave", "bamboo", "moon", "peach", "cloud"],
-  "rare": ["gold"],
-  "secret": ["clover"],
-  "limited": { "大雪": "snow", "冬至": "solstice" },
-  "odds": { "common": 80, "rare": 15, "secret": 5 },
-  "carry_days": 3,
-  "boxes": {
-   "_说明": "特殊好运盲盒：同一时间只露一个，按 lucky → turn → season 的顺序。everyday_gap_days：普通福袋两次之间至少隔几天。lucky：每月个人日运最高的 per_month 天各掉一个，当天有效。turn：烧掉下签或给当天打 1 分（Rough）后掉一个，valid_days 天内有效，两个之间至少隔 gap_days 天。season：有限定款的节气里掉一个，开出来就是那个限定款。odds 是盒子里各档的概率（加起来 100）。",
-   "everyday_gap_days": 7,
-   "lucky": { "per_month": 2, "odds": { "common": 68, "rare": 24, "secret": 8 } },
-   "turn": { "valid_days": 3, "gap_days": 7, "odds": { "rare": 80, "secret": 20 } }
-  }
+  "_说明": "盲盒福袋。每周（周一到周日）一个：做满善行、静心满分钟数、烧掉一支下签，哪个先到就得；得到后照常记录，不再触发。打开时抽款：先按 odds 抽一类（normal 平时，festive 有节日时，各加起来 100），再在类里抽。everyday：普通福袋，心愿 → 款式；season：24 节气 → 款式，只出当前节气那款；holiday：节日 → 款式同名，日期写 MM-DD（每年固定）或每年一个 YYYY-MM-DD（快用完时补后面的年份），节日前 holiday_days 天到当天能抽到；lucky：转运福袋；legacy：以前的款式，不再出，收纳架上照样显示。hang_hours：挂在今天的小时数，用一次。名字和提示语在 public/us/content.json 的 pouches。",
+  "everyday": { "姻缘": "plum", "财运": "money", "事业": "wave", "学业": "moon", "健康": "bamboo", "平安": "cloud" },
+  "season": {"小寒": "xiaohan", "大寒": "dahan", "立春": "lichun", "雨水": "yushui", "惊蛰": "jingzhe", "春分": "chunfen", "清明": "qingming", "谷雨": "guyu", "立夏": "lixia", "小满": "xiaoman", "芒种": "mangzhong", "夏至": "xiazhi", "小暑": "xiaoshu", "大暑": "dashu", "立秋": "liqiu", "处暑": "chushu", "白露": "bailu", "秋分": "qiufen", "寒露": "hanlu", "霜降": "shuangjiang", "立冬": "lidong", "小雪": "xiaoxue", "大雪": "snow", "冬至": "solstice"},
+  "holiday": {
+   "christmas": "12-25",
+   "newyear": "01-01",
+   "lunar": ["2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03", "2031-01-23", "2032-02-11", "2033-01-31", "2034-02-19", "2035-02-08"],
+   "valentine": "02-14",
+   "stpatrick": "03-17",
+   "eid": ["2027-03-09", "2028-02-26", "2029-02-14", "2030-02-04", "2031-01-24", "2032-01-14", "2033-01-03", "2033-12-23", "2034-12-12", "2035-12-01"],
+   "easter": ["2027-03-28", "2028-04-16", "2029-04-01", "2030-04-21", "2031-04-13", "2032-03-28", "2033-04-17", "2034-04-09", "2035-03-25"],
+   "mothersday": ["2027-05-09", "2028-05-14", "2029-05-13", "2030-05-12", "2031-05-11", "2032-05-09", "2033-05-08", "2034-05-14", "2035-05-13"],
+   "midautumn": ["2027-09-15", "2028-10-03", "2029-09-22", "2030-09-12", "2031-10-01", "2032-09-19", "2033-09-08", "2034-09-27", "2035-09-16"],
+   "halloween": "10-31",
+   "diwali": ["2027-10-29", "2028-10-17", "2029-11-05", "2030-10-26", "2031-11-14", "2032-11-02", "2033-10-22", "2034-11-10", "2035-10-30"],
+   "thanksgiving": ["2027-11-25", "2028-11-23", "2029-11-22", "2030-11-28", "2031-11-27", "2032-11-25", "2033-11-24", "2034-11-23", "2035-11-22"]
+  },
+  "lucky": ["clover"],
+  "legacy": ["peach", "gold"],
+  "odds": {
+   "normal": { "everyday": 73, "season": 25, "lucky": 2 },
+   "festive": { "everyday": 38, "season": 20, "holiday": 40, "lucky": 2 }
+  },
+  "holiday_days": 7,
+  "hang_hours": 24
  }
 }

@@ -7,7 +7,7 @@
 import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, you, data, openSheet, closeSheet, t, zh, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
 import { shareImage } from './share.js';
-import { growHtml, bindGrow, loadLuck, luckStrip } from './luck.js';
+import { growHtml, bindGrow, loadLuck, luckStrip, pouchReady, openPouch } from './luck.js';
 
 const TUBE = 'art/luck/oracle-tube.webp', BLOCKS = 'art/luck/moon-blocks.webp';
 // the moon blocks as they land: one up one down (yes), both flat up (ask again), both round up (not yet); held together before a toss
@@ -255,10 +255,11 @@ async function burn(day) {
   track('us_oracle_burn', { no: x.no });
   lots = lots.filter((l) => l.day !== day); drawLots();
   if (S.today?.draw && day === (drawDay || S.today.date)) { S.today.draw.burned = true; burnedView(); }
-  await anim;
+  await Promise.all([anim, loadLuck()]); // letting a Lower lot go can bring this week's pouch
   if (!$('#bw')) return;
   $('#bw').classList.add('done'); $('#bwLabel').textContent = t('Let it go'); buzz([15, 40, 15, 40, 30]); sfx('chime');
-  $('#bDone').style.visibility = 'visible'; $('#bDone').addEventListener('click', () => closeSheet());
+  const gift = pouchReady(); if (gift) $('#bDone').textContent = t('Open your lucky pouch');
+  $('#bDone').style.visibility = 'visible'; $('#bDone').addEventListener('click', () => (gift ? openPouch() : closeSheet()));
 }
 
 // ---- helpers ----
