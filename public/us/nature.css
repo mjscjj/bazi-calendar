@@ -475,6 +475,8 @@
 .lk-breath { width:190px; height:190px; margin:20px auto; border-radius:50%; background:radial-gradient(circle,#d9cdee,#b7a6d8); display:grid; place-items:center; color:#fff; font-weight:800; font-size:17px; transform:scale(.62); }
 .lk-breath.on { animation:lkBreathe 8s ease-in-out infinite; } @keyframes lkBreathe { 0%,100% { transform:scale(.62); } 50% { transform:scale(1); } }
 .lk-timer { text-align:center; font:800 28px/1 var(--sans); margin:4px 0; }
+.lk-sound { display:flex; gap:4px; width:max-content; max-width:100%; margin:16px auto 0; padding:4px; border-radius:99px; background:var(--soft); }
+.lk-sound button { height:32px; padding:0 14px; border:0; border-radius:99px; background:none; color:var(--ink-2); font:700 13px/1 var(--sans); cursor:pointer; } .lk-sound button[aria-pressed=true] { background:var(--card); color:var(--ink); box-shadow:0 1px 4px #0000001a; }
 .lk-big { font:800 40px/1 var(--sans); text-align:center; margin:8px 0; }
 .lk-range { width:100%; accent-color:#8d78b8; } .lk-scale { display:flex; justify-content:space-between; font-size:11px; color:var(--ink-3); }
 .lk-stepn { margin:12px 0 6px; }

@@ -6,7 +6,8 @@
 // best days of the month, a Turnaround Box after you send bad luck away, a Season Box holding a solar term's limited pouch.
 // Carry one to put its wish in focus on Today for a few days. Earned only, never sold. The server decides which box is out.
 // The counts come from the server (content/luck.json); the English text lives in content.json → luck.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, addDays, fmt, openSheet, closeSheet, t, zh, shareLink } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, addDays, fmt, openSheet, closeSheet, t, zh, shareLink, store, soundOn, ac } from './core.js';
+import { calmSound, BREATH } from './calm.js';
 import { needAccount } from './onboard.js';
 
 const CLOVER = 'art/luck/clover-full.webp';
@@ -186,27 +187,41 @@ function kindSheet() {
 
 // ---- Breathe ----
 function breatheSheet() {
-  let m = T().breatheMinutes[0], timer = 0;
-  const stop = () => clearInterval(timer);
+  let m = T().breatheMinutes[0], timer = 0, began = 0, sound = null, awake = null;
+  const KINDS = [['music', t('Music')], ['ocean', t('Ocean')], ['off', t('No sound')]];
+  let kind = store.get('calm') || (soundOn() ? 'music' : 'off');
+  // closing the sheet fades the sound quickly; finishing lets it ring out
+  const stop = (sec) => { clearInterval(timer); sound?.stop(sec > 0 ? sec : 0.6); sound = null; awake?.then((w) => w.release()).catch(() => {}); awake = null; };
+  const play = () => { // a browser without Web Audio just breathes in silence
+    if (kind === 'off' || sound) return;
+    try { const a = ac(); a.resume().catch(() => {}); const past = (Date.now() - began) / 1000 % (2 * BREATH); sound = calmSound(a, kind, past > 0.5 ? 2 * BREATH - past : 0); } catch {}
+  };
   const draw = () => {
     openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Calm energy · Breathe')}</p>
       <div class="lk-mins">${T().breatheMinutes.map((x) => `<button type="button" aria-pressed="${x === m}" data-m="${x}">${t('{n} min', { n: x })}</button>`).join('')}</div>
       <div class="lk-breath" id="bc">${t('Breathe in')}</div><div class="lk-timer" id="bt">${m}:00</div>
+      <div class="lk-sound" role="group" aria-label="${t('Sound')}">${KINDS.map(([k, n]) => `<button type="button" aria-pressed="${k === kind}" data-s="${k}">${n}</button>`).join('')}</div>
       <button class="btn block lk-btn" id="bStart">${t('Start')}</button>`, 'lkpanel', stop);
     $$('.lk-mins button').forEach((b) => b.addEventListener('click', () => { m = +b.dataset.m; draw(); }));
+    $$('.lk-sound button').forEach((b) => b.addEventListener('click', () => {
+      kind = b.dataset.s; store.set('calm', kind); $$('.lk-sound button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); buzz(4);
+      if (timer) { if (sound) sound.set(kind); else play(); }
+    }));
     $('#bStart').addEventListener('click', start);
   };
   const start = () => {
-    const end = Date.now() + m * 60000; let phase = 0;
+    began = Date.now(); const end = began + m * 60000; let phase = 0;
     $('#bStart').disabled = true; $('#bStart').textContent = t('Breathing…'); $$('.lk-mins button').forEach((b) => { b.disabled = true; });
-    $('#bc').classList.add('on'); buzz(10);
+    $('#bc').classList.add('on'); buzz(10); play();
+    awake = navigator.wakeLock?.request('screen') || null; awake?.catch(() => {}); // the phone must not lock halfway, that would cut the sound
     timer = setInterval(() => {
       const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       if (!$('#bt')) { stop(); return; }
+      sound?.tick();
       $('#bt').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-      const ph = Math.floor((m * 60 - s) / 4) % 2;
+      const ph = Math.floor((m * 60 - s) / BREATH) % 2;
       if (ph !== phase) { phase = ph; $('#bc').textContent = ph ? t('Breathe out') : t('Breathe in'); }
-      if (s <= 0) { stop(); finishBreathe(m); }
+      if (s <= 0) { stop(5); finishBreathe(m); }
     }, 250);
   };
   draw();

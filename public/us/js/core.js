@@ -259,7 +259,7 @@ export function ring(score, size = 64, w = 6) {
 }
 // ---------- sound: tiny sounds made on the fly (no audio files); off in Me → Settings ----------
 let AC = null;
-const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
+export const ac = () => (AC = AC || new (window.AudioContext || window.webkitAudioContext)());
 export const soundOn = () => store.get('sound') !== 0;
 // browsers only allow sound after a tap: unlock the audio on the first touch
 addEventListener('pointerdown', () => { try { if (soundOn()) { const a = ac(); if (a.state === 'suspended') a.resume(); } } catch {} }, { passive: true });
