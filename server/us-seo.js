@@ -4,8 +4,6 @@ import { cycleIndex, landingHtml } from '../public/us/js/landing.js';
 import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 import { ANIMALS, DAY_MASTERS, YEAR } from './us-seo-guides.js';
 
-// Google Search Console ownership file (HTML-file method; the name is per Google account, same as the island site)
-const GOOGLE_VERIFY = 'google34d9c49764d3fb1e.html';
 const homeTemplate = new URL('../public/us/index.html', import.meta.url);
 const htmlType = 'text/html; charset=utf-8';
 const textType = 'text/plain; charset=utf-8';
@@ -336,6 +334,5 @@ ${disclaimer}
 ${signs.map(({ label, name, path }) => `- [${label}](${url(path)}): ${name}`).join('\n')}
 `;
   pages.set('/llms.txt', { type: textType, body: llms });
-  pages.set('/' + GOOGLE_VERIFY, { type: htmlType, body: `google-site-verification: ${GOOGLE_VERIFY}` });
   return { get: (path, { signedIn = false } = {}) => (path === '/' ? home(signedIn) : pages.get(path)), sharePath: (slug) => sharePaths.get(slug) };
 }

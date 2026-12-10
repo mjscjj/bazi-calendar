@@ -47,8 +47,6 @@ test('Flow Day renders every canonical page, with all 60 signs linked from the s
   assert.match(yinFire, /Allies<\/strong> star \(Friend, 比肩\)/);
   assert.equal([...yinFire.matchAll(/<li><a href="\/signs\/fire-[a-z]+">/g)].length, 6);
   assert.match(await (await fetch(base + '/signs/wood-rat')).text(), /href="\/day-masters\/yang-wood"[\s\S]+href="\/chinese-zodiac-2027\/rat"/);
-  // Search Console ownership file (HTML-file method), not in the sitemap
-  assert.equal(await (await fetch(base + '/google34d9c49764d3fb1e.html')).text(), 'google-site-verification: google34d9c49764d3fb1e.html');
   // Terms and Privacy open by URL (app reviewers need a link), with the same text as the app
   const privacy = await (await fetch(base + '/privacy')).text();
   assert.match(privacy, /<h1 class="display">Privacy Policy<\/h1>/);
