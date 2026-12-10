@@ -29,11 +29,26 @@ function schema(html) {
 test('Flow Day renders every canonical page, with all 60 signs linked from the sign directory', async () => {
   const sitemap = await (await fetch(base + '/sitemap.xml')).text();
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 65);
-  assert.equal(new Set(urls).size, 65);
+  assert.equal(urls.length, 89);
+  assert.equal(new Set(urls).size, 89);
   assert.deepEqual(urls.slice(0, 3), [origin + '/', origin + '/signs', origin + '/faq']);
   assert.ok(urls.slice(3, 63).every((url) => url.startsWith(origin + '/signs/')));
-  assert.deepEqual(urls.slice(63), [origin + '/terms', origin + '/privacy']);
+  // guide pages: the ten Day Masters, then the 2027 zodiac year and its twelve animals
+  assert.equal(urls[63], origin + '/day-masters');
+  assert.ok(urls.slice(64, 74).every((url) => url.startsWith(origin + '/day-masters/')));
+  assert.equal(urls[74], origin + '/chinese-zodiac-2027');
+  assert.ok(urls.slice(75, 87).every((url) => url.startsWith(origin + '/chinese-zodiac-2027/')));
+  assert.deepEqual(urls.slice(87), [origin + '/terms', origin + '/privacy']);
+  const ox = await (await fetch(base + '/chinese-zodiac-2027/ox')).text();
+  assert.match(ox, /<h1 class="display">The Ox in 2027<\/h1>/);
+  assert.match(ox, /丑未相冲/);
+  assert.equal([...ox.matchAll(/<li><a href="\/signs\/[a-z]+-ox">/g)].length, 5); // its five day signs
+  const yinFire = await (await fetch(base + '/day-masters/yin-fire')).text();
+  assert.match(yinFire, /Allies<\/strong> star \(Friend, 比肩\)/);
+  assert.equal([...yinFire.matchAll(/<li><a href="\/signs\/fire-[a-z]+">/g)].length, 6);
+  assert.match(await (await fetch(base + '/signs/wood-rat')).text(), /href="\/day-masters\/yang-wood"[\s\S]+href="\/chinese-zodiac-2027\/rat"/);
+  // Search Console ownership file (HTML-file method), not in the sitemap
+  assert.equal(await (await fetch(base + '/google34d9c49764d3fb1e.html')).text(), 'google-site-verification: google34d9c49764d3fb1e.html');
   // Terms and Privacy open by URL (app reviewers need a link), with the same text as the app
   const privacy = await (await fetch(base + '/privacy')).text();
   assert.match(privacy, /<h1 class="display">Privacy Policy<\/h1>/);
@@ -99,7 +114,7 @@ test('Crawler files exclude private routes and list only the public host', async
   assert.ok(robots.includes('Sitemap: ' + origin + '/sitemap.xml'));
   const llms = await (await fetch(base + '/llms.txt')).text();
   const links = [...llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((m) => new URL(m[1]));
-  assert.equal(links.length, 64);
+  assert.equal(links.length, 66);
   assert.ok(links.every((link) => link.origin === origin));
   for (const path of ['/admin', '/api/health', '/i/TEST', '/s/jiazi']) {
     assert.equal((await fetch(base + path)).headers.get('x-robots-tag'), 'noindex');

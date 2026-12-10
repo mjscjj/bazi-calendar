@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { cycleIndex, landingHtml } from '../public/us/js/landing.js';
 import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
+import { ANIMALS, DAY_MASTERS, YEAR } from './us-seo-guides.js';
 
+// Google Search Console ownership file (HTML-file method; the name is per Google account, same as the island site)
+const GOOGLE_VERIFY = 'google34d9c49764d3fb1e.html';
 const homeTemplate = new URL('../public/us/index.html', import.meta.url);
 const htmlType = 'text/html; charset=utf-8';
 const textType = 'text/plain; charset=utf-8';
@@ -95,8 +98,13 @@ export function createUsSeo(content, publicUrl, pair, dayTz = 'America/Chicago',
   const signs = content.pillars.map((pillar) => {
     const stem = content.stems[pillar.stem];
     const label = `${stem.element} ${pillar.animal}`;
-    return { ...pillar, stem, label, path: '/signs/' + label.toLowerCase().replaceAll(' ', '-') };
+    return { ...pillar, stem, stemKey: pillar.stem, label, path: '/signs/' + label.toLowerCase().replaceAll(' ', '-') };
   });
+  const masterPath = (key) => `/day-masters/${content.stems[key].polarity}-${content.stems[key].element}`.toLowerCase();
+  const masterLabel = (key) => `${content.stems[key].polarity} ${content.stems[key].element}`;
+  const yearPath = `/chinese-zodiac-${YEAR.year}`;
+  const animalPath = (a) => `${yearPath}/${a.key}`;
+  const animalOf = (sign) => ANIMALS.find((a) => a.name === sign.animal);
   const signLinks = (list) => list.map(({ path, label }) => `<a href="${path}">${esc(label)}</a>`);
   const signList = `<ul class="public-signs">${signLinks(signs).map((link) => `<li>${link}</li>`).join('')}</ul>`;
   const siteId = url('/#website');
@@ -108,7 +116,7 @@ export function createUsSeo(content, publicUrl, pair, dayTz = 'America/Chicago',
   };
   const pages = new Map();
   const sharePaths = new Map(signs.map((sign) => [sign.slug, sign.path]));
-  const indexNavigation = '<p><a href="/signs">All 60 day signs</a> · <a href="/faq">Day sign FAQ</a></p>';
+  const indexNavigation = `<p><a href="/signs">All 60 day signs</a> · <a href="/day-masters">The 10 Day Masters</a> · <a href="${yearPath}">Chinese zodiac ${YEAR.year}</a> · <a href="/faq">Day sign FAQ</a></p>`;
   function head({ path, title, summary, image = '/og.jpg', graph }) {
     const canonical = url(path);
     return `<title>${esc(title)}</title>
@@ -142,7 +150,7 @@ ${head({ path, title, summary, image, graph: [website, entity] })}
 </head>
 <body class="with-foot">
 <header class="top"><a class="brand" href="/"><img class="logo" src="/logo-96.png" width="24" height="24" alt=""><span class="word">flow day</span></a>
-<nav class="topright" aria-label="Explore"><a class="toplink" href="/signs">Day signs</a><a class="toplink" href="/faq">FAQ</a></nav></header>
+<nav class="topright" aria-label="Explore"><a class="toplink" href="/signs">Day signs</a><a class="toplink" href="${yearPath}">${YEAR.year}</a><a class="toplink" href="/faq">FAQ</a></nav></header>
 <main class="page wide public-page">${body}</main>
 <footer class="foot"><p>${disclaimer}</p><p><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a></p></footer>
 </body>
@@ -202,7 +210,7 @@ ${questions.map(([q, a]) => `<section class="public-section"><h2 class="h2">${es
 <article>
 <div class="public-sign-hero">
 <div><h1 class="display">${esc(label)}</h1><p class="h2 public-portrait-name">${esc(name)}</p>
-<p class="lede">${esc(sign.cn)} (${esc(sign.py)}) is day sign No. ${sign.no} in the 60-day cycle. It combines the ${esc(stem.polarity)} ${esc(stem.element)} Day Master with the ${esc(sign.animal)} branch.</p>
+<p class="lede">${esc(sign.cn)} (${esc(sign.py)}) is day sign No. ${sign.no} in the 60-day cycle. It combines the <a href="${masterPath(sign.stemKey)}">${esc(stem.polarity)} ${esc(stem.element)} Day Master</a> with the ${esc(sign.animal)} branch. See also <a href="${animalPath(animalOf(sign))}">the ${esc(sign.animal)} in ${YEAR.year}</a>.</p>
 <div class="public-action">${cta}</div></div>
 <figure class="art"><img src="/${esc(sign.natureArt)}" alt="${esc(name)} nature portrait" width="720" height="720"></figure>
 </div>
@@ -218,6 +226,69 @@ ${questions.map(([q, a]) => `<section class="public-section"><h2 class="h2">${es
       ...pageEntity('WebPage', path, `${label} Day Sign`, summary),
       primaryImageOfPage: { '@type': 'ImageObject', url: url('/' + sign.natureArt) },
     }, '/' + sign.natureArt);
+  }
+
+  // ----- The ten Day Masters: who each one is, and how the year's stem meets it -----
+  const tenGod = (cn) => content.tenGods[cn];
+  const mastersSummary = 'The ten BaZi Day Masters, from Yang Wood to Yin Water: what each Heavenly Stem is like, its day signs, and what the 2027 Fire Goat year brings it.';
+  const stemKeys = Object.keys(DAY_MASTERS);
+  addPage('/day-masters', 'The 10 BaZi Day Masters (Heavenly Stems) | Flow Day', mastersSummary,
+    `<h1 class="display">The 10 Day Masters</h1><p class="lede">${mastersSummary}</p>
+<p>Your Day Master is the Heavenly Stem of the day you were born. In BaZi it stands for you, and the rest of the chart is read in relation to it. Each one is an element (Wood, Fire, Earth, Metal or Water) in a yang or yin form.</p>
+<ul class="public-signs">${stemKeys.map((k) => `<li><a href="${masterPath(k)}">${esc(masterLabel(k))} · ${esc(content.stems[k].cn)} ${esc(content.stems[k].py)} · ${esc(content.stems[k].image)}</a></li>`).join('')}</ul>
+<div class="public-action">${cta}</div>`,
+    pageEntity('CollectionPage', '/day-masters', 'The 10 BaZi Day Masters', mastersSummary));
+  for (const k of stemKeys) {
+    const stem = content.stems[k], m = DAY_MASTERS[k], path = masterPath(k), label = masterLabel(k);
+    const [godName, godTrad] = tenGod(m.tenGod);
+    const own = signs.filter((x) => x.stemKey === k);
+    const summary = `${label} Day Master (${stem.cn} ${stem.py}), the ${stem.image.toLowerCase()} in BaZi: personality, its six day signs, and the ${YEAR.year} ${YEAR.label} year for ${label}.`;
+    addPage(path, `${label} Day Master (${stem.cn} ${stem.py}) in BaZi | Flow Day`, summary, `<p><a href="/day-masters">All 10 Day Masters</a></p>
+<article>
+<h1 class="display">${esc(label)} Day Master</h1><p class="h2 public-portrait-name">${esc(stem.cn)} ${esc(stem.py)} · ${esc(stem.image)}</p>
+<p class="lede">${esc(m.about)}</p>
+<ul class="public-traits">${stem.traits.map((t) => `<li class="chip">${esc(t)}</li>`).join('')}</ul>
+<section class="public-section"><h2 class="h2">${esc(label)} in ${YEAR.year}</h2>
+<p>${YEAR.year} is a ${esc(YEAR.label)} year (${esc(YEAR.cn)}). Seen from ${esc(label)}, its stem is the <strong>${esc(godName)}</strong> star (${esc(godTrad)}, ${esc(m.tenGod)}).</p><p>${esc(m.with)}</p></section>
+<section class="public-section"><h2 class="h2">The six ${esc(label)} day signs</h2>
+<p>A Day Master pairs with six of the twelve animals, which gives six day signs. Each has its own portrait in Flow Day.</p>
+<ul class="public-signs">${signLinks(own).map((l) => `<li>${l}</li>`).join('')}</ul></section>
+<div class="public-action">${cta}</div>
+</article>`, pageEntity('WebPage', path, `${label} Day Master`, summary));
+  }
+
+  // ----- Chinese zodiac 2027 (Fire Goat): a hub and one page per animal, pointing on to the day signs -----
+  const yearTitle = `Chinese Zodiac ${YEAR.year}: Year of the ${YEAR.label}`;
+  const yearSummary = `${YEAR.year} is the year of the ${YEAR.label} (${YEAR.cn}). When it starts, what Fire Goat means, and what the year brings each of the 12 zodiac animals.`;
+  const pastYears = (a) => a.years.filter((y) => y < YEAR.year);
+  addPage(yearPath, `${yearTitle} | Flow Day`, yearSummary,
+    `<h1 class="display">${esc(yearTitle)}</h1><p class="lede">${esc(yearSummary)}</p>
+<section class="public-section"><h2 class="h2">When does the ${esc(YEAR.label)} year start?</h2>
+<p>The Lunar New Year falls on <strong>${esc(YEAR.lunarNewYear)}</strong>, and the Goat year runs until ${esc(YEAR.ends)}. BaZi uses the solar calendar instead and starts the year at Li Chun, the start of spring, on ${esc(YEAR.liChun)}. So someone born on February 5, 2027 is still a Horse by the lunar calendar, but a Goat in their BaZi chart.</p></section>
+<section class="public-section"><h2 class="h2">What does Fire Goat mean?</h2>
+<p>Every year has a Heavenly Stem and an Earthly Branch. ${YEAR.year} is ${esc(YEAR.cn)}: the stem Ding is Yin Fire, the light of a candle or a lamp, and the branch Wei is the Goat, an Earth sign at the end of summer. Fire feeds Earth, so the year is read as warm, steady and inward looking, a year for care, craft and close circles more than big gambles.</p></section>
+<section class="public-section"><h2 class="h2">The 12 animals in ${YEAR.year}</h2>
+<ul class="public-signs">${ANIMALS.map((a) => `<li><a href="${animalPath(a)}">${esc(a.name)} · ${esc(a.tone)}</a></li>`).join('')}</ul></section>
+<section class="public-section"><h2 class="h2">Your year animal is only part of it</h2>
+<p>The zodiac animal comes from your birth year, so everyone born that year shares it. BaZi looks at the day you were born too. Your day sign pairs one of the ten <a href="/day-masters">Day Masters</a> with an animal, and there are 60 of them. Flow Day finds yours from your birthday and shows what each day looks like for you.</p>
+<div class="public-action">${cta}</div></section>`,
+    pageEntity('WebPage', yearPath, yearTitle, yearSummary), '/og.jpg');
+  for (const a of ANIMALS) {
+    const path = animalPath(a), daySigns = signs.filter((x) => x.animal === a.name);
+    const title = `${a.name} Chinese Zodiac ${YEAR.year} Horoscope: ${YEAR.label} Year | Flow Day`;
+    addPage(path, title, a.summary, `<p><a href="${yearPath}">Chinese zodiac ${YEAR.year}</a></p>
+<article>
+<h1 class="display">The ${esc(a.name)} in ${YEAR.year}</h1><p class="h2 public-portrait-name">${esc(a.branch)} · ${esc(a.relation)}</p>
+<p class="lede">${esc(a.summary)}</p>
+<p>Born in ${pastYears(a).join(', ')} (after Lunar New Year)? Then your zodiac animal is the ${esc(a.name)}.</p>
+<section class="public-section"><h2 class="h2">What ${YEAR.year} looks like for the ${esc(a.name)}</h2>${a.body.map((para) => `<p>${esc(para)}</p>`).join('')}</section>
+<section class="public-section"><h2 class="h2">Something to try</h2><p>${esc(a.try)}</p></section>
+<section class="public-section"><h2 class="h2">The five ${esc(a.name)} day signs</h2>
+<p>Your year animal is shared with everyone born that year. Your day sign is more personal: it comes from the day you were born. These are the five day signs with the ${esc(a.name)} branch.</p>
+<ul class="public-signs">${signLinks(daySigns).map((l) => `<li>${l}</li>`).join('')}</ul>
+<div class="public-action">${cta}</div></section>
+<p>Other animals: ${ANIMALS.filter((o) => o !== a).map((o) => `<a href="${animalPath(o)}">${esc(o.name)}</a>`).join(' · ')}</p>
+</article>`, pageEntity('WebPage', path, `The ${a.name} in ${YEAR.year}`, a.summary));
   }
 
   // Terms and Privacy as plain pages (the same text the app shows), so reviewers and search can open them by URL
@@ -255,6 +326,8 @@ ${disclaimer}
 
 - [Day sign calculator](${url('/')}): Find a sign using a birthday. No account is needed.
 - [All 60 BaZi day signs](${url('/signs')}): Browse the element-and-animal combinations and their nature portraits.
+- [The 10 Day Masters](${url('/day-masters')}): The ten Heavenly Stems and what the ${YEAR.year} year brings each.
+- [Chinese zodiac ${YEAR.year}](${url(yearPath)}): The ${YEAR.label} year for each of the 12 animals.
 - [Day sign FAQ](${url('/faq')}): Learn how the calculation works, how the day sign differs from the year zodiac, and what the readings can tell you.
 - [Sitemap](${url('/sitemap.xml')}): All public search pages.
 
@@ -263,5 +336,6 @@ ${disclaimer}
 ${signs.map(({ label, name, path }) => `- [${label}](${url(path)}): ${name}`).join('\n')}
 `;
   pages.set('/llms.txt', { type: textType, body: llms });
+  pages.set('/' + GOOGLE_VERIFY, { type: htmlType, body: `google-site-verification: ${GOOGLE_VERIFY}` });
   return { get: (path, { signedIn = false } = {}) => (path === '/' ? home(signedIn) : pages.get(path)), sharePath: (slug) => sharePaths.get(slug) };
 }
