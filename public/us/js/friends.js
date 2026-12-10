@@ -24,9 +24,9 @@ export function pairEn(pr, mine, name) {
   const why = [`${rel}${zh ? '，' : ', '}${A.polarity === B.polarity ? t('and both are {p}.', { p: t(A.polarity) }) : t('and yin meets yang.')}`,
     ten === back ? t('In BaZi, that makes you two {a}.', { a: both }) : put(t('In BaZi, that makes {n} your {a}, and you {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' })),
     pr.kind === '合' ? t('You are also one of BaZi’s five natural matches: being together feels easy.') : ''].filter(Boolean).join(zh ? '' : ' ');
-  return { name: c.name || '', art: `art/nature-pairs/${file}`, me, them, meLeft: c.left === me, mutual: ten === back, role: ten === back ? both : R[ten].role, backRole: R[back].role, why,
+  return { name: c.name || '', friend: name, art: `art/nature-pairs/${file}`, me, them, meLeft: c.left === me, mutual: ten === back, role: ten === back ? both : R[ten].role, backRole: R[back].role, why,
     title: put(R[ten].title), toYou: put(R[ten].toYou), toThem: put(R[back].toThem || ''), tryIt: put(R[ten].try),
-    share: R[ten].share, sub: `${A.image} + ${B.image}`, shareBody: ten === back ? t('We are {a}.', { a: both }) : putName(t('{n} is my {a}. I’m {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' }), name || (zh ? '' : 'my friend')) };
+    share: R[ten].share, sub: `${A.image} + ${B.image}`, shareBody: ten === back ? t('We are {a}.', { a: both }) : putName(t('{n} is my {a}. I’m {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' }), name || (zh ? '' : 'my friend')).replace(/^my/, 'My') };
 }
 // {n} → the friend's name; without one, "your friend" / TA (capitalized where a sentence starts). Latin names get spaces inside Chinese
 function putName(x, name) {
@@ -40,7 +40,7 @@ function duoHtml(e, name) {
   const both = [who(e.me, t('You')), who(e.them, name)];
   const way = (label, ten, text) => `<div><p class="way"><span>${esc(label)}</span><b>${esc(ten)}</b></p><p>${esc(text)}</p></div>`;
   return `<div class="pairduo">${(e.meLeft ? both : both.reverse()).join('<i>+</i>')}</div>
-    <div class="pairways">${e.mutual ? way(t('You two are'), e.role, e.toYou) : way(putName(t('{name} is your', { name: '{n}' }), name), e.role, e.toYou) + way(putName(t('You are {name}’s', { name: '{n}' }), name), e.backRole, e.toThem)}</div>
+    <div class="pairways">${e.mutual ? way(t('You two are'), e.role, e.toYou) : way(putName(t('{name} is your', { name: '{n}' }), e.friend), e.role, e.toYou) + way(putName(t('You are {name}’s', { name: '{n}' }), e.friend), e.backRole, e.toThem)}</div>
     <div class="card pairwhy"><p class="label">${t('Where this comes from')}</p><p>${esc(e.why)}</p><p class="label">${t('Try this')}</p><p>${esc(e.tryIt)}</p></div>`;
 }
 
