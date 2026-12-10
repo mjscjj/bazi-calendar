@@ -629,3 +629,22 @@ a.card.act { display: grid; }
 @media (max-width: 359px), (max-height: 600px) { .dc-art { height: 92px; } }
 @media (max-width: 380px) { .legend { flex-wrap: wrap; gap: 4px 10px; } }
 .panel:focus { outline: none; }
+
+/* ================= two people: one painting ================= */
+.page.pair { overflow-x: clip; } /* the two portraits fly in from past the edges; without this the phone page ends up wider than the screen */
+.pairhead { text-align: center; }
+.pairhead .display { font-size: clamp(26px, 7.3vw, 44px); line-height: 1.12; margin: 2px 0 14px; text-wrap: balance; }
+.pairhead .h1 { margin: 2px 0 0; text-wrap: balance; }
+#sheet .pairhead { padding: 0 44px; }
+.pairduo { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 16px 0 12px; }
+.pairduo > div { display: grid; justify-items: center; gap: 4px; min-width: 112px; max-width: 42%; }
+.pairduo .label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pairduo b { font: 700 15px/1 var(--sans); padding: 9px 16px; border-radius: 99px; color: var(--ink); background: color-mix(in srgb, var(--el) 24%, var(--card)); white-space: nowrap; }
+.pairduo i { font: 700 20px/1 var(--sans); color: var(--ink-3); }
+.pairduo small { font: 500 12.5px/1.35 var(--sans); color: var(--ink-3); text-align: center; text-wrap: balance; }
+.pairways { display: grid; gap: 14px; margin: 18px 2px 0; }
+.pairways p { margin: 0; font: 500 16.5px/1.5 var(--sans); }
+.pairways .way { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 2px; }
+.pairways .way span { font: 600 14px/1.4 var(--sans); color: var(--ink-3); } .pairways .way b { font: 800 17px/1.4 var(--sans); }
+.pairwhy { margin-top: 16px; } .pairwhy p { margin: 2px 0 0; font: 500 15px/1.5 var(--sans); } .pairwhy p.label { margin: 0; } .pairwhy p + p.label { margin-top: 12px; }
+@media (min-width: 900px) { .page.wide.pair > .pairhead { grid-column: 1 / -1; } }

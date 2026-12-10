@@ -26,15 +26,17 @@ async function drawCard(o) {
   ctx.fillStyle = '#F6F5F1'; ctx.fillRect(0, 0, W, H);
   ctx.save(); rrect(ctx, X, 100, 64, 64, 16); ctx.clip(); ctx.drawImage(await loadImg('logo-96.png'), X, 100, 64, 64); ctx.restore();
   ctx.fillStyle = '#16151A'; ctx.font = "800 66px 'Nunito'"; ctx.fillText('flow day', X + 84, 154);
-  ctx.save(); ctx.shadowColor = 'rgba(20,18,14,.25)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 26; rrect(ctx, X, 230, IW, IW, 44); ctx.fillStyle = '#EFEDE7'; ctx.fill(); ctx.restore();
-  ctx.save(); rrect(ctx, X, 230, IW, IW, 44); ctx.clip(); const ih = IW * img.height / img.width; ctx.drawImage(img, X, 230 + (IW - ih) / 2, IW, ih); ctx.restore();
+  // a pair painting is wide: a shorter frame filled edge to edge (the two faces sit in the middle), and the words move up
+  const wide = img.width > img.height * 1.2, FH = wide ? 740 : IW, up = wide ? 120 : 0;
+  ctx.save(); ctx.shadowColor = 'rgba(20,18,14,.25)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 26; rrect(ctx, X, 230, IW, FH, 44); ctx.fillStyle = '#FEF4E5'; ctx.fill(); ctx.restore();
+  ctx.save(); rrect(ctx, X, 230, IW, FH, 44); ctx.clip(); const ih = wide ? FH : IW * img.height / img.width, iw = ih * img.width / img.height; ctx.drawImage(img, X + (IW - iw) / 2, 230 + (FH - ih) / 2, iw, ih); ctx.restore();
   ctx.font = '600 28px Nunito' + CJK; const kt = o.kicker.toUpperCase(), kw = ctx.measureText(kt).width + 56;
-  rrect(ctx, X, 1196, kw, 56, 28); ctx.fillStyle = E.tint; ctx.fill();
-  ctx.fillStyle = E.color; ctx.beginPath(); ctx.arc(X + 26, 1224, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillText(kt, X + 44, 1234);
+  rrect(ctx, X, 1196 - up, kw, 56, 28); ctx.fillStyle = E.tint; ctx.fill();
+  ctx.fillStyle = E.color; ctx.beginPath(); ctx.arc(X + 26, 1224 - up, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillText(kt, X + 44, 1234 - up);
   let size = 128; ctx.font = `400 ${size}px 'Nunito'` + CJK;
   while (ctx.measureText(o.title).width > IW && size > 72) { size -= 4; ctx.font = `400 ${size}px 'Nunito'` + CJK; }
-  ctx.fillStyle = '#16151A'; ctx.fillText(o.title, X - 4, 1290 + size * 0.95, IW);
-  const y2 = 1290 + size * 0.95 + 80;
+  ctx.fillStyle = '#16151A'; const ty = 1290 - up + size * 0.95; ctx.fillText(o.title, X - 4, ty, IW);
+  const y2 = ty + 80;
   ctx.fillStyle = '#57545A'; ctx.font = "400 64px 'Nunito'" + CJK; ctx.fillText(o.sub, X, y2, IW);
   ctx.fillStyle = '#96928C'; ctx.font = '500 28px Nunito' + CJK; ctx.fillText(o.meta, X, y2 + 60, IW);
   const by = y2 + 140;
@@ -51,8 +53,8 @@ async function drawCard(o) {
     let lx = X;
     o.bars.forEach((b, i) => { ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(lx + 8, y2 + 178, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#57545A'; ctx.fillText(items[i], lx + 24, y2 + 188); lx += ctx.measureText(items[i]).width + gap + 24; });
   }
-  ctx.fillStyle = '#16151A'; ctx.font = "400 46px 'Nunito'" + CJK;
-  if (!o.bars?.length) wrapLines(ctx, o.body, IW).slice(0, 3).forEach((l, i) => ctx.fillText(l, X, by + i * 58)); // with bars there is no room for a body
+  ctx.fillStyle = '#16151A'; ctx.font = `400 ${wide ? 52 : 46}px 'Nunito'` + CJK;
+  if (!o.bars?.length) wrapLines(ctx, o.body, IW).slice(0, 3).forEach((l, i) => ctx.fillText(l, X, by + i * (wide ? 68 : 58))); // with bars there is no room for a body
   ctx.fillStyle = '#E9E6DF'; ctx.fillRect(X, 1784, IW, 2);
   ctx.fillStyle = '#16151A'; ctx.font = '600 28px Nunito' + CJK; const sw = ctx.measureText(SITE).width;
   ctx.font = "400 48px 'Nunito'" + CJK; ctx.fillText(o.cta || t("What's your nature portrait?"), X, 1856, IW - sw - 40);

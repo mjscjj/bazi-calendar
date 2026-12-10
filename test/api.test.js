@@ -960,7 +960,7 @@ test('两个人的画：被邀请的朋友测完就能看；邀请人在邀请�
   assert.equal(r.status, 200);
   const p = r.data.pair;
   assert.ok(p.name && p.tag && p.line.startsWith('你是') && ['合', '同', '我生', '生我', '我克', '克我'].includes(p.kind));
-  assert.equal((await fetch(base + '/' + p.art)).status, 200);
+  assert.equal((await fetch(base + '/us/' + p.art)).status, 200);
   const days = (Date.parse(r.data.best.date) - Date.parse(bjDay())) / 86400000;
   assert.ok(days >= 1 && days <= 14, '一起做事的日子在未来两周里');
   assert.equal((await client()('POST', '/api/pair', { birth: friend, code: 'XXXXX' })).status, 404);
@@ -1057,7 +1057,8 @@ test('美国版（/us/）：页面能打开；英文内容和插画齐全；网�
   const art = (dir, f) => fs.existsSync(new URL(`../public/art/${dir}/${f}`, import.meta.url));
   for (const p of us.pillars) assert.ok(p.name && p.intro && fs.existsSync(new URL(`../public/us/${p.natureArt}`, import.meta.url)), p.cn);
   assert.equal(Object.keys(us.pairs).length, 55);
-  for (const [k, p] of Object.entries(us.pairs)) assert.ok(p.name && art('pairs', p.art), k);
+  for (const [k, p] of Object.entries(us.pairs)) assert.ok(p.name && k.split('-').includes(p.left) && fs.existsSync(new URL(`../public/us/art/nature-pairs/${p.art}`, import.meta.url)), k);
+  for (const k of Object.keys(us.tenGods)) { const x = us.pairRoles[k]; assert.ok(x.title && x.toYou && x.try && x.share && (x.toThem || ['比肩', '劫财'].includes(k)), k); }
   for (const k of Object.keys(us.tenGods)) for (const tone of ['xi', 'ji']) { assert.equal(us.themes[k][tone].length, 3, k); assert.ok(us.themes[k][tone].every((v) => v.title && v.line && v.do.length === 2 && v.dont.length === 2), k); }
   assert.equal(Object.keys(us.oracle.lots).length, 100);
   for (const [n, l] of Object.entries(us.oracle.lots)) assert.ok(l.title && l.reading && l.keyword && l.verse.length === 4, n);

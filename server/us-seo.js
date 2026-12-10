@@ -209,7 +209,7 @@ ${questions.map(([q, a]) => `<section class="public-section"><h2 class="h2">${es
 <ul class="public-traits">${stem.traits.map((trait) => `<li class="chip">${esc(trait)}</li>`).join('')}</ul></section>
 <section class="public-section"><h2 class="h2">Things to try</h2><p><strong>${esc(focus)}.</strong> ${esc(activities[sign.no - 1])}</p></section>
 <section class="public-section"><h2 class="h2">Who might you get along with?</h2>
-<p>Flow Day pairs ${esc(stem.polarity)} ${esc(stem.element)} with ${esc(match.polarity)} ${esc(match.element)}. Those two stems make a painting called <em>${esc(paintingName)}</em>. Explore the day signs that share that matching Day Master:</p>
+<p>Flow Day pairs ${esc(stem.polarity)} ${esc(stem.element)} with ${esc(match.polarity)} ${esc(match.element)}. Their painting is called <em>${esc(paintingName)}</em>. Explore the day signs that share that matching Day Master:</p>
 <ul class="public-signs">${signLinks(related).map((link) => `<li>${link}</li>`).join('')}</ul>
 <p>Use these pairings as conversation starters. How you get along depends on the people involved.</p></section>
 </article>`, {

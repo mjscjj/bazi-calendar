@@ -1847,251 +1847,360 @@
   "strong": "You run strong: plenty of your own element. You do best when you spend that energy — create, earn, take on structure.",
   "weak": "You run gentle: you rely on support. You do best with rest, learning and people who have your back."
  },
- "pairKinds": {
-  "match": {
-   "tag": "Made to Match",
-   "text": "You are the {me}, they are the {you}. Your signs combine — together, you both feel more like yourselves."
+ "pairRoles": {
+  "比肩": {
+   "role": "Equal",
+   "title": "You two are equals",
+   "toYou": "You move at the same pace and understand each other fast. Neither of you likes being told what to do.",
+   "try": "Pick one thing to do together this week and split it in half.",
+   "share": "My equal"
   },
-  "same": {
-   "tag": "Side by Side",
-   "text": "You are both the {me}. Same instincts, same rhythm — the kind of pair that goes the distance."
+  "劫财": {
+   "role": "Friendly Rival",
+   "title": "You two are friendly rivals",
+   "toYou": "You share almost everything, and you compete a little too. That keeps both of you sharp.",
+   "try": "Before a trip or a project, agree on the money and who decides.",
+   "share": "My friendly rival"
   },
-  "lift": {
-   "tag": "You Lift Them",
-   "text": "You are the {me}, they are the {you}. You hold them up, and they give your care somewhere to go."
+  "食神": {
+   "role": "Playmate",
+   "title": "{n} brings out your fun side",
+   "toYou": "You relax around {n}. Ideas and jokes come easily, and giving doesn’t feel like work.",
+   "toThem": "{n} relaxes around you and has more fun.",
+   "try": "Cook, draw or play something together, with no goal.",
+   "share": "Brings out my fun side"
   },
-  "lifted": {
-   "tag": "They Lift You",
-   "text": "You are the {me}, they are the {you}. They hold you up — around them, you stand a little taller."
+  "伤官": {
+   "role": "Spark",
+   "title": "{n} brings out your bold side",
+   "toYou": "Around {n} you speak up and try new things. Sometimes you talk faster than you listen.",
+   "toThem": "{n} is bolder and more outspoken around you.",
+   "try": "Share one wild idea, then ask {n} for an honest opinion.",
+   "share": "Brings out my bold side"
   },
-  "push": {
-   "tag": "You Push Them",
-   "text": "You are the {me}, they are the {you}. You push them forward. When it grinds, give them room."
+  "偏财": {
+   "role": "Door-Opener",
+   "title": "{n} opens doors for you",
+   "toYou": "{n} brings new people, places and chances into your life. You’re usually the one who makes the first move.",
+   "toThem": "You bring new people, places and chances into {n}’s life.",
+   "try": "Say yes to one new thing {n} suggests.",
+   "share": "Opens doors for me"
   },
-  "pushed": {
-   "tag": "They Push You",
-   "text": "You are the {me}, they are the {you}. They push you forward. Get through the friction, and no one will know you better."
+  "正财": {
+   "role": "Treasure",
+   "title": "You look after {n}",
+   "toYou": "{n} matters to you. You’re happy to put in steady time and effort, and it comes back to you.",
+   "toThem": "You matter to {n}, who is happy to put steady time and effort into you.",
+   "try": "Ask {n} what would help most this week, then do it.",
+   "share": "The one I look after"
+  },
+  "七杀": {
+   "role": "Challenger",
+   "title": "{n} challenges you",
+   "toYou": "{n} puts some pressure on you. It can be tiring, but it makes you braver.",
+   "toThem": "You put some pressure on {n}. It makes {n} braver, but leave room to rest.",
+   "try": "Tell {n} when it’s too much, and what would help instead.",
+   "share": "The one who challenges me"
+  },
+  "正官": {
+   "role": "Anchor",
+   "title": "{n} keeps you on track",
+   "toYou": "With {n} around, you keep your promises and finish what you start.",
+   "toThem": "With you around, {n} keeps promises and finishes things.",
+   "try": "Tell {n} one goal and ask for a check-in on Friday.",
+   "share": "Keeps me on track"
+  },
+  "偏印": {
+   "role": "Muse",
+   "title": "{n} gives you new ideas",
+   "toYou": "{n} notices what others miss and shows you another way to look at things.",
+   "toThem": "You notice what {n} misses and show another way to look at things.",
+   "try": "Ask {n}: “What am I not seeing?”",
+   "share": "Gives me new ideas"
+  },
+  "正印": {
+   "role": "Guardian",
+   "title": "{n} has your back",
+   "toYou": "{n} takes care of you and teaches you things. With {n}, you feel safe.",
+   "toThem": "You take care of {n} and teach {n} things. {n} feels safe with you.",
+   "try": "Let {n} help you with one thing, and say thank you.",
+   "share": "Always has my back"
   }
  },
  "pairs": {
   "jia-jia": {
-   "name": "Twin Oaks",
+   "name": "Grow side by side",
+   "left": "jia",
    "art": "jia-jia.webp"
   },
   "jia-yi": {
-   "name": "Vine around the Oak",
+   "name": "Lean in, keep growing",
+   "left": "jia",
    "art": "jia-yi.webp"
   },
   "jia-bing": {
-   "name": "Oak toward the Sun",
+   "name": "Make room to shine",
+   "left": "jia",
    "art": "jia-bing.webp"
   },
   "jia-ding": {
-   "name": "Lantern beneath the Oak",
+   "name": "Keep a light on",
+   "left": "jia",
    "art": "jia-ding.webp"
   },
   "jia-wu": {
-   "name": "Pine on the Mountain",
+   "name": "Put down roots together",
+   "left": "jia",
    "art": "jia-wu.webp"
   },
   "jia-ji": {
-   "name": "Oak by the Field",
+   "name": "Share the harvest",
+   "left": "jia",
    "art": "jia-ji.webp"
   },
   "jia-geng": {
-   "name": "Sword against the Oak",
+   "name": "Build a shared rhythm",
+   "left": "geng",
    "art": "jia-geng.webp"
   },
   "jia-xin": {
-   "name": "Jade on a Branch",
+   "name": "Notice the details",
+   "left": "jia",
    "art": "jia-xin.webp"
   },
   "jia-ren": {
-   "name": "Oak by the River",
+   "name": "Bring new water",
+   "left": "ren",
    "art": "jia-ren.webp"
   },
   "jia-gui": {
-   "name": "Oak in the Rain",
+   "name": "Small care, every day",
+   "left": "gui",
    "art": "jia-gui.webp"
   },
   "yi-yi": {
-   "name": "Twined Vines",
+   "name": "Weave it together",
+   "left": "yi",
    "art": "yi-yi.webp"
   },
   "yi-bing": {
-   "name": "Flower Facing the Sun",
+   "name": "Bloom in good company",
+   "left": "yi",
    "art": "yi-bing.webp"
   },
   "yi-ding": {
-   "name": "Lantern among Flowers",
+   "name": "Make it cozy",
+   "left": "ding",
    "art": "yi-ding.webp"
   },
   "yi-wu": {
-   "name": "Flowers on the Hillside",
+   "name": "Steady meets playful",
+   "left": "yi",
    "art": "yi-wu.webp"
   },
   "yi-ji": {
-   "name": "Flowers in the Garden",
+   "name": "Tend the same garden",
+   "left": "yi",
    "art": "yi-ji.webp"
   },
   "yi-geng": {
-   "name": "Sword Wrapped in Blossoms",
+   "name": "Strong and soft together",
+   "left": "yi",
    "art": "yi-geng.webp"
   },
   "yi-xin": {
-   "name": "Petals and Jade",
+   "name": "Trim with care",
+   "left": "xin",
    "art": "yi-xin.webp"
   },
   "yi-ren": {
-   "name": "Lotus on the River",
+   "name": "Go with the flow",
+   "left": "yi",
    "art": "yi-ren.webp"
   },
   "yi-gui": {
-   "name": "Flower with Dew",
+   "name": "Quiet care counts",
+   "left": "gui",
    "art": "yi-gui.webp"
   },
   "bing-bing": {
-   "name": "Sun and Its Reflection",
+   "name": "Double the sunshine",
+   "left": "bing",
    "art": "bing-bing.webp"
   },
   "bing-ding": {
-   "name": "Sunset, Lamps Lit",
+   "name": "Big light, small light",
+   "left": "bing",
    "art": "bing-ding.webp"
   },
   "bing-wu": {
-   "name": "Sunrise over the Peaks",
+   "name": "Warm and steady",
+   "left": "wu",
    "art": "bing-wu.webp"
   },
   "bing-ji": {
-   "name": "Grain Drying in the Sun",
+   "name": "Help good things ripen",
+   "left": "bing",
    "art": "bing-ji.webp"
   },
   "bing-geng": {
-   "name": "Sunlight on a Blade",
+   "name": "Shine after the spark",
+   "left": "geng",
    "art": "bing-geng.webp"
   },
   "bing-xin": {
-   "name": "Gem in the Sunlight",
+   "name": "Make rainbows",
+   "left": "bing",
    "art": "bing-xin.webp"
   },
   "bing-ren": {
-   "name": "Sunrise over the Sea",
+   "name": "Pause, then reconnect",
+   "left": "bing",
    "art": "bing-ren.webp"
   },
   "bing-gui": {
-   "name": "Rainbow after Rain",
+   "name": "Sun after rain",
+   "left": "gui",
    "art": "bing-gui.webp"
   },
   "ding-ding": {
-   "name": "A Pair of Lanterns",
+   "name": "Share the glow",
+   "left": "ding",
    "art": "ding-ding.webp"
   },
   "ding-wu": {
-   "name": "Lamp in the Mountains",
+   "name": "A light on the trail",
+   "left": "wu",
    "art": "ding-wu.webp"
   },
   "ding-ji": {
-   "name": "Farmhouse Lamp",
+   "name": "Turn warmth into growth",
+   "left": "ding",
    "art": "ding-ji.webp"
   },
   "ding-geng": {
-   "name": "Forge and Sword",
+   "name": "Forge something good",
+   "left": "ding",
    "art": "ding-geng.webp"
   },
   "ding-xin": {
-   "name": "Jewels by Candlelight",
+   "name": "Gentle light, true colors",
+   "left": "ding",
    "art": "ding-xin.webp"
   },
   "ding-ren": {
-   "name": "Lantern Boat on the River",
+   "name": "Stay close, stay yourself",
+   "left": "ding",
    "art": "ding-ren.webp"
   },
   "ding-gui": {
-   "name": "Lamp on a Rainy Night",
+   "name": "Shelter each other",
+   "left": "ding",
    "art": "ding-gui.webp"
   },
   "wu-wu": {
-   "name": "Twin Peaks",
+   "name": "Solid ground for two",
+   "left": "wu",
    "art": "wu-wu.webp"
   },
   "wu-ji": {
-   "name": "Fields below the Mountain",
+   "name": "Build a home base",
+   "left": "ji",
    "art": "wu-ji.webp"
   },
   "wu-geng": {
-   "name": "Sword Hidden in the Mountain",
+   "name": "Trust the groundwork",
+   "left": "wu",
    "art": "wu-geng.webp"
   },
   "wu-xin": {
-   "name": "Jade in the Mountain",
+   "name": "Keep each other’s secrets",
+   "left": "wu",
    "art": "wu-xin.webp"
   },
   "wu-ren": {
-   "name": "Mountain Facing the Sea",
+   "name": "Give each other space",
+   "left": "wu",
    "art": "wu-ren.webp"
   },
   "wu-gui": {
-   "name": "Green Hills after Rain",
+   "name": "Soft landing",
+   "left": "gui",
    "art": "wu-gui.webp"
   },
   "ji-ji": {
-   "name": "Terraced Fields",
+   "name": "Good neighbors, good soil",
+   "left": "ji",
    "art": "ji-ji.webp"
   },
   "ji-geng": {
-   "name": "Gold in the Field",
+   "name": "Dig in together",
+   "left": "ji",
    "art": "ji-geng.webp"
   },
   "ji-xin": {
-   "name": "Pearl in the Earth",
+   "name": "Bring out the best",
+   "left": "ji",
    "art": "ji-xin.webp"
   },
   "ji-ren": {
-   "name": "River through the Fields",
+   "name": "Guide the flow",
+   "left": "ji",
    "art": "ji-ren.webp"
   },
   "ji-gui": {
-   "name": "Spring Rain on the Fields",
+   "name": "Let it soak in",
+   "left": "gui",
    "art": "ji-gui.webp"
   },
   "geng-geng": {
-   "name": "Crossed Swords",
+   "name": "Same team, same side",
+   "left": "geng",
    "art": "geng-geng.webp"
   },
   "geng-xin": {
-   "name": "Jade-Set Sword",
+   "name": "Bold and refined",
+   "left": "geng",
    "art": "geng-xin.webp"
   },
   "geng-ren": {
-   "name": "Sword by the River",
+   "name": "Clear the way",
+   "left": "geng",
    "art": "geng-ren.webp"
   },
   "geng-gui": {
-   "name": "Sword in the Rain",
+   "name": "Strong shell, soft heart",
+   "left": "gui",
    "art": "geng-gui.webp"
   },
   "xin-xin": {
-   "name": "A Pair of Pearls",
+   "name": "Shine without comparing",
+   "left": "xin",
    "art": "xin-xin.webp"
   },
   "xin-ren": {
-   "name": "Pearl in the Sea",
+   "name": "Collect bright moments",
+   "left": "xin",
    "art": "xin-ren.webp"
   },
   "xin-gui": {
-   "name": "Gem in the Rain",
+   "name": "Help each other shine",
+   "left": "gui",
    "art": "xin-gui.webp"
   },
   "ren-ren": {
-   "name": "Rivers Meeting",
+   "name": "Two currents, one sea",
+   "left": "ren",
    "art": "ren-ren.webp"
   },
   "ren-gui": {
-   "name": "Rain into the Sea",
+   "name": "Every drop counts",
+   "left": "gui",
    "art": "ren-gui.webp"
   },
   "gui-gui": {
-   "name": "Twin Streams in Drizzle",
+   "name": "Understood without words",
+   "left": "gui",
    "art": "gui-gui.webp"
   }
  },

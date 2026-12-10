@@ -1847,251 +1847,360 @@
     "strong": "你的能量偏旺：自己的五行很足。把能量用出去最适合你——去创造、去赚钱、去承担一些责任。",
     "weak": "你的能量偏柔：更需要外界支持。多休息、多学习、和支持你的人在一起，最适合你。"
   },
-  "pairKinds": {
-    "match": {
-      "tag": "天生一对",
-      "text": "你是{me}，对方是{you}。你们的日柱相合——在一起，两个人都更像自己。"
+  "pairRoles": {
+    "比肩": {
+      "role": "同路人",
+      "title": "你们是同路人",
+      "toYou": "你们节奏一样，一说就懂。两个人都有主见，谁也不爱被安排。",
+      "try": "这周挑一件事一起做，一人一半。",
+      "share": "我的同路人"
     },
-    "same": {
-      "tag": "Side by Side",
-      "text": "You are both the {me}. Same instincts, same rhythm — the kind of pair that goes the distance."
+    "劫财": {
+      "role": "对手兼队友",
+      "title": "你们是对手，也是队友",
+      "toYou": "你们什么都能分享，也会暗暗较劲，正好让彼此都更有劲头。",
+      "try": "一起出门或做事之前，先说好钱怎么分、谁拿主意。",
+      "share": "我的对手兼队友"
     },
-    "lift": {
-      "tag": "你托着对方",
-      "text": "你是{me}，对方是{you}。你托着对方，对方也让你的关心有了去处。"
+    "食神": {
+      "role": "开心搭子",
+      "title": "{n}让你放松开心",
+      "toYou": "跟{n}在一起，你会放松下来，点子多、话也多，付出也不觉得累。",
+      "toThem": "{n}跟你在一起会放松下来，玩得更开心。",
+      "try": "一起做顿饭、画张画或玩个游戏，不用有目的。",
+      "share": "让我放松开心的人"
     },
-    "lifted": {
-      "tag": "对方托着你",
-      "text": "你是{me}，对方是{you}。对方托着你——在对方身边，你会站得更直一点。"
+    "伤官": {
+      "role": "灵感火花",
+      "title": "{n}让你更敢说敢做",
+      "toYou": "在{n}面前，你更敢说真话、试新东西。有时说得太快，会忘了听。",
+      "toThem": "{n}在你面前更敢说真话、试新东西。",
+      "try": "说一个你最大胆的想法，再请{n}讲讲真实看法。",
+      "share": "让我更敢说敢做的人"
     },
-    "push": {
-      "tag": "你推着对方",
-      "text": "你是{me}，对方是{you}。你推着对方往前走。有摩擦的时候，给对方留点空间。"
+    "偏财": {
+      "role": "机会伙伴",
+      "title": "{n}给你带来机会",
+      "toYou": "{n}会给你带来新朋友、新地方、新机会。你们之间，常常是你先主动。",
+      "toThem": "你会给{n}带来新朋友、新地方、新机会。",
+      "try": "{n}下次提议的新鲜事，答应一次。",
+      "share": "给我带来机会的人"
     },
-    "pushed": {
-      "tag": "对方推着你",
-      "text": "你是{me}，对方是{you}。对方推着你往前走。熬过磨合期，就没人比对方更懂你。"
+    "正财": {
+      "role": "宝贝",
+      "title": "你会用心照顾{n}",
+      "toYou": "你愿意在{n}身上稳稳地花时间、花心思，而且会有回应。",
+      "toThem": "{n}愿意在你身上稳稳地花时间、花心思。",
+      "try": "问问{n}这周最需要什么，然后去做。",
+      "share": "我想用心照顾的人"
+    },
+    "七杀": {
+      "role": "挑战者",
+      "title": "{n}会挑战你",
+      "toYou": "{n}会给你一些压力。有时累，但你会因此变得更勇敢。",
+      "toThem": "你会给{n}一些压力。{n}会因此更勇敢，但也要留点喘气的空间。",
+      "try": "觉得太累时，直接告诉{n}，也说说你需要什么。",
+      "share": "挑战我的人"
+    },
+    "正官": {
+      "role": "主心骨",
+      "title": "{n}让你更靠谱",
+      "toYou": "有{n}在，你更守承诺，也更能把事做完。",
+      "toThem": "有你在，{n}更守承诺，也更能把事做完。",
+      "try": "告诉{n}一个目标，请{n}周五来问你进度。",
+      "share": "让我更靠谱的人"
+    },
+    "偏印": {
+      "role": "启发者",
+      "title": "{n}给你新的启发",
+      "toYou": "{n}常能看到别人没注意的地方，带你换个角度想问题。",
+      "toThem": "你常能看到{n}没注意的地方，带{n}换个角度想问题。",
+      "try": "问{n}一句：“有什么是我没看到的？”",
+      "share": "给我启发的人"
+    },
+    "正印": {
+      "role": "靠山",
+      "title": "{n}是你的靠山",
+      "toYou": "{n}会照顾你、教你东西。有{n}在，你心里踏实。",
+      "toThem": "你会照顾{n}、教{n}东西。有你在，{n}心里踏实。",
+      "try": "让{n}帮你一件事，再好好说声谢谢。",
+      "share": "我的靠山"
     }
   },
   "pairs": {
     "jia-jia": {
-      "name": "双橡",
+      "name": "并肩往上长",
+      "left": "jia",
       "art": "jia-jia.webp"
     },
     "jia-yi": {
-      "name": "藤绕橡树",
+      "name": "可以依靠，也各自成长",
+      "left": "jia",
       "art": "jia-yi.webp"
     },
     "jia-bing": {
-      "name": "橡树向阳",
+      "name": "给彼此发光的空间",
+      "left": "jia",
       "art": "jia-bing.webp"
     },
     "jia-ding": {
-      "name": "橡下灯笼",
+      "name": "为彼此留一盏灯",
+      "left": "jia",
       "art": "jia-ding.webp"
     },
     "jia-wu": {
-      "name": "山上青松",
+      "name": "一起扎根",
+      "left": "jia",
       "art": "jia-wu.webp"
     },
     "jia-ji": {
-      "name": "田边橡树",
+      "name": "一起收获",
+      "left": "jia",
       "art": "jia-ji.webp"
     },
     "jia-geng": {
-      "name": "剑对橡树",
+      "name": "找到共同的节奏",
+      "left": "geng",
       "art": "jia-geng.webp"
     },
     "jia-xin": {
-      "name": "枝头挂玉",
+      "name": "看见彼此的细节",
+      "left": "jia",
       "art": "jia-xin.webp"
     },
     "jia-ren": {
-      "name": "河边橡树",
+      "name": "带来新鲜的水",
+      "left": "ren",
       "art": "jia-ren.webp"
     },
     "jia-gui": {
-      "name": "雨中橡树",
+      "name": "每天一点关心",
+      "left": "gui",
       "art": "jia-gui.webp"
     },
     "yi-yi": {
-      "name": "双藤缠绕",
+      "name": "一起编织",
+      "left": "yi",
       "art": "yi-yi.webp"
     },
     "yi-bing": {
-      "name": "向阳花",
+      "name": "在温暖里开花",
+      "left": "yi",
       "art": "yi-bing.webp"
     },
     "yi-ding": {
-      "name": "花间灯笼",
+      "name": "把日子过暖",
+      "left": "ding",
       "art": "yi-ding.webp"
     },
     "yi-wu": {
-      "name": "山坡花开",
+      "name": "稳稳的，也好玩",
+      "left": "yi",
       "art": "yi-wu.webp"
     },
     "yi-ji": {
-      "name": "园中花",
+      "name": "照看同一座花园",
+      "left": "yi",
       "art": "yi-ji.webp"
     },
     "yi-geng": {
-      "name": "花裹剑",
+      "name": "刚柔正好",
+      "left": "yi",
       "art": "yi-geng.webp"
     },
     "yi-xin": {
-      "name": "花瓣与玉",
+      "name": "轻轻修剪",
+      "left": "xin",
       "art": "yi-xin.webp"
     },
     "yi-ren": {
-      "name": "河上莲",
+      "name": "顺流去看看",
+      "left": "yi",
       "art": "yi-ren.webp"
     },
     "yi-gui": {
-      "name": "带露花",
+      "name": "安静的照顾",
+      "left": "gui",
       "art": "yi-gui.webp"
     },
     "bing-bing": {
-      "name": "日影双辉",
+      "name": "双倍的阳光",
+      "left": "bing",
       "art": "bing-bing.webp"
     },
     "bing-ding": {
-      "name": "日落灯起",
+      "name": "大光和小光",
+      "left": "bing",
       "art": "bing-ding.webp"
     },
     "bing-wu": {
-      "name": "日出群峰",
+      "name": "又暖又稳",
+      "left": "wu",
       "art": "bing-wu.webp"
     },
     "bing-ji": {
-      "name": "晒谷场",
+      "name": "让好事慢慢成熟",
+      "left": "bing",
       "art": "bing-ji.webp"
     },
     "bing-geng": {
-      "name": "刀光映日",
+      "name": "磨一磨，更亮",
+      "left": "geng",
       "art": "bing-geng.webp"
     },
     "bing-xin": {
-      "name": "阳光下的宝石",
+      "name": "一起造彩虹",
+      "left": "bing",
       "art": "bing-xin.webp"
     },
     "bing-ren": {
-      "name": "海上日出",
+      "name": "先停一停，再靠近",
+      "left": "bing",
       "art": "bing-ren.webp"
     },
     "bing-gui": {
-      "name": "雨后彩虹",
+      "name": "雨后出太阳",
+      "left": "gui",
       "art": "bing-gui.webp"
     },
     "ding-ding": {
-      "name": "一对灯笼",
+      "name": "分享同一份光",
+      "left": "ding",
       "art": "ding-ding.webp"
     },
     "ding-wu": {
-      "name": "山中灯",
+      "name": "山路上的灯",
+      "left": "wu",
       "art": "ding-wu.webp"
     },
     "ding-ji": {
-      "name": "农家灯火",
+      "name": "把温暖变成成长",
+      "left": "ding",
       "art": "ding-ji.webp"
     },
     "ding-geng": {
-      "name": "炉与剑",
+      "name": "一起打磨",
+      "left": "ding",
       "art": "ding-geng.webp"
     },
     "ding-xin": {
-      "name": "烛下珠宝",
+      "name": "柔光里见真色",
+      "left": "ding",
       "art": "ding-xin.webp"
     },
     "ding-ren": {
-      "name": "河上灯船",
+      "name": "靠近，也做自己",
+      "left": "ding",
       "art": "ding-ren.webp"
     },
     "ding-gui": {
-      "name": "雨夜灯",
+      "name": "互相遮风挡雨",
+      "left": "ding",
       "art": "ding-gui.webp"
     },
     "wu-wu": {
-      "name": "双峰",
+      "name": "两座山，一片踏实",
+      "left": "wu",
       "art": "wu-wu.webp"
     },
     "wu-ji": {
-      "name": "山下田",
+      "name": "搭一个安心的窝",
+      "left": "ji",
       "art": "wu-ji.webp"
     },
     "wu-geng": {
-      "name": "山中藏剑",
+      "name": "把底子打牢",
+      "left": "wu",
       "art": "wu-geng.webp"
     },
     "wu-xin": {
-      "name": "山中藏玉",
+      "name": "守住彼此的秘密",
+      "left": "wu",
       "art": "wu-xin.webp"
     },
     "wu-ren": {
-      "name": "山海相望",
+      "name": "给彼此留点空间",
+      "left": "wu",
       "art": "wu-ren.webp"
     },
     "wu-gui": {
-      "name": "雨后青山",
+      "name": "稳稳接住你",
+      "left": "gui",
       "art": "wu-gui.webp"
     },
     "ji-ji": {
-      "name": "梯田",
+      "name": "好邻居，好土壤",
+      "left": "ji",
       "art": "ji-ji.webp"
     },
     "ji-geng": {
-      "name": "田中金",
+      "name": "一起动手",
+      "left": "ji",
       "art": "ji-geng.webp"
     },
     "ji-xin": {
-      "name": "土中珍珠",
+      "name": "让对方更闪亮",
+      "left": "ji",
       "art": "ji-xin.webp"
     },
     "ji-ren": {
-      "name": "穿田河",
+      "name": "引水入园",
+      "left": "ji",
       "art": "ji-ren.webp"
     },
     "ji-gui": {
-      "name": "春雨润田",
+      "name": "慢慢渗进心里",
+      "left": "gui",
       "art": "ji-gui.webp"
     },
     "geng-geng": {
-      "name": "双剑交锋",
+      "name": "站在同一边",
+      "left": "geng",
       "art": "geng-geng.webp"
     },
     "geng-xin": {
-      "name": "玉饰剑",
+      "name": "一个敢做，一个做细",
+      "left": "geng",
       "art": "geng-xin.webp"
     },
     "geng-ren": {
-      "name": "河边剑",
+      "name": "一起开路",
+      "left": "geng",
       "art": "geng-ren.webp"
     },
     "geng-gui": {
-      "name": "雨中剑",
+      "name": "外表硬，心里软",
+      "left": "gui",
       "art": "geng-gui.webp"
     },
     "xin-xin": {
-      "name": "一对珍珠",
+      "name": "一起闪光，不比较",
+      "left": "xin",
       "art": "xin-xin.webp"
     },
     "xin-ren": {
-      "name": "海中珍珠",
+      "name": "收集闪亮的时刻",
+      "left": "xin",
       "art": "xin-ren.webp"
     },
     "xin-gui": {
-      "name": "雨中宝石",
+      "name": "互相照亮",
+      "left": "gui",
       "art": "xin-gui.webp"
     },
     "ren-ren": {
-      "name": "双河交汇",
+      "name": "两股水，一片海",
+      "left": "ren",
       "art": "ren-ren.webp"
     },
     "ren-gui": {
-      "name": "雨落大海",
+      "name": "每一滴都算数",
+      "left": "gui",
       "art": "ren-gui.webp"
     },
     "gui-gui": {
-      "name": "细雨双溪",
+      "name": "不说也懂",
+      "left": "gui",
       "art": "gui-gui.webp"
     }
   },

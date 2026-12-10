@@ -1,5 +1,5 @@
 {
- "_说明": "两个人的画：按两个人的日干配对，55 种组合（含同一日干），每种一张画（public/art/pairs/ 下）和一个画名。kinds 是按五行算出的六种关系：天干五合是「合」，同五行是「同」，你生 TA 是「我生」，TA 生你是「生我」，你克 TA 是「我克」，TA 克你是「克我」。tag 是关系标签，text 是对「你」说的一句话，{me} 是你的本命形象，{you} 是 TA 的。写法：大白话，不说好坏，不吓人。可以直接改，改完重启服务生效。",
+ "_说明": "两个人的画：按两个人的日干配对，55 种组合（含同一日干），每种一张画（public/us/art/nature-pairs/ 下，两个角色一起做一件事）和一个相处主题。kinds 是按五行算出的六种关系：天干五合是「合」，同五行是「同」，你生 TA 是「我生」，TA 生你是「生我」，你克 TA 是「我克」，TA 克你是「克我」。tag 是关系标签，text 是对「你」说的一句话，{me} 是你的本命形象，{you} 是 TA 的。写法：大白话，不说好坏，不吓人。可以直接改，改完重启服务生效。",
  "kinds": {
   "合": {
    "tag": "天生合拍",
@@ -28,223 +28,223 @@
  },
  "pairs": {
   "甲甲": {
-   "name": "并肩的双树",
+   "name": "并肩往上长",
    "art": "jia-jia.webp"
   },
   "甲乙": {
-   "name": "缠树的藤花",
+   "name": "可以依靠，也各自成长",
    "art": "jia-yi.webp"
   },
   "甲丙": {
-   "name": "向阳的大树",
+   "name": "给彼此发光的空间",
    "art": "jia-bing.webp"
   },
   "甲丁": {
-   "name": "树下的灯火",
+   "name": "为彼此留一盏灯",
    "art": "jia-ding.webp"
   },
   "甲戊": {
-   "name": "山上的松",
+   "name": "一起扎根",
    "art": "jia-wu.webp"
   },
   "甲己": {
-   "name": "田边的大树",
+   "name": "一起收获",
    "art": "jia-ji.webp"
   },
   "甲庚": {
-   "name": "倚树的剑",
+   "name": "找到共同的节奏",
    "art": "jia-geng.webp"
   },
   "甲辛": {
-   "name": "枝头的玉坠",
+   "name": "看见彼此的细节",
    "art": "jia-xin.webp"
   },
   "甲壬": {
-   "name": "江边的大树",
+   "name": "带来新鲜的水",
    "art": "jia-ren.webp"
   },
   "甲癸": {
-   "name": "雨中的大树",
+   "name": "每天一点关心",
    "art": "jia-gui.webp"
   },
   "乙乙": {
-   "name": "相缠的花藤",
+   "name": "一起编织",
    "art": "yi-yi.webp"
   },
   "乙丙": {
-   "name": "向阳的花",
+   "name": "在温暖里开花",
    "art": "yi-bing.webp"
   },
   "乙丁": {
-   "name": "花间的灯笼",
+   "name": "把日子过暖",
    "art": "yi-ding.webp"
   },
   "乙戊": {
-   "name": "山坡上的花",
+   "name": "稳稳的，也好玩",
    "art": "yi-wu.webp"
   },
   "乙己": {
-   "name": "园中的花",
+   "name": "照看同一座花园",
    "art": "yi-ji.webp"
   },
   "乙庚": {
-   "name": "缠花的剑",
+   "name": "刚柔正好",
    "art": "yi-geng.webp"
   },
   "乙辛": {
-   "name": "落花与玉",
+   "name": "轻轻修剪",
    "art": "yi-xin.webp"
   },
   "乙壬": {
-   "name": "江上的莲",
+   "name": "顺流去看看",
    "art": "yi-ren.webp"
   },
   "乙癸": {
-   "name": "带露的花",
+   "name": "安静的照顾",
    "art": "yi-gui.webp"
   },
   "丙丙": {
-   "name": "日与倒影",
+   "name": "双倍的阳光",
    "art": "bing-bing.webp"
   },
   "丙丁": {
-   "name": "日落灯起",
+   "name": "大光和小光",
    "art": "bing-ding.webp"
   },
   "丙戊": {
-   "name": "日出群山",
+   "name": "又暖又稳",
    "art": "bing-wu.webp"
   },
   "丙己": {
-   "name": "晒谷的田野",
+   "name": "让好事慢慢成熟",
    "art": "bing-ji.webp"
   },
   "丙庚": {
-   "name": "日光照剑",
+   "name": "磨一磨，更亮",
    "art": "bing-geng.webp"
   },
   "丙辛": {
-   "name": "阳光里的宝石",
+   "name": "一起造彩虹",
    "art": "bing-xin.webp"
   },
   "丙壬": {
-   "name": "海上日出",
+   "name": "先停一停，再靠近",
    "art": "bing-ren.webp"
   },
   "丙癸": {
-   "name": "雨后的彩虹",
+   "name": "雨后出太阳",
    "art": "bing-gui.webp"
   },
   "丁丁": {
-   "name": "成对的灯笼",
+   "name": "分享同一份光",
    "art": "ding-ding.webp"
   },
   "丁戊": {
-   "name": "山中的灯",
+   "name": "山路上的灯",
    "art": "ding-wu.webp"
   },
   "丁己": {
-   "name": "田舍的灯",
+   "name": "把温暖变成成长",
    "art": "ding-ji.webp"
   },
   "丁庚": {
-   "name": "炉火炼剑",
+   "name": "一起打磨",
    "art": "ding-geng.webp"
   },
   "丁辛": {
-   "name": "烛光里的珠宝",
+   "name": "柔光里见真色",
    "art": "ding-xin.webp"
   },
   "丁壬": {
-   "name": "江上的灯船",
+   "name": "靠近，也做自己",
    "art": "ding-ren.webp"
   },
   "丁癸": {
-   "name": "雨夜的灯",
+   "name": "互相遮风挡雨",
    "art": "ding-gui.webp"
   },
   "戊戊": {
-   "name": "连绵的双峰",
+   "name": "两座山，一片踏实",
    "art": "wu-wu.webp"
   },
   "戊己": {
-   "name": "山下的田",
+   "name": "搭一个安心的窝",
    "art": "wu-ji.webp"
   },
   "戊庚": {
-   "name": "山中藏剑",
+   "name": "把底子打牢",
    "art": "wu-geng.webp"
   },
   "戊辛": {
-   "name": "山里的玉",
+   "name": "守住彼此的秘密",
    "art": "wu-xin.webp"
   },
   "戊壬": {
-   "name": "山海相望",
+   "name": "给彼此留点空间",
    "art": "wu-ren.webp"
   },
   "戊癸": {
-   "name": "雨后青山",
+   "name": "稳稳接住你",
    "art": "wu-gui.webp"
   },
   "己己": {
-   "name": "相连的梯田",
+   "name": "好邻居，好土壤",
    "art": "ji-ji.webp"
   },
   "己庚": {
-   "name": "田里的金",
+   "name": "一起动手",
    "art": "ji-geng.webp"
   },
   "己辛": {
-   "name": "土里的珍珠",
+   "name": "让对方更闪亮",
    "art": "ji-xin.webp"
   },
   "己壬": {
-   "name": "流过田野的江",
+   "name": "引水入园",
    "art": "ji-ren.webp"
   },
   "己癸": {
-   "name": "春雨润田",
+   "name": "慢慢渗进心里",
    "art": "ji-gui.webp"
   },
   "庚庚": {
-   "name": "交叠的双剑",
+   "name": "站在同一边",
    "art": "geng-geng.webp"
   },
   "庚辛": {
-   "name": "镶玉的剑",
+   "name": "一个敢做，一个做细",
    "art": "geng-xin.webp"
   },
   "庚壬": {
-   "name": "江边的剑",
+   "name": "一起开路",
    "art": "geng-ren.webp"
   },
   "庚癸": {
-   "name": "雨中的剑",
+   "name": "外表硬，心里软",
    "art": "geng-gui.webp"
   },
   "辛辛": {
-   "name": "一对珍珠",
+   "name": "一起闪光，不比较",
    "art": "xin-xin.webp"
   },
   "辛壬": {
-   "name": "海里的珍珠",
+   "name": "收集闪亮的时刻",
    "art": "xin-ren.webp"
   },
   "辛癸": {
-   "name": "雨中的宝石",
+   "name": "互相照亮",
    "art": "xin-gui.webp"
   },
   "壬壬": {
-   "name": "汇流的江河",
+   "name": "两股水，一片海",
    "art": "ren-ren.webp"
   },
   "壬癸": {
-   "name": "落进大海的雨",
+   "name": "每一滴都算数",
    "art": "ren-gui.webp"
   },
   "癸癸": {
-   "name": "双溪细雨",
+   "name": "不说也懂",
    "art": "gui-gui.webp"
   }
  }

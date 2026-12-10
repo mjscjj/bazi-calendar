@@ -10,7 +10,7 @@ const ART_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '.
 const JIAZI = Array.from({ length: 60 }, (_, i) => GAN[i % 10] + ZHI[i % 12]);
 const TERM_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public/art/terms');
 const TERMS = ['立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至', '小暑', '大暑', '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至', '小寒', '大寒'];
-const PAIR_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public/art/pairs');
+const PAIR_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public/us/art/nature-pairs');
 // 两个日干的组合键：按天干顺序排，55 种（含同一日干）
 const pairKey = (a, b) => (GAN.indexOf(a) <= GAN.indexOf(b) ? a + b : b + a);
 const HE = ['甲己', '乙庚', '丙辛', '丁壬', '戊癸'];
@@ -42,7 +42,7 @@ export function loadContent(dir = DIR) {
   for (let i = 0; i < 10; i++) for (let j = i; j < 10; j++) {
     const k = GAN[i] + GAN[j], p = pairs.pairs?.[k];
     need(p && p.name && p.art, `两个人的画缺少 ${k}`);
-    need(fs.existsSync(path.join(PAIR_DIR, p.art)), `两个人的画 ${k} 的插画 public/art/pairs/${p.art} 不存在`);
+    need(fs.existsSync(path.join(PAIR_DIR, p.art)), `两个人的画 ${k} 的插画 public/us/art/nature-pairs/${p.art} 不存在`);
   }
   for (const k of ['合', '同', '我生', '生我', '我克', '克我']) need(pairs.kinds?.[k]?.tag && pairs.kinds[k].text?.includes('{me}'), `两个人的画缺少关系 ${k}`);
   // 二十四节气：每个节气一张画、一句话和当令的五行；对你说的一句按五行是不是你的幸运元素
@@ -182,7 +182,7 @@ export function makeContent(c) {
       const p = c.pairs.pairs[pairKey(me, you)], a = gwx(me), b = gwx(you);
       const kind = HE.includes(pairKey(me, you)) ? '合' : a === b ? '同' : (a + 1) % 5 === b ? '我生' : (b + 1) % 5 === a ? '生我' : (a + 2) % 5 === b ? '我克' : '克我';
       const k = c.pairs.kinds[kind];
-      return { name: p.name, art: 'art/pairs/' + p.art, kind, tag: k.tag, line: k.text.replace('{me}', c.cards[me].image).replace('{you}', c.cards[you].image) };
+      return { name: p.name, art: 'art/nature-pairs/' + p.art, kind, tag: k.tag, line: k.text.replace('{me}', c.cards[me].image).replace('{you}', c.cards[you].image) };
     }, askPrompt: c.askPrompt, askFollowPrompt: c.askFollowPrompt, amulets: c.amulets, moods: c.moods, luck: c.luck, jiao: c.jiao,
     pickType: (name) => c.pick.types.find((t) => t.name === name) || null,
     // 能量卡：日柱图鉴（插画、称号、介绍）、本命形象、性格词、五行比例、幸运元素

@@ -1,21 +1,47 @@
 // Friends: your people, how each of you is doing today, and who to reach; the painting each pair makes;
 // inviting; and the pair page after opening a friend's link.
-import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, stemOf, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, WEEK_LONG } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, WEEK_LONG, EL, shishen } from './core.js';
 import { sharePair } from './share.js';
 import { needAccount } from './onboard.js';
 
 const view = () => $('#view');
-const KIND = { 合: 'match', 同: 'same', 我生: 'lift', 生我: 'lifted', 我克: 'push', 克我: 'pushed' };
 // a pair share sends my invite link (the friend sees our painting once they add a birthday); without an account, my sign
 const pairShare = () => ({ kind: 'pair', link: S.me?.user?.inviteCode ? shareLink(`i/${S.me.user.inviteCode}`, 'pair') : you() ? shareLink(`s/${you().slug}`, 'pair') : shareLink('', 'pair'),
   text: t('Every pair of signs makes its own painting. Want to see ours?') });
-const nameOf = (f) => (!f.name || /\*/.test(f.name) || (!zh && /[一-鿿]/.test(f.name)) ? t('Friend') : f.name); // no first name yet: the server shows a masked email
+const realName = (n) => (!n || /\*/.test(n) || (!zh && /[一-鿿]/.test(n)) ? '' : n); // no first name yet: the server shows a masked email
+const nameOf = (f) => realName(f.name) || t('Friend');
 const bestDate = (b) => b.date || `${b.y}-${String(b.m).padStart(2, '0')}-${String(b.d).padStart(2, '0')}`;
-// a pair from the server, in English
-export function pairEn(pr, meImage, youImage) {
-  const file = String(pr.art || '').split('/').pop(), en = Object.values(S.C.pairs).find((x) => x.art === file);
-  const k = S.C.pairKinds[KIND[pr.kind]] || S.C.pairKinds.same;
-  return { name: en?.name || '', tag: k.tag, text: k.text.replace('{me}', meImage).replace('{you}', youImage), art: `../art/pairs/${file}` };
+// what a pair page shows. The two of you are read by the Ten Gods, but the page only says the plain name (pairRoles.role), both ways: what my friend's stem is to mine, and mine to
+// theirs (content.json pairRoles). The painting's file name holds both stems (jia-yi.webp); the one that isn't mine is theirs
+const REVERSE = { 比肩: '比肩', 劫财: '劫财', 食神: '偏印', 偏印: '食神', 伤官: '正印', 正印: '伤官', 偏财: '七杀', 七杀: '偏财', 正财: '正官', 正官: '正财' };
+export function pairEn(pr, mine, name) {
+  const file = String(pr.art || '').split('/').pop(), c = Object.values(S.C.pairs).find((x) => x.art === file) || {};
+  const [a, b] = file.replace('.webp', '').split('-'), me = mine === b ? b : a, them = me === a ? b : a;
+  const A = S.C.stems[me], B = S.C.stems[them], ten = shishen(A.cn, B.cn), back = REVERSE[ten], R = S.C.pairRoles, put = (x) => putName(x, name);
+  const both = zh ? R[ten].role : `${R[ten].role}s`; // Equals, Friendly Rivals
+  const step = (EL.indexOf(B.element) - EL.indexOf(A.element) + 5) % 5, [X, Y] = [t(A.element), t(B.element)];
+  const rel = [t('You are both {a}', { a: X }), t('{a} nourishes {b}', { a: X, b: Y }), t('{a} shapes {b}', { a: X, b: Y }), t('{a} shapes {b}', { a: Y, b: X }), t('{a} nourishes {b}', { a: Y, b: X })][step];
+  const why = [`${rel}${zh ? '，' : ', '}${A.polarity === B.polarity ? t('and both are {p}.', { p: t(A.polarity) }) : t('and yin meets yang.')}`,
+    ten === back ? t('In BaZi, that makes you two {a}.', { a: both }) : put(t('In BaZi, that makes {n} your {a}, and you {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' })),
+    pr.kind === '合' ? t('You are also one of BaZi’s five natural matches: being together feels easy.') : ''].filter(Boolean).join(zh ? '' : ' ');
+  return { name: c.name || '', art: `art/nature-pairs/${file}`, me, them, meLeft: c.left === me, mutual: ten === back, role: ten === back ? both : R[ten].role, backRole: R[back].role, why,
+    title: put(R[ten].title), toYou: put(R[ten].toYou), toThem: put(R[back].toThem || ''), tryIt: put(R[ten].try),
+    share: R[ten].share, sub: `${A.image} + ${B.image}`, shareBody: ten === back ? t('We are {a}.', { a: both }) : putName(t('{n} is my {a}. I’m {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' }), name || (zh ? '' : 'my friend')) };
+}
+// {n} → the friend's name; without one, "your friend" / TA (capitalized where a sentence starts). Latin names get spaces inside Chinese
+function putName(x, name) {
+  const n = name || (zh ? 'TA' : 'your friend'), latin = zh && /^[\x20-\x7e]+$/.test(n);
+  const out = x.replace(/\{n\}/g, latin ? ` ${n} ` : n);
+  return zh ? out.replace(/ +(?=[，。、？！：“”])|^ +| +$/g, '').replace(/([，。、？！：“”]) +/g, '$1') : name ? out : out.replace(/(^|[.?!] )y(?=our friend)/g, '$1Y');
+}
+// the two of you under the painting in the order you stand in it, then what you are to each other, why, and one thing to try
+function duoHtml(e, name) {
+  const who = (k, label) => { const st = S.C.stems[k]; return `<div style="${elStyle(st.element)}"><span class="label">${esc(label)}</span><b>${t(st.polarity)}${zh ? '' : ' '}${t(st.element)}</b><span class="label">${st.image}</span><small>${st.traits.slice(0, 2).join(zh ? '、' : ', ')}</small></div>`; };
+  const both = [who(e.me, t('You')), who(e.them, name)];
+  const way = (label, ten, text) => `<div><p class="way"><span>${esc(label)}</span><b>${esc(ten)}</b></p><p>${esc(text)}</p></div>`;
+  return `<div class="pairduo">${(e.meLeft ? both : both.reverse()).join('<i>+</i>')}</div>
+    <div class="pairways">${e.mutual ? way(t('You two are'), e.role, e.toYou) : way(putName(t('{name} is your', { name: '{n}' }), name), e.role, e.toYou) + way(putName(t('You are {name}’s', { name: '{n}' }), name), e.backRole, e.toThem)}</div>
+    <div class="card pairwhy"><p class="label">${t('Where this comes from')}</p><p>${esc(e.why)}</p><p class="label">${t('Try this')}</p><p>${esc(e.tryIt)}</p></div>`;
 }
 
 export async function pageFriends() {
@@ -39,12 +65,12 @@ export async function pageFriends() {
     const ranked = ok.filter((f) => f.today).sort((a, b) => (b.today.them.k + b.today.me.k) - (a.today.them.k + a.today.me.k));
     const top = ranked[0];
     if (top && top.today.them.k >= 4) {
-      const e = pairEn(top.pair, stemOf(p).image, '…');
+      const e = pairEn(top.pair, p.stem, realName(top.name));
       $('#reach').innerHTML = `<button class="card row-link" style="margin-top:12px" data-f="${list.indexOf(top)}"><img class="thumb" src="${e.art}" alt=""><div><p class="label">${t('Reach out today')}</p><h3 class="h3" style="margin-top:2px">${t('{name} is having a {level} day', { name: esc(nameOf(top)), level: level(top.today.them.k).word.toLowerCase() })}</h3><p class="small" style="margin:2px 0 0">${top.today.me.k >= 4 ? t('So are you — do something together.') : t('A good day to ask them for help.')}</p></div><span class="go">›</span></button>`;
     }
-    $('#flist').innerHTML = `<div class="card"><div class="sec-h"><h2 class="h3">${t(ok.length === 1 ? '{n} friend' : '{n} friends', { n: ok.length })}</h2><span class="small">${t('Today')}</span></div>${ok.map((f) => { const e = pairEn(f.pair, stemOf(p).image, '…'); return `
+    $('#flist').innerHTML = `<div class="card"><div class="sec-h"><h2 class="h3">${t(ok.length === 1 ? '{n} friend' : '{n} friends', { n: ok.length })}</h2><span class="small">${t('Today')}</span></div>${ok.map((f) => { const e = pairEn(f.pair, p.stem, realName(f.name)); return `
       <button class="friend" data-f="${list.indexOf(f)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;padding-left:0;padding-right:0${f === ok[0] ? ';border-top:0' : ''}">
-        <img src="${e.art}" alt="" width="56" height="56"><div><h3>${esc(nameOf(f))}</h3><p>${esc(e.name)} · ${e.tag}</p>
+        <img src="${e.art}" alt="" width="56" height="56"><div><h3>${esc(nameOf(f))}</h3><p>${esc(e.title)}</p>
         ${f.today ? `<p class="today2"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(nameOf(f)), level: level(f.today.them.k).word })}</span></p>` : ''}</div><span class="go">›</span></button>`; }).join('')}</div>`;
     $$('[data-f]').forEach((b) => b.addEventListener('click', () => friendSheet(list[+b.dataset.f])));
   } catch (e) { $('#flist').innerHTML = failed(e.message); }
@@ -53,7 +79,7 @@ export async function pageFriends() {
 function emptyHtml() {
   const p = you(), pair = Object.values(S.C.pairs)[7];
   return `<div class="card empty"><h2 class="h2">${t('See what you make together')}</h2>
-    <div class="sample"><img src="${art(p)}" alt=""><img src="../art/pairs/${pair.art}" alt=""><img src="${art(S.C.pillars[(p.no + 22) % 60])}" alt=""></div>
+    <div class="sample"><img src="${art(p)}" alt=""><img src="art/nature-pairs/${pair.art}" alt=""><img src="${art(S.C.pillars[(p.no + 22) % 60])}" alt=""></div>
     <ul class="perks"><li>${t('The painting the two of you make, and what it says about you')}</li><li>${t("Each friend's day next to yours — who to reach today")}</li><li>${t('The best day in the next two weeks to do something together')}</li></ul>
     <p class="hint">${t('Friends see your sign and your painting — never your birthday.')}</p></div>`;
 }
@@ -82,25 +108,23 @@ function askName() {
   });
 }
 function friendSheet(f) {
-  // the pair painting's file name holds both stems (jia-yi.webp); the one that isn't mine is my friend's
-  const p = you(), stems = String(f.pair.art || '').split('/').pop().replace('.webp', '').split('-'), mine = p.stem;
-  const theirs = stems[0] === mine ? stems[1] : stems[0], e = pairEn(f.pair, stemOf(p).image, S.C.stems[theirs]?.image || t('them')), name = nameOf(f);
+  const p = you(), e = pairEn(f.pair, p.stem, realName(f.name)), name = nameOf(f);
   buzz(5); track('us_friend_open');
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="label">${t('You & {name}', { name: esc(name) })}</p><h2 class="h1">${esc(e.name)}</h2>
-    <div class="art" style="margin-top:12px;aspect-ratio:4/3"><img src="${e.art}" alt="" width="720" height="720"><div class="tag"><span class="tagchip">${e.tag}</span></div></div>
-    <p class="intro" style="font-size:19px">${esc(e.text)}</p>
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="pairhead"><p class="label">${t('You & {name}', { name: esc(name) })}</p><h2 class="h1">${esc(e.title)}</h2></div>
+    <div class="art" style="margin-top:12px"><img src="${e.art}" alt="${esc(e.name)}" width="1200" height="800"></div>
+    ${duoHtml(e, name)}
     <div class="card" style="margin-top:12px">${f.today ? `<p class="today2" style="margin:0 0 10px"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You today: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(name), level: level(f.today.them.k).word })}</span></p>` : ''}
       ${f.pair.best ? `<p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:2px">${fmt(bestDate(f.pair.best), 'full')}</h3><p class="small" style="margin:2px 0 0">${t('The day in the next two weeks that is strongest for both of you.')}</p>` : ''}</div>
     ${f.pair.best ? `<button class="btn block" id="fBest" style="margin-top:12px">${t('Send {name} our best day', { name: esc(name) })}</button>` : ''}
     <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share our painting')}</button>`);
   $('#fBest')?.addEventListener('click', () => {
     const d = bestDate(f.pair.best);
-    sharePair({ art: e.art, el: elOf(p), kicker: t('Our best day'), title: fmt(d, 'md'), sub: WEEK_LONG[new Date(d + 'T12:00:00').getDay()], meta: e.name,
+    sharePair({ art: e.art, el: elOf(p), kicker: t('Our best day'), title: fmt(d, 'md'), sub: WEEK_LONG[new Date(d + 'T12:00:00').getDay()], meta: e.sub,
       body: t('The strongest day for both of us in the next two weeks. Shall we do something together?'), cta: t('Find your best days together') },
       { kind: 'together', link: S.me?.user?.inviteCode ? shareLink(`i/${S.me.user.inviteCode}`, 'together') : shareLink('', 'together'),
         text: t('Our best day together in the next two weeks: {date}. Shall we do something?', { date: fmt(d, 'full') }) });
   });
-  $('#fShare').addEventListener('click', () => sharePair({ art: e.art, el: elOf(p), kicker: t('Me & {name}', { name }), title: e.name, sub: e.tag, meta: signName(p), body: t('Every pair of signs makes a painting of its own. What do you make with your people?') }, pairShare()));
+  $('#fShare').addEventListener('click', () => sharePair({ art: e.art, el: elOf(p), kicker: t('Me & {name}', { name }), title: e.share, sub: e.sub, meta: signName(p), body: e.shareBody, cta: t('What do you two make?') }, pairShare()));
 }
 
 // ---------- a pair painting: #/pair/CODE (after opening an invite) ----------
@@ -110,17 +134,17 @@ export function pagePair(code, reveal) {
   const r = store.get('reveal');
   if (!S.me && !S.guest && !r) { location.hash = `#/i/${encodeURIComponent(code)}`; return; } // no birthday yet: start from the invite
   const mineGz = you()?.cn || r?.gz, mine = mineGz ? byGz(mineGz) : null, them = pv.them ? byGz(pv.them) : null;
-  const e = pairEn(pv.pair, mine ? stemOf(mine).image : t('you'), them ? stemOf(them).image : t('them')), who = esc(pv.who || t('Your friend'));
+  const real = realName(pv.who), e = pairEn(pv.pair, mine?.stem, real), name = real || t('Friend'), who = esc(name);
   const young = !S.me && r && ageOf(r.birth.date) < 13;
   view().innerHTML = `<div class="page wide pair${reveal ? ' reveal merge' : ''}">
-    <div class="left"><div class="mergebox">${mine && them ? `<img class="m1" src="${art(mine)}" alt=""><img class="m2" src="${art(them)}" alt="">` : ''}<div class="art"><img src="${e.art}" alt="" width="720" height="720"><div class="tag"><span class="tagchip">${e.tag}</span></div></div></div></div>
-    <div class="right after"><div class="sign-name" style="margin-top:16px"><p class="label">${t('You & {name}', { name: who })}</p><h1 class="display" style="font-size:clamp(38px,10.5vw,56px)">${esc(e.name)}</h1><p class="poetic">${e.tag}</p></div>
-      <p class="intro">${esc(e.text)}</p>
+    <div class="pairhead"><p class="label">${t('You & {name}', { name: who })}</p><h1 class="display">${esc(e.title)}</h1></div>
+    <div class="left"><div class="mergebox">${mine && them ? (e.meLeft ? [mine, them] : [them, mine]).map((x, i) => `<img class="m${i + 1}" src="${art(x)}" alt="">`).join('') : ''}<div class="art"><img src="${e.art}" alt="${esc(e.name)}" width="1200" height="800"></div></div></div>
+    <div class="right after">${duoHtml(e, name)}
       ${pv.best ? `<div class="card" style="margin-top:14px"><p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:4px">${fmt(bestDate(pv.best), 'full')}</h3></div>` : ''}
       <div class="btns">${S.me ? `<a class="btn block" href="#/friends">${t('See all my friends')}</a>` : young ? `<p class="hint">${t('Flow Day accounts are for ages 13 and up.')}</p>`
         : `<a class="btn block" href="#/today">${t('See my day today')}</a><button class="btn ghost block" id="pairSignup">${t('Save this painting — free account')}</button>`}
         <button class="btn ghost block" id="pairShare">${t('Share our painting')}</button></div></div></div>`;
-  $('#pairSignup')?.addEventListener('click', () => needAccount(t('Save your sign and your painting with {name} — and see their day next to yours.', { name: pv.who || t('your friend') })));
-  $('#pairShare').addEventListener('click', () => sharePair({ art: e.art, el: mine ? elOf(mine) : 'Earth', kicker: t('Me & {name}', { name: pv.who || t('a friend') }), title: e.name, sub: e.tag, meta: mine && them ? `${signName(mine)} & ${signName(them)}` : 'Flow Day', body: t('Every pair of signs makes a painting of its own. What do you make with your people?') }, pairShare()));
+  $('#pairSignup')?.addEventListener('click', () => needAccount(t('Save your sign and your painting with {name} — and see their day next to yours.', { name: real || t('your friend') })));
+  $('#pairShare').addEventListener('click', () => sharePair({ art: e.art, el: mine ? elOf(mine) : 'Earth', kicker: t('Me & {name}', { name: real || t('a friend') }), title: e.share, sub: e.sub, meta: mine && them ? `${signName(mine)} & ${signName(them)}` : 'Flow Day', body: e.shareBody, cta: t('What do you two make?') }, pairShare()));
   if (reveal) setTimeout(() => buzz(16), 1200);
 }
