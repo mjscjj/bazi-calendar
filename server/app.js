@@ -1581,7 +1581,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     db.run('UPDATE users SET cal_fetched_at = ? WHERE id = ?', nowIso(), u.id);
     const c = chartOf(u);
     const opts = { c, C, userId: u.id, name: u.nickname, today: bjDay(), plans: plansOf(u, null), expired: access(u).mode === 'blocked', url: publicBase(req) + '/' };
-    const body = usSite ? usSite.ics({ ...opts, lang: u.lang || 'en', url: publicBase(req) + (US_ROOT ? '/' : '/us/') + (u.lang === 'zh' ? '?lang=zh' : '') }) : buildIcs(opts);
+    const lg = u.lang || env.DEFAULT_LANG || 'en'; // 没选过语言的账号按这份网站的默认（新加坡那份是中文）
+    const body = usSite ? usSite.ics({ ...opts, lang: lg, url: publicBase(req) + (US_ROOT ? '/' : '/us/') + (lg === 'zh' ? '?lang=zh' : '') }) : buildIcs(opts);
     return { __raw: body, __type: 'text/calendar; charset=utf-8', __headers: { 'Cache-Control': 'private, max-age=1800', 'Content-Disposition': 'inline; filename="liurili.ics"' } };
   });
 
@@ -1985,7 +1986,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     // DEFAULT_LANG=zh（新加坡那份）：页面告诉前端，没选过语言的人先看中文
     if (env.DEFAULT_LANG === 'zh' && file.endsWith(`${path.sep}us${path.sep}index.html`)) {
       res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
-      res.end(fs.readFileSync(file, 'utf8').replace('<html lang="en">', '<html lang="en" data-default-lang="zh">'));
+      const html = fs.readFileSync(file, 'utf8');
+      if (!html.includes('<html lang="en"')) log.error('[lang] public/us/index.html 里找不到 <html lang="en"，DEFAULT_LANG 没生效');
+      res.end(html.replace('<html lang="en"', '<html lang="en" data-default-lang="zh"'));
       return true;
     }
     const etag = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;

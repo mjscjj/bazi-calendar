@@ -32,6 +32,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
   // 中文：content.zh.json 同结构；请求语言看 X-Lang（前端每个请求都带），用户自己的东西（邮件、日历订阅、锁屏）看账号的 lang
   const CZ = (() => { try { return JSON.parse(fs.readFileSync(path.join(HERE, '../public/us/content.zh.json'), 'utf8')); } catch { return null; } })();
   const CL = (lang) => (lang === 'zh' && CZ) || C;
+  const userLang = (u) => u?.lang || (env.DEFAULT_LANG === 'zh' ? 'zh' : 'en'); // 没选过语言的账号按这份网站的默认
   const reqLang = (req) => (req.headers['x-lang'] === 'zh' ? 'zh' : 'en');
   const say = (lang, en, zh) => (lang === 'zh' ? zh : en);
   const WEEK_ZH = '日一二三四五六';
@@ -52,7 +53,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
       const token = crypto.randomBytes(24).toString('base64url'), now = Date.now();
       db.run('INSERT INTO password_resets(token_hash, user_id, created_at, expires_at) VALUES(?,?,?,?)', sha(token), u.id, new Date(now).toISOString(), new Date(now + HOUR).toISOString());
       const link = `${publicBase(req)}${homePath}#/reset/${token}`;
-      if ((u.lang || lg) === 'zh') await mailer.send(email, '重设你的 Flow Day 密码',
+      if ((u.lang || (env.DEFAULT_LANG === 'zh' ? 'zh' : lg)) === 'zh') await mailer.send(email, '重设你的 Flow Day 密码',
         `<p>有人（希望是你）申请重设 Flow Day 的密码。</p><p><a href="${link}">设置新密码</a>——链接 1 小时内有效。</p><p>如果不是你本人操作，忽略这封邮件就好。</p>`,
         `重设 Flow Day 密码：${link}（1 小时内有效）`).catch((e) => log.error(`[us-mail] ${e.message}`));
       else await mailer.send(email, 'Reset your Flow Day password',
@@ -145,7 +146,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const { createCanvas, loadImage } = await loadCanvas();
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: validTz(tz) || env.DAY_TZ || 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const [y, m, d] = date.split('-').map(Number), t = Date.UTC(y, m - 1, d);
-    const zh = u.lang === 'zh', CC = CL(u.lang);
+    const lg = userLang(u), zh = lg === 'zh', CC = CL(lg);
     const c = chartOf(u), x = dayOut(c, y, m, d, true), p = pillar(x.gz), pz = CC.pillars.find((q) => q.cn === x.gz) || p;
     const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = CC.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length];
     const fSans = zh ? '"Noto Sans CJK SC", Inter' : 'Inter', fSerif = zh ? '"Noto Serif CJK SC", "Noto Sans CJK SC", "Instrument Serif"' : '"Instrument Serif"';
@@ -210,11 +211,11 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     if (!(H / W >= 1.5 && H / W <= 2.4)) H = Math.round(W * 2556 / 1179);
     const tz = validTz(String(q.get('tz') || '')) || env.DAY_TZ || 'America/Chicago';
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    const blocked = access(u).mode === 'blocked', key = `${u.id}:${u.lang || 'en'}:${day}:${W}x${H}:${blocked ? 0 : 1}:${u.birth_date}:${u.birth_time || ''}:${u.birth_lng ?? ''}:${u.gender || ''}`;
+    const blocked = access(u).mode === 'blocked', key = `${u.id}:${userLang(u)}:${day}:${W}x${H}:${blocked ? 0 : 1}:${u.birth_date}:${u.birth_time || ''}:${u.birth_lng ?? ''}:${u.gender || ''}`;
     let buf = cache.get(key);
     if (!buf) {
       await slot();
-      try { buf = blocked ? await endedImage(W, H, u.lang) : await wallpaper(u, tz, W, H); } finally { free(); }
+      try { buf = blocked ? await endedImage(W, H, userLang(u)) : await wallpaper(u, tz, W, H); } finally { free(); }
       cache.set(key, buf); if (cache.size > MAXC) cache.delete(cache.keys().next().value);
     }
     return { __raw: buf, __type: 'image/jpeg', __headers: headers };

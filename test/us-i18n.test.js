@@ -80,11 +80,18 @@ test('share links: preview images are JPGs, and the link opens the app with its 
 test('DEFAULT_LANG=zh: the page tells the app to start in Chinese; without it, it does not', async () => {
   const { createServer: mk } = await import('../server/app.js');
   const db2 = openDb(':memory:');
-  const s2 = mk({ db: db2, alipay: null, env: { BASE_PATH: '/', US_EDITION: '1', PUBLIC_URL: 'https://flowday-sg.mindflow.zone', DEFAULT_LANG: 'zh', COOKIE_SECURE: '0' } });
+  const s2 = mk({ db: db2, alipay: null, env: { BASE_PATH: '/', US_EDITION: '1', PUBLIC_URL: 'https://flowday-sg.mindflow.zone', DEFAULT_LANG: 'zh', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1' } });
   await new Promise((r) => s2.listen(0, '127.0.0.1', r));
   const b2 = `http://127.0.0.1:${s2.address().port}`;
   try {
     assert.match(await (await fetch(b2 + '/')).text(), /<html lang="en" data-default-lang="zh">/);
+    // signed in (any session cookie): the landing page stays hidden while the app goes to Today
+    const reg = await fetch(b2 + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'sg@example.com', password: 'password123', agree: true, birth: { date: '1992-03-14', cal: 'solar' }, gender: '女' }) });
+    const ck = (reg.headers.get('set-cookie') || '').split(';')[0];
+    assert.match(await (await fetch(b2 + '/', { headers: { cookie: ck } })).text(), /<html lang="en" class="boot" data-default-lang="zh">/);
+    // an account that never picked a language gets the site's default in its calendar feed
+    const feed = await (await fetch(b2 + '/api/me/calendar-feed', { headers: { cookie: ck } })).json();
+    assert.match(await (await fetch(b2 + new URL(feed.url).pathname)).text(), /好时段/);
     assert.match(await (await fetch(base + '/')).text(), /<html lang="en">/);
   } finally { await new Promise((r) => s2.close(r)); db2.close(); }
 });

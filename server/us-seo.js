@@ -157,7 +157,8 @@ ${head({ path, title, summary, image, graph: [website, entity] })}
     .replace(/<!-- seo-head -->[\s\S]*?<!-- \/seo-head -->/, () => homeHead)
     .replace('<!-- seo-links -->', () => indexNavigation)
     .replace('<body>', '<body class="with-foot">')
-    .replace('<html lang="en">', defaultLang === 'zh' ? '<html lang="en" data-default-lang="zh">' : '<html lang="en">');
+    .replace(/<html lang="en"/, (m) => (defaultLang === 'zh' ? m + ' data-default-lang="zh"' : m));
+  if (!/<html lang="en"/.test(homeTemplateHtml)) throw new Error('public/us/index.html: <html lang="en" …> not found');
   const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: dayTz, year: 'numeric', month: '2-digit', day: '2-digit' });
   let homeCache = { day: '' };
   function home(signedIn) {
@@ -168,7 +169,7 @@ ${head({ path, title, summary, image, graph: [website, entity] })}
       homeCache = {
         day,
         guest: { type: htmlType, body: body.replace('<span class="topright" id="topRight"></span>', '<span class="topright" id="topRight"><a class="toplink" href="#/signin">Sign in</a></span>') },
-        signedIn: { type: htmlType, body: body.replace('<html lang="en">', '<html lang="en" class="boot">') },
+        signedIn: { type: htmlType, body: body.replace('<html lang="en"', '<html lang="en" class="boot"') }, // works with or without data-default-lang
       };
     }
     return signedIn ? homeCache.signedIn : homeCache.guest;
