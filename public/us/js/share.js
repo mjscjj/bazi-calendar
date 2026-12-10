@@ -81,17 +81,17 @@ export async function drawBlessing(o) {
     if (!zh) while (w > 300 && wrapLines(ctx, x, w - 20).length === n) w -= 20;
     return wrapLines(ctx, x, w);
   };
-  let size = 88, lines;
+  let size = zh ? 88 : 100, lines;
   for (;; size -= 4) {
     ctx.font = `800 ${size}px 'Nunito'` + CJK;
     const seg = []; for (const x of o.line.split(zh ? /(?<=，)/ : /(?<=[.?!]) /)) { const j = seg.length && `${seg.at(-1)}${zh ? '' : ' '}${x}`; if (j && fits(j)) seg[seg.length - 1] = j; else seg.push(x); }
     lines = seg.flatMap(even);
-    if (lines.length <= (zh ? 2 : 4) || size <= 60) break;
+    if (lines.length <= (zh ? 2 : 3) || size <= 60) break;
   }
   const lh = size * 1.26, top = 1290 + (1760 - 1290 - lines.length * lh) / 2;
   ctx.textAlign = 'center'; lines.forEach((l, i) => ctx.fillText(l, W / 2, top + lh * i + size * 0.92, IW)); ctx.textAlign = 'left';
   ctx.fillStyle = '#EADFCA'; ctx.fillRect(X, 1784, IW, 2);
-  ctx.fillStyle = '#4E4034'; ctx.font = '700 44px Nunito' + CJK; ctx.fillText(t('Draw yours'), X, 1854);
+  ctx.fillStyle = '#4E4034'; ctx.font = '700 44px Nunito' + CJK; ctx.fillText(t('Claim yours'), X, 1854);
   ctx.fillStyle = '#84796A'; ctx.font = '600 28px Nunito' + CJK; ctx.textAlign = 'right'; ctx.fillText(SITE, W - X, 1850); ctx.textAlign = 'left';
   return cv;
 }
