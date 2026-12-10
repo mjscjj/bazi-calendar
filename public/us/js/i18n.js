@@ -3,7 +3,7 @@
 // translated copy, content.zh.json, with the same shape as content.json.
 //
 // Which language: ?lang= in the link, then the choice saved in this browser, then the account's choice
-// (applied after sign-in, see us.js), then the phone's language.
+// (applied after sign-in, see us.js), then the site's default (data-default-lang, set on the Singapore copy), then the phone's language.
 export const LANGS = ['en', 'zh'];
 const KEY = 'fd.lang';
 const saved = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
@@ -20,6 +20,7 @@ export const lang = (() => {
   if (LANGS.includes(q)) { save(q); return q; }
   const s = saved();
   if (LANGS.includes(s)) return s;
+  if (document.documentElement.dataset.defaultLang === 'zh') return 'zh'; // this copy of the site starts in Chinese
   return /^zh\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'zh' : 'en'; // the phone's first language
 })();
 export const zh = lang === 'zh';

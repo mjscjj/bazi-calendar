@@ -89,7 +89,7 @@ const jsonLd = (graph) => `<script type="application/ld+json">${JSON.stringify({
 }).replace(/</g, '\\u003c')}</script>`;
 const cta = '<a class="btn" href="/#/home">Find my day sign</a>';
 
-export function createUsSeo(content, publicUrl, pair, dayTz = 'America/Chicago') {
+export function createUsSeo(content, publicUrl, pair, dayTz = 'America/Chicago', defaultLang = '') {
   const origin = new URL(publicUrl).origin;
   const url = (path) => origin + path;
   const signs = content.pillars.map((pillar) => {
@@ -156,7 +156,8 @@ ${head({ path, title, summary, image, graph: [website, entity] })}
   const homeTemplateHtml = readFileSync(homeTemplate, 'utf8')
     .replace(/<!-- seo-head -->[\s\S]*?<!-- \/seo-head -->/, () => homeHead)
     .replace('<!-- seo-links -->', () => indexNavigation)
-    .replace('<body>', '<body class="with-foot">');
+    .replace('<body>', '<body class="with-foot">')
+    .replace('<html lang="en">', defaultLang === 'zh' ? '<html lang="en" data-default-lang="zh">' : '<html lang="en">');
   const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: dayTz, year: 'numeric', month: '2-digit', day: '2-digit' });
   let homeCache = { day: '' };
   function home(signedIn) {

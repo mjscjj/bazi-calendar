@@ -1982,6 +1982,12 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     let st;
     try { st = fs.statSync(file); } catch { return false; }
     if (!st.isFile()) return false;
+    // DEFAULT_LANG=zh（新加坡那份）：页面告诉前端，没选过语言的人先看中文
+    if (env.DEFAULT_LANG === 'zh' && file.endsWith(`${path.sep}us${path.sep}index.html`)) {
+      res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
+      res.end(fs.readFileSync(file, 'utf8').replace('<html lang="en">', '<html lang="en" data-default-lang="zh">'));
+      return true;
+    }
     const etag = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag }); res.end(); return true; }
     res.writeHead(200, {

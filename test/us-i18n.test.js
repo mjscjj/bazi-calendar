@@ -76,3 +76,15 @@ test('share links: preview images are JPGs, and the link opens the app with its 
   assert.match(html, /\/\?utm_source=share&amp;utm_content=sign&amp;lang=zh#\/sign\/jiazi"/, 'language and source go along; other params do not');
   assert.match(html, /og:url" content="https:\/\/flowday\.mindflow\.zone\/s\/jiazi\?utm_source=share&amp;utm_content=sign&amp;lang=zh"/, 'og:url is the share page itself, so Facebook scrapes its preview');
 });
+
+test('DEFAULT_LANG=zh: the page tells the app to start in Chinese; without it, it does not', async () => {
+  const { createServer: mk } = await import('../server/app.js');
+  const db2 = openDb(':memory:');
+  const s2 = mk({ db: db2, alipay: null, env: { BASE_PATH: '/', US_EDITION: '1', PUBLIC_URL: 'https://flowday-sg.mindflow.zone', DEFAULT_LANG: 'zh', COOKIE_SECURE: '0' } });
+  await new Promise((r) => s2.listen(0, '127.0.0.1', r));
+  const b2 = `http://127.0.0.1:${s2.address().port}`;
+  try {
+    assert.match(await (await fetch(b2 + '/')).text(), /<html lang="en" data-default-lang="zh">/);
+    assert.match(await (await fetch(base + '/')).text(), /<html lang="en">/);
+  } finally { await new Promise((r) => s2.close(r)); db2.close(); }
+});

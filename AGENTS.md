@@ -1,16 +1,18 @@
 # Flow Day 开发约定（所有 Agent 必读）
 
-这个仓库现在只有一个产品：**Flow Day 英文版**，线上 https://flowday.mindflow.zone/ （后台 `/admin`）。中文版「流日历 / flowday」已于 2026-12-08 下线，不再部署到任何机器；`public/` 下的中文前端和 `/bazi` 相关代码只是历史，别再发布它。
+这个仓库现在只有一个产品：**Flow Day**（中英文都有，设置里切换），线上两份：美国 https://flowday.mindflow.zone/ 和新加坡 https://flowday-sg.mindflow.zone/ （后台都是 `/admin`）。中文版「流日历 / flowday」已于 2026-12-08 下线，不再部署到任何机器；`public/` 下的中文前端和 `/bazi` 相关代码只是历史，别再发布它。
 
 ## 链接
 
-- 网站：https://flowday.mindflow.zone/ ，后台：https://flowday.mindflow.zone/admin （账号密码在美国服务器 `/etc/flowday.env` 的 `ADMIN_USER`、`ADMIN_PASS`）
+- 美国：https://flowday.mindflow.zone/ ，后台 `/admin`
+- 新加坡（腾讯云 150）：https://flowday-sg.mindflow.zone/ ，后台 `/admin`，默认中文
+- 后台账号密码在各自服务器 `/etc/flowday.env` 的 `ADMIN_USER`、`ADMIN_PASSWORD`（两边一样）
 - 代码：https://github.com/mjscjj/bazi-calendar （只有 `master`）
 
 ## 在腾讯云 150 上开发
 
-- 150 上的开发目录是 `/root/apps/flowday`（GitHub 仓库的 clone，只用来改代码，**不在 150 上跑服务**）。推送钥匙已配好，在目录里直接 `git pull --rebase origin master`、`git push origin master`。
-- 150 已经能免密登录美国服务器（`~/.ssh/config` 里配了 `flowday.mindflow.zone`），所以在这个目录里直接 `./scripts/deploy-flowday.sh` 就能发布。
+- 150 上的开发目录是 `/root/apps/flowday`（GitHub 仓库的 clone，只用来改代码；150 上线上那份在 `/srv/flowday`，由发布脚本管，别在开发目录里起常驻服务）。推送钥匙已配好，在目录里直接 `git pull --rebase origin master`、`git push origin master`。
+- 150 已经能免密登录两台线上机器（`~/.ssh/config` 里配了 `flowday.mindflow.zone` 和 `flowday-sg.mindflow.zone`），所以在这个目录里直接 `./scripts/deploy-flowday.sh` 就能发布。
 - 本地试运行：`npm ci`，再用美国版配置起一个临时服务，例如 `US_EDITION=1 BASE_PATH=/ PUBLIC_URL=http://127.0.0.1:3299 MEMBER_FOR_ALL=1 PAY_OFF=1 ASK_AI=fake COOKIE_SECURE=0 DB_PATH=/tmp/flowday-dev.db PORT=3299 HOST=127.0.0.1 ADMIN_PASSWORD=dev node server/index.js`，试完关掉，别做成常驻服务。
 
 ## 只用 master
@@ -21,14 +23,20 @@
 - 同一时间可能有别的 Agent 在改：push 前先 `git pull --rebase origin master`，不要强推，不要改写历史。
 - 不要拿旧副本整文件覆盖（复制别处的文件、补丁包、旧 worktree）：提交前看 `git diff --cached`，里面只能有你自己这次的改动；看到你没动过的删改，说明你的副本旧了，先 `git pull --rebase` 再改。2026-12-09 就有一次提交用旧文件冲掉了刚上线的分享功能。
 
-## 只发美国服务器
+## 线上两份：美国 + 新加坡
 
-- 唯一的线上机器是美国服务器（`flowday.mindflow.zone` 解析到的那台）。服务 `flowday.service`（`deploy/flowday.service`），程序在 `/srv/flowday/current`，配置 `/etc/flowday.env`，数据库 `/var/lib/flowday/app.db`，Caddy 站点 `/etc/caddy/sites/flowday.caddy`（来自 `deploy/Caddyfile.flowday`）。
+| | 美国 | 新加坡 |
+|---|---|---|
+| 域名 | `flowday.mindflow.zone` | `flowday-sg.mindflow.zone` |
+| 机器 | 阿里云美国 43.110.57.132 | 腾讯云 150（150.109.21.115） |
+| 默认语言 | 跟手机系统 | 中文（`/etc/flowday.env` 里 `DEFAULT_LANG=zh`） |
+| 入口 | Caddy 站点 `/etc/caddy/sites/flowday.caddy`（来自 `deploy/Caddyfile.flowday`） | Docker 里的 Caddy，`/root/hapi-caddy/Caddyfile` 的 `flowday-sg.mindflow.zone` 段（单文件挂载，改时原地写）；加了 `noindex`，搜索引擎只收美国那份 |
+
+- **两份是独立的**：各有各的数据库，账号不互通。程序布局两边一样：服务 `flowday.service`（`deploy/flowday.service`，127.0.0.1:3201），程序 `/srv/flowday/current`，配置 `/etc/flowday.env`，数据库 `/var/lib/flowday/app.db`。
 - 数据库备份：每天 09:30 UTC 由 `flowday-backup.timer`（`deploy/flowday-backup.*`）备份到 `/var/backups/flowday/daily`，每次发布前再备份到 `/var/backups/flowday/deploy`，各留最近 14 份（`scripts/backup.mjs`）。恢复：停服务，把备份拷回 `/var/lib/flowday/app.db`（属主 flowday），删掉同名的 `-wal`、`-shm`，再启动。
-- 发布只用：`./scripts/deploy-flowday.sh`。它只发 `origin/master` 的最新提交：解包到 `/srv/flowday/releases/<提交>`、`npm ci`、跑 `test/us-seo.test.js`、切换 `current`、重启、健康检查，失败自动回滚。
-- **不要**在服务器上直接改代码，不要用 `git am`/补丁在服务器上另起炉灶，不要把服务部署到别的机器或别的路径。
-- 腾讯云 150（`mindflow.zone/bazi`、`mindflow.zone/sixty`）已经不跑这个项目，不要往那里部署、也不要恢复那边的路由。
-- 域名只用 `flowday.mindflow.zone`。
+- 发布只用：`./scripts/deploy-flowday.sh`，**两台一起发同一个提交**（只发一台用 `FLOWDAY_HOSTS=<域名>`）。它只发 `origin/master` 的最新提交：解包到 `/srv/flowday/releases/<提交>`、`npm ci`、跑 `test/us-seo.test.js`、发布前备份、切换 `current`、重启、健康检查，失败自动回滚。
+- **不要**在服务器上直接改代码，不要用 `git am`/补丁在服务器上另起炉灶，不要再加第三处部署。
+- 旧地址 `mindflow.zone/bazi`、`mindflow.zone/sixty` 只做跳转（到美国那份），别恢复成服务。
 
 ## 付款
 

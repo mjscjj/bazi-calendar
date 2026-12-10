@@ -8,7 +8,7 @@
 <script>
 // The server sends the landing page as the first paint. Someone who will land elsewhere (a birthday kept on this
 // phone, signed in, or a link to a page inside the app) shouldn't see it flash first: keep it hidden until the app draws.
-try { var h = location.hash.replace(/^#\/?/, ''); var l = localStorage.getItem('fd.lang') || (/[?&]lang=zh/.test(location.search) ? 'zh' : /^zh/i.test(navigator.language || '') ? 'zh' : 'en'); if ((h && !/^home(\?|$)/.test(h)) || localStorage.getItem('sixty.guest') || l === 'zh' || /[?&]lang=zh/.test(location.search)) document.documentElement.classList.add('boot'); setTimeout(function () { document.documentElement.classList.remove('boot'); }, 8000); } catch (e) {}
+try { var h = location.hash.replace(/^#\/?/, ''); var l = localStorage.getItem('fd.lang') || (/[?&]lang=zh/.test(location.search) || document.documentElement.getAttribute('data-default-lang') === 'zh' ? 'zh' : /^zh/i.test(navigator.language || '') ? 'zh' : 'en'); if ((h && !/^home(\?|$)/.test(h)) || localStorage.getItem('sixty.guest') || l === 'zh' || /[?&]lang=zh/.test(location.search)) document.documentElement.classList.add('boot'); setTimeout(function () { document.documentElement.classList.remove('boot'); }, 8000); } catch (e) {}
 </script>
 <style>.boot #view[data-ssr] { visibility: hidden; }</style>
 <!-- seo-head -->

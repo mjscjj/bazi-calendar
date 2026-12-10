@@ -2,7 +2,7 @@
 
 按出生信息给出每天适合做什么、几点做的个人行动日历（英文版）。中文版「流日历」已下线，下面关于中文版的说明只作历史参考。
 
-- 线上：https://flowday.mindflow.zone/ ，后台 https://flowday.mindflow.zone/admin 。开发和发布规则见 `AGENTS.md`（只用 master、只发美国服务器）。
+- 线上两份：美国 https://flowday.mindflow.zone/ 、新加坡 https://flowday-sg.mindflow.zone/ （默认中文，数据独立），后台都在 `/admin`。开发和发布规则见 `AGENTS.md`（只用 master、`./scripts/deploy-flowday.sh` 两台一起发）。
 - 起源：`ref/original.html` 是最初的单页版本，打分引擎从这里原样搬到 `server/engine.js`，`test/engine.test.js` 逐日对拍保证一致。
 
 ## 一起改
@@ -72,9 +72,9 @@ PLAYWRIGHT_MODULE=... CHROME=... node test/e2e/batch2.mjs http://127.0.0.1:3210/
 
 ## 线上
 
-只有一个：**Flow Day 英文版** https://flowday.mindflow.zone/ ，跑在美国服务器上。中文版（原 `mindflow.zone/bazi`）和 150 上的 `mindflow.zone/sixty` 已于 2026-12-08 下线。开发只用 `master`、发布只用 `./scripts/deploy-flowday.sh`，规则和服务器布局见 `AGENTS.md`。付款目前关闭（`PAY_OFF=1`、`MEMBER_FOR_ALL=1`）。
+两份，代码相同、数据库各自独立：美国 https://flowday.mindflow.zone/ （阿里云美国）和新加坡 https://flowday-sg.mindflow.zone/ （腾讯云 150，`DEFAULT_LANG=zh` 默认中文）。中文版「流日历」（原 `mindflow.zone/bazi`）和 150 上的 `mindflow.zone/sixty` 已于 2026-12-08 下线，旧地址跳到美国那份。开发只用 `master`、发布只用 `./scripts/deploy-flowday.sh`（两台一起发），规则和服务器布局见 `AGENTS.md`。付款目前关闭（`PAY_OFF=1`、`MEMBER_FOR_ALL=1`）。
 
-配置项：`PAY_OFF`（设 1 时下单接口返回 503，付款关闭）`PORT` `HOST` `BASE_PATH`（默认 `/bazi`）`DB_PATH` `COOKIE_SECURE`（本地 http 设 0）`ADMIN_USER` `ADMIN_PASSWORD` `ALIPAY_APPID` `ALIPAY_PRIVATE_KEY` `ALIPAY_PUBLIC_KEY` `ALIPAY_NOTIFY_URL` `ALIPAY_FAKE` `GUMROAD_PRODUCT_ID` `GUMROAD_PRODUCT_URL` `GUMROAD_PING_SECRET`（三项都填才显示海外付款）`GUMROAD_ACCESS_TOKEN`（回查订单用）`GUMROAD_FORWARD_URL`（美国版 Flow Day 的 Ping 地址；订单号 SXT 开头、或续费/退款在这里查不到的 Ping 原样转过去，不设就不转）`GUMROAD_MONTH_CENTS` `GUMROAD_YEAR_CENTS`（页面显示的美元价格，默认 499 / 2999，要和 Gumroad 后台一致）`CONTENT_DIR`（默认仓库里的 `content/`）`PUBLIC_URL`（日历订阅链接用的对外地址，默认按请求头推出来）`ASK_AI`（问事解读：`codex` / `fake` / 不填为关闭）`ASK_MODEL`（默认 gpt-6.2-sol）`ASK_EFFORT`（默认 xhigh）`ASK_CONCURRENCY`（默认 2）`ASK_TIMEOUT_MS`（默认 120000）`ASK_WORKDIR`、`JIAO_FAKE`（只在本地和走查用：掷筊按这个顺序出结果，比如 `xiao,sheng` 第 1 次笑杯、第 2 次圣杯；线上不要设，线上按真实概率圣杯 1/2、笑杯和阴杯各 1/4）。
+配置项：`DEFAULT_LANG`（设 zh 时没选过语言的人先看中文）`PAY_OFF`（设 1 时下单接口返回 503，付款关闭）`PORT` `HOST` `BASE_PATH`（默认 `/bazi`）`DB_PATH` `COOKIE_SECURE`（本地 http 设 0）`ADMIN_USER` `ADMIN_PASSWORD` `ALIPAY_APPID` `ALIPAY_PRIVATE_KEY` `ALIPAY_PUBLIC_KEY` `ALIPAY_NOTIFY_URL` `ALIPAY_FAKE` `GUMROAD_PRODUCT_ID` `GUMROAD_PRODUCT_URL` `GUMROAD_PING_SECRET`（三项都填才显示海外付款）`GUMROAD_ACCESS_TOKEN`（回查订单用）`GUMROAD_FORWARD_URL`（美国版 Flow Day 的 Ping 地址；订单号 SXT 开头、或续费/退款在这里查不到的 Ping 原样转过去，不设就不转）`GUMROAD_MONTH_CENTS` `GUMROAD_YEAR_CENTS`（页面显示的美元价格，默认 499 / 2999，要和 Gumroad 后台一致）`CONTENT_DIR`（默认仓库里的 `content/`）`PUBLIC_URL`（日历订阅链接用的对外地址，默认按请求头推出来）`ASK_AI`（问事解读：`codex` / `fake` / 不填为关闭）`ASK_MODEL`（默认 gpt-6.2-sol）`ASK_EFFORT`（默认 xhigh）`ASK_CONCURRENCY`（默认 2）`ASK_TIMEOUT_MS`（默认 120000）`ASK_WORKDIR`、`JIAO_FAKE`（只在本地和走查用：掷筊按这个顺序出结果，比如 `xiao,sheng` 第 1 次笑杯、第 2 次圣杯；线上不要设，线上按真实概率圣杯 1/2、笑杯和阴杯各 1/4）。
 
 
 ## US nature portraits
