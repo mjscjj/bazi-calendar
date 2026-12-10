@@ -34,8 +34,8 @@ const TAG = (x) => ({ everyday: t('EVERYDAY'), season: t('MICRO-SEASON'), holida
 export function luckStrip() {
   const el = $('#luckStrip'); if (!el) return;
   const d = L.deeds, p = L.practice, n = L.amulets.count;
-  el.innerHTML = `<span><img src="${CLOVER}" alt=""><b>${Math.min(d.unused, d.per)}/${d.per}</b> ${t('kind acts')}</span>
-    <span><i class="mini-ring" style="--p:${Math.min(100, (p.have / p.per) * 100)}%"></i><b>${Math.min(p.have, p.per)}/${p.per}</b> ${t('calm min')}</span>
+  el.innerHTML = `<span><img src="${CLOVER}" alt=""><b>${L.pouch.earned ? d.unused : `${Math.min(d.unused, d.per)}/${d.per}`}</b> ${t(L.pouch.earned && d.unused === 1 ? 'kind act' : 'kind acts')}</span>
+    <span><i class="mini-ring" style="--p:${Math.min(100, (p.have / p.per) * 100)}%"></i><b>${L.pouch.earned ? p.have : `${Math.min(p.have, p.per)}/${p.per}`}</b> ${t('calm min')}</span>
     <span><img src="${art('plum')}" alt=""><b>${n}</b> ${t(n === 1 ? 'pouch' : 'pouches')}</span>`;
 }
 export async function loadLuck() {
@@ -57,7 +57,7 @@ export function growHtml() {
         <div class="kindlist" id="kindList"></div>
         <button class="go" id="logKind">${t('＋ Log a kind act')}</button></section>
       <section class="mood calm"><img class="cupart" src="${S.C.energyCups.half.art}" alt=""><span class="tape">${t('Calm energy')}</span><p class="sub" id="calmSub"></p>
-        <div class="lk-ring" id="ring"><div><span>${t('{now}of {per} min', { now: '<b id="minNow">0</b>', per: '<i id="minPer">20</i>' })}</span></div></div>
+        <div class="lk-ring" id="ring"><div id="ringIn"></div></div>
         <button class="go" id="goBreathe">${t('Breathe')}</button><button class="go" id="goRelease">${t('Let it go · {n} min', { n: 3 })}</button></section>
     </div>
     <div class="ready" id="ready"><span class="pz-mys"><img src="${MYSTERY}" alt=""><b>?</b></span><div><b id="readyTitle">${t('Your lucky pouch is ready')}</b><span id="readySub"></span></div><button id="openPouch">${t('Open')}</button></div>
@@ -87,11 +87,13 @@ function drawGrow() {
   $('#clover').classList.toggle('full', full); $('#clover').setAttribute('role', 'img'); $('#clover').setAttribute('aria-label', t('{lit} of {n} clover leaves', { lit, n: d.per }));
   $('#leafDots').innerHTML = Array.from({ length: d.per }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('');
   const left = d.dailyMax - d.today;
-  $('#kindLeft').textContent = full ? t('Clover complete!') : z.earned ? t('{left} left today', { left: Math.max(0, left) }) : t('{more} more · {left} left today', { more: d.per - d.unused, left: Math.max(0, left) });
+  $('#kindLeft').textContent = full ? t('Clover complete!') : z.earned ? t('{n} logged · {left} left today', { n: d.unused, left: Math.max(0, left) }) : t('{more} more · {left} left today', { more: d.per - d.unused, left: Math.max(0, left) });
   $('#kindList').innerHTML = d.list.length ? d.list.slice(0, 2).map((x) => `<div><img src="${CLOVER}" alt=""><span>${esc(x.text)}</span><span class="small">${x.day === localDay() ? t('today') : fmt(x.day, 'md')}</span></div>`).join('')
     : `<p class="small empty">${t('Nothing yet. Small things count.')}</p>`;
   const lb = $('#logKind'); lb.disabled = left <= 0; lb.textContent = left <= 0 ? t('Come back tomorrow') : t('＋ Log a kind act');
-  $('#ring').style.setProperty('--p', `${Math.min(100, (p.have / p.per) * 100)}%`); $('#minNow').textContent = Math.min(p.have, p.per); $('#minPer').textContent = p.per;
+  $('#ring').style.setProperty('--p', `${Math.min(100, (p.have / p.per) * 100)}%`); 
+  // after this week's pouch, practice still counts: the ring shows every minute you keep adding
+  $('#ringIn').innerHTML = `<span>${z.earned ? t('{now}calm min', { now: `<b>${p.have}</b>` }) : t('{now}of {per} min', { now: `<b>${Math.min(p.have, p.per)}</b>`, per: `<i>${p.per}</i>` })}</span>`;
   $('#goRelease').textContent = t('Let it go · {n} min', { n: p.releaseMinutes || 3 });
   // a pouch waiting to be opened; once this week's is yours, the "How pouches find you" card says so, and when the next one starts
   $('#ready').classList.toggle('on', !!z.ready);
