@@ -31,7 +31,6 @@
  "You today: {level}": "我今天：{level}",
  "Best day to do something together": "最适合一起做事的一天",
  "The day in the next two weeks that is strongest for both of you.": "未来两周里对你们俩都最顺的一天。",
- "Share our painting": "分享我们的画",
  "Me & {name}": "我和{name}",
  "See all my friends": "查看我的全部朋友",
  "Flow Day accounts are for ages 13 and up.": "Flow Day 账号仅限 13 岁及以上使用。",
@@ -69,5 +68,6 @@
  "{n} is my {a}. I’m {n}’s {b}.": "{n}是我的{a}，我是{n}的{b}。",
  "You two are": "你们是",
  "{name} is your": "{name}是你的",
- "You are {name}’s": "你是{name}的"
+ "You are {name}’s": "你是{name}的",
+ "Share": "分享"
 }

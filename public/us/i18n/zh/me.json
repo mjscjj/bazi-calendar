@@ -52,7 +52,6 @@
  "Today’s nature portrait": "今天的自然画像",
  "Portrait {n} of 60": "第 {n} 幅画像（共 60 幅）",
  "No. {n} of 60": "第 {n} 号（共 60）",
- "Share my portrait": "分享我的画像",
  "Back to my day": "回到我的今天",
  "Find your sign": "找到你的日柱",
  "Your five elements": "你的五行",
@@ -120,7 +119,6 @@
  "Most-felt mood": "最常有的心情",
  "How often Flow Day matched": "Flow Day 说中的比例",
  "{pct}% · {matched} of {rated}": "{pct}% · {rated} 天里说中 {matched} 天",
- "Share my {month}": "分享我的{month}",
  "My {month}": "我的{month}",
  "{days} days · {n} paintings": "{days} 天 · {n} 幅画",
  "{sign} on Flow Day": "Flow Day 上的{sign}",
@@ -171,15 +169,14 @@
  "Like most websites, we log the IP address and browser type of each visit, to keep Flow Day secure and to count real visitors. These logs are kept for 90 days.": "和大多数网站一样，我们会记录每次访问的 IP 地址和浏览器类型，用来保障 Flow Day 的安全、统计真实访客。这些记录保留 90 天。",
  "I collected all 60 day paintings on Flow Day.": "我在 Flow Day 集齐了全部 60 幅日柱画。",
  "My month on Flow Day.": "我这个月的 Flow Day。",
- "Share my elements": "分享我的五行",
  "My five elements": "我的五行",
  "Fuels me: {els}": "给我加油：{els}",
  "I'm {sign}: {mix}. What's your mix?": "我是「{sign}」：{mix}。你的五行是怎样的？",
- "Share my collection": "分享我的收集",
  "My collection": "我的收集",
  "day paintings collected": "幅日柱画已收集",
  "One painting for every day of the 60-day cycle": "60 天一轮，每天一幅画",
  "Open Flow Day on a day and its painting is yours. Start your own collection.": "哪天打开 Flow Day，那天的画就归你。来开始你的收集吧。",
  "I've collected {n} of the 60 day paintings on Flow Day.": "我在 Flow Day 已经集到 {n}/60 幅日柱画了。",
- "What's your mix?": "你的五行是怎样的？"
+ "What's your mix?": "你的五行是怎样的？",
+ "Share": "分享"
 }

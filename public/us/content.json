@@ -2229,6 +2229,7 @@
   },
   "lots": {
    "1": {
+    "line": "May your new beginning be a bright one.",
     "title": "Heaven and Earth Begin",
     "verse": [
      "Heaven and earth open, a good beginning",
@@ -2240,6 +2241,7 @@
     "keyword": "Begin With Integrity"
    },
    "2": {
+    "line": "You’re growing, even if no one can see it yet.",
     "title": "The Whale Before the Gate",
     "verse": [
      "The whale, not yet a dragon, keeps the river",
@@ -2251,6 +2253,7 @@
     "keyword": "Gather Strength"
    },
    "3": {
+    "line": "You’ve tried so hard. You can take it one small piece at a time.",
     "title": "Swallow in the Rain",
     "verse": [
      "Through wind and rain, heading home",
@@ -2262,6 +2265,7 @@
     "keyword": "Gather Your Energy"
    },
    "4": {
+    "line": "May someone you miss think of you today.",
     "title": "The Old Mirror Made Whole",
     "verse": [
      "An ancient mirror, whole once more",
@@ -2273,6 +2277,7 @@
     "keyword": "Renew Old Ties"
    },
    "5": {
+    "line": "If you’re stuck, ask for help. Someone will be glad to.",
     "title": "Digging for a Spring",
     "verse": [
      "Boring into grassland, searching for a spring",
@@ -2284,6 +2289,7 @@
     "keyword": "Walk With Others"
    },
    "6": {
+    "line": "Start small and steady. The big view comes later.",
     "title": "Beneath the Eagle's Cliff",
     "verse": [
      "Settling low beneath the cliff",
@@ -2295,6 +2301,7 @@
     "keyword": "Do Real Work"
    },
    "7": {
+    "line": "You’ve come a long way. It’s okay to stop and rest.",
     "title": "Mud on the Mountain Road",
     "verse": [
      "Wandering past barrier after barrier",
@@ -2306,6 +2313,7 @@
     "keyword": "Hold Your Ground"
    },
    "8": {
+    "line": "May all you’ve been through make you strong.",
     "title": "Pines Through Every Season",
     "verse": [
      "Pines and cypress thick and thriving",
@@ -2317,6 +2325,7 @@
     "keyword": "Grow Deep Roots"
    },
    "9": {
+    "line": "May your heart be clear, and your nights full of moonlight.",
     "title": "The Moon at Its Height",
     "verse": [
      "Please leave aside the private scheme",
@@ -2328,6 +2337,7 @@
     "keyword": "Speak Openly"
    },
    "10": {
+    "line": "What you’re looking for may already be with you.",
     "title": "Holding a Lamp, Seeking Fire",
     "verse": [
      "Priceless jade lies hidden in your stone",
@@ -2339,6 +2349,7 @@
     "keyword": "Look Within"
    },
    "11": {
+    "line": "May the right person show up right when you need them.",
     "title": "A Guide on the Road",
     "verse": [
      "You hope for something rare and fine",
@@ -2350,6 +2361,7 @@
     "keyword": "Ask for Guidance"
    },
    "12": {
+    "line": "Your luck is about to turn. Hold on a little longer.",
     "title": "The Turn Is Near",
     "verse": [
      "Hard times leave, good times step close",
@@ -2361,6 +2373,7 @@
     "keyword": "Turn the Tide"
    },
    "13": {
+    "line": "You have something special. Let people see it.",
     "title": "The Golden Belt",
     "verse": [
      "Raised in a house of plenty",
@@ -2372,6 +2385,7 @@
     "keyword": "Show Your Strengths"
    },
    "14": {
+    "line": "Let go of one old thing, and see how light you feel.",
     "title": "Crane Out of the Cage",
     "verse": [
      "Like a crane leaving its cage",
@@ -2383,6 +2397,7 @@
     "keyword": "Break Free"
    },
    "15": {
+    "line": "You don’t have to answer right now. Find a quiet place first.",
     "title": "Birds Without a Nest",
     "verse": [
      "The traveler swallows a bitter day",
@@ -2394,6 +2409,7 @@
     "keyword": "Steady Yourself First"
    },
    "16": {
+    "line": "You’ve been a gem all along. The dust will clear.",
     "title": "Jade in the Dust",
     "verse": [
      "Worried brows begin to ease",
@@ -2405,6 +2421,7 @@
     "keyword": "Step Into View"
    },
    "17": {
+    "line": "Let the gossip go by. Trust what you can see.",
     "title": "A Painted Cake",
     "verse": [
      "Don't listen to idle gossip",
@@ -2416,6 +2433,7 @@
     "keyword": "Check the Facts"
    },
    "18": {
+    "line": "May every day find its own good rhythm.",
     "title": "Sun Sets, Moon Rises",
     "verse": [
      "The golden sun sinks, the moon climbs east",
@@ -2427,6 +2445,7 @@
     "keyword": "Keep Your Rhythm"
    },
    "19": {
+    "line": "Wait for the water to calm, then go.",
     "title": "Boat at the Rapids",
     "verse": [
      "Launching a boat at the rapids' edge",
@@ -2438,6 +2457,7 @@
     "keyword": "Wait for Calm"
    },
    "20": {
+    "line": "The long rain is over. Time for something new.",
     "title": "Clear Skies After Spring Rain",
     "verse": [
      "After long spring rain, the sky clears",
@@ -2449,6 +2469,7 @@
     "keyword": "Turn the Page"
    },
    "21": {
+    "line": "May the people you love be close, and the table full.",
     "title": "Dragon and Serpent Meet",
     "verse": [
      "Yin and yang join as they should",
@@ -2460,6 +2481,7 @@
     "keyword": "Join Hands"
    },
    "22": {
+    "line": "The rain you’ve been waiting for is on its way.",
     "title": "Rain on Dry Fields",
     "verse": [
      "In drought, the fields lie parched",
@@ -2471,6 +2493,7 @@
     "keyword": "Accept the Help"
    },
    "23": {
+    "line": "Send it. Ask. The answer may be yes.",
     "title": "Reaching for the Moon Laurel",
     "verse": [
      "Reaching for the laurel on the moon",
@@ -2482,6 +2505,7 @@
     "keyword": "Take the Leap"
    },
    "24": {
+    "line": "It’s okay not to know where you’re going yet.",
     "title": "Petals on the Water",
     "verse": [
      "No clear reason, no settled home",
@@ -2493,6 +2517,7 @@
     "keyword": "Untangle the Threads"
    },
    "25": {
+    "line": "The worst is behind you. Breathe out.",
     "title": "Past the Worry",
     "verse": [
      "Past several rounds of worry and danger",
@@ -2504,6 +2529,7 @@
     "keyword": "Ease Your Mind"
    },
    "26": {
+    "line": "Don’t wait by the mailbox. Your own garden is doing well.",
     "title": "A Letter From Afar",
     "verse": [
      "Word drifts down and turns to air",
@@ -2515,6 +2541,7 @@
     "keyword": "Keep to Your Ground"
    },
    "27": {
+    "line": "When you’re ready, there’ll be someone behind you.",
     "title": "Back Against the Mountain",
     "verse": [
      "One plan, one use, one written page",
@@ -2526,6 +2553,7 @@
     "keyword": "Plan, Then Move"
    },
    "28": {
+    "line": "It’s only a passing cloud. The moon is still there.",
     "title": "Moon Behind Clouds",
     "verse": [
      "In the east the moon rises, lovely",
@@ -2537,6 +2565,7 @@
     "keyword": "Let the Clouds Pass"
    },
    "29": {
+    "line": "You’ve practiced enough. Show them what you can do.",
     "title": "The Sword Leaves Its Sheath",
     "verse": [
      "A sword drawn from its case shines",
@@ -2548,6 +2577,7 @@
     "keyword": "Show Your Edge"
    },
    "30": {
+    "line": "Take it slow, and keep a little to yourself.",
     "title": "Snake in the Grass",
     "verse": [
      "Don't go asking others for favors",
@@ -2559,6 +2589,7 @@
     "keyword": "Speak With Care"
    },
    "31": {
+    "line": "Have some tea. Nothing needs to be rushed today.",
     "title": "Tea in a Quiet Corner",
     "verse": [
      "Sit at ease in a quiet place",
@@ -2570,6 +2601,7 @@
     "keyword": "Ease Your Mind"
    },
    "32": {
+    "line": "Keep going. The right person will see your worth.",
     "title": "Jade Inside the Stone",
     "verse": [
      "The road ahead is distant, yet sure",
@@ -2581,6 +2613,7 @@
     "keyword": "Await the Right Eye"
    },
    "33": {
+    "line": "You’re already enough. No need to compare.",
     "title": "Treasure Already Within",
     "verse": [
      "You carry treasures beyond price",
@@ -2592,6 +2625,7 @@
     "keyword": "Trust Yourself"
    },
    "34": {
+    "line": "Keep one small promise today. It’ll feel good.",
     "title": "Red Sun at Noon",
     "verse": [
      "Coming and going with grace and respect",
@@ -2603,6 +2637,7 @@
     "keyword": "Keep Your Word"
    },
    "35": {
+    "line": "Clear one small thing, and the road opens.",
     "title": "Clearing the Thorns",
     "verse": [
      "Straighten your robes, renew the old ways",
@@ -2614,6 +2649,7 @@
     "keyword": "Regroup and Restart"
    },
    "36": {
+    "line": "What’s holding you is looser than you think.",
     "title": "The Monkey Slips Its Chain",
     "verse": [
      "Don't fret over the troubles before you",
@@ -2625,6 +2661,7 @@
     "keyword": "Lay Down the Load"
    },
    "37": {
+    "line": "Keep your little light out of the wind today.",
     "title": "Candle in the Wind",
     "verse": [
      "Waiting for calm and better days",
@@ -2636,6 +2673,7 @@
     "keyword": "Stay in Stillness"
    },
    "38": {
+    "line": "You can’t see it yet, and that’s okay. The fog will lift.",
     "title": "Moonlight on a Secret Book",
     "verse": [
      "Moonlight on a secret book, so still",
@@ -2647,6 +2685,7 @@
     "keyword": "Wait for Clear Skies"
    },
    "39": {
+    "line": "You can put that one down. It was never yours to fix.",
     "title": "Polishing Stone Into Mirror",
     "verse": [
      "News from far away is hard to read",
@@ -2658,6 +2697,7 @@
     "keyword": "Don't Force It"
    },
    "40": {
+    "line": "Be gentle today. Soft works better than hard.",
     "title": "Sun Sets, Moon Rises",
     "verse": [
      "The red sun sinks in the west",
@@ -2669,6 +2709,7 @@
     "keyword": "Bend With Change"
    },
    "41": {
+    "line": "If it seems too sweet, take a second look.",
     "title": "Sweetness With a Hook",
     "verse": [
      "Remember the good advice you've heard",
@@ -2680,6 +2721,7 @@
     "keyword": "Look Before You Commit"
    },
    "42": {
+    "line": "May kindness find you, and stay a while.",
     "title": "Grace for Every Living Thing",
     "verse": [
      "Grace pours down from on high",
@@ -2691,6 +2733,7 @@
     "keyword": "Give Back"
    },
    "43": {
+    "line": "May you have all you need, and know it.",
     "title": "All Things Complete",
     "verse": [
      "Heaven and earth shift, all things whole",
@@ -2702,6 +2745,7 @@
     "keyword": "Stand on Your Own"
    },
    "44": {
+    "line": "No need to hurry. One good move is enough.",
     "title": "Black and White Board",
     "verse": [
      "Two well-matched players face the board",
@@ -2713,6 +2757,7 @@
     "keyword": "One Key Move"
    },
    "45": {
+    "line": "May you find sweet water whenever you’re thirsty.",
     "title": "Spring Water When Thirsty",
     "verse": [
      "Gentleness has always outlasted force",
@@ -2724,6 +2769,7 @@
     "keyword": "Soft Overcomes Hard"
    },
    "46": {
+    "line": "You’re not late. Old trees bloom too.",
     "title": "Old Tree Flowers Again",
     "verse": [
      "Keep patiently to your old path",
@@ -2735,6 +2781,7 @@
     "keyword": "Stay the Course"
    },
    "47": {
+    "line": "May good news come to you, one after another.",
     "title": "Flowers on Brocade",
     "verse": [
      "Flowers on brocade, colors brighter still",
@@ -2746,6 +2793,7 @@
     "keyword": "See It Through"
    },
    "48": {
+    "line": "Dream a bit bigger. You’ve got the wings for it.",
     "title": "The Great Bird Takes Wing",
     "verse": [
      "In autumn a small bird becomes a roc",
@@ -2757,6 +2805,7 @@
     "keyword": "Rise With the Wind"
    },
    "49": {
+    "line": "It’s just winter. You can wait where it’s warm.",
     "title": "Water Turned to Ice",
     "verse": [
      "Sky cold, earth frozen, water ice",
@@ -2768,6 +2817,7 @@
     "keyword": "Wait for the Thaw"
    },
    "50": {
+    "line": "The wind is with you. Go see somewhere new.",
     "title": "Sails Full of Wind",
     "verse": [
      "Lakes and seas are yours to roam",
@@ -2779,6 +2829,7 @@
     "keyword": "Sail With the Wind"
    },
    "51": {
+    "line": "May a cool breeze find you on your hottest day.",
     "title": "A Cool Summer Wind",
     "verse": [
      "The longest days of summer burn,",
@@ -2790,6 +2841,7 @@
     "keyword": "Calm Brings Cool"
    },
    "52": {
+    "line": "That’s only a reflection. Look up, the real one’s there.",
     "title": "Reaching for the Moon",
     "verse": [
      "You reach to catch the moon in water,",
@@ -2801,6 +2853,7 @@
     "keyword": "Stay Practical"
    },
    "53": {
+    "line": "Try once more. This time could be different.",
     "title": "Dragon and Tiger Call",
     "verse": [
      "A setback turns into your moment,",
@@ -2812,6 +2865,7 @@
     "keyword": "Try Again"
    },
    "54": {
+    "line": "That one didn’t work out. You’re still going to be okay.",
     "title": "Treasure in a Dream",
     "verse": [
      "You find treasure in a dream",
@@ -2823,6 +2877,7 @@
     "keyword": "Take Another Road"
    },
    "55": {
+    "line": "Eat well and sleep early. That’s plenty for today.",
     "title": "Eat When Hungry",
     "verse": [
      "Good parents pass down to children and grandchildren;",
@@ -2834,6 +2889,7 @@
     "keyword": "Ordinary Good Days"
    },
    "56": {
+    "line": "Know where you’re going, and enjoy the flowers on the way.",
     "title": "Stream Over Small Stones",
     "verse": [
      "Over small stones the stream runs loud;",
@@ -2845,6 +2901,7 @@
     "keyword": "Ask Before Going"
    },
    "57": {
+    "line": "Let it blow past. You’ve got better things to hold.",
     "title": "Wind Past the Ear",
     "verse": [
      "Gossip is wind passing your ear;",
@@ -2856,6 +2913,7 @@
     "keyword": "Release Old Grudges"
    },
    "58": {
+    "line": "Keep at what you’re good at. It’s working.",
     "title": "Tend Your Own Field",
     "verse": [
      "Remember these plain words:",
@@ -2867,6 +2925,7 @@
     "keyword": "Tend Your Craft"
    },
    "59": {
+    "line": "You don’t have to climb today. Stay safe and warm.",
     "title": "A Tower Ringed by Thorns",
     "verse": [
      "You climb the high tower to hide;",
@@ -2878,6 +2937,7 @@
     "keyword": "Lie Low"
    },
    "60": {
+    "line": "You don’t have to fix it tonight. Let it cool.",
     "title": "Kindling for the Fire",
     "verse": [
      "You carry kindling to fight a fire,",
@@ -2889,6 +2949,7 @@
     "keyword": "Cool It Down"
    },
    "61": {
+    "line": "Say yes to the party. Someone’s hoping you’ll come.",
     "title": "Songs Under the Moon",
     "verse": [
      "Poems at sunset, songs beneath the moon,",
@@ -2900,6 +2961,7 @@
     "keyword": "Meet What Comes"
    },
    "62": {
+    "line": "It looks scarier than it is. You’ll be fine.",
     "title": "Danger That Isn't",
     "verse": [
      "Dawn and dusk, you're quietly upheld;",
@@ -2911,6 +2973,7 @@
     "keyword": "Stay Composed"
    },
    "63": {
+    "line": "It may take time, and that’s fine. Start with one step.",
     "title": "A Needle Lost at Sea",
     "verse": [
      "Long ago a needle slipped from the boat;",
@@ -2922,6 +2985,7 @@
     "keyword": "Patient Recovery"
    },
    "64": {
+    "line": "You’ll find the way out. Float for a moment first.",
     "title": "Fish in the Net",
     "verse": [
      "A fish swims in a blue-green pool,",
@@ -2933,6 +2997,7 @@
     "keyword": "Watch for Openings"
    },
    "65": {
+    "line": "You don’t have to pretend you’re fine. You can wait.",
     "title": "Joy That Isn't Yet",
     "verse": [
      "The joy in front of you isn't joy yet;",
@@ -2944,6 +3009,7 @@
     "keyword": "Hold and Wait"
    },
    "66": {
+    "line": "It’s been a hard road. Put your bags down for tonight.",
     "title": "Frost at Dusk",
     "verse": [
      "The road is steep, the horse is tired,",
@@ -2955,6 +3021,7 @@
     "keyword": "Rest and Recharge"
    },
    "67": {
+    "line": "May your honesty come back to you as good luck.",
     "title": "A Golden Scale",
     "verse": [
      "A golden thread weighs your heart:",
@@ -2966,6 +3033,7 @@
     "keyword": "Fair and Upright"
    },
    "68": {
+    "line": "Good news is at the door. Share it when it comes.",
     "title": "Joy at the Gate",
     "verse": [
      "Good news gathers at your door;",
@@ -2977,6 +3045,7 @@
     "keyword": "Share the Joy"
    },
    "69": {
+    "line": "You’re not behind. You bloom in your own season.",
     "title": "Plum on a Winter Ridge",
     "verse": [
      "Winter comes; one plum branch on the ridge,",
@@ -2988,6 +3057,7 @@
     "keyword": "Endure Till Spring"
    },
    "70": {
+    "line": "You’ve been so busy. You can stop for a bit.",
     "title": "The Restless Bee",
     "verse": [
      "Day after day, like a bee for flowers,",
@@ -2999,6 +3069,7 @@
     "keyword": "Focus on One"
    },
    "71": {
+    "line": "Pick one. Either way, you’ll be okay.",
     "title": "Two Arrows, One Bow",
     "verse": [
      "You see a dragon at the crossroads,",
@@ -3010,6 +3081,7 @@
     "keyword": "Choose One"
    },
    "72": {
+    "line": "Ask one more question before you say yes.",
     "title": "Honey and the Sting",
     "verse": [
      "To get the honey, you go to the hive,",
@@ -3021,6 +3093,7 @@
     "keyword": "Think Twice"
    },
    "73": {
+    "line": "May this be the day it all wakes up.",
     "title": "Spring Thunder Wakes",
     "verse": [
      "Spring thunder rolls, and the insects sing;",
@@ -3032,6 +3105,7 @@
     "keyword": "Seize the Moment"
    },
    "74": {
+    "line": "You’re not stuck forever. This is just a pause.",
     "title": "A Bird Into the Cage",
     "verse": [
      "Like a swan that flies into a cage,",
@@ -3043,6 +3117,7 @@
     "keyword": "Wait and See"
    },
    "75": {
+    "line": "You’re doing better than you think. One step at a time.",
     "title": "Carrying a Tiger Uphill",
     "verse": [
      "Like carrying a tiger over a high mountain,",
@@ -3054,6 +3129,7 @@
     "keyword": "Move With Care"
    },
    "76": {
+    "line": "Keep going quietly. Your moment will come.",
     "title": "The Carp in Deep Water",
     "verse": [
      "Fish and dragons swim in one pond,",
@@ -3065,6 +3141,7 @@
     "keyword": "Wait in the Deep"
    },
    "77": {
+    "line": "You don’t need to see the whole road. One small step is enough.",
     "title": "Fame Beyond the Clouds",
     "verse": [
      "In dreams you speak of great riches,",
@@ -3076,6 +3153,7 @@
     "keyword": "Take the First Step"
    },
    "78": {
+    "line": "May you be warm, steady and sure of yourself.",
     "title": "Water Just Warm",
     "verse": [
      "Cold water, not yet brought to boil,",
@@ -3087,6 +3165,7 @@
     "keyword": "Sharpen Your Skills"
    },
    "79": {
+    "line": "Remember the small promise you made? Today’s a good day.",
     "title": "The Unpaid Promise",
     "verse": [
      "You made a wish to stay safe,",
@@ -3098,6 +3177,7 @@
     "keyword": "Keep Your Word"
    },
    "80": {
+    "line": "May every door you knock on open for you.",
     "title": "Sun and Moon Shine Clear",
     "verse": [
      "You climbed the high cliffs seeking wisdom",
@@ -3109,6 +3189,7 @@
     "keyword": "Upright and Ready"
    },
    "81": {
+    "line": "May the wind carry you home with your arms full.",
     "title": "Fair Wind Home",
     "verse": [
      "Parasol leaves fall as autumn closes,",
@@ -3120,6 +3201,7 @@
     "keyword": "Bring It Home"
    },
    "82": {
+    "line": "Even in all this heat, you’re still blooming.",
     "title": "A Lotus in the Fire",
     "verse": [
      "Fierce flames climb into the sky,",
@@ -3131,6 +3213,7 @@
     "keyword": "Calm Through Fire"
    },
    "83": {
+    "line": "It’s only half done, and half is a lot.",
     "title": "Waiting for the Full Moon",
     "verse": [
      "Like the moon on its third night,",
@@ -3142,6 +3225,7 @@
     "keyword": "Let It Grow Whole"
    },
    "84": {
+    "line": "You don’t have to please everyone. Go home and rest.",
     "title": "Dreaming Under the Pines",
     "verse": [
      "Trading good character for a name,",
@@ -3153,6 +3237,7 @@
     "keyword": "Stay Clear-Headed"
    },
    "85": {
+    "line": "The path is foggy. Follow the little light for now.",
     "title": "Fog on the Mountain Road",
     "verse": [
      "Dark clouds and fog veil the mountain road;",
@@ -3164,6 +3249,7 @@
     "keyword": "Learn While You Wait"
    },
    "86": {
+    "line": "May you shine when it’s your turn.",
     "title": "Thunder on Open Ground",
     "verse": [
      "Spring flowers blaze across the terrace,",
@@ -3175,6 +3261,7 @@
     "keyword": "Go All In"
    },
    "87": {
+    "line": "You’re halfway up, and you’re safe. Take a breath.",
     "title": "Halfway Up at Sunset",
     "verse": [
      "Halfway up the ridge, the sun sinks low;",
@@ -3186,6 +3273,7 @@
     "keyword": "Steady Steps"
    },
    "88": {
+    "line": "The tiger is made of wood. Go take a closer look.",
     "title": "The Wooden Tiger",
     "verse": [
      "A tiger carved of wood guards the door,",
@@ -3197,6 +3285,7 @@
     "keyword": "Don't Scare Yourself"
    },
    "89": {
+    "line": "May someone see the treasure in you.",
     "title": "Jade Inside the Stone",
     "verse": [
      "Your comings and goings move with ease,",
@@ -3208,6 +3297,7 @@
     "keyword": "Seek Good Counsel"
    },
    "90": {
+    "line": "May your good news already be on the wind.",
     "title": "A Letter on the Wind",
     "verse": [
      "Suddenly good news takes to the sky,",
@@ -3219,6 +3309,7 @@
     "keyword": "Ride the Momentum"
    },
    "91": {
+    "line": "Put the worry down. The road ahead is wide.",
     "title": "Road Wide as Sky",
     "verse": [
      "Smooth out your worried brow and step forward;",
@@ -3230,6 +3321,7 @@
     "keyword": "Step Out Freely"
    },
    "92": {
+    "line": "May all your quiet work turn into something you’re proud of.",
     "title": "Student Returns a Master",
     "verse": [
      "Since youth you've planned and built with care;",
@@ -3241,6 +3333,7 @@
     "keyword": "Build With Care"
    },
    "93": {
+    "line": "Let them talk. Your feathers will dry.",
     "title": "Rain on Phoenix Feathers",
     "verse": [
      "The phoenix's feathers drip with rain,",
@@ -3252,6 +3345,7 @@
     "keyword": "Wait for Clear Skies"
    },
    "94": {
+    "line": "You don’t have to explain. Someone already gets you.",
     "title": "The Zither and the Listener",
     "verse": [
      "Don't stoop to petty people's ways;",
@@ -3263,6 +3357,7 @@
     "keyword": "Find Your Listener"
    },
    "95": {
+    "line": "Tomorrow morning is yours. Go to bed early.",
     "title": "When the Golden Rooster Crows",
     "verse": [
      "Ambition is built one morning at a time;",
@@ -3274,6 +3369,7 @@
     "keyword": "Gather Your Focus"
    },
    "96": {
+    "line": "May the good you do find its way back.",
     "title": "The Shining Pagoda",
     "verse": [
      "A towering pagoda, unlike any other,",
@@ -3285,6 +3381,7 @@
     "keyword": "One Good Deed"
    },
    "97": {
+    "line": "Busy isn’t everything. Pick what matters to you.",
     "title": "Flowers in a Mirror",
     "verse": [
      "A candle lit in the wind throws thin shadows,",
@@ -3296,6 +3393,7 @@
     "keyword": "Choose the Real"
    },
    "98": {
+    "line": "It’s a knot. It comes loose when you go slowly.",
     "title": "A Bird Near the Net",
     "verse": [
      "In your plans and travels, go slowly;",
@@ -3307,6 +3405,7 @@
     "keyword": "Slow Down"
    },
    "99": {
+    "line": "This hard part will pass. You can rest now.",
     "title": "Rain After the Fire",
     "verse": [
      "Reins in hand, you charge straight ahead,",
@@ -3318,6 +3417,7 @@
     "keyword": "Prepare Ahead"
    },
    "100": {
+    "line": "You’re tired from thinking. Leave it for tomorrow.",
     "title": "Keep the Old Path",
     "verse": [
      "The signs have spoken plainly to you;",

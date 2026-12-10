@@ -28,7 +28,6 @@
  "Your nature portrait · born {date}": "你的自然画像 · 生于 {date}",
  "Flow Day accounts and daily readings are for ages 13 and up. You can still explore all 60 signs.": "Flow Day 的账号和每日解读面向 13 岁及以上的用户。你仍然可以看看全部 60 个日柱。",
  "See all 60 signs": "看看全部 60 个日柱",
- "Share my portrait": "分享我的画像",
  "Born at {time} in {city}": "出生于 {city} · {time}",
  "Born at {time}": "出生时间 {time}",
  "Edit": "修改",
@@ -78,5 +77,6 @@
  "Your sign comes from your birthday. Add it to see your days.": "你的日柱来自你的生日。填上它，就能看到你的每一天。",
  "Continue": "继续",
  "Sign out": "退出登录",
- "We can't send email right now. Please try again later.": "现在发不了邮件，请稍后再试。"
+ "We can't send email right now. Please try again later.": "现在发不了邮件，请稍后再试。",
+ "Share": "分享"
 }

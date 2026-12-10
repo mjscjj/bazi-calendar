@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
 const [base, out, dbPath, wide] = process.argv.slice(2);
 // pass a base with ?lang=zh to walk the Chinese edition: text checks then look for the Chinese wording
 const ZH = /lang=zh/.test(base);
-const ZHRX = { 'Born at': '出生', 'Luck': '好运', 'Tired, Grateful': '疲惫、感恩', 'Work': '工作', 'No\\. \\d+': '第 \\d+ 签', 'Today': '今天',
+const ZHRX = { 'Share': '分享', 'Born at': '出生', 'Luck': '好运', 'Tired, Grateful': '疲惫、感恩', 'Work': '工作', 'No\\. \\d+': '第 \\d+ 签', 'Today': '今天',
   'Bad luck, sent away!': '坏运气，送走啦！', 'Bad luck, sent away': '坏运气，送走啦', 'Your Health pouch': '「健康」福袋', 'NEW': '新', 'Health': '健康',
   'WITH YOU': '随身', 'Health wish': '健康心愿', 'score stays the same': '分数不会变', '1 pouch': '1 个福袋', 'Terms of Use': '用户协议', '5–7 PM': '17–19点', 'kind acts': '件善事', 'tomorrow': '明天' };
 const tx = (s) => (ZH ? (ZHRX[s] ?? s) : s);
@@ -111,10 +111,11 @@ for (let i = 0; i < 4; i++) {
 }
 await p.waitForFunction(() => !document.querySelector('#ritual'), null, { timeout: 15000 }); await p.waitForTimeout(1500); await shot(p, 'o4-result', true);
 if (await p.$('.reading')) {
-  console.log('oracle reading:', (await p.textContent('.rd-title')).trim(), '· answer:', (await p.textContent('.answer2 .eyebrow')).trim());
-  check(!(await p.$('#actCard, #actLink')), 'no Plan it on the reading');
-  check(rx('Work').test(await p.textContent('.answer2 .eyebrow')), 'the topic read from the question leads the answer');
-  await p.waitForSelector('#lotRow .slip'); check(rx('Today').test(await p.textContent('#lotRow .slip .sd')), 'today\'s lot is first in My lots'); await shot(p, 'o5-mylots', true); await p.click('#lotRow .slip'); await p.waitForSelector('#sheet .lotpanel .rd-title'); await p.waitForTimeout(500); check((await p.textContent('#sheet .lotpanel .rd-title')).trim() === (await p.textContent('#orc .rd-title')).trim(), 'a lot in My lots opens to read again'); await shot(p, 'o5b-lot'); await p.click('#sheet .x');
+  const say = (await p.textContent('#orc .bless .say')).trim(); console.log('oracle line:', say); check(say.length > 5, 'the result is one kind line');
+  check(!(await p.textContent('#orc')).includes('Should I take the new job?'), 'the question is not shown back on the result');
+  check(await p.$eval('#orc .aboutlot', (x) => !x.open), 'the old verse is folded away'); await p.click('#orc .aboutlot summary'); await p.waitForSelector('#orc .aboutlot[open] .tgrid button'); await p.click('#orc .tgrid button'); await p.waitForSelector('#orc .tdetail'); await shot(p, 'o4b-about', true); await p.click('#orc .aboutlot summary');
+  check((await p.textContent('#orc .share-lot')).trim() === tx('Share'), 'the button says Share'); await p.click('#orc .share-lot'); await p.waitForSelector('#sheet .shot', { timeout: 15000 }); await p.waitForTimeout(400); await shot(p, 'o4c-share'); await p.click('#sheet .x'); await p.waitForTimeout(300);
+  await p.waitForSelector('#lotRow .slip'); check(rx('Today').test(await p.textContent('#lotRow .slip .sd')), 'today\'s lot is first in My lots'); await shot(p, 'o5-mylots', true); await p.click('#lotRow .slip'); await p.waitForSelector('#sheet .lotpanel .say'); await p.waitForTimeout(500); check((await p.textContent('#sheet .lotpanel .say')).trim() === say, 'a lot in My lots opens to read again'); await shot(p, 'o5b-lot'); await p.click('#sheet .x');
   // 烧签：本地给了数据库时，把今天这支签换成下签，走一遍签文卡上的 Burn it
   if (dbPath) {
     const fs = await import('node:fs'); const lower = JSON.parse(fs.readFileSync(new URL('../../content/lots.json', import.meta.url))).lots.find((l) => l.grade === '下签').no;

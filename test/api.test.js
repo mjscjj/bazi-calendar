@@ -1061,7 +1061,8 @@ test('美国版（/us/）：页面能打开；英文内容和插画齐全；网�
   for (const k of Object.keys(us.tenGods)) { const x = us.pairRoles[k]; assert.ok(x.title && x.toYou && x.try && x.share && (x.toThem || ['比肩', '劫财'].includes(k)), k); }
   for (const k of Object.keys(us.tenGods)) for (const tone of ['xi', 'ji']) { assert.equal(us.themes[k][tone].length, 3, k); assert.ok(us.themes[k][tone].every((v) => v.title && v.line && v.do.length === 2 && v.dont.length === 2), k); }
   assert.equal(Object.keys(us.oracle.lots).length, 100);
-  for (const [n, l] of Object.entries(us.oracle.lots)) assert.ok(l.title && l.reading && l.keyword && l.verse.length === 4, n);
+  for (const [n, l] of Object.entries(us.oracle.lots)) assert.ok(l.line && l.title && l.reading && l.keyword && l.verse.length === 4 && fs.existsSync(new URL(`../public/us/art/oracle/${n}.webp`, import.meta.url)), n);
+  assert.equal(new Set(Object.values(us.oracle.lots).map((l) => l.line)).size, 100);
   const zhTopics = JSON.parse(fs.readFileSync(new URL('../content/lot-topics.json', import.meta.url))).topics.map((t) => t.key);
   for (const k of zhTopics) for (let st = 1; st <= 5; st++) assert.ok(us.oracle.topics[k]?.advice[st]?.do.length === 2, `${k} ${st}`);
   // 和 public/us/us.js 的 cycleIndex 同一个算法

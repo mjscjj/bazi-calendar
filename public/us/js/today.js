@@ -114,7 +114,7 @@ function renderDay(animate, dir = 1) {
           <div class="no"><p class="label">~ ${t('Go gently with')}</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
       </section>
       <div class="dc-hero-foot"><button class="why-btn" aria-expanded="false">${t('Why this score and focus?')}</button>
-        <button class="iconbtn share-day" id="shareDay" aria-label="${t('Share this day')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
+        <button class="iconbtn share-day" id="shareDay" aria-label="${t('Share')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
       <div class="why" hidden>
         ${readingWhy(d, S.today.chart, me, dp, isToday)}
       </div>

@@ -56,7 +56,7 @@ export async function pageMe() {
     $('#elemsCard').innerHTML = `<div class="elems"><div class="penta-wrap">${pentagon(force)}</div>
       <div><h3 class="h3">${card.strong ? t('You run strong') : t('You run gentle')}</h3><p class="small" style="margin:4px 0 12px;color:var(--ink-2)">${esc((card.strong ? S.C.strength.strong : S.C.strength.weak).replace(/^You run (strong|gentle): (.)/, (m, w, c) => c.toUpperCase()).replace(zh ? /^[^：，。]{1,12}：/ : /^$/, ''))}</p>
         <p class="label" style="margin-bottom:8px">${t('What fuels you')}</p><div class="fuels">${(card.lucky || []).map((x) => { const e = S.C.elements[WX[x]]; return `<div class="fuel"><i style="background:${e.color}"></i><div><b>${t(WX[x])}</b><p>${e.fuels}</p></div></div>`; }).join('')}</div></div></div>`;
-    $('#elemsCard').insertAdjacentHTML('beforeend', `<button class="btn ghost block" id="shareFive" style="margin-top:14px">${t('Share my elements')}</button>`);
+    $('#elemsCard').insertAdjacentHTML('beforeend', `<button class="btn ghost block" id="shareFive" style="margin-top:14px">${t('Share')}</button>`);
     $('#shareFive').addEventListener('click', () => {
       const bars = force.map((f) => ({ label: t(WX[f.el] || f.el), pct: f.pct, color: S.C.elements[WX[f.el] || f.el]?.color || '#999' })).filter((b) => b.pct > 0).sort((a, b) => b.pct - a.pct);
       const mix = bars.map((b) => `${b.label} ${b.pct}%`).join(zh ? '、' : ', ');
@@ -124,7 +124,7 @@ export async function pageCollection() {
     const j = await api('GET', 'jiazi'), got = new Map(j.list.map((x) => [x.gz, x.day])), today = pillarOf(localDay());
     $('#colTitle').innerHTML = `<span data-n>0</span> <em>${t('of 60')}</em>`; countUp($('[data-n]'), j.n, 800);
     $('#colBar').innerHTML = `<div class="card" style="margin-top:14px"><div class="progress"><i style="--w:${Math.round(j.n / 60 * 100)}%"></i></div>
-      ${j.n >= 10 && j.n < 60 ? `<button class="btn ghost block" id="shareCol" style="margin-top:12px">${t('Share my collection')}</button>` : ''}
+      ${j.n >= 10 && j.n < 60 ? `<button class="btn ghost block" id="shareCol" style="margin-top:12px">${t('Share')}</button>` : ''}
       ${j.n >= 60 ? `<button class="btn block" id="poster" style="margin-top:12px">${t('Download your full-cycle poster')}</button>` : `<p class="small" style="margin:8px 0 0">${t('Collect all 60 to unlock your full-cycle poster — {n} to go.', { n: 60 - j.n })}</p>`}</div>`;
     requestAnimationFrame(() => $('.progress i')?.classList.add('grow'));
     $('#shareCol')?.addEventListener('click', () => shareImage(() => drawCardPublic({ art: art(today), el: elOf(you()), kicker: t('My collection'), title: t('{n} of 60', { n: j.n }),
@@ -148,7 +148,7 @@ export function pageSign(slug, reveal) {
       ${portraitIdentity(p)}<p class="intro">${esc(p.intro)}</p>
       <div class="chips" style="margin-top:14px">${s.traits.map((x) => `<span class="chip">${x}</span>`).join('')}</div>
 
-      <div class="btns">${mine ? `<button class="btn block" id="shareSign">${t('Share my portrait')}</button><a class="btn ghost block" href="#/today">${t('Back to my day')}</a>` : `<a class="btn block" href="${has ? '#/today' : '#/'}">${has ? t('Back to my day') : t('Find your sign')}</a>`}</div>
+      <div class="btns">${mine ? `<button class="btn block" id="shareSign">${t('Share')}</button><a class="btn ghost block" href="#/today">${t('Back to my day')}</a>` : `<a class="btn block" href="${has ? '#/today' : '#/'}">${has ? t('Back to my day') : t('Find your sign')}</a>`}</div>
       ${mine ? `<section class="yf" id="yourFive" aria-label="${t('Your five elements')}">${loading(200)}</section>` : ''}</div>${familyExplorer(p)}</div>`;
   wireFamily(view(), p);
   if (mine) yourFive();
@@ -214,7 +214,7 @@ export async function pageRecap(month) {
       ${top ? `<div class="setrow"><span>${t('Most-felt mood')}</span><small>${S.C.moods[top[0]] || top[0]} · ${top[1]}×</small></div>` : ''}
       ${r.match?.rated >= 3 ? `<div class="setrow"><span>${t('How often Flow Day matched')}</span><small>${t('{pct}% · {matched} of {rated}', { pct: Math.round(r.match.match / r.match.rated * 100), matched: r.match.match, rated: r.match.rated })}</small></div>` : ''}
     </div>
-    <button class="btn block" id="recapShare" style="margin-top:18px">${t('Share my {month}', { month: name })}</button></div>`;
+    <button class="btn block" id="recapShare" style="margin-top:18px">${t('Share')}</button></div>`;
   $$('[data-n]').forEach((x) => countUp(x, +x.dataset.n, 800));
   $('#recapShare').addEventListener('click', () => sharePair({ art: art(best ? pillarOf(best.day) : you()), el: elOf(you()), kicker: t('My {month}', { month: name }), title: t('{days} days · {n} paintings', { days: r.opened, n: r.arts.length }), sub: t('{sign} on Flow Day', { sign: signName(you()) }), meta: best ? t('Strongest day: {day}', { day: fmt(best.day, 'md') }) : 'Flow Day', body: t('Every day has one of 60 paintings. Collect them all — one a day.') }, { kind: 'recap', link: shareLink(`s/${you().slug}`, 'recap'), slug: you().slug, text: t('My month on Flow Day.') }));
   track('us_recap');

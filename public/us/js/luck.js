@@ -309,7 +309,7 @@ function reveal(r, wish, b = null, quiet = false) {
     <p class="pz-name">${esc(dname(k))}${isNew ? `<span class="pz-new">${t('NEW')}</span>` : ''}</p><span class="pz-tag pz-${tier}">${TAG(tier)}</span>
     <p class="lk-c">${esc(line)}</p>
     <div class="pz-two"><button class="btn lk-btn" id="pzCarryNow">${t('Carry it today')}</button><button class="btn ghost lk-btn" id="pzKeep">${t('Keep it')}</button></div>
-    <button class="${tier === 'common' ? 'linkbtn pz-share' : 'btn block pz-share hot'}" id="pzShare" type="button">${tier === 'common' ? t('Share it') : t('Show it off')}</button>`, 'lkpanel pz-panel');
+    <button class="${tier === 'common' ? 'linkbtn pz-share' : 'btn block pz-share hot'}" id="pzShare" type="button">${t('Share')}</button>`, 'lkpanel pz-panel');
   if (!quiet) { buzz(tier === 'common' ? [20, 40, 20] : [30, 60, 30, 60, 60]); sfx('chime'); }
   $('#pzKeep').addEventListener('click', () => closeSheet());
   // a rare, secret or limited pouch is the moment people want to show: the share button is up front then

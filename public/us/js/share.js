@@ -61,6 +61,40 @@ async function drawCard(o) {
   ctx.font = '600 28px Nunito' + CJK; ctx.textAlign = 'right'; ctx.fillText(SITE, W - X, 1850); ctx.textAlign = 'left';
   return cv;
 }
+// a lot from the oracle: one painting, one kind line, nothing else (never the question that was asked)
+export async function drawBlessing(o) {
+  await Promise.all(["800 80px 'Nunito'", '700 44px Nunito', '600 28px Nunito'].map((f) => document.fonts.load(f + CJK)));
+  const W = 1080, H = 1920, X = 90, IW = 900, BG = '#FEF0DE', cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), img = await loadImg(o.art);
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  // the painting melts into the paper on all four sides
+  const P = 1040, pc = document.createElement('canvas'); pc.width = pc.height = P;
+  const px = pc.getContext('2d'); px.drawImage(img, 0, 0, P, P); px.globalCompositeOperation = 'destination-in';
+  for (const [x, y] of [[P, 0], [0, P]]) { const g = px.createLinearGradient(0, 0, x, y); g.addColorStop(0, '#0000'); g.addColorStop(0.07, '#000'); g.addColorStop(0.93, '#000'); g.addColorStop(1, '#0000'); px.fillStyle = g; px.fillRect(0, 0, P, P); }
+  ctx.drawImage(pc, (W - P) / 2, 220);
+  ctx.save(); rrect(ctx, X, 100, 64, 64, 16); ctx.clip(); ctx.drawImage(await loadImg('logo-96.png'), X, 100, 64, 64); ctx.restore();
+  ctx.fillStyle = '#4E4034'; ctx.font = "800 66px 'Nunito'"; ctx.fillText('flow day', X + 84, 154);
+  // one block per sentence (in Chinese, per half around the comma), each wrapped into lines of about the same length;
+  // short sentences share a line
+  const fits = (x) => ctx.measureText(x).width <= IW, even = (x) => {
+    const n = wrapLines(ctx, x, IW).length; let w = IW;
+    if (!zh) while (w > 300 && wrapLines(ctx, x, w - 20).length === n) w -= 20;
+    return wrapLines(ctx, x, w);
+  };
+  let size = 88, lines;
+  for (;; size -= 4) {
+    ctx.font = `800 ${size}px 'Nunito'` + CJK;
+    const seg = []; for (const x of o.line.split(zh ? /(?<=，)/ : /(?<=[.?!]) /)) { const j = seg.length && `${seg.at(-1)}${zh ? '' : ' '}${x}`; if (j && fits(j)) seg[seg.length - 1] = j; else seg.push(x); }
+    lines = seg.flatMap(even);
+    if (lines.length <= (zh ? 2 : 4) || size <= 60) break;
+  }
+  const lh = size * 1.26, top = 1290 + (1760 - 1290 - lines.length * lh) / 2;
+  ctx.textAlign = 'center'; lines.forEach((l, i) => ctx.fillText(l, W / 2, top + lh * i + size * 0.92, IW)); ctx.textAlign = 'left';
+  ctx.fillStyle = '#EADFCA'; ctx.fillRect(X, 1784, IW, 2);
+  ctx.fillStyle = '#4E4034'; ctx.font = '700 44px Nunito' + CJK; ctx.fillText(t('Draw yours'), X, 1854);
+  ctx.fillStyle = '#84796A'; ctx.font = '600 28px Nunito' + CJK; ctx.textAlign = 'right'; ctx.fillText(SITE, W - X, 1850); ctx.textAlign = 'left';
+  return cv;
+}
 // share = { link, text, slug }: the link to send with it (made with shareLink), one line to go with it, and the sign
 // slug when there is one (Pinterest needs a public image, made on the server per sign)
 const ICON = {
@@ -83,7 +117,6 @@ export async function shareImage(make, filename, kind, share = {}) {
   const canFiles = !IN_APP && navigator.canShare && navigator.canShare({ files: [file] });
   const touch = matchMedia('(pointer: coarse)').matches;
   // the image goes out alone (adding text makes iOS drop Instagram Stories / TikTok from the list); the line and link have their own button
-  const canText = !IN_APP && !!navigator.share;
   const enc = encodeURIComponent, pin = share.slug ? `${shareBase()}api/us/og/pin/${share.slug}.jpg${zh ? '?lang=zh' : ''}` : '';
   const go = {
     whatsapp: `https://wa.me/?text=${enc(text + ' ' + link)}`,
@@ -96,16 +129,14 @@ export async function shareImage(make, filename, kind, share = {}) {
     <img class="shot" src="${url}" alt="${t('Your Flow Day image')}">
     ${IN_APP ? `<p class="tip">${t('Press and hold the image to save it, then post it from your Photos. Or copy the link below.')}${IN_APP_NAME ? ' ' + t('Sharing works best in Safari or Chrome: use the ··· menu in {app} to open this page there.', { app: IN_APP_NAME }) : ''}</p>`
       : touch ? `<p class="tip">${t('Press and hold the image to save it to Photos.')}</p>` : ''}
-    <div class="btns">${canFiles ? `<button class="btn block" id="doShare">${t('Share image')}</button>` : ''}
-    ${!IN_APP && (!touch || !canFiles) ? `<a class="btn ${canFiles ? 'ghost ' : ''}block" id="doSave" href="${url}" download="${filename}">${t('Download image')}</a>` : ''}
-    ${canText ? `<button class="btn ghost block" id="doShareLink">${t('Share link')}</button>` : ''}</div>
+    <div class="btns">${canFiles ? `<button class="btn block" id="doShare">${t('Share')}</button>` : ''}
+    ${!IN_APP && (!touch || !canFiles) ? `<a class="btn ${canFiles ? 'ghost ' : ''}block" id="doSave" href="${url}" download="${filename}">${t('Download image')}</a>` : ''}</div>
     <div class="sharerow">${Object.entries(go).map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener" data-to="${k}">${ico(k)}<span>${NAME[k]}</span></a>`).join('')}
       <button type="button" id="doLink">${ico('link')}<span>${t('Copy link')}</span></button></div>`, '', share.onClose || null);
   track('us_share', { sign: kind, slug: share.slug, step: 'open' });
   $('#doShare')?.addEventListener('click', async () => {
     try { await navigator.share({ files: [file] }); track('us_share', { sign: kind, slug: share.slug, step: 'shared' }); } catch {}
   });
-  $('#doShareLink')?.addEventListener('click', async () => { try { await navigator.share({ text, url: link }); track('us_share', { sign: kind, slug: share.slug, step: 'link-share' }); } catch {} });
   $('#doSave')?.addEventListener('click', () => track('us_share', { sign: kind, slug: share.slug, step: 'saved' }));
   $$('.sharerow [data-to]').forEach((a) => a.addEventListener('click', () => track('us_share', { sign: kind, slug: share.slug, step: a.dataset.to })));
   $('#doLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast(t('Link copied')); } catch { prompt(t('Copy this link'), link); } track('us_share', { sign: kind, slug: share.slug, step: 'link' }); });

@@ -99,10 +99,10 @@ export function pageReveal() {
       ${portraitIdentity(p)}<p class="intro">${esc(p.intro)}</p>
       <div class="chips">${chipEl(elOf(p), zh ? t(s.polarity) + t(elOf(p)) : `${s.polarity} ${elOf(p)}`)}${s.traits.map((x) => `<span class="chip">${x}</span>`).join('')}</div>
       ${young ? `<div class="card foryou"><p class="muted" style="margin:0">${t('Flow Day accounts and daily readings are for ages 13 and up. You can still explore all 60 signs.')}</p></div>
-        <div class="btns"><a class="btn block" href="#/sixty">${t('See all 60 signs')}</a><button class="btn ghost block" id="shareMine">${t('Share my portrait')}</button></div>`
+        <div class="btns"><a class="btn block" href="#/sixty">${t('See all 60 signs')}</a><button class="btn ghost block" id="shareMine">${t('Share')}</button></div>`
       : `<div class="card foryou" id="forYou">${'<div class="skeleton" style="height:92px"></div>'}</div>
         <button class="addtime" id="addTime">${r.birth.time ? `<span>${t(r.birth.city ? 'Born at {time} in {city}' : 'Born at {time}', { time: `<b>${timeLabel(r.birth.time)}</b>`, city: `<b>${esc(r.birth.city || '')}</b>` })}</span><span>${t('Edit')}</span>` : `<span>${t('{b} for a sharper reading — optional', { b: `<b>${t('Add your birth time')}</b>` })}</span><span class="go">›</span>`}</button>
-        <div class="btns"><a class="btn block" href="#/today" id="toToday">${t('See my full day')}</a><button class="btn ghost block" id="shareMine">${t('Share my portrait')}</button></div>
+        <div class="btns"><a class="btn block" href="#/today" id="toToday">${t('See my full day')}</a><button class="btn ghost block" id="shareMine">${t('Share')}</button></div>
         <p class="hint" style="text-align:center">${t('Already have an account?')} <a href="#/signin">${t('Sign in')}</a></p>`}
     </div>${familyExplorer(p)}</div>`;
   wireFamily(view(), p);

@@ -4,7 +4,7 @@
 // then toss the moon blocks to confirm (one up one down = yes; both up = ask more clearly; both down = not yet;
 // three "not yet" = rephrase) → 3. the reading. Every lot is kept in My lots to read again; a Lower lot can be burned
 // (an old temple custom), which hides it from My lots and the monthly recap.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, artOf, pillarOf, you, data, openSheet, closeSheet, t, zh, shareLink } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, you, data, openSheet, closeSheet, t, zh, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
 import { shareImage } from './share.js';
 import { growHtml, bindGrow, loadLuck, luckStrip } from './luck.js';
@@ -155,43 +155,51 @@ function tossStep(d) {
   $('#tossArea').addEventListener('click', go);
 }
 
-// ---- 3. the reading: the verse, the answer to your question, every topic; a Lower lot can be burned ----
+// ---- 3. the reading: one painting with one kind line, made to be shared; the old verse and its meaning are folded under it ----
+// Your question is never shown back here or on the share image. A Lower lot can be let go (burned).
+const lotArt = (no) => `art/oracle/${no}.webp`;
+// each sentence (in Chinese, each half around the comma) stays a block of its own, so a line never breaks as "pass. You / can rest now"
+const lineHtml = (en) => en.line.split(zh ? /(?<=，)/ : /(?<=[.?!]) /).map((x) => `<span>${esc(x)}</span>`).join(zh ? '' : ' ');
+const blessing = (no) => `<div class="bless"><img src="${lotArt(no)}" alt="" width="900" height="900"><p class="say">${lineHtml(lotEn(no))}</p></div>
+  <button class="btn block share-lot" type="button">${t('Share')}</button>`;
+const starsHtml = (n) => `<b class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></b>`;
+function aboutLot(d) {
+  const en = lotEn(d.no), main = mainTopic(d), tt = O().topics[main?.key], adv = tt?.advice[String(main?.stars)];
+  return `<details class="aboutlot"><summary><span><b>${t('About this lot')}</b><small>${lotNo(d.no)} · ${esc(en.title)}</small></span></summary>
+    <span class="chip grade g${gcls(d.grade)}">${O().grades[d.grade] || d.grade}</span>
+    <div class="verse">${en.verse.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
+    <div class="answer2"><p>${esc(en.reading)}</p>
+      ${main && tt ? `<div class="h3 astars"><span>${tt.name}</span>${starsHtml(main.stars)}</div>${adv ? `<p>${esc(adv.say)}</p><ul>${adv.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}` : ''}</div>
+    <p class="label" style="margin:18px 0 0">${t('Every topic')}</p>
+    <div class="tgrid">${topicsOf(d).filter((x) => x !== main).map((x) => `<button type="button" data-k="${x.key}" aria-expanded="false"><span>${O().topics[x.key]?.name || x.key}</span>${starsHtml(x.stars)}</button>`).join('')}</div>
+    <div class="tdetails"></div></details>`;
+}
+function bindLot(root, d) {
+  root.querySelector('.share-lot').addEventListener('click', () => {
+    const en = lotEn(d.no);
+    shareImage(() => import('./share.js').then((m) => m.drawBlessing({ art: lotArt(d.no), line: en.line })), `flowday-oracle-${d.no}.jpg`, 'oracle', { link: shareLink('', 'oracle'), text: en.line });
+  });
+  root.querySelector('.aboutlot').addEventListener('toggle', (e) => { if (e.target.open) track('us_oracle_about', { no: d.no }); });
+  const btns = [...root.querySelectorAll('.tgrid button')];
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    btns.forEach((x) => x.setAttribute('aria-expanded', String(x === b && open)));
+    const tp = topicsOf(d).find((x) => x.key === b.dataset.k), a = O().topics[tp.key]?.advice[String(tp.stars)];
+    root.querySelector('.tdetails').innerHTML = open && a ? `<div class="tdetail"><p><b>${O().topics[tp.key].name}${zh ? '：' : ':'}</b>${zh ? '' : ' '}${esc(a.say)}</p><ul>${a.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+    buzz(4);
+  }));
+}
 function readingView(d, fresh) {
-  const en = lotEn(d.no), g = O().grades[d.grade] || d.grade;
-  const tops = topicsOf(d);
-  const main = mainTopic(d);
-  const tt = O().topics[main?.key], adv = tt?.advice[String(main?.stars)];
-  const stars = (n) => `<b class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></b>`;
   $('#orc').innerHTML = `
-    <div class="reading reading2${d.grade === LOWER ? ' low' : ''}${fresh ? ' fresh' : ''}">
-      <div class="rd-head"><span class="eyebrow">${t("Today's lot · No. {n}", { n: d.no })}</span><span class="chip grade g${gcls(d.grade)}">${g}</span></div>
-      <h2 class="rd-title">${esc(en.title)}</h2>
-      <div class="verse">${en.verse.map((l, i) => `<p style="--i:${i}">${esc(l)}</p>`).join('')}</div>
-      <div class="answer2"><p class="eyebrow">${t('For your question')}${tt ? ` · ${tt.name}` : ''}</p>${d.question ? `<p class="aq">${esc(d.question)}</p>` : ''}
-        <p>${esc(en.reading)}</p>
-        ${main && tt ? `<div class="h3 astars"><span>${tt.name}</span>${stars(main.stars)}</div>${adv ? `<p>${esc(adv.say)}</p><ul>${adv.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}` : ''}</div>
-      <div class="chips" style="margin-top:12px"><span class="chip kw">${esc(en.keyword)}</span></div>
-      ${d.grade === LOWER ? `<div class="burnrow"><div><b>${t("Don't want to carry this one?")}</b><small>${t('An old temple custom: burn the lot and let it go.')}</small></div><button class="btn sm" id="burnToday">${t('Burn it')}</button></div>` : ''}
-      <p class="label" style="margin:18px 0 0">${t('Every topic')}</p>
-      <div class="tgrid">${tops.filter((x) => x !== main).map((x) => `<button data-k="${x.key}" aria-expanded="false"><span>${O().topics[x.key]?.name || x.key}</span>${stars(x.stars)}</button>`).join('')}</div>
-      <div id="tdetail"></div>
-      <button class="btn ghost block" id="shareLot" style="margin-top:14px">${t('Share this reading')}</button>
+    <div class="reading reading3${fresh ? ' fresh' : ''}">
+      ${blessing(d.no)}
+      ${aboutLot(d)}
+      ${d.grade === LOWER ? `<div class="burnrow"><div><b>${t('Want to let this one go?')}</b><small>${t('An old temple custom: burn the lot and leave it behind.')}</small></div><button class="btn sm" id="burnToday">${t('Let it go')}</button></div>` : ''}
       <p class="hint" style="text-align:center">${t('Saved to My lots. One lot a day, come back tomorrow for a new one.')}</p>
     </div>`;
   if (fresh) { buzz([10, 40, 10]); setTimeout(() => sfx('chime'), 400); track('us_oracle_read', { no: d.no, grade: d.grade }); if (S.me) loadLots(); }
-  $$('.tgrid button').forEach((b) => b.addEventListener('click', () => {
-    const open = b.getAttribute('aria-expanded') !== 'true';
-    $$('.tgrid button').forEach((x) => x.setAttribute('aria-expanded', String(x === b && open)));
-    const tp = tops.find((x) => x.key === b.dataset.k), a = O().topics[tp.key]?.advice[String(tp.stars)];
-    $('#tdetail').innerHTML = open && a ? `<div class="tdetail"><p><b>${O().topics[tp.key].name}${zh ? '：' : ':'}</b>${zh ? '' : ' '}${esc(a.say)}</p><ul>${a.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
-    buzz(4);
-  }));
+  bindLot($('#orc'), d);
   $('#burnToday')?.addEventListener('click', () => burn(drawDay || localDay()));
-  $('#shareLot').addEventListener('click', () => {
-    const p = pillarOf(localDay());
-    shareImage(() => import('./share.js').then((m) => m.drawCardPublic({ art: artOf(p.cn), el: elOf(you()), kicker: t('Daily Oracle · {grade}', { grade: g }), title: en.title, sub: en.keyword, meta: t('Lot No. {n} · {date}', { n: d.no, date: fmt(localDay(), 'long') }), body: en.verse.join(' / ') })), `flowday-oracle-${d.no}.jpg`, 'oracle',
-      { link: shareLink(`s/${p.slug}`, 'oracle'), slug: p.slug, text: t('I drew lot No. {n} on Flow Day today: “{title}”.', { n: d.no, title: en.title }) });
-  });
 }
 function closedView(d) {
   $('#orc').innerHTML = `<div class="orc-hero"><img src="${BLOCKS}" alt="" width="64" height="64"><p>${t('Lot {no}', { no: `<b>${lotNo(d.no)}</b>` })}${d.question ? ` · “${esc(d.question)}”` : ''}</p></div>
@@ -215,19 +223,15 @@ async function loadLots() {
 }
 function drawLots() {
   if (!$('#lotRow')) return;
-  $('#lotRow').innerHTML = lots.map((x, i) => { const en = lotEn(x.no); return `<button class="slip g${gcls(x.grade)}" data-i="${i}">
-    <span class="sd">${x.day === localDay() ? t('Today') : fmt(x.day, 'md')} · ${lotNo(x.no)}</span><span class="chip grade g${gcls(x.grade)}">${O().grades[x.grade] || x.grade}</span>
-    <b>${esc(en?.title || '')}</b>${x.question ? `<q>“${esc(x.question)}”</q>` : ''}</button>`; }).join('');
+  $('#lotRow').innerHTML = lots.map((x, i) => `<button class="slip" data-i="${i}"><img src="${lotArt(x.no)}" alt="" loading="lazy">
+    <span class="sd">${x.day === localDay() ? t('Today') : fmt(x.day, 'md')}</span><b>${esc(lotEn(x.no)?.line || '')}</b></button>`).join('');
   $$('#lotRow .slip').forEach((b) => b.addEventListener('click', () => openLot(lots[+b.dataset.i])));
 }
 function openLot(x) {
-  const en = lotEn(x.no), m = mainTopic(x), tt = O().topics[m?.key], adv = tt?.advice[String(m?.stars)];
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${x.day === localDay() ? t('Today') : fmt(x.day, 'long')} · ${t('Lot No. {n}', { n: x.no })}</p>
-    <div class="lotsheet"><div class="rd-head"><h2 class="rd-title">${esc(en.title)}</h2><span class="chip grade g${gcls(x.grade)}">${O().grades[x.grade] || x.grade}</span></div>
-    <div class="verse">${en.verse.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
-    <div class="answer2"><p class="eyebrow">${t('For your question')}${tt ? ` · ${tt.name}` : ''}</p>${x.question ? `<p class="aq">${esc(x.question)}</p>` : ''}<p>${esc(en.reading)}</p>
-      ${adv ? `<p>${esc(adv.say)}</p><ul>${adv.do.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}</div>
-    ${x.grade === LOWER ? `<button class="btn block burnbtn" id="burnLot">${t('Burn this lot')}</button><p class="hint" style="text-align:center">${t("An old temple custom: burn a lot you don't want to carry, and let it go.")}</p>` : ''}</div>`, 'lotpanel');
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${x.day === localDay() ? t('Today') : fmt(x.day, 'long')}</p>
+    <div class="lotsheet">${blessing(x.no)}${aboutLot(x)}
+    ${x.grade === LOWER ? `<button class="btn ghost block burnbtn" id="burnLot">${t('Let this one go')}</button><p class="hint" style="text-align:center">${t('An old temple custom: burn the lot and leave it behind.')}</p>` : ''}</div>`, 'lotpanel');
+  bindLot($('#sheet .lotsheet'), x);
   $('#burnLot')?.addEventListener('click', () => burn(x.day));
 }
 

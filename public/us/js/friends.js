@@ -116,7 +116,7 @@ function friendSheet(f) {
     <div class="card" style="margin-top:12px">${f.today ? `<p class="today2" style="margin:0 0 10px"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You today: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(name), level: level(f.today.them.k).word })}</span></p>` : ''}
       ${f.pair.best ? `<p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:2px">${fmt(bestDate(f.pair.best), 'full')}</h3><p class="small" style="margin:2px 0 0">${t('The day in the next two weeks that is strongest for both of you.')}</p>` : ''}</div>
     ${f.pair.best ? `<button class="btn block" id="fBest" style="margin-top:12px">${t('Send {name} our best day', { name: esc(name) })}</button>` : ''}
-    <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share our painting')}</button>`);
+    <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share')}</button>`);
   $('#fBest')?.addEventListener('click', () => {
     const d = bestDate(f.pair.best);
     sharePair({ art: e.art, el: elOf(p), kicker: t('Our best day'), title: fmt(d, 'md'), sub: WEEK_LONG[new Date(d + 'T12:00:00').getDay()], meta: e.sub,
@@ -143,7 +143,7 @@ export function pagePair(code, reveal) {
       ${pv.best ? `<div class="card" style="margin-top:14px"><p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:4px">${fmt(bestDate(pv.best), 'full')}</h3></div>` : ''}
       <div class="btns">${S.me ? `<a class="btn block" href="#/friends">${t('See all my friends')}</a>` : young ? `<p class="hint">${t('Flow Day accounts are for ages 13 and up.')}</p>`
         : `<a class="btn block" href="#/today">${t('See my day today')}</a><button class="btn ghost block" id="pairSignup">${t('Save this painting — free account')}</button>`}
-        <button class="btn ghost block" id="pairShare">${t('Share our painting')}</button></div></div></div>`;
+        <button class="btn ghost block" id="pairShare">${t('Share')}</button></div></div></div>`;
   $('#pairSignup')?.addEventListener('click', () => needAccount(t('Save your sign and your painting with {name} — and see their day next to yours.', { name: real || t('your friend') })));
   $('#pairShare').addEventListener('click', () => sharePair({ art: e.art, el: mine ? elOf(mine) : 'Earth', kicker: t('Me & {name}', { name: real || t('a friend') }), title: e.share, sub: e.sub, meta: mine && them ? `${signName(mine)} & ${signName(them)}` : 'Flow Day', body: e.shareBody, cta: t('What do you two make?') }, pairShare()));
   if (reveal) setTimeout(() => buzz(16), 1200);

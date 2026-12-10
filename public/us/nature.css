@@ -348,37 +348,41 @@
 .reading2 { background:linear-gradient(165deg,#fff6e4,var(--card) 55%); border-radius:20px; margin:-6px; padding:8px 6px; }
 [data-theme=dark] .reading2 { background:none; }
 .reading2 .rd-title { font-size:26px; margin:10px 0 6px; }
-.reading2 .verse { border-left:3px solid #f0c38a; }
 .answer2 { margin-top:14px; background:color-mix(in srgb,#dfe6d2 55%,var(--card)); border-radius:18px; padding:13px 14px; }
-.answer2 .aq { font-weight:800; margin:4px 0 0; }
 .answer2 p { margin:6px 0 0; font-size:14px; line-height:1.5; } .answer2 ul { margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink-2); line-height:1.6; }
 .answer2 .astars { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
 .actcard { display:flex; align-items:center; gap:10px; margin-top:12px; background:var(--card); border-radius:18px; padding:11px 12px; box-shadow:0 0 0 1px var(--line); }
 .actcard[hidden] { display:none; }
 .actcard img { width:40px; height:40px; object-fit:contain; flex:none; } .actcard > div { flex:1; min-width:0; } .actcard b { display:block; font-size:14px; } .actcard small { color:var(--ink-3); font-size:12px; }
 .actcard .btn { flex:none; border-radius:99px; background:#59664f; border-color:#59664f; color:#fffdf7; font-weight:800; text-decoration:none; }
-.reading2 .verse p { font:italic 500 15px/1.6 var(--sans); color:var(--ink-2); margin:0; }
 
 /* Daily Oracle: one column; My lots (every lot drawn, tap to read again); burning a Lower lot */
 .oracle2 .orc-col { max-width:640px; margin:0 auto; }
-.reading2.low { background:linear-gradient(165deg,#fbeeea,var(--card) 55%); }
 .reading2.ash { background:linear-gradient(165deg,#f1eee8,var(--card) 60%); padding:14px 10px; }
-[data-theme=dark] .reading2.low, [data-theme=dark] .reading2.ash { background:none; }
+[data-theme=dark] .reading2.ash { background:none; }
 .chip.grade.g3 { background:#f6d6d2; color:#8a3d33; }
-.burnrow { display:flex; align-items:center; gap:10px; margin-top:12px; background:var(--card); border-radius:18px; padding:11px 12px; box-shadow:0 0 0 1px #f1d3cc; }
+.burnrow { display:flex; align-items:center; gap:10px; margin-top:12px; background:var(--card); border-radius:18px; padding:11px 12px; box-shadow:0 0 0 1px var(--line); }
 .burnrow > div { flex:1; min-width:0; } .burnrow b { display:block; font-size:14px; } .burnrow small { color:var(--ink-3); font-size:12px; }
-.burnrow .btn, .burnbtn { flex:none; border-radius:99px; background:#c8553d; border-color:#c8553d; color:#fff; font-weight:800; }
+.burnrow .btn { flex:none; border-radius:99px; background:none; color:var(--ink); border-color:var(--line); font-weight:700; }
 .burnbtn { margin-top:14px; }
 .mylots { margin-top:22px; } .mylots .h3 { margin:0; } .mylots .muted { margin:2px 0 8px; font-size:13px; }
 .lotrow { display:flex; gap:10px; overflow-x:auto; padding:6px 2px 12px; scrollbar-width:none; } .lotrow::-webkit-scrollbar { display:none; }
-.slip { flex:0 0 122px; min-height:150px; border:0; border-radius:16px; padding:12px 11px; text-align:left; background:linear-gradient(170deg,#fff6e4,var(--card)); box-shadow:0 6px 16px #8a6c3818,0 0 0 1px var(--line); display:flex; flex-direction:column; align-items:flex-start; gap:6px; cursor:pointer; font:inherit; color:inherit; }
-.slip.g3 { background:linear-gradient(170deg,#fbeeea,var(--card)); }
-[data-theme=dark] .slip { background:var(--card); }
-.slip .sd { font:800 11px/1.2 var(--sans); color:var(--ink-3); letter-spacing:.04em; text-transform:uppercase; }
-.slip .chip.grade { font-size:10.5px; padding:2px 8px; }
-.slip b { font-size:14px; line-height:1.25; } .slip q { font-size:11.5px; color:var(--ink-2); line-height:1.35; quotes:none; margin-top:auto; }
-.lotpanel .rd-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:6px; } .lotpanel .rd-title { margin:0; font-size:22px; }
-.lotpanel .verse { border-left:3px solid #f0c38a; padding-left:12px; margin:10px 0 0; } .lotpanel .verse p { font:italic 500 14.5px/1.6 var(--sans); color:var(--ink-2); margin:0; }
+.slip { flex:0 0 152px; border:0; border-radius:18px; padding:0 0 13px; overflow:hidden; text-align:left; background:#fef0de; color:#4e4034; box-shadow:0 6px 16px #8a6c3818,0 0 0 1px #ecdfca; display:flex; flex-direction:column; gap:5px; cursor:pointer; font:inherit; }
+.slip img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; -webkit-mask:linear-gradient(#000 88%,#0000); mask:linear-gradient(#000 88%,#0000); }
+.slip .sd { font:700 12px/1.2 var(--sans); color:#84796a; padding:0 12px; } .slip b { font-size:14px; line-height:1.35; padding:0 12px; }
+.lotpanel .verse, .reading3 .verse { border-left:3px solid #f0c38a; padding-left:12px; margin:12px 0 0; } .lotpanel .verse p, .reading3 .verse p { font:italic 500 15px/1.6 var(--sans); color:var(--ink-2); margin:0; }
+/* a lot's result: one painting on cream paper with one line. It stays cream in dark mode, like the share image */
+.reading3 { margin:-8px; }
+.bless { background:#fef0de; border-radius:22px; overflow:hidden; text-align:center; padding-bottom:26px; box-shadow:inset 0 0 0 1px #ecdfca; }
+.bless img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; -webkit-mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000),linear-gradient(#0000,#000 6%,#000 92%,#0000); -webkit-mask-composite:source-in; mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000),linear-gradient(#0000,#000 6%,#000 92%,#0000); mask-composite:intersect; }
+.bless .say { font:800 27px/1.28 var(--sans); letter-spacing:-.01em; color:#4e4034; margin:8px 22px 0; text-wrap:balance; } .bless .say span { display:inline-block; }
+.reading3.fresh .bless img { animation:rise .8s var(--ease) both; } .reading3.fresh .bless .say { animation:rise .8s var(--ease) .5s both; }
+.share-lot { margin:12px 0 0; border-radius:18px; }
+.aboutlot { margin-top:10px; border:1px solid var(--line); border-radius:18px; padding:0 14px; background:var(--card); } .aboutlot[open] { padding-bottom:14px; }
+.aboutlot summary { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 0; cursor:pointer; list-style:none; } .aboutlot summary::-webkit-details-marker { display:none; }
+.aboutlot summary::after { content:'›'; color:var(--ink-3); font-size:22px; line-height:1; transition:transform .2s; } .aboutlot[open] summary::after { transform:rotate(90deg); }
+.aboutlot summary b { display:block; font-size:15px; } .aboutlot summary small { display:block; color:var(--ink-3); font-size:13px; margin-top:2px; }
+.lotpanel .bless { margin-top:10px; } .lotpanel .burnbtn { margin-top:12px; }
 .burnpanel { text-align:center; overflow:hidden !important; }
 .burnwrap { position:relative; margin:8px auto 0; width:220px; height:250px; }
 .paper { position:absolute; inset:0; border-radius:14px; background:linear-gradient(170deg,#fbeeea,#fffdf7); box-shadow:0 8px 22px #8a6c3825; padding:18px 16px; font-size:13px; line-height:1.5; color:#6b6157; overflow:hidden; text-align:left; }
@@ -408,7 +412,6 @@
 .burnpanel #bDone { margin-top:10px; border-radius:99px; background:#59664f; border-color:#59664f; color:#fffdf7; font-weight:800; }
 @media (prefers-reduced-motion: reduce) { .burning .paper, .burning .paper::after, .burning .ember, .burned .w, .burned .sub2, .burned .glow, .burned .spark, .burned .puff, .burned .cloud { animation-duration:.01s !important; animation-delay:0s !important; } }
 .lotpanel .eyebrow, .burnpanel .eyebrow { font:900 11px/1.3 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin:10px 0 0; text-align:left; }
-#sheet .burnbtn { background:#c8553d; border-color:#c8553d; color:#fff; }
 
 /* Luck page: header, two tabs (Ask the Oracle / Grow your luck), progress strip */
 .luckpage .lk-lede { margin:4px 0 14px; }
