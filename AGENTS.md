@@ -36,6 +36,7 @@
 - 数据库备份：每天 09:30 UTC 由 `flowday-backup.timer`（`deploy/flowday-backup.*`）备份到 `/var/backups/flowday/daily`，每次发布前再备份到 `/var/backups/flowday/deploy`，各留最近 14 份（`scripts/backup.mjs`）。恢复：停服务，把备份拷回 `/var/lib/flowday/app.db`（属主 flowday），删掉同名的 `-wal`、`-shm`，再启动。
 - 发布只用：`./scripts/deploy-flowday.sh`，**两台一起发同一个提交**（只发一台用 `FLOWDAY_HOSTS=<域名>`）。它只发 `origin/master` 的最新提交：解包到 `/srv/flowday/releases/<提交>`、`npm ci`、跑 `test/us-seo.test.js`、发布前备份、切换 `current`、重启、健康检查，失败自动回滚。
 - **不要**在服务器上直接改代码，不要用 `git am`/补丁在服务器上另起炉灶，不要再加第三处部署。
+- 美国那份的 Caddy 只转发列出来的路径，其余一律 404：加新的公开页面（搜索页、静态文件），要同时改 `deploy/Caddyfile.flowday` 的 `@flowday`，并拷到服务器 `/etc/caddy/sites/flowday.caddy`、`caddy validate` 后 `systemctl reload caddy`（发布脚本不管 Caddy）。
 - 旧地址 `mindflow.zone/bazi`、`mindflow.zone/sixty` 只做跳转（到美国那份），别恢复成服务。
 
 ## 付款
