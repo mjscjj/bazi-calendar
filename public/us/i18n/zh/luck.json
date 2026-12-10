@@ -132,5 +132,20 @@
  "Open it above. The next one starts Monday, {date}.": "福袋在上面，点「打开」就行。下一个从下周一（{date}）开始攒。",
  "{n} logged · {left} left today": "已记 {n} 件 · 今天还能记 {left} 件",
  "{now}calm min": "{now}分钟静心",
- "kind act": "件善事"
+ "kind act": "件善事",
+ "{n} in all · See all ›": "共 {n} 件 · 查看全部 ›",
+ "{n} min in all · History ›": "累计 {n} 分钟 · 练习记录 ›",
+ "Delete": "删除",
+ "Show more": "再看更早的",
+ "{n} kind acts in all. Tap one to change or delete it.": "一共 {n} 件。点一条可以修改或删除。",
+ "Could not save. Try again.": "没存上，再试一次。",
+ "Deleted": "删掉了",
+ "This one brought this week’s pouch, so it stays.": "这件帮你拿到了本周的福袋，不能删，可以改文字。",
+ "Your kind acts": "我做过的善事",
+ "Nothing yet.": "还没有记录。",
+ "Your calm minutes": "我的静心记录",
+ "Let it go": "放下",
+ "{m} min in all · Breathe ×{a} · Let it go ×{b}": "累计 {m} 分钟 · 呼吸 {a} 次 · 放下 {b} 次",
+ "Updated": "改好了",
+ "Logged {date} at {time}": "{date} {time} 记录"
 }

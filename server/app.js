@@ -1367,6 +1367,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     return {
       week: { meditate: n('meditate', since), release: n('release', since) }, total: { meditate: n('meditate', ''), release: n('release', '') },
       have: energyHave(u), per: LK.energy.per_amulet_minutes, releaseMinutes: LK.energy.release_minutes,
+      minutes: db.get('SELECT COALESCE(SUM(minutes), 0) n FROM practices WHERE user_id = ?', u.id).n,
     };
   }
   route('GET', '/api/luck', async ({ req }) => {
@@ -1392,6 +1393,29 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ? AND day = ?', u.id, day).n >= LK.deeds.daily_max) throw new HttpError(409, `一天最多记 ${LK.deeds.daily_max} 件，明天再来`);
     db.run('INSERT INTO deeds(user_id, day, text, created_at) VALUES(?,?,?,?)', u.id, day, text, nowIso());
     return { pouch: pouchState(u), deeds: deedInfo(u) };
+  });
+  // 历史记录：善举和练习，各自按时间倒序翻页（before = 上一页最后一条的 id）
+  const before = (q) => { const n = parseInt(q.get('before'), 10); return n > 0 ? n : 2 ** 53; };
+  route('GET', '/api/deeds', async ({ req, q }) => {
+    const u = requireUser(req);
+    const list = db.all('SELECT * FROM deeds WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT 51', u.id, before(q));
+    return { list: list.slice(0, 50).map(deedOut), more: list.length > 50, total: db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ?', u.id).n };
+  });
+  // 改一件善举的文字（不改日子，不影响福袋）
+  route('PUT', '/api/deeds/:id', async ({ req, params, body }) => {
+    const u = requireUser(req);
+    const r = db.get('SELECT * FROM deeds WHERE id = ? AND user_id = ?', Number(params.id), u.id);
+    if (!r) throw new HttpError(404, '这条善行不在了');
+    const text = str(body.text, LK.deeds.max_len, '这件好事');
+    if (text.length < 2) throw bad('写一句做了什么好事');
+    db.run('UPDATE deeds SET text = ? WHERE id = ?', text, r.id);
+    return { deed: deedOut({ ...r, text }), deeds: deedInfo(u) };
+  });
+  route('GET', '/api/practices', async ({ req, q }) => {
+    const u = requireUser(req);
+    const list = db.all('SELECT * FROM practices WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT 51', u.id, before(q));
+    const out = (r) => { let d = {}; try { d = JSON.parse(r.detail); } catch {} return { id: r.id, kind: r.kind, minutes: r.minutes, before: d.before, after: d.after, at: r.created_at }; };
+    return { list: list.slice(0, 50).map(out), more: list.length > 50 };
   });
   route('DELETE', '/api/deeds/:id', async ({ req, params }) => {
     const u = requireUser(req);

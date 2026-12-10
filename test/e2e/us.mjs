@@ -64,9 +64,9 @@ await p.goto(base + '#/settings'); await p.click('[data-e=date]'); await wheelTo
 step('guest oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); await p.click('.ideas button'); await shot(p, 'o0-guest', true);
 await p.click('#begin'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest drawing a lot asks for an account'); await p.click('#sheet .x');
 check((await p.textContent('.tabs a[data-tab=oracle]')).trim() === tx('Luck'), 'the tab is called Luck');
-step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); check(/0\/4/.test(await p.textContent('#luckStrip')), 'guest strip starts at 0/4'); check(await p.locator('#clover .lk-leaf').count() === 4, 'the clover has four leaf slots'); check(await p.isVisible('#luckStrip'), 'the progress strip shows on Grow'); await shot(p, 'l0-guest-grow', true);
+step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); check(await p.isHidden('#kindAll') && await p.isHidden('#calmAll'), 'a guest has no history yet'); check(await p.locator('#clover .lk-leaf').count() === 4, 'the clover has four leaf slots'); check(!(await p.$('#luckStrip')), 'no summary strip: the counts live in each card'); await shot(p, 'l0-guest-grow', true);
 await p.click('#logKind'); await p.click('.lk-ideas button'); await p.click('#kSave'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest saving a kind act asks for an account'); await p.click('#sheet .x');
-await p.click('#tabAsk'); check(!(await p.isHidden('#askSec')), 'back on Ask the Oracle'); check(!(await p.isVisible('#luckStrip')), 'no progress strip on Ask the Oracle');
+await p.click('#tabAsk'); check(!(await p.isHidden('#askSec')), 'back on Ask the Oracle');
 step('guest friends'); await p.click('.tabs a[data-tab=friends]'); await p.waitForSelector('.sample'); await shot(p, 'g0-guest');
 step('guest you'); await p.click('.avatar'); await p.waitForSelector('.pillars'); await p.waitForTimeout(800); await shot(p, 'f0-guest', true);
 await p.goto(base + '#/settings'); await p.waitForSelector('[data-e=date]'); await shot(p, 'f0-settings', true);
@@ -133,10 +133,13 @@ if (await p.$('.reading')) {
     await p.reload(); await p.waitForSelector('#orc .rd-title'); check(rx('Bad luck, sent away').test(await p.textContent('#orc .rd-title')), 'still burned after a reload'); await shot(p, 'o9-burned', true);
   } }
 else console.log('oracle ended in:', (await p.$('#begin')) ? 'rephrase' : 'closed for today');
-step('grow your luck'); await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#luckStrip')?.textContent || ''), tx('kind acts'));
+step('grow your luck'); await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); await p.waitForFunction(() => document.querySelector('#kindSub')?.textContent);
 const kind = async (t) => { await p.click('#logKind'); await p.fill('#kt', t); await p.click('#kSave'); await p.waitForFunction(() => document.querySelector('#sheet').hidden); await p.waitForTimeout(400); };
 for (const t of ['Called my mom', 'Brought a coworker coffee', 'Thanked the bus driver']) await kind(t);
-check(/3\/4/.test(await p.textContent('#luckStrip')), '3 kind acts counted'); check(await p.locator('#clover .lk-leaf.on').count() === 3, 'three clover leaves have grown'); check((await p.textContent('#logKind')).includes(tx('tomorrow')) && await p.$eval('#logKind', (x) => x.disabled), 'up to 3 a day'); await shot(p, 'l1-kind3', true);
+await p.waitForSelector('#kindAll:not([hidden])'); check(/(^|\D)3(\D|$)/.test(await p.textContent('#kindAll')), '3 kind acts counted in the card');
+await p.click('#kindAll'); await p.waitForSelector('#khList .lk-hrow'); check(await p.locator('#khList .lk-hrow').count() === 3 && await p.locator('#khList .lk-hdate:not(.none)').count() === 1 && await p.locator('#khList .lk-htime').count() === 3, 'history: one date leaf for the day, three acts, each with a time');
+await p.click('#khList button.lk-hrow'); await p.fill('#ke', 'Edited kind act'); await p.click('#kOk'); await p.waitForFunction(() => /Edited kind act/.test(document.querySelector('#khList').textContent)); check(true, 'a kind act can be edited'); await shot(p, 'l1b-kind-history'); await p.click('#sheet .x'); await p.waitForTimeout(300);
+ check(await p.locator('#clover .lk-leaf.on').count() === 3, 'three clover leaves have grown'); check((await p.textContent('#logKind')).includes(tx('tomorrow')) && await p.$eval('#logKind', (x) => x.disabled), 'up to 3 a day'); await shot(p, 'l1-kind3', true);
 if (dbPath) {
   // 把今天记的 3 件挪到昨天，再记 1 件，四叶草长满，换福袋
   const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(dbPath); const u = db.prepare('SELECT id FROM users WHERE username = ?').get(AMY);
@@ -147,7 +150,7 @@ if (dbPath) {
   await shakePouch(); await shot(p, 'l3-pouch');
   const design = (await p.textContent('.pz-name')).replace(tx('NEW'), '').trim(); console.log('  pouch opened:', design, '·', (await p.textContent('.pz-panel .pz-tag')).trim()); check(rx('pouch').test(design), 'the mystery pouch opens');
   await p.click('#pzHangNow'); await p.waitForSelector('#daycard .pz-hang', { timeout: 10000 }); check(rx('24h left').test(await p.textContent('.pz-hang')), 'it hangs on Today for 24 hours'); check(rx('is with you').test(await p.textContent('.pz-today')), 'and one small thing to do with it'); await p.waitForTimeout(800); await shot(p, 'l7-today-hang', true);
-  await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #pouches [data-k]'); await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#luckStrip').textContent), tx('2 pouches'));
+  await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #pouches [data-k]');
   check(rx("You got this week's pouch").test(await p.textContent('#pzHow')) && !(await p.isVisible('#ready')), 'one pouch a week'); check(rx('ready to hang').test(await p.textContent('#pzFound')) && (await p.locator('#pzHow li').count()) === 3, 'three ways to earn it');
   await p.click('#openShelf'); await p.waitForSelector('.pz-shelf .rk'); check(await p.locator('.pz-shelf .rl > div').count() >= 43, 'the shelf shows every design'); await p.waitForTimeout(500); await shot(p, 'l8-shelf'); await p.click('.pz-shelf .rk button'); await p.waitForSelector('.pz-big'); await shot(p, 'l9-pouch-sheet'); await p.click('#pzBack'); await p.waitForSelector('.pz-shelf'); await p.click('#sheet .x');
 }
@@ -155,10 +158,10 @@ if (dbPath) {
 await p.click('#goRelease'); await p.fill('#rt', 'Nervous about tomorrow'); await p.click('#n1'); await p.fill('#rr', '7'); await p.click('#n2');
 for (let i = 0; i < 3; i++) await p.click('#n3');
 await p.fill('#rr', '4'); await p.click('#n2'); check(/7 → 4/.test(await p.textContent('.lk-big')), 'Let it go shows 7 → 4'); await shot(p, 'l4-release'); await p.click('#n4');
-await p.waitForFunction(() => /(^|\D)3(\/20)? /.test(document.querySelector('#luckStrip').textContent)); check(true, 'Let it go adds 3 calm minutes');
+await p.waitForFunction(() => /(^|\D)3(\D|$)/.test(document.querySelector('#ringIn').textContent)); check(true, 'Let it go adds 3 calm minutes');
 // Breathe: 3 minutes on a fast-forwarded clock
 await p.clock.install(); await p.click('#goBreathe'); await p.click('#bStart'); await p.clock.runFor(2000); await shot(p, 'l5-breathe');
-await p.clock.runFor(3 * 60000); await p.waitForFunction(() => /(^|\D)6(\/20)? /.test(document.querySelector('#luckStrip').textContent), null, { timeout: 8000 }); check(true, 'Breathe adds 3 calm minutes');
+await p.clock.runFor(3 * 60000); await p.waitForFunction(() => /(^|\D)6(\D|$)/.test(document.querySelector('#ringIn').textContent), null, { timeout: 8000 }); check(true, 'Breathe adds 3 calm minutes');
 await p.clock.resume(); await p.waitForTimeout(300); await shot(p, 'l6-grow', true);
 step('lockscreen'); await p.goto(base + '#/lockscreen'); await p.waitForFunction(() => document.querySelector('.phone img')?.naturalWidth > 0, null, { timeout: 20000 }); await shot(p, 'f5-lockscreen', true); console.log('lock screen preview loaded');
 step('recap'); await p.goto(base + '#/recap'); await p.waitForSelector('.recap h1'); await p.waitForTimeout(900); await shot(p, 'f3-recap', true);

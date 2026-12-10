@@ -7,7 +7,7 @@
 import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, you, data, openSheet, closeSheet, t, zh, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
 import { shareImage } from './share.js';
-import { growHtml, bindGrow, loadLuck, luckStrip, pouchReady, openPouch } from './luck.js';
+import { growHtml, bindGrow, loadLuck, pouchReady, openPouch } from './luck.js';
 
 const TUBE = 'art/luck/oracle-tube.webp', BLOCKS = 'art/luck/moon-blocks.webp';
 // the moon blocks as they land: one up one down (yes), both flat up (ask again), both round up (not yet); held together before a toss
@@ -34,7 +34,7 @@ export async function pageOracle(tab) {
       <section class="card orc" id="orc">${loading(260)}</section>
       <section class="mylots"><h2 class="h3">${t('My lots')}</h2><p class="muted">${S.me ? t('Every lot you draw is kept here. Tap one to read it again.') : t('Every lot you draw is kept here once you have a free account.')}</p><div class="lotrow" id="lotRow"></div></section>
     </div>
-    <div class="lk-grow" id="growSec"${grow ? '' : ' hidden'}><div class="lk-strip" id="luckStrip"></div>${growHtml()}</div>
+    <div class="lk-grow" id="growSec"${grow ? '' : ' hidden'}>${growHtml()}</div>
   </div>`;
   const pick = (g) => {
     $('#tabAsk').setAttribute('aria-pressed', String(!g)); $('#tabGrow').setAttribute('aria-pressed', String(g));
@@ -43,7 +43,7 @@ export async function pageOracle(tab) {
   };
   $('#tabAsk').addEventListener('click', () => pick(false));
   $('#tabGrow').addEventListener('click', () => pick(true));
-  luckStrip(); bindGrow(); loadLuck();
+  bindGrow(); loadLuck();
   try {
     const td = S.today && S.today.date === localDay() ? S.today : await data.today(localDay());
     if (!$('#orc')) return;

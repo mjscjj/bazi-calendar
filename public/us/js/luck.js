@@ -30,21 +30,13 @@ const span = (x) => t('{from} – {to}', { from: mdShort(x.start), to: mdShort(x
 const seasonLine = (k) => { const x = seasonOf(k); return PZ().seasons[k] + (x?.now ? (zh ? '' : ' ') + t('Only here until {date}.', { date: mdShort(x.end) }) : ''); };
 const TAG = (x) => ({ everyday: t('EVERYDAY'), season: t('MICRO-SEASON'), holiday: t('HOLIDAY'), lucky: t('SUPER LUCKY') })[x];
 
-// ---- the progress strip under the tabs (shown on both tabs) ----
-export function luckStrip() {
-  const el = $('#luckStrip'); if (!el) return;
-  const d = L.deeds, p = L.practice, n = L.amulets.count;
-  el.innerHTML = `<span><img src="${CLOVER}" alt=""><b>${L.pouch.earned ? d.unused : `${Math.min(d.unused, d.per)}/${d.per}`}</b> ${t(L.pouch.earned && d.unused === 1 ? 'kind act' : 'kind acts')}</span>
-    <span><i class="mini-ring" style="--p:${Math.min(100, (p.have / p.per) * 100)}%"></i><b>${L.pouch.earned ? p.have : `${Math.min(p.have, p.per)}/${p.per}`}</b> ${t('calm min')}</span>
-    <span><img src="${art('plum')}" alt=""><b>${n}</b> ${t(n === 1 ? 'pouch' : 'pouches')}</span>`;
-}
 export async function loadLuck() {
-  if (!S.me) { L = EMPTY; charms = []; hanging = null; try { shelf = (await api('GET', 'pouches/shelf')).shelf; } catch { shelf = null; } luckStrip(); drawGrow(); return; }
+  if (!S.me) { L = EMPTY; charms = []; hanging = null; try { shelf = (await api('GET', 'pouches/shelf')).shelf; } catch { shelf = null; } drawGrow(); return; }
   try {
     const [l, a] = await Promise.all([api('GET', 'luck'), api('GET', 'amulets')]);
     L = l; charms = a.list || []; shelf = a.shelf; hanging = a.hanging;
   } catch { L = EMPTY; charms = []; }
-  luckStrip(); drawGrow();
+  drawGrow();
 }
 export const pouchReady = () => !!L.pouch.ready;
 
@@ -54,10 +46,10 @@ export function growHtml() {
     <div class="duo">
       <section class="mood kind"><img class="cupart" src="${CLOVER}" alt=""><span class="tape">${t('Kind acts')}</span><p class="sub" id="kindSub"></p>
         <div class="lk-clover" id="clover"></div><div class="lk-leafdots" id="leafDots"></div><p class="small kindleft" id="kindLeft"></p>
-        <div class="kindlist" id="kindList"></div>
+        <div class="kindlist" id="kindList"></div><button type="button" class="lk-more" id="kindAll" hidden></button>
         <button class="go" id="logKind">${t('＋ Log a kind act')}</button></section>
       <section class="mood calm"><img class="cupart" src="${S.C.energyCups.half.art}" alt=""><span class="tape">${t('Calm energy')}</span><p class="sub" id="calmSub"></p>
-        <div class="lk-ring" id="ring"><div id="ringIn"></div></div>
+        <div class="lk-ring" id="ring"><div id="ringIn"></div></div><button type="button" class="lk-more" id="calmAll" hidden></button>
         <button class="go" id="goBreathe">${t('Breathe')}</button><button class="go" id="goRelease">${t('Let it go · {n} min', { n: 3 })}</button></section>
     </div>
     <div class="ready" id="ready"><span class="pz-mys"><img src="${MYSTERY}" alt=""><b>?</b></span><div><b id="readyTitle">${t('Your lucky pouch is ready')}</b><span id="readySub"></span></div><button id="openPouch">${t('Open')}</button></div>
@@ -74,6 +66,8 @@ export function bindGrow() {
   $('#goRelease').addEventListener('click', releaseSheet);
   $('#openPouch').addEventListener('click', openPouch);
   $('#openShelf').addEventListener('click', shelfSheet);
+  $('#kindAll').addEventListener('click', kindHistory);
+  $('#calmAll').addEventListener('click', calmHistory);
   drawGrow();
 }
 function drawGrow() {
@@ -90,6 +84,9 @@ function drawGrow() {
   $('#kindLeft').textContent = full ? t('Clover complete!') : z.earned ? t('{n} logged · {left} left today', { n: d.unused, left: Math.max(0, left) }) : t('{more} more · {left} left today', { more: d.per - d.unused, left: Math.max(0, left) });
   $('#kindList').innerHTML = d.list.length ? d.list.slice(0, 2).map((x) => `<div><img src="${CLOVER}" alt=""><span>${esc(x.text)}</span><span class="small">${x.day === localDay() ? t('today') : fmt(x.day, 'md')}</span></div>`).join('')
     : `<p class="small empty">${t('Nothing yet. Small things count.')}</p>`;
+  // how many in all, and where to see every one: kind acts (editable) and calm practice (when you did it)
+  const ka = $('#kindAll'); ka.hidden = !d.total; ka.innerHTML = t('{n} in all · See all ›', { n: `<b>${d.total}</b>` });
+  const ca = $('#calmAll'), times = (p.total?.meditate || 0) + (p.total?.release || 0); ca.hidden = !times; ca.innerHTML = t('{n} min in all · History ›', { n: `<b>${p.minutes || 0}</b>` });
   const lb = $('#logKind'); lb.disabled = left <= 0; lb.textContent = left <= 0 ? t('Come back tomorrow') : t('＋ Log a kind act');
   $('#ring').style.setProperty('--p', `${Math.min(100, (p.have / p.per) * 100)}%`); 
   // after this week's pouch, practice still counts: the ring shows every minute you keep adding
@@ -189,10 +186,61 @@ function kindSheet() {
       closeSheet(); buzz([10, 30, 10]);
       const full = r.deeds.unused >= r.deeds.per;
       toast(was ? t('Saved ✿') : full ? t('Four leaves! Your clover is complete ✦') : t('A new leaf ✿ {have}/{per}', { have: Math.min(r.deeds.unused, r.deeds.per), per: r.deeds.per }));
-      luckStrip(); drawGrow();
+      drawGrow();
       if (got) setTimeout(openPouch, 700);
     } catch (e) { $('#kSave') && ($('#kSave').disabled = false); toast(say(e, t("That's {n} for today. Come back tomorrow.", { n: d.dailyMax }))); }
   });
+}
+
+// ---- history: every kind act (tap one to change or delete it) and every calm practice ----
+const pad = (n) => String(n).padStart(2, '0');
+const dayOf = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const clockOf = (iso) => new Date(iso).toLocaleTimeString(zh ? 'zh-CN' : 'en-US', { hour: 'numeric', minute: '2-digit', hour12: !zh });
+// every row says which day (a little calendar leaf), what it was, and the time stamp with the weekday
+const loc = () => (zh ? 'zh-CN' : 'en-US');
+// the date leaf shows once per day; more records on the same day line up under it
+const dateLeaf = (iso, first = true) => { if (!first) return '<span class="lk-hdate none"></span>'; const d = new Date(iso); return `<span class="lk-hdate"><small>${d.toLocaleDateString(loc(), { month: 'short' })}</small><b>${d.getDate()}</b></span>`; };
+const stamp = (iso) => `${dayOf(iso) === localDay() ? t('Today') : dayOf(iso) === localDay(-1) ? t('Yesterday') : new Date(iso).toLocaleDateString(loc(), { weekday: 'short' })} ${clockOf(iso)}`;
+const byDay = (list, dayKey, row) => list.map((x, i) => row(x, !i || dayKey(list[i - 1]) !== dayKey(x))).join('');
+async function kindHistory() {
+  let list = [], more = false, total = 0, open = null;
+  const draw = () => {
+    const row = (x, first) => x.id === open
+      ? `<div class="lk-hrow edit" data-id="${x.id}"><p class="small lk-hwhen">${t('Logged {date} at {time}', { date: fmt(dayOf(x.createdAt), 'md'), time: clockOf(x.createdAt) })}</p><textarea class="input lk-text" id="ke" maxlength="${L.deeds.maxLen}">${esc(x.text)}</textarea>
+        <div class="lk-hact"><button type="button" class="btn ghost" id="kDel">${t('Delete')}</button><button type="button" class="btn" id="kOk">${t('Save')}</button></div><p class="err" id="kErr"></p></div>`
+      : `<button type="button" class="lk-hrow${first ? '' : ' same'}" data-id="${x.id}">${dateLeaf(x.createdAt, first)}<span>${esc(x.text)}<small class="lk-htime">${stamp(x.createdAt)}</small></span><i>✎</i></button>`;
+    $('#khList').innerHTML = list.length ? byDay(list, (x) => x.day, row) + (more ? `<button type="button" class="pz-open" id="khMore">${t('Show more')}</button>` : '') : `<p class="small lk-c">${t('Nothing yet. Small things count.')}</p>`;
+    $('#khSub').textContent = t('{n} kind acts in all. Tap one to change or delete it.', { n: total });
+    $$('#khList button.lk-hrow').forEach((b) => b.addEventListener('click', () => { open = +b.dataset.id; draw(); $('#ke').focus(); }));
+    $('#khMore')?.addEventListener('click', () => load(list[list.length - 1].id));
+    $('#kOk')?.addEventListener('click', async () => {
+      const text = $('#ke').value.trim(); if (text.length < 2) { $('#ke').focus(); return; }
+      try { const r = await api('PUT', `deeds/${open}`, { text }); list = list.map((x) => (x.id === open ? r.deed : x)); L = { ...L, deeds: r.deeds }; open = null; draw(); drawGrow(); toast(t('Updated')); }
+      catch (e) { $('#kErr').textContent = say(e, t('Could not save. Try again.')); }
+    });
+    $('#kDel')?.addEventListener('click', async () => {
+      try { const r = await api('DELETE', `deeds/${open}`); list = list.filter((x) => x.id !== open); total--; L = { ...L, deeds: r.deeds }; open = null; draw(); drawGrow(); toast(t('Deleted')); }
+      catch (e) { $('#kErr').textContent = say(e, t('This one brought this week’s pouch, so it stays.')); }
+    });
+  };
+  const load = async (before) => {
+    try { const r = await api('GET', `deeds${before ? `?before=${before}` : ''}`); list = list.concat(r.list); more = r.more; total = r.total; draw(); } catch (e) { toast(e.message); }
+  };
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Kind acts')}</p><h2 class="h2 lk-h">${t('Your kind acts')}</h2><p class="small" id="khSub"></p><div class="lk-hist" id="khList">${'<div class="skeleton" style="height:44px;margin-top:8px"></div>'.repeat(3)}</div>`, 'lkpanel');
+  load();
+}
+async function calmHistory() {
+  let list = [], more = false;
+  const row = (x, first) => `<div class="lk-hrow${first ? '' : ' same'}">${dateLeaf(x.at, first)}<span><i class="lk-hico ${x.kind}"></i>${x.kind === 'release' ? t('Let it go') : t('Breathe')}${x.kind === 'release' && x.before != null ? ` <small>${x.before} → ${x.after}</small>` : ''}<small class="lk-htime">${stamp(x.at)}</small></span><b>${t('{n} min', { n: x.minutes })}</b></div>`;
+  const draw = () => {
+    $('#chList').innerHTML = list.length ? byDay(list, (x) => dayOf(x.at), row) + (more ? `<button type="button" class="pz-open" id="chMore">${t('Show more')}</button>` : '') : `<p class="small lk-c">${t('Nothing yet.')}</p>`;
+    $('#chMore')?.addEventListener('click', () => load(list[list.length - 1].id));
+  };
+  const load = async (before) => { try { const r = await api('GET', `practices${before ? `?before=${before}` : ''}`); list = list.concat(r.list); more = r.more; draw(); } catch (e) { toast(e.message); } };
+  const p = L.practice;
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Calm energy')}</p><h2 class="h2 lk-h">${t('Your calm minutes')}</h2>
+    <p class="small">${t('{m} min in all · Breathe ×{a} · Let it go ×{b}', { m: p.minutes || 0, a: p.total?.meditate || 0, b: p.total?.release || 0 })}</p><div class="lk-hist" id="chList">${'<div class="skeleton" style="height:44px;margin-top:8px"></div>'.repeat(3)}</div>`, 'lkpanel');
+  load();
 }
 
 // ---- Breathe ----
@@ -242,7 +290,7 @@ async function finishBreathe(m) {
   try {
     const r = await api('POST', 'practices', { kind: 'meditate', minutes: m }), got = took(r);
     L = { ...L, practice: r.practice, pouch: r.pouch }; track('us_luck_breathe', { m });
-    closeSheet(); toast(t('+{n} calm minutes', { n: m })); luckStrip(); drawGrow();
+    closeSheet(); toast(t('+{n} calm minutes', { n: m })); drawGrow();
     if (got) setTimeout(openPouch, 700);
   } catch (e) { toast(say(e, t("That's plenty of practice for today. Take a rest."))); }
 }
@@ -281,7 +329,7 @@ function releaseSheet() {
       try {
         const r = await api('POST', 'practices', { kind: 'release', before, after, rounds: 1 }), got = took(r);
         L = { ...L, practice: r.practice, pouch: r.pouch }; track('us_luck_release', { drop: before - after });
-        closeSheet(); toast(t('+{n} calm minutes', { n: min })); luckStrip(); drawGrow();
+        closeSheet(); toast(t('+{n} calm minutes', { n: min })); drawGrow();
         if (got) setTimeout(openPouch, 700);
       } catch (err) { $('#n4') && ($('#n4').disabled = false); toast(say(err, t("That's plenty of practice for today. Take a rest."))); }
     });

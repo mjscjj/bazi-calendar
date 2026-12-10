@@ -944,6 +944,26 @@ test('一甲子：每天打开收下当天日柱的画，集满 60 张送一枚�
   assert.deepEqual(card.born, { lunar: '五月初八', moon: '上弦月', term: '芒种', days: 3 });
 });
 
+test('善事和静心的历史记录：按时间倒序、能翻页，善事可以改文字', async () => {
+  const a = client();
+  await a('POST', '/api/auth/register', { username: 'histuser', password: '12345678', agree: true, birth });
+  for (const x of ['扶老人过马路', '给妈妈打电话']) assert.equal((await a('POST', '/api/deeds', { text: x })).status, 200);
+  await a('POST', '/api/practices', { kind: 'release', before: 7, after: 4 });
+  let r = (await a('GET', '/api/deeds')).data;
+  assert.equal(r.total, 2); assert.equal(r.more, false);
+  assert.deepEqual(r.list.map((x) => x.text), ['给妈妈打电话', '扶老人过马路']);
+  assert.ok(r.list[0].createdAt && r.list[0].day);
+  const e = await a('PUT', '/api/deeds/' + r.list[0].id, { text: '陪妈妈聊了一小时' });
+  assert.equal(e.status, 200); assert.equal(e.data.deed.text, '陪妈妈聊了一小时'); assert.equal(e.data.deed.createdAt, r.list[0].createdAt, '改文字不改时间');
+  assert.equal((await a('PUT', '/api/deeds/' + r.list[0].id, { text: 'x' })).status, 400);
+  assert.equal((await client()('PUT', '/api/deeds/' + r.list[0].id, { text: '别人的' })).status, 401);
+  const older = (await a('GET', '/api/deeds?before=' + r.list[0].id)).data.list;
+  assert.deepEqual(older.map((x) => x.text), ['扶老人过马路']);
+  const p = (await a('GET', '/api/practices')).data.list;
+  assert.equal(p.length, 1); assert.equal(p[0].kind, 'release'); assert.equal(p[0].before, 7); assert.equal(p[0].after, 4); assert.ok(p[0].at);
+  assert.ok((await a('GET', '/api/luck')).data.practice.minutes >= 3);
+});
+
 test('两个人的画：被邀请的朋友测完就能看；邀请人在邀请列表里看到每个朋友和自己的画', async () => {
   const a = client();
   await a('POST', '/api/auth/register', { username: 'pairer', password: '12345678', agree: true, birth });

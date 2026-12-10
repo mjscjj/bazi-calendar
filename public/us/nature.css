@@ -419,11 +419,6 @@
 .lk-seg { display:grid; grid-template-columns:1fr 1fr; background:var(--soft); border-radius:16px; padding:4px; gap:4px; margin:0 0 12px; }
 .lk-seg button { height:42px; border:0; border-radius:12px; background:none; font:800 15px/1 var(--sans); color:var(--ink-2); cursor:pointer; }
 .lk-seg button[aria-pressed=true] { background:var(--card); color:var(--ink); box-shadow:0 2px 8px #5b4e3214; }
-.lk-strip { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 0 16px; } .lk-strip::-webkit-scrollbar { display:none; }
-.lk-strip span { flex:none; display:flex; align-items:center; gap:6px; background:var(--card); border-radius:99px; padding:5px 12px 5px 6px; font-size:12px; color:var(--ink-2); box-shadow:0 0 0 1px var(--line); }
-.lk-strip img { width:22px; height:22px; object-fit:contain; } .lk-strip b { color:var(--ink); }
-.lk-strip .mini-ring { display:block; width:22px; height:22px; border-radius:50%; background:conic-gradient(#8d78b8 var(--p),#e5dff0 0); }
-.lk-strip .mini-ring::after { content:''; display:block; width:14px; height:14px; margin:4px; border-radius:50%; background:var(--card); }
 #askSec[hidden], .lk-grow[hidden] { display:none; }
 
 /* Grow your luck: everything scoped under .lk-grow (Calendar also uses .duo / .mood / .tape / .cupart) */
@@ -434,6 +429,18 @@
 .lk-grow .tape { align-self:flex-start; font:900 13px/1 var(--sans); padding:6px 11px; border-radius:4px; transform:rotate(-3deg); background:#fffdf7d9; color:#4a4237; box-shadow:0 1px 2px #0001; }
 .lk-grow .calm .tape { transform:rotate(2deg); }
 .lk-grow .mood .sub { font-size:11.5px; color:#7d7262; margin:8px 0 10px; line-height:1.35; }
+.lk-grow .lk-more { align-self:center; border:0; background:#fffdf7b3; border-radius:99px; padding:6px 12px; margin:0 0 10px; font:500 12px/1.2 var(--sans); color:#7d7262; cursor:pointer; } .lk-grow .lk-more b { display:inline; font-size:inherit; color:#4a4237; font-weight:800; } .lk-grow .lk-more { white-space:nowrap; }
+.lk-grow .calm .lk-more { margin-top:-4px; }
+.lk-hist { margin-top:6px; } .lk-hday { font:800 11px/1 var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin:16px 0 4px; }
+.lk-hrow { display:flex; align-items:center; gap:10px; width:100%; padding:10px 0; border:0; border-top:1px solid var(--line); background:none; text-align:left; font:inherit; color:var(--ink); }
+button.lk-hrow { cursor:pointer; } .lk-hday + .lk-hrow { border-top:0; }
+.lk-hrow img { width:22px; height:22px; flex:none; } .lk-hrow > span { flex:1; min-width:0; line-height:1.4; } .lk-hrow > i { font-style:normal; color:var(--ink-3); flex:none; }
+.lk-hrow small { color:var(--ink-3); margin-left:6px; } .lk-hrow .lk-htime { display:block; margin:1px 0 0; } .lk-hrow > b { flex:none; font-weight:700; }
+.lk-hrow.edit { display:block; } .lk-hwhen { margin:0 0 6px; color:var(--ink-3); } .lk-hrow.edit .lk-text { min-height:70px; } .lk-hact { display:flex; gap:8px; margin-top:8px; } .lk-hact .btn { flex:1; }
+.lk-hico { display:inline-block; width:9px; height:9px; border-radius:50%; background:#8d78b8; margin-right:7px; vertical-align:1px; } .lk-hico.release { background:#d9a46a; }
+.lk-hdate { flex:none; width:44px; border-radius:10px; background:var(--card); box-shadow:0 0 0 1px var(--line); text-align:center; overflow:hidden; align-self:flex-start; }
+.lk-hdate small { display:block; margin:0 !important; padding:2px 0; font:800 10px/1.2 var(--sans); color:#fff; background:#8fae6f; } .lk-hdate b { display:block; font:800 18px/1.5 var(--sans); color:var(--ink); }
+.lk-hrow > .lk-hdate + span { line-height:1.45; } .lk-hist .lk-hrow { border-top:1px solid var(--line); } .lk-hist .lk-hrow:first-child { border-top:0; }
 .lk-grow .kindleft { margin:0 0 8px; text-align:center; color:#7d7262; }
 .lk-grow .kindlist { margin:0 0 10px; font-size:12px; color:#7d7262; }
 .lk-grow .kindlist > div { display:flex; gap:8px; align-items:center; padding:7px 0; border-top:1px dashed #c9d8b0; } .lk-grow .kindlist img { width:20px; height:20px; flex:none; }
@@ -686,3 +693,6 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .pz-share { margin-top:10px; }
 .pz-share.hot { background:linear-gradient(90deg,#f0b429,#e0573e); border-color:transparent; color:#fff; box-shadow:0 8px 20px -10px #e0573e; }
 .linkbtn.pz-share, .plan-share { display:block; margin:12px auto 0; }
+#chList .lk-hdate small { background:#8d78b8; }
+.lk-hrow > .lk-hdate { flex:none; min-width:0; width:44px; line-height:1; }
+.lk-hdate.none { visibility:hidden; height:1px; } .lk-hist .lk-hrow.same { border-top:1px dashed var(--line); padding-top:8px; }
