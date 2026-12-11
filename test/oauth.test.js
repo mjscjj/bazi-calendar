@@ -95,8 +95,21 @@ test('an email account signs in with Google of the same address, without a secon
   const m = await b.me();
   assert.equal(m.user.username, 'old@example.com');
   assert.equal(m.user.birth.date, '1994-06-02'); // the account's own birthday, not the one on this phone
-  assert.equal(m.user.hasPassword, true);
   assert.equal(db.get("SELECT COUNT(*) n FROM users WHERE username = 'old@example.com'").n, 1);
+  // email sign-up never checks the address, so the first verified Google sign-in takes the account over: the password goes
+  assert.equal(m.user.hasPassword, false);
+});
+
+test('someone who signed up with another person\'s email loses the account when the real owner signs in with Google', async () => {
+  const attacker = browser(), owner = browser();
+  assert.equal((await attacker.req('POST', '/api/auth/register', { username: 'victim@gmail.com', password: 'attacker-pw1', agree: true, birth })).status, 200);
+  assert.equal(await owner.google({ sub: 'g7', email: 'victim@gmail.com' }), '/?auth=ok&via=google#/today');
+  assert.equal((await owner.me()).user.username, 'victim@gmail.com');
+  assert.equal((await attacker.me()).user, null); // the attacker's session is gone
+  assert.equal((await attacker.req('POST', '/api/auth/login', { username: 'victim@gmail.com', password: 'attacker-pw1' })).status, 400); // and the password
+  // once the account has a Google link, a later sign-in with Apple of the same verified email doesn't sign the owner out
+  assert.equal(await owner.apple({ sub: 'a7', email: 'victim@gmail.com' }), '/?auth=ok&via=apple#/today');
+  assert.equal((await owner.me()).user.username, 'victim@gmail.com');
 });
 
 test('no account and no birthday yet: back to the start; under 13: no account', async () => {

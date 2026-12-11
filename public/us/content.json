@@ -1850,6 +1850,7 @@
  "pairRoles": {
   "比肩": {
    "role": "Equal",
+   "plural": "Equals",
    "title": "You two are equals",
    "toYou": "You move at the same pace and understand each other fast. Neither of you likes being told what to do.",
    "try": "Pick one thing to do together this week and split it in half.",
@@ -1857,6 +1858,7 @@
   },
   "劫财": {
    "role": "Friendly Rival",
+   "plural": "Friendly Rivals",
    "title": "You two are friendly rivals",
    "toYou": "You share almost everything, and you compete a little too. That keeps both of you sharp.",
    "try": "Before a trip or a project, agree on the money and who decides.",

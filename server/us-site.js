@@ -94,12 +94,12 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
     // og:url 写分享页自己（不是跳转后的应用地址）：Facebook 会按 og:url 重新抓取，写成首页就拿到首页的通用预览
     const self = req.sharePath || to;
     const base = publicBase(req);
-    return hz(lang, `<!doctype html><html lang="${{ zh: 'zh-CN', 'zh-Hant': 'zh-TW' }[lang] || 'en'}"><head><meta charset="utf-8"><title>${esc(title)}</title>
+    return hz(lang, `<!doctype html><html lang="${{ zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es' }[lang] || 'en'}"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="${esc(desc)}">
 ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Flow Day"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(base + image)}">${/\/og\/s\//.test(image) ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">' : ''}<meta property="og:url" content="${esc(base.replace(/\/$/, '') + self)}"><meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0;url=${esc(base + to)}"></head><body><script>location.replace(${JSON.stringify(base + to)})</script><a href="${esc(base + to)}">${isZh(lang) ? '打开 Flow Day' : 'Open Flow Day'}</a></body></html>`);
+<meta http-equiv="refresh" content="0;url=${esc(base + to)}"></head><body><script>location.replace(${JSON.stringify(base + to)})</script><a href="${esc(base + to)}">${say(lang, 'Open Flow Day', '打开 Flow Day', 'Abrir Flow Day')}</a></body></html>`);
   };
   // 手机日历订阅（英文）：未来 60 天每天一条全天日程；定了时段的计划按手机本地时间（不带时区）
   const GAN = '甲乙丙丁戊己庚辛壬癸', pad = (n) => String(n).padStart(2, '0'), DAY = 86400000;
@@ -163,7 +163,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const c = chartOf(u), x = dayOut(c, y, m, d, true), p = pillar(x.gz), pz = CC.pillars.find((q) => q.cn === x.gz) || p;
     const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = CC.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length];
     const fSans = zh ? '"Noto Sans CJK SC", Inter' : 'Inter', fSerif = zh ? '"Noto Serif CJK SC", "Noto Sans CJK SC", "Instrument Serif"' : '"Instrument Serif"';
-    const h12 = (h) => h % 12 || 12, ap = (h) => (h < 12 ? 'AM' : 'PM');
+    const h12 = (h) => h % 12 || 12, ap = (h) => (lg === 'es' ? (h < 12 ? 'a. m.' : 'p. m.') : h < 12 ? 'AM' : 'PM');
     const best = zh ? bestHours(x).top.map((h) => hourZh(h.i)) : bestHours(x).top.map((h) => { const a = (h.i * 2 + 23) % 24, b = (a + 2) % 24; return ap(a) === ap(b) && b ? `${h12(a)}–${h12(b)} ${ap(b)}` : `${h12(a)} ${ap(a)}–${h12(b)} ${ap(b)}`; });
     const img = await loadImage(path.join(HERE, '../public/us', p.natureArt));
     const cv = createCanvas(W, H), ctx = cv.getContext('2d');
@@ -180,7 +180,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     ctx.save(); ctx.beginPath(); ctx.roundRect(X, Y, S, S, 44); ctx.clip(); const ih = S * img.height / img.width; ctx.fillStyle = "#fff8ed"; ctx.fillRect(X, Y, S, S); ctx.drawImage(img, X, Y + (S - ih) / 2, S, ih); ctx.restore();
     const k = W / 1179, cx = W / 2; let ty = Y + S + 96 * k;
     ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = `600 ${30 * k}px ${fSans}`;
-    const dateLine = zh ? hz(lg, `${m}月${d}日 周${WEEK_ZH[new Date(t).getUTCDay()]}  ·  ${pz.name}`) : `${new Date(t).toLocaleDateString(lg === 'es' ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}  ·  ${signName(p).toUpperCase()}`;
+    const dateLine = zh ? hz(lg, `${m}月${d}日 周${WEEK_ZH[new Date(t).getUTCDay()]}  ·  ${pz.name}`) : `${new Date(t).toLocaleDateString(lg === 'es' ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}  ·  ${(lg === 'es' ? pz.name : signName(p)).toUpperCase()}`;
     ctx.fillText(dateLine, cx, ty);
     ty += 104 * k; ctx.fillStyle = '#fff'; ctx.font = `400 ${(zh ? 84 : 96) * k}px ${fSerif}`; ctx.fillText(`${CC.levels[x.level.k].word} · ${x.score}`, cx, ty);
     ty += 70 * k; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = zh ? `400 ${48 * k}px ${fSerif}` : `400 ${54 * k}px "Instrument Serif Italic"`; ctx.fillText(th.title, cx, ty);
@@ -237,7 +237,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
   // ----- 分享预览图：每幅画一张。s = 1200×630（链接卡片），pin = 1000×1500（Pinterest 竖图）；同一张只画一次 -----
   const ogCache = new Map();
   async function ogImage(kind, x, lang) {
-    const { createCanvas, loadImage } = await loadCanvas(), zh = lang === 'zh', z = (zh && CZ?.pillars.find((y) => y.cn === x.cn)) || x;
+    const { createCanvas, loadImage } = await loadCanvas(), zh = isZh(lang), z = (lang !== 'en' && CL(lang).pillars.find((y) => y.cn === x.cn)) || x;
     const [W, H] = kind === 'pin' ? [1000, 1500] : [1200, 630];
     const cv = createCanvas(W, H), ctx = cv.getContext('2d'), img = await loadImage(path.join(HERE, '../public/us', x.natureArt));
     const serif = zh ? '"Noto Serif CJK SC", "Noto Sans CJK SC"' : '"Instrument Serif"', sans = zh ? '"Noto Sans CJK SC", Inter' : 'Inter';
@@ -247,7 +247,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     // 放不下的部分截掉，最后一行加省略号
     const lines = (text, max, n) => { const all = wrap(text, max); if (all.length <= n) return all; const out = all.slice(0, n); let last = out[n - 1]; while (last && ctx.measureText(last + '…').width > max) last = last.slice(0, -1); out[n - 1] = last.replace(/[\s,，、.。;；:：]+$/, '') + '…'; return out; };
     const site = String(env.PUBLIC_URL || 'flowday.mindflow.zone').replace(/^https?:\/\//, '').replace(/\/$/, '');
-    const hook = zh ? '60 幅自然画像，哪一幅是你？' : 'Which of the 60 are you?';
+    const hook = say(lang, 'Which of the 60 are you?', '60 幅自然画像，哪一幅是你？', '¿Cuál de los 60 eres tú?');
     if (kind === 'pin') {
       const iw = W, ih = Math.round(iw * img.height / img.width); ctx.fillStyle = '#FFF8ED'; ctx.fillRect(0, 0, W, ih + 40); ctx.drawImage(img, 0, 40, iw, ih);
       let y = ih + 210; ctx.fillStyle = '#514638';
@@ -258,7 +258,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     } else {
       const bw = 640, bh = Math.round(bw * img.height / img.width), bx = W - bw - 30, by = (H - bh) / 2;
       ctx.save(); ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 28); ctx.fillStyle = '#FFF8ED'; ctx.fill(); ctx.clip(); ctx.drawImage(img, bx, by, bw, bh); ctx.restore();
-      const tx = 60, tw = bx - tx - 40; ctx.fillStyle = '#837666'; ctx.font = `600 24px ${sans}`; ctx.fillText(zh ? 'FLOW DAY · 你的日柱' : 'FLOW DAY · DAY SIGN', tx, 120);
+      const tx = 60, tw = bx - tx - 40; ctx.fillStyle = '#837666'; ctx.font = `600 24px ${sans}`; ctx.fillText(say(lang, 'FLOW DAY · DAY SIGN', 'FLOW DAY · 你的日柱', 'FLOW DAY · SIGNO DEL DÍA'), tx, 120);
       ctx.fillStyle = '#514638'; const n = fit(z.name, (k) => `normal 400 ${k}px ${serif}`, 76, tw, 40);
       const nameLines = ctx.measureText(z.name).width > tw ? wrap(z.name, tw).slice(0, 2) : [z.name]; let y = 120; for (const l of nameLines) { y += n * 1.08; ctx.fillText(l, tx, y); }
       ctx.font = `500 26px ${sans}`; ctx.fillStyle = '#72685B'; for (const l of lines(z.intro || '', tw, 3)) { y += 40; ctx.fillText(l, tx, y + 14); }
@@ -271,7 +271,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const kind = params.kind === 'pin' ? 'pin' : params.kind === 's' ? 's' : null, slug = String(params.file).replace(/\.jpe?g$/, '');
     const x = kind && C.pillars.find((y) => y.slug === slug);
     if (!x) throw new HttpError(404, 'Not found');
-    const lang = q.get('lang') === 'zh' ? 'zh' : 'en', key = `${kind}:${slug}:${lang}`;
+    const lang = LANG_CODES.includes(q.get('lang')) ? q.get('lang') : 'en', key = `${kind}:${slug}:${lang}`;
     let buf = ogCache.get(key);
     if (!buf) {
       // 同一张图同时只画一次；没缓存的按 IP 限流，和锁屏共用最多 2 个同时出图的名额
@@ -293,12 +293,13 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
       // 链接里的语言和来源（utm_*、src）原样带进应用，访客统计才知道这个人是被分享带来的
       const keep = new URLSearchParams([...sp].filter(([k]) => k === 'lang' || k === 'src' || k.startsWith('utm_'))).toString(), q = keep ? '?' + keep : '';
       req.sharePath = p.replace(/\/$/, '') + q; // 分享页自己的地址（去掉 BASE，只留语言和来源参数），给 og:url 用
-      const og = (slug) => `/api/us/og/s/${slug}.jpg${zh ? '?lang=zh' : ''}`;
+      const og = (slug) => `/api/us/og/s/${slug}.jpg${lg !== 'en' ? '?lang=' + lg : ''}`;
       let m = p.match(/^\/s\/([a-z]{3,12})\/?$/);
       if (m) {
         const x = C.pillars.find((y) => y.slug === m[1]);
         if (!x) return null;
-        if (zh) { const z = CZ?.pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} 60 幅自然画像，看看哪一幅是你？`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, null, lg); }
+        if (zh) { const z = CL(lg).pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} 60 幅自然画像，看看哪一幅是你？`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, null, lg); }
+        if (lg === 'es') { const z = CL('es').pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} Descubre 60 retratos de la naturaleza inspirados en BaZi. ¿Cuál es el tuyo?`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, null, lg); }
         return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, seo?.sharePath(x.slug));
       }
       m = p.match(/^\/i\/([A-Za-z0-9]{4,12})\/?$/);
@@ -307,9 +308,14 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
         const x = inv && inv.birth_date ? pillar(chartOf(inv).pillars[2]) : null;
         const who = inv?.nickname && !/[一-鿿]/.test(inv.nickname) ? inv.nickname : 'A friend';
         if (zh) {
-          const z = x && (CZ?.pillars.find((y) => y.cn === x.cn) || x), whoZ = inv?.nickname || '你的朋友';
+          const z = x && (CL(lg).pillars.find((y) => y.cn === x.cn) || x), whoZ = inv?.nickname || '你的朋友';
           return sharePage(req, z ? `${whoZ}的日柱是「${z.name}」，你们俩会是怎样的一幅画？` : '朋友邀请你来 Flow Day',
             '每两个日柱都会组成一幅独一无二的画。填上你的生日，看看你们的那一幅。', z ? og(x.slug) : homePath + 'og-zh.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`, null, lg);
+        }
+        if (lg === 'es') {
+          const z = x && (CL('es').pillars.find((y) => y.cn === x.cn) || x), whoE = inv?.nickname && !/[一-鿿]/.test(inv.nickname) ? inv.nickname : 'Alguien';
+          return sharePage(req, z ? `${whoE} es «${z.name}». ¿Qué pintura crearían juntos?` : 'Te invitaron a Flow Day',
+            'Cada par de signos crea su propia pintura. Agrega tu fecha de nacimiento para ver la suya.', x ? og(x.slug) : homePath + 'og.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`, null, lg);
         }
         return sharePage(req, x ? `${who} is a${/^[AEIOU]/.test(signName(x)) ? 'n' : ''} ${signName(x)}. What do you two make?` : 'You are invited to Flow Day',
           'Every pair of signs makes a painting of its own. Add your birthday to see yours.', x ? og(x.slug) : homePath + 'og.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`);

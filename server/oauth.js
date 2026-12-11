@@ -89,7 +89,19 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     try { c = await identity(p, q.get('code'), callbackUrl(req, name)); } catch (e) { log.error(`[oauth:${name}] ${e.message}`); return go('fail'); }
     const email = c.email_verified === true || c.email_verified === 'true' ? String(c.email || '').trim().toLowerCase() : '';
     let uid = db.get('SELECT user_id FROM oauth_links WHERE provider = ? AND sub = ?', name, c.sub)?.user_id, isNew = false;
-    if (!uid && email) uid = db.get('SELECT id FROM users WHERE username = ?', email)?.id; // 用这个邮箱注册过：直接进那个账号
+    if (!uid && email) {
+      // 用这个邮箱注册过：进那个账号。邮箱注册不验证邮箱，可能是别人抢先用这个邮箱注册的；所以这个账号第一次靠已验证邮箱
+      // 被认领时（还没绑过任何第三方账号），清掉它的密码、让别处的登录全部失效，只认能证明邮箱归属的人。原主人可以用「忘记密码」再设
+      const old = db.get('SELECT id, pass_hash FROM users WHERE username = ?', email);
+      if (old) {
+        uid = old.id;
+        if (old.pass_hash && !db.get('SELECT 1 x FROM oauth_links WHERE user_id = ?', uid)) {
+          db.run("UPDATE users SET pass_hash = '' WHERE id = ?", uid);
+          db.run("DELETE FROM sessions WHERE kind = 'user' AND user_id = ?", uid);
+          db.run('DELETE FROM password_resets WHERE user_id = ?', uid);
+        }
+      }
+    }
     if (!uid) {
       if (!email) return go('fail');
       if (!st.birth) return go('noaccount', '#/'); // 没有账号、也还没测过生日：先去首页测

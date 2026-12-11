@@ -1,5 +1,5 @@
 // Share images: a 1080 × 1920 story card for a sign or a pair painting.
-import { $, $$, S, SITE, track, toast, openSheet, signName, fullName, elOf, shareLink, shareBase, art, t, zh, IN_APP, IN_APP_NAME, aSign } from './core.js';
+import { $, $$, S, SITE, track, toast, openSheet, signName, fullName, elOf, shareLink, shareBase, art, t, zh, lang, IN_APP, IN_APP_NAME, aSign } from './core.js';
 import { familyName } from './portraits.js';
 
 // Nunito and Fraunces have no Chinese glyphs: every canvas font falls back to a CJK face
@@ -117,7 +117,7 @@ export async function shareImage(make, filename, kind, share = {}) {
   const canFiles = !IN_APP && navigator.canShare && navigator.canShare({ files: [file] });
   const touch = matchMedia('(pointer: coarse)').matches;
   // the image goes out alone (adding text makes iOS drop Instagram Stories / TikTok from the list); the line and link have their own button
-  const enc = encodeURIComponent, pin = share.slug ? `${shareBase()}api/us/og/pin/${share.slug}.jpg${zh ? '?lang=zh' : ''}` : '';
+  const enc = encodeURIComponent, pin = share.slug ? `${shareBase()}api/us/og/pin/${share.slug}.jpg${lang !== 'en' ? '?lang=' + lang : ''}` : '';
   const go = {
     whatsapp: `https://wa.me/?text=${enc(text + ' ' + link)}`,
     x: `https://x.com/intent/post?text=${enc(text)}&url=${enc(link)}`,

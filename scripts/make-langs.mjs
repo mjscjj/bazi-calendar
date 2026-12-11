@@ -7,7 +7,10 @@ import * as OpenCC from 'opencc-js';
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const US = path.join(ROOT, 'public/us');
-const conv = OpenCC.Converter({ from: 'cn', to: 'twp' });
+const opencc = OpenCC.Converter({ from: 'cn', to: 'twp' });
+// OpenCC 按词转偶尔认错词（成长发生 → 成長髮生），这里逐条改回；新发现的错转加在这里
+const FIX = [['成長髮生', '成長發生'], ['羽毛會幹', '羽毛會乾'], ['彆著急', '別著急'], ['嚐試', '嘗試'], ['籤合同', '簽合同']];
+const conv = (s) => FIX.reduce((x, [a, b]) => x.split(a).join(b), opencc(s));
 const deep = (x) => (typeof x === 'string' ? conv(x) : Array.isArray(x) ? x.map(deep) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, deep(v)])) : x);
 const read = (f) => JSON.parse(fs.readFileSync(path.join(US, f), 'utf8'));
 const write = (f, o) => fs.writeFileSync(path.join(US, f), JSON.stringify(o, null, 1) + '\n');
@@ -24,9 +27,11 @@ const files = [...fs.readdirSync(path.join(US, 'js')).map((f) => path.join(US, '
 const runs = new Set();
 for (const f of files) for (const m of fs.readFileSync(f, 'utf8').matchAll(/[㐀-鿿]+/g)) runs.add(m[0]);
 // 逐字表：拼出来的句子（中间夹着变量）整段对不上时用；干、后这类一对多的字不放，保持原样
-const KEEP = new Set(['干', '后', '只', '台', '里', '系', '面', '发', '历', '钟', '复', '范', '谷', '松', '冲', '云', '志', '征', '余', '制', '准', '尽', '划', '汇', '获', '纤', '致', '凶']);
+const KEEP = new Set(['丑', '干', '后', '只', '台', '里', '系', '面', '发', '历', '钟', '复', '范', '谷', '松', '冲', '云', '志', '征', '余', '制', '准', '尽', '划', '汇', '获', '纤', '致', '凶']);
 const s2t = {};
-for (const r of [...runs].sort()) { const c = conv(r); if (c !== r && !(r.length === 1 && KEEP.has(r))) s2t[r] = c; }
+// 地支「丑」不是「醜」：整段转完把原文是丑的位置改回来
+const keepChou = (r, c) => (r.includes('丑') && c.length === r.length ? [...c].map((ch, i) => (r[i] === '丑' ? '丑' : ch)).join('') : c);
+for (const r of [...runs].sort()) { const c = keepChou(r, conv(r)); if (c !== r && !(r.length === 1 && KEEP.has(r))) s2t[r] = c; }
 for (const r of runs) for (const ch of r) { const c = conv(ch); if (c !== ch && !KEEP.has(ch)) s2t[ch] = c; }
 out._s2t = s2t;
 write('i18n/zh-Hant.json', out);

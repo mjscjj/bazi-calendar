@@ -18,7 +18,7 @@ export function pairEn(pr, mine, name) {
   const file = String(pr.art || '').split('/').pop(), c = Object.values(S.C.pairs).find((x) => x.art === file) || {};
   const [a, b] = file.replace('.webp', '').split('-'), me = mine === b ? b : a, them = me === a ? b : a;
   const A = S.C.stems[me], B = S.C.stems[them], ten = shishen(A.cn, B.cn), back = REVERSE[ten], R = S.C.pairRoles, put = (x) => putName(x, name);
-  const both = zh ? R[ten].role : lang === 'es' ? R[ten].role.split(' ').map((w, i) => (i ? w : w + (/[aeiouáéó]$/i.test(w) ? 's' : 'es'))).join(' ') : `${R[ten].role}s`; // Equals, Friendly Rivals; Iguales
+  const both = R[ten].plural || R[ten].role; // the two of you share one role: Equals, Friendly Rivals (content pairRoles.plural)
   const step = (EL.indexOf(B.element) - EL.indexOf(A.element) + 5) % 5, [X, Y] = [t(A.element), t(B.element)];
   const rel = [t('You are both {a}', { a: X }), t('{a} nourishes {b}', { a: X, b: Y }), t('{a} shapes {b}', { a: X, b: Y }), t('{a} shapes {b}', { a: Y, b: X }), t('{a} nourishes {b}', { a: Y, b: X })][step];
   const why = [`${rel}${zh ? '，' : ', '}${A.polarity === B.polarity ? t('and both are {p}.', { p: t(A.polarity) }) : t('and yin meets yang.')}`,

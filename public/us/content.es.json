@@ -1704,7 +1704,7 @@
       "tint": "#F5EEDF",
       "lucky": [
         [
-          "Camel",
+          "Camello",
           "#B08A5B"
         ],
         [
@@ -1850,6 +1850,7 @@
   "pairRoles": {
     "比肩": {
       "role": "Igual",
+      "plural": "Iguales",
       "title": "Ustedes van a la par",
       "toYou": "Van al mismo ritmo y se entienden al instante. A ninguno le gusta que le digan qué hacer.",
       "try": "Elijan algo para hacer juntos esta semana y repártanse la tarea por igual.",
@@ -1857,6 +1858,7 @@
     },
     "劫财": {
       "role": "Rival amistoso",
+      "plural": "Rivales amistosos",
       "title": "Son rivales en buena onda",
       "toYou": "Comparten casi todo y también compiten un poco. Eso les ayuda a dar lo mejor.",
       "try": "Antes de un viaje o proyecto, acuerden cómo repartir los gastos y quién decide.",
