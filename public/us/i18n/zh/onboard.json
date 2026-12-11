@@ -87,5 +87,8 @@
  "Signed in": "已登录",
  "No Flow Day account with that Google account yet. Find your sign first, then save it with Google.": "这个 Google 账号还没有 Flow Day 账号。先测一下你的日柱，再用 Google 保存。",
  "This account has been turned off. Contact us if this is a mistake.": "这个账号已停用，如有疑问请联系我们。",
- "Google sign-in didn't go through. Please try again.": "Google 登录没成功，请再试一次。"
+ "Google sign-in didn't go through. Please try again.": "Google 登录没成功，请再试一次。",
+ "Continue with Apple": "用 Apple 继续",
+ "Apple sign-in didn't go through. Please try again.": "Apple 登录没成功，请再试一次。",
+ "No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.": "这个 Apple ID 还没有 Flow Day 账号。先测一下你的日柱，再用 Apple 保存。"
 }

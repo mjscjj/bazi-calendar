@@ -131,22 +131,26 @@ async function forYou(p) {
 }
 
 // ---------- accounts ----------
-// "Continue with Google": the server sends us to Google and back to /?auth=… (handled in us.js). The birthday kept on
-// this phone goes along, so a new Google account becomes a Flow Day account with it.
+// "Continue with Google / Apple": the server sends us there and back to /?auth=… (handled in us.js). The birthday kept on
+// this phone goes along, so a new Google or Apple account becomes a Flow Day account with it. Only the ones the server
+// has set up show (S.oauth, from /api/me).
 const G_LOGO = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
-const googleHtml = (note) => S.google ? `<button class="btn ghost block gbtn" type="button" id="gIn">${G_LOGO}<span>${t('Continue with Google')}</span></button>
+const A_LOGO = '<svg width="16" height="18" viewBox="0 0 17 20" aria-hidden="true" fill="currentColor"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>';
+const PROVIDERS = { google: [G_LOGO, 'Continue with Google'], apple: [A_LOGO, 'Continue with Apple'] };
+const oauthHtml = (note) => (S.oauth || []).length ? `${S.oauth.filter((k) => PROVIDERS[k]).map((k) => `<button class="btn ghost block oauth ${k}" type="button" data-oauth="${k}">${PROVIDERS[k][0]}<span>${t(PROVIDERS[k][1])}</span></button>`).join('')}
   ${note ? `<p class="hint" style="text-align:center;margin:8px 0 0">${note}</p>` : ''}<div class="or"><span>${t('or with email')}</span></div>` : '';
-function wireGoogle(next) {
-  $('#gIn')?.addEventListener('click', async (e) => {
+function wireOAuth(next) {
+  document.querySelectorAll('[data-oauth]').forEach((btn) => btn.addEventListener('click', async () => {
+    const via = btn.dataset.oauth;
     // Google refuses to sign in inside app browsers (TikTok, Instagram…)
-    if (IN_APP) { toast(t("Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.", { app: IN_APP_NAME || t('this app') })); return; }
-    const g = store.get('guest'), btn = e.currentTarget; btn.disabled = true;
-    track('us_google_start', { guest: !!g?.birth });
+    if (via === 'google' && IN_APP) { toast(t("Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.", { app: IN_APP_NAME || t('this app') })); return; }
+    const g = store.get('guest'); btn.disabled = true;
+    track('us_oauth_start', { via, guest: !!g?.birth });
     try {
-      const r = await api('POST', 'auth/google/start', { birth: g?.birth, agree: !!g?.birth, invite: g?.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined, next });
+      const r = await api('POST', `auth/${via}/start`, { birth: g?.birth, agree: !!g?.birth, invite: g?.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined, next });
       location.href = r.url;
     } catch (x) { btn.disabled = false; toast(x.message); }
-  });
+  }));
 }
 // Anything that needs saving asks for an account first. Returns true when it asked (the caller stops there).
 export function needAccount(why) {
@@ -159,7 +163,7 @@ export function signupSheet(note) {
   if (!g?.birth) { location.hash = '#/'; return; }
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Save your Flow Day')}</h2>
     <p class="muted" style="margin:0 0 14px">${esc(note || t('Free. Keep your readings, collection and friends on any device.'))}</p>
-    ${googleHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
+    ${oauthHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
     <form id="signup">
       <label class="field"><span class="label">${t('Email')}</span><input class="input" name="email" type="email" autocomplete="email" required></label>
       <label class="field"><span class="label">${t('Password')}</span><input class="input" name="pw" type="password" autocomplete="new-password" minlength="8" required placeholder="${t('At least 8 characters')}"></label>
@@ -168,7 +172,7 @@ export function signupSheet(note) {
     </form><p class="hint" style="text-align:center">${t('Have an account?')} <a href="#/signin" id="suIn">${t('Sign in')}</a></p>`);
   track('us_signup_open', { why: note ? note.slice(0, 40) : 'save' });
   $('#suIn').addEventListener('click', closeSheet);
-  wireGoogle('#/today');
+  wireOAuth('#/today');
   $('#signup').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, err = f.querySelector('.err'), btn = f.querySelector('button[type=submit]');
@@ -184,13 +188,13 @@ export function signupSheet(note) {
 export function pageSignin() {
   view().innerHTML = `<div class="page"><h1 class="display" style="margin-top:8px">${t('Welcome back')}</h1>
     <form class="card" id="signin" style="margin-top:18px">
-      ${googleHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
+      ${oauthHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
       <label class="field"><span class="label">${t('Email')}</span><input class="input" name="email" type="email" autocomplete="username" required></label>
       <label class="field"><span class="label">${t('Password')}</span><input class="input" name="pw" type="password" autocomplete="current-password" required></label>
       <p class="err"></p><button class="btn block" type="submit" style="margin-top:12px">${t('Sign in')}</button>
       <button class="linkbtn" type="button" id="forgot" style="display:block;margin:6px auto 0">${t('Forgot your password?')}</button>
     </form><p class="hint" style="text-align:center">${t('New here?')} <a href="#/">${t('Find your sign')}</a></p></div>`;
-  wireGoogle('#/today');
+  wireOAuth('#/today');
   $('#signin').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, err = f.querySelector('.err');

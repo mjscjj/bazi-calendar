@@ -20,7 +20,7 @@ const zh = read('i18n/zh.json'), out = {};
 for (const [k, v] of Object.entries(zh)) if (k !== '_s2t') out[k] = conv(v);
 
 // 写死在代码里的中文：前端 js、服务端发给前端的提示
-const files = [...fs.readdirSync(path.join(US, 'js')).map((f) => path.join(US, 'js', f)), path.join(US, 'us.js'), ...['app.js', 'us-site.js', 'google-auth.js'].map((f) => path.join(ROOT, 'server', f))];
+const files = [...fs.readdirSync(path.join(US, 'js')).map((f) => path.join(US, 'js', f)), path.join(US, 'us.js'), ...['app.js', 'us-site.js', 'oauth.js'].map((f) => path.join(ROOT, 'server', f))];
 const runs = new Set();
 for (const f of files) for (const m of fs.readFileSync(f, 'utf8').matchAll(/[㐀-鿿]+/g)) runs.add(m[0]);
 // 逐字表：拼出来的句子（中间夹着变量）整段对不上时用；干、后这类一对多的字不放，保持原样

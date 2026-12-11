@@ -31,7 +31,7 @@ async function loadMe() {
   S.today = null; S.noBirth = false; S.guest = null;
   try {
     const m = await api('GET', 'me');
-    S.google = !!m.google;
+    S.oauth = m.oauth || [];
     const date = m.user?.birth?.date;
     if (m.user && !date) { S.me = null; S.noBirth = true; return; }
     S.me = date ? { ...m, p: pillarOf(date) } : null;
@@ -109,16 +109,16 @@ addEventListener('visibilitychange', () => { if (document.hidden || new Date().t
 // signing in or out, or changing birth details: reload who is looking, then redraw
 addEventListener('sixty:auth', async () => { if (await loadMe() !== 'reload') render(); });
 
-// back from Google (see onboard.js): /?auth=ok|new|noaccount|young|disabled|fail|cancel
+// back from Google or Apple (see onboard.js): /?auth=ok|new|noaccount|young|disabled|fail|cancel
 function googleReturn() {
-  const sp = new URLSearchParams(location.search), a = sp.get('auth');
+  const sp = new URLSearchParams(location.search), a = sp.get('auth'), via = sp.get('via') || '';
   if (!a) return;
-  sp.delete('auth'); const rest = sp.toString();
+  sp.delete('auth'); sp.delete('via'); const rest = sp.toString();
   try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch {}
-  if (a === 'ok' || a === 'new') { store.del('guest'); store.del('reveal'); S.guest = null; track(a === 'new' ? 'us_signup' : 'us_signin', { via: 'google' }); setTimeout(() => toast(a === 'new' ? t('Welcome to Flow Day') : t('Signed in')), 300); return; }
-  const say = { noaccount: t('No Flow Day account with that Google account yet. Find your sign first, then save it with Google.'), young: t('Flow Day accounts are for ages 13 and up.'),
-    disabled: t('This account has been turned off. Contact us if this is a mistake.'), fail: t("Google sign-in didn't go through. Please try again.") }[a];
-  track('us_google_back', { result: a });
+  if (a === 'ok' || a === 'new') { store.del('guest'); store.del('reveal'); S.guest = null; track(a === 'new' ? 'us_signup' : 'us_signin', { via }); setTimeout(() => toast(a === 'new' ? t('Welcome to Flow Day') : t('Signed in')), 300); return; }
+  const say = { noaccount: via === 'apple' ? t('No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.') : t('No Flow Day account with that Google account yet. Find your sign first, then save it with Google.'), young: t('Flow Day accounts are for ages 13 and up.'),
+    disabled: t('This account has been turned off. Contact us if this is a mistake.'), fail: via === 'apple' ? t("Apple sign-in didn't go through. Please try again.") : t("Google sign-in didn't go through. Please try again.") }[a];
+  track('us_oauth_back', { result: a, via });
   if (say) setTimeout(() => toast(say), 300);
 }
 

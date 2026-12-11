@@ -101,7 +101,9 @@ a.card, button.card { display: block; width: 100%; text-align: left; text-decora
 .btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line); }
 .btn.sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 11px; }
 .btn.block { width: 100%; }
-.gbtn { font-weight: 600; }
+.btn.oauth { font-weight: 600; }
+.btn.oauth + .btn.oauth { margin-top: 10px; }
+.btn.oauth.apple { background: #000; border-color: #000; color: #fff; }
 .or { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; font-size: 13px; color: var(--ink-3); }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .btn[disabled] { opacity: .45; cursor: default; }

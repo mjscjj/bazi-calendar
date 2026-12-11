@@ -1,0 +1,112 @@
+// 用 Google / Apple 登录（OAuth 授权码流程）。哪家配齐了环境变量就开哪家，前端只显示开着的按钮（/api/me 的 oauth）。
+//   Google：GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET
+//   Apple：APPLE_SERVICES_ID（Services ID，就是 client_id）、APPLE_TEAM_ID、APPLE_KEY_ID、APPLE_PRIVATE_KEY（.p8 原文，换行可写成 \n）
+// 1. 前端 POST /api/auth/<家>/start，带上访客的生日、邀请码等（新用户靠它建号），拿到授权地址跳过去
+// 2. 跳回 /api/auth/<家>/callback（Google 是 GET；Apple 是表单 POST），用授权码换身份，
+//    按「绑过的这个账号 → 同邮箱的老账号 → 新建」登录
+// 3. 跳回首页，地址里的 ?auth= 告诉前端结果（ok / new / noaccount / young / disabled / fail / cancel）
+import crypto from 'node:crypto';
+import { LANG_CODES } from './us-site.js';
+
+const TTL = 10 * 60000;
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const claims = (jwt) => JSON.parse(Buffer.from(String(jwt).split('.')[1] || '', 'base64url').toString('utf8'));
+
+function providers(env) {
+  const list = {};
+  if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) list.google = {
+    method: 'GET', issuers: ['accounts.google.com', 'https://accounts.google.com'], clientId: env.GOOGLE_CLIENT_ID, tokenUrl: 'https://oauth2.googleapis.com/token',
+    authUrl: (q, lang) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ ...q, response_type: 'code', scope: 'openid email profile', prompt: 'select_account', hl: { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es-419' }[lang] || 'en' }),
+    secret: () => env.GOOGLE_CLIENT_SECRET,
+  };
+  if (env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY) {
+    const key = crypto.createPrivateKey(env.APPLE_PRIVATE_KEY.replace(/\\n/g, '\n'));
+    list.apple = {
+      method: 'POST', issuers: ['https://appleid.apple.com'], clientId: env.APPLE_SERVICES_ID, tokenUrl: 'https://appleid.apple.com/auth/token',
+      // 要姓名或邮箱时 Apple 只肯用表单 POST 跳回来
+      authUrl: (q, lang) => 'https://appleid.apple.com/auth/authorize?' + new URLSearchParams({ ...q, response_type: 'code', response_mode: 'form_post', scope: 'email', locale: { zh: 'zh_CN', 'zh-Hant': 'zh_TW', es: 'es_US' }[lang] || 'en_US' }),
+      // client_secret 是我们用 Apple 给的私钥签的短期 JWT（ES256）
+      secret: () => {
+        const now = Math.floor(Date.now() / 1000), head = b64({ alg: 'ES256', kid: env.APPLE_KEY_ID });
+        const body = b64({ iss: env.APPLE_TEAM_ID, iat: now, exp: now + 300, aud: 'https://appleid.apple.com', sub: env.APPLE_SERVICES_ID });
+        return `${head}.${body}.${crypto.sign('sha256', Buffer.from(`${head}.${body}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
+      },
+    };
+  }
+  return list;
+}
+
+export function registerOAuth({ route, db, env, log, limit, HttpError, publicBase, home, cookies, setCookie, signIn, createUser, validBirth, ageOf, nowIso, fetch: get = globalThis.fetch }) {
+  const P = providers(env);
+  const pending = new Map(); // state → 发起时带来的资料，10 分钟内用一次
+  const callbackUrl = (req, name) => `${publicBase(req)}/api/auth/${name}/callback`;
+  const token = () => crypto.randomBytes(24).toString('base64url');
+  const cookieOf = (name) => `lrl_${name[0]}`; // lrl_g / lrl_a
+  // Apple 是从 appleid.apple.com 表单 POST 回来的，跨站 POST 只带 SameSite=None 的 cookie
+  const sameSite = (p) => (p.method === 'POST' ? 'None' : 'Lax');
+
+  route('POST', '/api/auth/:provider/start', async ({ req, res, body, ip, params }) => {
+    const name = params.provider, p = P[name];
+    if (!p) throw new HttpError(404, '没有开这种登录');
+    if (!limit('oauth:' + ip, 30, 15 * 60000)) throw new HttpError(429, '尝试太频繁，请稍后再试');
+    let birth = null;
+    if (body.birth && body.agree) { try { birth = validBirth(body.birth); } catch { birth = null; } }
+    const next = typeof body.next === 'string' && /^#\/[\w\-/?=&.%]{0,100}$/.test(body.next) ? body.next : '#/today';
+    const lang = LANG_CODES.includes(body.lang) ? body.lang : null;
+    const state = token(), nonce = token(), now = Date.now();
+    for (const [k, v] of pending) if (now - v.at > TTL) pending.delete(k);
+    pending.set(state, { name, nonce, at: now, birth, next, invite: body.invite, anonId: body.anonId, lang });
+    setCookie(res, cookieOf(name), nonce, TTL / 1000, sameSite(p)); // 跳回来时核对是同一个浏览器发起的
+    return { url: p.authUrl({ client_id: p.clientId, redirect_uri: callbackUrl(req, name), state }, lang || req.headers['x-lang']) };
+  });
+
+  // 授权码直接向对方换 id_token（HTTPS、带密钥），按 OpenID 规范不用再验签，只核对签给谁、谁签的、过没过期
+  async function identity(p, code, redirectUri) {
+    if (!code) throw new Error('没有授权码');
+    const r = await get(p.tokenUrl, {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+      body: new URLSearchParams({ code, client_id: p.clientId, client_secret: p.secret(), redirect_uri: redirectUri, grant_type: 'authorization_code' }).toString(),
+      signal: AbortSignal.timeout(10000),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.id_token) throw new Error(`换身份失败 ${r.status} ${d.error || ''} ${d.error_description || ''}`);
+    const c = claims(d.id_token);
+    if (c.aud !== p.clientId || !p.issuers.includes(c.iss) || !c.sub || !(c.exp * 1000 > Date.now())) throw new Error('身份信息对不上');
+    return c;
+  }
+
+  async function callback(name, req, res, q) {
+    const go = (auth, hash = '#/signin') => ({ __redirect: `${home}?auth=${auth}&via=${name}${hash}` });
+    const p = P[name];
+    if (!p) throw new HttpError(404, '没有开这种登录');
+    const state = q.get('state') || '', st = pending.get(state);
+    pending.delete(state);
+    const sameBrowser = st && st.name === name && cookies(req)[cookieOf(name)] === st.nonce;
+    setCookie(res, cookieOf(name), '', 0, sameSite(p));
+    if (q.get('error')) return go('cancel'); // 在对方页面上点了取消
+    if (!st || Date.now() - st.at > TTL || !sameBrowser) return go('fail');
+    let c;
+    try { c = await identity(p, q.get('code'), callbackUrl(req, name)); } catch (e) { log.error(`[oauth:${name}] ${e.message}`); return go('fail'); }
+    const email = c.email_verified === true || c.email_verified === 'true' ? String(c.email || '').trim().toLowerCase() : '';
+    let uid = db.get('SELECT user_id FROM oauth_links WHERE provider = ? AND sub = ?', name, c.sub)?.user_id, isNew = false;
+    if (!uid && email) uid = db.get('SELECT id FROM users WHERE username = ?', email)?.id; // 用这个邮箱注册过：直接进那个账号
+    if (!uid) {
+      if (!email) return go('fail');
+      if (!st.birth) return go('noaccount', '#/'); // 没有账号、也还没测过生日：先去首页测
+      if (env.US_EDITION === '1' && ageOf(st.birth.date) < 13) return go('young', '#/');
+      uid = createUser({ username: email, passHash: '', birth: st.birth, lang: st.lang, invite: st.invite, anonId: st.anonId }); // 没有密码；想要可以用「忘记密码」设一个
+      isNew = true;
+    }
+    const u = db.get('SELECT * FROM users WHERE id = ?', uid);
+    if (!u) return go('fail');
+    if (u.status !== 'active') return go('disabled');
+    db.run('INSERT OR IGNORE INTO oauth_links(provider, sub, user_id, email, created_at) VALUES(?,?,?,?,?)', name, c.sub, uid, email, nowIso());
+    db.run('UPDATE users SET failed_logins = 0, locked_until = NULL, last_seen_at = ? WHERE id = ?', nowIso(), uid);
+    signIn(res, uid);
+    return go(isNew ? 'new' : 'ok', st.next);
+  }
+  route('GET', '/api/auth/:provider/callback', async ({ req, res, q, params }) => callback(params.provider, req, res, q));
+  route('POST', '/api/auth/:provider/callback', async ({ req, res, rawBody, params }) => callback(params.provider, req, res, new URLSearchParams(rawBody)));
+
+  return { list: Object.keys(P) };
+}

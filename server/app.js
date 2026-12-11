@@ -2,7 +2,7 @@
 import http from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { registerUsSite, ageOf, LANG_CODES } from './us-site.js';
-import { registerGoogleAuth } from './google-auth.js';
+import { registerOAuth } from './oauth.js';
 import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -125,8 +125,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   const limit = rateLimiter();
 
   // ----- 会话 -----
-  function setCookie(res, name, value, maxAgeSec) {
-    const parts = [`${name}=${value}`, `Path=${BASE || '/'}`, 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAgeSec}`];
+  function setCookie(res, name, value, maxAgeSec, sameSite = 'Lax') {
+    const none = sameSite === 'None' && COOKIE_SECURE; // SameSite=None 必须带 Secure，本地 http 退回 Lax
+    const parts = [`${name}=${value}`, `Path=${BASE || '/'}`, 'HttpOnly', `SameSite=${none ? 'None' : 'Lax'}`, `Max-Age=${maxAgeSec}`];
     if (COOKIE_SECURE) parts.push('Secure');
     const prev = res.getHeader('Set-Cookie') || [];
     res.setHeader('Set-Cookie', [...prev, parts.join('; ')]);
@@ -607,7 +608,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!limit('login:' + ip, 50, 15 * 60000)) throw new HttpError(429, '尝试太频繁，请稍后再试');
     const u = db.get('SELECT * FROM users WHERE username = ?', String(body.username || '').trim());
     if (!u) throw bad('用户名或密码不对');
-    if (!u.pass_hash) throw bad('这个账号是用 Google 注册的，请点「用 Google 继续」');
+    if (!u.pass_hash) throw bad('这个账号是用 Google 或 Apple 注册的，请点对应的按钮登录，或者用「忘记密码」设一个密码');
     if (u.locked_until && u.locked_until > nowIso()) {
       const mins = Math.ceil((new Date(u.locked_until) - Date.now()) / 60000);
       throw bad(`密码错误次数太多，请 ${mins} 分钟后再试`);
@@ -676,10 +677,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 我
   route('GET', '/api/me', async ({ req }) => {
     const u = currentUser(req);
-    if (!u) return { user: null, google: google.on, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    if (!u) return { user: null, oauth: oauth.list, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);
-    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), google: google.on, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), oauth: oauth.list, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
   });
   route('PUT', '/api/me/profile', async ({ req, body }) => {
     const u = requireUser(req);
@@ -1995,7 +1996,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   }
 
   // 美国版：分享链接预览页、邮件重设密码
-  const google = registerGoogleAuth({ route, db, env, log, limit, HttpError, publicBase, home: `${BASE}${US_ROOT ? '/' : '/us/'}`, cookies: parseCookies, setCookie, signIn: (res, uid) => newSession(res, 'user', uid), createUser, validBirth, ageOf, nowIso, fetch: fetchImpl });
+  const oauth = registerOAuth({ route, db, env, log, limit, HttpError, publicBase, home: `${BASE}${US_ROOT ? '/' : '/us/'}`, cookies: parseCookies, setCookie, signIn: (res, uid) => newSession(res, 'user', uid), createUser, validBirth, ageOf, nowIso, fetch: fetchImpl });
   const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair: C.pair, homePath: US_ROOT ? '/' : '/us/' }) : null;
 
   // ---------- 静态文件 ----------
@@ -2069,7 +2070,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
         if (req.method !== 'GET' && req.method !== 'HEAD') {
           rawBody = await readBody(req);
           const ct = String(req.headers['content-type'] || '');
-          if (p === '/api/pay/notify' || p === '/api/pay/gumroad/ping') { /* 支付宝、Gumroad 的表单通知 */ } else {
+          if (p === '/api/pay/notify' || p === '/api/pay/gumroad/ping' || /^\/api\/auth\/\w+\/callback$/.test(p)) { /* 支付宝、Gumroad 的表单通知；Apple 登录表单 POST 回来 */ } else {
             if (!ct.includes('application/json')) throw new HttpError(415, '请求格式不对');
             try { body = rawBody ? JSON.parse(rawBody) : {}; } catch { throw bad('请求格式不对'); }
             if (!body || typeof body !== 'object') body = {};

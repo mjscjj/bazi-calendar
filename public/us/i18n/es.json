@@ -909,7 +909,6 @@
  "Your {name} is with you": "Tu {name} te acompaña",
  "Your {name} is here for the day": "Tu {name} te acompaña hoy",
  "It’s on your shelf. You can hang it again today.": "Está en tu estante. Puedes volver a colgarlo hoy.",
- "This account uses Google. Tap Continue with Google.": "Esta cuenta usa Google. Toca Continuar con Google.",
  "That email doesn't match this account.": "Ese correo no corresponde a esta cuenta.",
  "Wrong email or password.": "Correo o contraseña incorrectos.",
  "That email already has an account. Try signing in.": "Ese correo ya tiene una cuenta. Intenta iniciar sesión.",
@@ -924,5 +923,9 @@
  "That's a lot for one day — please try again tomorrow.": "Eso es mucho para un día. Intenta de nuevo mañana.",
  "Draw a lot first.": "Primero saca una varita.",
  "Something went wrong. Please try again.": "Algo salió mal. Intenta de nuevo.",
- "Something went wrong.": "Algo salió mal."
+ "Something went wrong.": "Algo salió mal.",
+ "Continue with Apple": "Continuar con Apple",
+ "Apple sign-in didn't go through. Please try again.": "No se pudo iniciar sesión con Apple. Inténtalo de nuevo.",
+ "No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.": "Todavía no hay una cuenta de Flow Day con ese Apple ID. Primero descubre tu signo y luego guárdalo con Apple.",
+ "This account was made with Google or Apple. Use that button, or tap “Forgot your password?” to set one.": "Esta cuenta se creó con Google o Apple. Usa ese botón o toca “¿Olvidaste tu contraseña?” para crear una."
 }
