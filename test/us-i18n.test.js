@@ -1,5 +1,6 @@
 // Flow Day 中文：账号上的语言、中文日历订阅（含会员到期）、中文分享预览
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { after, before, test } from 'node:test';
 import { openDb } from '../server/db.js';
 import { createServer } from '../server/app.js';
@@ -94,4 +95,32 @@ test('DEFAULT_LANG=zh: the page tells the app to start in Chinese; without it, i
     assert.match(await (await fetch(b2 + new URL(feed.url).pathname)).text(), /好时段/);
     assert.match(await (await fetch(base + '/')).text(), /<html lang="en">/);
   } finally { await new Promise((r) => s2.close(r)); db2.close(); }
+});
+
+// Español and 繁體中文: every translated file has the same shape as the English one, every UI line the Chinese
+// edition has is there too, and placeholders survive translation
+const readUs = (f) => JSON.parse(fs.readFileSync(new URL('../public/us/' + f, import.meta.url), 'utf8'));
+const shape = (x) => (typeof x === 'string' ? 's' : Array.isArray(x) ? x.map(shape) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, shape(v)])) : x);
+test('Español and 繁體中文 content and UI files are complete', () => {
+  const en = readUs('content.json'), zhUi = readUs('i18n/zh.json');
+  for (const l of ['zh', 'zh-Hant', 'es']) assert.deepEqual(shape(readUs(`content.${l}.json`)), shape(en), `content.${l}.json`);
+  for (const l of ['zh-Hant', 'es']) {
+    const ui = readUs(`i18n/${l}.json`);
+    for (const k of Object.keys(zhUi)) {
+      assert.ok(ui[k], `${l}: ${k}`);
+      assert.deepEqual((ui[k].match(/\{\w+\}/g) || []).sort(), (k.match(/\{\w+\}/g) || []).sort(), `${l} placeholders: ${k}`);
+    }
+  }
+  assert.equal(readUs('i18n/zh-Hant.json')['Continue with Google'], '用 Google 繼續');
+  assert.equal(readUs('content.es.json').levels['5'].word !== en.levels['5'].word, true);
+});
+
+test('the account takes any of the four languages, and the calendar feed follows it', async () => {
+  for (const l of ['es', 'zh-Hant']) {
+    assert.equal((await c('PUT', '/api/me/settings', { lang: l })).data.user.lang, l);
+    const path = new URL((await c('GET', '/api/me/calendar-feed')).data.url).pathname;
+    const ics = await (await fetch(base + path)).text();
+    assert.match(ics, l === 'es' ? /Flow Day Plus terminó|Mejores horas/ : /會員已到期|好時段/); // this account's free days are used up (first test)
+  }
+  assert.equal((await c('PUT', '/api/me/settings', { lang: 'fr' })).status, 400);
 });

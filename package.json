@@ -16,5 +16,8 @@
     "alipay-sdk": "4.14.0",
     "lunar-javascript": "1.7.3",
     "qrcode-generator": "^1.4.4"
+  },
+  "devDependencies": {
+    "opencc-js": "^1.4.2"
   }
 }

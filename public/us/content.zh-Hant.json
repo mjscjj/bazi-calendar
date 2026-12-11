@@ -1,0 +1,4337 @@
+{
+ "_about": "Flow Day (US) copy — edit freely, keep the keys. pillars: the 60 day signs; stems: element, image, traits; themes: what a day means, by its Ten God and tone (xi = the day's element fuels you, ji = it drains you; neutral uses xi), 3 variants each, rotated by date; oracle: the Daily Oracle (100 lots, toss texts, 9 topics × 1–5 stars); tenGods: [friendly name, classical name]; levels: the five day levels; seasons: the 24 solar terms; pairKinds/pairs: friend paintings; elements: colors and what fuels you. Nature portrait art lives in us/art/nature; other art lives in ../art/.",
+ "stems": {
+  "jia": {
+   "cn": "甲",
+   "py": "Jiǎ",
+   "element": "Wood",
+   "polarity": "Yang",
+   "image": "樹",
+   "traits": [
+    "正直",
+    "有主見",
+    "一直在成長"
+   ],
+   "familyPlural": "樹",
+   "familyIntro": "紮根穩，好奇心強，總想往外伸展，在這樣的狀態裡成長。"
+  },
+  "yi": {
+   "cn": "乙",
+   "py": "Yǐ",
+   "element": "Wood",
+   "polarity": "Yin",
+   "image": "藤",
+   "traits": [
+    "靈活",
+    "優雅",
+    "柔中帶韌"
+   ],
+   "familyPlural": "藤",
+   "familyIntro": "靠靈活、創意和連線，一點點往上長。"
+  },
+  "bing": {
+   "cn": "丙",
+   "py": "Bǐng",
+   "element": "Fire",
+   "polarity": "Yang",
+   "image": "太陽",
+   "traits": [
+    "溫暖",
+    "大方",
+    "讓人沒法忽視"
+   ],
+   "familyPlural": "太陽",
+   "familyIntro": "以開朗、熱情和樂於分享給人溫暖。"
+  },
+  "ding": {
+   "cn": "丁",
+   "py": "Dīng",
+   "element": "Fire",
+   "polarity": "Yin",
+   "image": "燭光",
+   "traits": [
+    "細心",
+    "直覺敏銳",
+    "穩穩地亮著"
+   ],
+   "familyPlural": "燭光",
+   "familyIntro": "以專注的關注、細小的心意和長久的照顧給人溫暖。"
+  },
+  "wu": {
+   "cn": "戊",
+   "py": "Wù",
+   "element": "Earth",
+   "polarity": "Yang",
+   "image": "山",
+   "traits": [
+    "沉穩",
+    "靠得住",
+    "心胸寬"
+   ],
+   "familyPlural": "山",
+   "familyIntro": "用穩穩的支援、開闊的視野和守護來照顧人。"
+  },
+  "ji": {
+   "cn": "己",
+   "py": "Jǐ",
+   "element": "Earth",
+   "polarity": "Yin",
+   "image": "園地",
+   "traits": [
+    "會照顧人",
+    "務實",
+    "有耐心"
+   ],
+   "familyPlural": "園地",
+   "familyIntro": "用照料和耐心，幫身邊的事物慢慢長大。"
+  },
+  "geng": {
+   "cn": "庚",
+   "py": "Gēng",
+   "element": "Metal",
+   "polarity": "Yang",
+   "image": "鋼",
+   "traits": [
+    "果斷",
+    "有原則",
+    "勇敢"
+   ],
+   "familyPlural": "鋼",
+   "familyIntro": "靠務實的行動和韌性，把重要的事打磨成形，活得清楚明白。"
+  },
+  "xin": {
+   "cn": "辛",
+   "py": "Xīn",
+   "element": "Metal",
+   "polarity": "Yin",
+   "image": "寶石",
+   "traits": [
+    "精緻",
+    "有眼光",
+    "暗自驕傲"
+   ],
+   "familyPlural": "寶石",
+   "familyIntro": "靠敏感、分辨力和對細節的用心，看得清清楚楚。"
+  },
+  "ren": {
+   "cn": "壬",
+   "py": "Rén",
+   "element": "Water",
+   "polarity": "Yang",
+   "image": "大海",
+   "traits": [
+    "大膽",
+    "思想自由",
+    "閒不住"
+   ],
+   "familyPlural": "大海",
+   "familyIntro": "在探索和流動中，看到更大的世界。"
+  },
+  "gui": {
+   "cn": "癸",
+   "py": "Guǐ",
+   "element": "Water",
+   "polarity": "Yin",
+   "image": "雨露",
+   "traits": [
+    "溫柔",
+    "敏銳",
+    "深沉"
+   ],
+   "familyPlural": "雨露",
+   "familyIntro": "靠細心、想像力和安靜的更新，順勢流動。"
+  }
+ },
+ "pillars": [
+  {
+   "no": 1,
+   "cn": "甲子",
+   "slug": "jiazi",
+   "py": "Jiǎ Zǐ",
+   "stem": "jia",
+   "animal": "Rat",
+   "name": "河畔樹",
+   "intro": "根扎得穩，心也開放：你的成長從傾聽和學習開始。",
+   "focus": "帶著好奇去成長",
+   "natureArt": "art/nature/jiazi-v1.webp"
+  },
+  {
+   "no": 2,
+   "cn": "乙丑",
+   "slug": "yichou",
+   "py": "Yǐ Chǒu",
+   "stem": "yi",
+   "animal": "Ox",
+   "name": "冬日新芽",
+   "intro": "有些成長髮生在看不見的地方。你的力量，是溫和地一直走下去的耐心。",
+   "focus": "相信安靜的進步",
+   "natureArt": "art/nature/yichou-v1.webp"
+  },
+  {
+   "no": 3,
+   "cn": "丙寅",
+   "slug": "bingyin",
+   "py": "Bǐng Yín",
+   "stem": "bing",
+   "animal": "Tiger",
+   "name": "林間日出",
+   "intro": "你帶來樂觀和行動力，讓各種可能都像是隨時可以開始。",
+   "focus": "帶來新的開始",
+   "natureArt": "art/nature/bingyin-v1.webp"
+  },
+  {
+   "no": 4,
+   "cn": "丁卯",
+   "slug": "dingmao",
+   "py": "Dīng Mǎo",
+   "stem": "ding",
+   "animal": "Rabbit",
+   "name": "園中燈籠",
+   "intro": "敏感和創意讓你能把平常的時刻變得溫暖、讓人自在。",
+   "focus": "讓人覺得被歡迎",
+   "natureArt": "art/nature/dingmao-v1.webp"
+  },
+  {
+   "no": 5,
+   "cn": "戊辰",
+   "slug": "wuchen",
+   "py": "Wù Chén",
+   "stem": "wu",
+   "animal": "Dragon",
+   "name": "遼闊大地",
+   "intro": "你能穩穩托住那些需要時間的計劃。",
+   "focus": "給長遠留出空間",
+   "natureArt": "art/nature/wuchen-v1.webp"
+  },
+  {
+   "no": 6,
+   "cn": "己巳",
+   "slug": "jisi",
+   "py": "Jǐ Sì",
+   "stem": "ji",
+   "animal": "Snake",
+   "name": "暖陽花園",
+   "intro": "你的關心能把熱情變成實在、有用的東西。",
+   "focus": "把關心落到實處",
+   "natureArt": "art/nature/jisi-v1.webp"
+  },
+  {
+   "no": 7,
+   "cn": "庚午",
+   "slug": "gengwu",
+   "py": "Gēng Wǔ",
+   "stem": "geng",
+   "animal": "Horse",
+   "name": "百鍊鋼",
+   "intro": "你的決心在一次次練習中變強，尤其當你允許自己邊做邊學。",
+   "focus": "在練習中變強",
+   "natureArt": "art/nature/gengwu-v1.webp"
+  },
+  {
+   "no": 8,
+   "cn": "辛未",
+   "slug": "xinwei",
+   "py": "Xīn Wèi",
+   "stem": "xin",
+   "animal": "Goat",
+   "name": "暖土藏玉",
+   "intro": "當你願意接受別人的支援，你低調的美就有了發光的空間。",
+   "focus": "接受支援",
+   "natureArt": "art/nature/xinwei-v1.webp"
+  },
+  {
+   "no": 9,
+   "cn": "壬申",
+   "slug": "renshen",
+   "py": "Rén Shēn",
+   "stem": "ren",
+   "animal": "Monkey",
+   "name": "穿石之河",
+   "intro": "你很會想辦法，總能隨機應變，繞過障礙找到出路。",
+   "focus": "換條路走",
+   "natureArt": "art/nature/renshen-v1.webp"
+  },
+  {
+   "no": 10,
+   "cn": "癸酉",
+   "slug": "guiyou",
+   "py": "Guǐ Yǒu",
+   "stem": "gui",
+   "animal": "Rooster",
+   "name": "銀上露珠",
+   "intro": "別人容易錯過的小細節和細微變化，你都能察覺。",
+   "focus": "留意細微之處",
+   "natureArt": "art/nature/guiyou-v1.webp"
+  },
+  {
+   "no": 11,
+   "cn": "甲戌",
+   "slug": "jiaxu",
+   "py": "Jiǎ Xū",
+   "stem": "jia",
+   "animal": "Dog",
+   "name": "秋日橡樹",
+   "intro": "對你選擇站在身邊的人和承諾，你都願意長久地付出和照顧。",
+   "focus": "守護重要的東西",
+   "natureArt": "art/nature/jiaxu-v1.webp"
+  },
+  {
+   "no": 12,
+   "cn": "乙亥",
+   "slug": "yihai",
+   "py": "Yǐ Hài",
+   "stem": "yi",
+   "animal": "Pig",
+   "name": "雨林藤蔓",
+   "intro": "你靠想像力、適應力和與人的連線，找到新的可能。",
+   "focus": "在連線中成長",
+   "natureArt": "art/nature/yihai-v1.webp"
+  },
+  {
+   "no": 13,
+   "cn": "丙子",
+   "slug": "bingzi",
+   "py": "Bǐng Zǐ",
+   "stem": "bing",
+   "animal": "Rat",
+   "name": "水上陽光",
+   "intro": "你的溫暖讓人願意親近，同時也給自己的內心世界留了空間。",
+   "focus": "以開放的心相遇",
+   "natureArt": "art/nature/bingzi-v1.webp"
+  },
+  {
+   "no": 14,
+   "cn": "丁丑",
+   "slug": "dingchou",
+   "py": "Dīng Chǒu",
+   "stem": "ding",
+   "animal": "Ox",
+   "name": "冬夜爐火",
+   "intro": "你安靜的溫暖能給人可靠的照顧，不需要成為眾人的焦點。",
+   "focus": "給人穩穩的安慰",
+   "natureArt": "art/nature/dingchou-v1.webp"
+  },
+  {
+   "no": 15,
+   "cn": "戊寅",
+   "slug": "wuyin",
+   "py": "Wù Yín",
+   "stem": "wu",
+   "animal": "Tiger",
+   "name": "林木青山",
+   "intro": "你給新想法一個可靠的地方生長。",
+   "focus": "做別人的依靠",
+   "natureArt": "art/nature/wuyin-v1.webp"
+  },
+  {
+   "no": 16,
+   "cn": "己卯",
+   "slug": "jimao",
+   "py": "Jǐ Mǎo",
+   "stem": "ji",
+   "animal": "Rabbit",
+   "name": "繁花園",
+   "intro": "你的關心帶著鼓勵，讓人和想法都慢慢舒展開。",
+   "focus": "幫它開花",
+   "natureArt": "art/nature/jimao-v1.webp"
+  },
+  {
+   "no": 17,
+   "cn": "庚辰",
+   "slug": "gengchen",
+   "py": "Gēng Chén",
+   "stem": "geng",
+   "animal": "Dragon",
+   "name": "土中礦",
+   "intro": "耐心的功夫，能把你藏著的本事變成實在、有用的東西。",
+   "focus": "讓潛力成真",
+   "natureArt": "art/nature/gengchen-v1.webp"
+  },
+  {
+   "no": 18,
+   "cn": "辛巳",
+   "slug": "xinsi",
+   "py": "Xīn Sì",
+   "stem": "xin",
+   "animal": "Snake",
+   "name": "待煉之金",
+   "intro": "你在打磨手藝的同時，也守住了讓它屬於你的那份特質。",
+   "focus": "精進但不丟掉自己",
+   "natureArt": "art/nature/xinsi-v1.webp"
+  },
+  {
+   "no": 19,
+   "cn": "壬午",
+   "slug": "renwu",
+   "py": "Rén Wǔ",
+   "stem": "ren",
+   "animal": "Horse",
+   "name": "陽光海岸",
+   "intro": "你喜歡敞開交流、新鮮的能量，也需要片刻安靜讓自己回到中心。",
+   "focus": "在熱鬧裡找平衡",
+   "natureArt": "art/nature/renwu-v1.webp"
+  },
+  {
+   "no": 20,
+   "cn": "癸未",
+   "slug": "guiwei",
+   "py": "Guǐ Wèi",
+   "stem": "gui",
+   "animal": "Goat",
+   "name": "田間雨",
+   "intro": "當你看清哪裡最需要幫忙，你的善意就變得實在。",
+   "focus": "支援需要你的事",
+   "natureArt": "art/nature/guiwei-v1.webp"
+  },
+  {
+   "no": 21,
+   "cn": "甲申",
+   "slug": "jiashen",
+   "py": "Jiǎ Shēn",
+   "stem": "jia",
+   "animal": "Monkey",
+   "name": "風中樹",
+   "intro": "生活變化時，你能調整做法，同時不丟方向。",
+   "focus": "彎一彎，繼續長",
+   "natureArt": "art/nature/jiashen-v1.webp"
+  },
+  {
+   "no": 22,
+   "cn": "乙酉",
+   "slug": "yiyou",
+   "py": "Yǐ Yǒu",
+   "stem": "yi",
+   "animal": "Rooster",
+   "name": "修剪的花枝",
+   "intro": "想清楚邊界，能讓你把心思放在最想照顧的事上。",
+   "focus": "選好重點",
+   "natureArt": "art/nature/yiyou-v1.webp"
+  },
+  {
+   "no": 23,
+   "cn": "丙戌",
+   "slug": "bingxu",
+   "py": "Bǐng Xū",
+   "stem": "bing",
+   "animal": "Dog",
+   "name": "山間落日",
+   "intro": "你的大方體現在長久的投入，也體現在用心地把事情收好尾。",
+   "focus": "用心收尾",
+   "natureArt": "art/nature/bingxu-v1.webp"
+  },
+  {
+   "no": 24,
+   "cn": "丁亥",
+   "slug": "dinghai",
+   "py": "Dīng Hài",
+   "stem": "ding",
+   "animal": "Pig",
+   "name": "水邊燈",
+   "intro": "反思和想像力，讓你在前路不明時也能給人一點光。",
+   "focus": "照亮下一步",
+   "natureArt": "art/nature/dinghai-v1.webp"
+  },
+  {
+   "no": 25,
+   "cn": "戊子",
+   "slug": "wuzi",
+   "py": "Wù Zǐ",
+   "stem": "wu",
+   "animal": "Rat",
+   "name": "臨河山",
+   "intro": "你能給變化留出空間，又不會失去立足點。",
+   "focus": "腳踏實地，心也敞開",
+   "natureArt": "art/nature/wuzi-v1.webp"
+  },
+  {
+   "no": 26,
+   "cn": "己丑",
+   "slug": "jichou",
+   "py": "Jǐ Chǒu",
+   "stem": "ji",
+   "animal": "Ox",
+   "name": "冬日花園",
+   "intro": "你的照顧給休息、準備和安靜的進步留出了空間。",
+   "focus": "給它一點時間",
+   "natureArt": "art/nature/jichou-v1.webp"
+  },
+  {
+   "no": 27,
+   "cn": "庚寅",
+   "slug": "gengyin",
+   "py": "Gēng Yín",
+   "stem": "geng",
+   "animal": "Tiger",
+   "name": "林中工具",
+   "intro": "你的行動力能把一個大難題變成可以著手的具體事情。",
+   "focus": "把想法變成一步",
+   "natureArt": "art/nature/gengyin-v1.webp"
+  },
+  {
+   "no": 28,
+   "cn": "辛卯",
+   "slug": "xinmao",
+   "py": "Xīn Mǎo",
+   "stem": "xin",
+   "animal": "Rabbit",
+   "name": "花間寶石",
+   "intro": "你的敏感和個性，讓你做的東西都帶著自己的味道。",
+   "focus": "展現你自己的美",
+   "natureArt": "art/nature/xinmao-v1.webp"
+  },
+  {
+   "no": 29,
+   "cn": "壬辰",
+   "slug": "renchen",
+   "py": "Rén Chén",
+   "stem": "ren",
+   "animal": "Dragon",
+   "name": "深湖",
+   "intro": "你的深度給了你積蓄的力量，也給了你思考何時出手的空間。",
+   "focus": "保持清醒的視角",
+   "natureArt": "art/nature/renchen-v1.webp"
+  },
+  {
+   "no": 30,
+   "cn": "癸巳",
+   "slug": "guisi",
+   "py": "Guǐ Sì",
+   "stem": "gui",
+   "animal": "Snake",
+   "name": "夏日陣雨",
+   "intro": "你能用新的視角給緊繃的氣氛降降溫，同時保持一點前進的勁頭。",
+   "focus": "換個角度看看",
+   "natureArt": "art/nature/guisi-v1.webp"
+  },
+  {
+   "no": 31,
+   "cn": "甲午",
+   "slug": "jiawu",
+   "py": "Jiǎ Wǔ",
+   "stem": "jia",
+   "animal": "Horse",
+   "name": "向陽樹",
+   "intro": "就像向著光生長的樹，你在表達和分享所知中成長。",
+   "focus": "分享你的才華",
+   "natureArt": "art/nature/jiawu-v1.webp"
+  },
+  {
+   "no": 32,
+   "cn": "乙未",
+   "slug": "yiwei",
+   "py": "Yǐ Wèi",
+   "stem": "yi",
+   "animal": "Goat",
+   "name": "夏日草地",
+   "intro": "你溫和的力量，給別人和新想法留出了和你一起生長的空間。",
+   "focus": "給別人留空間",
+   "natureArt": "art/nature/yiwei-v1.webp"
+  },
+  {
+   "no": 33,
+   "cn": "丙申",
+   "slug": "bingshen",
+   "py": "Bǐng Shēn",
+   "stem": "bing",
+   "animal": "Monkey",
+   "name": "秋日暖陽",
+   "intro": "你把溫暖和專注放在一起，讓你的能量有清楚的方向。",
+   "focus": "有方向的溫暖",
+   "natureArt": "art/nature/bingshen-v1.webp"
+  },
+  {
+   "no": 34,
+   "cn": "丁酉",
+   "slug": "dingyou",
+   "py": "Dīng Yǒu",
+   "stem": "ding",
+   "animal": "Rooster",
+   "name": "銀色燭光",
+   "intro": "你對細節很用心，能在認真做事和小小的儀式感裡發現美。",
+   "focus": "留意美好的細節",
+   "natureArt": "art/nature/dingyou-v1.webp"
+  },
+  {
+   "no": 35,
+   "cn": "戊戌",
+   "slug": "wuxu",
+   "py": "Wù Xū",
+   "stem": "wu",
+   "animal": "Dog",
+   "name": "石堡",
+   "intro": "你會保護別人，也會選擇讓什麼進來。",
+   "focus": "有邊界的關心",
+   "natureArt": "art/nature/wuxu-v1.webp"
+  },
+  {
+   "no": 36,
+   "cn": "己亥",
+   "slug": "jihai",
+   "py": "Jǐ Hài",
+   "stem": "ji",
+   "animal": "Pig",
+   "name": "雨潤花園",
+   "intro": "你的關心很大方，也給自己留了接受支援的空間。",
+   "focus": "讓關心雙向流動",
+   "natureArt": "art/nature/jihai-v1.webp"
+  },
+  {
+   "no": 37,
+   "cn": "庚子",
+   "slug": "gengzi",
+   "py": "Gēng Zǐ",
+   "stem": "geng",
+   "animal": "Rat",
+   "name": "淬火鋼",
+   "intro": "你在經歷中變得堅韌，把學到的東西帶進下一個決定。",
+   "focus": "邊學邊保持清醒",
+   "natureArt": "art/nature/gengzi-v1.webp"
+  },
+  {
+   "no": 38,
+   "cn": "辛丑",
+   "slug": "xinchou",
+   "py": "Xīn Chǒu",
+   "stem": "xin",
+   "animal": "Ox",
+   "name": "深藏的寶石",
+   "intro": "你安靜的長處，會隨著時間、耐心和照顧慢慢顯露出來。",
+   "focus": "讓價值自然顯現",
+   "natureArt": "art/nature/xinchou-v1.webp"
+  },
+  {
+   "no": 39,
+   "cn": "壬寅",
+   "slug": "renyin",
+   "py": "Rén Yín",
+   "stem": "ren",
+   "animal": "Tiger",
+   "name": "林間河",
+   "intro": "你跟著好奇心走，並分享你的發現，讓想法真正落地。",
+   "focus": "讓好奇心動起來",
+   "natureArt": "art/nature/renyin-v1.webp"
+  },
+  {
+   "no": 40,
+   "cn": "癸卯",
+   "slug": "guimao",
+   "py": "Guǐ Mǎo",
+   "stem": "gui",
+   "animal": "Rabbit",
+   "name": "晨露",
+   "intro": "你的細心讓每一個小小的關心都顯得有分量。",
+   "focus": "在小事上用心",
+   "natureArt": "art/nature/guimao-v1.webp"
+  },
+  {
+   "no": 41,
+   "cn": "甲辰",
+   "slug": "jiachen",
+   "py": "Jiǎ Chén",
+   "stem": "jia",
+   "animal": "Dragon",
+   "name": "深根",
+   "intro": "你給想法打下堅實的基礎，知道長久的成長需要時間。",
+   "focus": "打好基礎",
+   "natureArt": "art/nature/jiachen-v1.webp"
+  },
+  {
+   "no": 42,
+   "cn": "乙巳",
+   "slug": "yisi",
+   "py": "Yǐ Sì",
+   "stem": "yi",
+   "animal": "Snake",
+   "name": "向陽藤",
+   "intro": "你能找到巧妙的下一步，把靈感變成成長。",
+   "focus": "伸手去夠可能",
+   "natureArt": "art/nature/yisi-v1.webp"
+  },
+  {
+   "no": 43,
+   "cn": "丙午",
+   "slug": "bingwu",
+   "py": "Bǐng Wǔ",
+   "stem": "bing",
+   "animal": "Horse",
+   "name": "夏日驕陽",
+   "intro": "你的熱情給表達和快樂留出了空間。適當休息，才能讓這份溫暖一直在。",
+   "focus": "讓自己發光",
+   "natureArt": "art/nature/bingwu-v1.webp"
+  },
+  {
+   "no": 44,
+   "cn": "丁未",
+   "slug": "dingwei",
+   "py": "Dīng Wèi",
+   "stem": "ding",
+   "animal": "Goat",
+   "name": "黃昏爐火",
+   "intro": "用細小又貼心的舉動，營造舒適和歸屬感，是你的方式。",
+   "focus": "把善意變成行動",
+   "natureArt": "art/nature/dingwei-v1.webp"
+  },
+  {
+   "no": 45,
+   "cn": "戊申",
+   "slug": "wushen",
+   "py": "Wù Shēn",
+   "stem": "wu",
+   "animal": "Monkey",
+   "name": "藏寶山",
+   "intro": "你能看到表面之下的資源和可能。",
+   "focus": "看到潛力",
+   "natureArt": "art/nature/wushen-v1.webp"
+  },
+  {
+   "no": 46,
+   "cn": "己酉",
+   "slug": "jiyou",
+   "py": "Jǐ Yǒu",
+   "stem": "ji",
+   "animal": "Rooster",
+   "name": "園中珍寶",
+   "intro": "你的用心讓你能在別人忽略的細節裡發現價值。",
+   "focus": "留意珍貴的東西",
+   "natureArt": "art/nature/jiyou-v1.webp"
+  },
+  {
+   "no": 47,
+   "cn": "庚戌",
+   "slug": "gengxu",
+   "py": "Gēng Xū",
+   "stem": "geng",
+   "animal": "Dog",
+   "name": "鐵門",
+   "intro": "你的正直讓你守護重要的東西，也讓你自己決定什麼時候開門。",
+   "focus": "守好清楚的邊界",
+   "natureArt": "art/nature/gengxu-v1.webp"
+  },
+  {
+   "no": 48,
+   "cn": "辛亥",
+   "slug": "xinhai",
+   "py": "Xīn Hài",
+   "stem": "xin",
+   "animal": "Pig",
+   "name": "清水寶石",
+   "intro": "稍微停下來想一想，你就能看到表面之下真正重要的東西。",
+   "focus": "換雙新眼睛看",
+   "natureArt": "art/nature/xinhai-v1.webp"
+  },
+  {
+   "no": 49,
+   "cn": "壬子",
+   "slug": "renzi",
+   "py": "Rén Zǐ",
+   "stem": "ren",
+   "animal": "Rat",
+   "name": "開闊海洋",
+   "intro": "你的獨立打開了很多可能。選定一個方向，會讓你更享受這份自由。",
+   "focus": "帶著方向去探索",
+   "natureArt": "art/nature/renzi-v1.webp"
+  },
+  {
+   "no": 50,
+   "cn": "癸丑",
+   "slug": "guichou",
+   "py": "Guǐ Chǒu",
+   "stem": "gui",
+   "animal": "Ox",
+   "name": "冬霜",
+   "intro": "安靜地觀察，讓你看出哪些事還需要耐心，等時機成熟才會展開。",
+   "focus": "給事情一點時間",
+   "natureArt": "art/nature/guichou-v1.webp"
+  },
+  {
+   "no": 51,
+   "cn": "甲寅",
+   "slug": "jiayin",
+   "py": "Jiǎ Yín",
+   "stem": "jia",
+   "animal": "Tiger",
+   "name": "春林",
+   "intro": "新的開始給了你的能量生長的地方。你能幫新想法紮下根。",
+   "focus": "重新開始",
+   "natureArt": "art/nature/jiayin-v1.webp"
+  },
+  {
+   "no": 52,
+   "cn": "乙卯",
+   "slug": "yimao",
+   "py": "Yǐ Mǎo",
+   "stem": "yi",
+   "animal": "Rabbit",
+   "name": "春日花園",
+   "intro": "創意和連線，讓你找到屬於自己的綻放方式。",
+   "focus": "走自己的路",
+   "natureArt": "art/nature/yimao-v1.webp"
+  },
+  {
+   "no": 53,
+   "cn": "丙辰",
+   "slug": "bingchen",
+   "py": "Bǐng Chén",
+   "stem": "bing",
+   "animal": "Dragon",
+   "name": "雨後陽光",
+   "intro": "換個視角，能讓你在難熬的時刻之後找到希望和下一步。",
+   "focus": "尋找新生",
+   "natureArt": "art/nature/bingchen-v1.webp"
+  },
+  {
+   "no": 54,
+   "cn": "丁巳",
+   "slug": "dingsi",
+   "py": "Dīng Sì",
+   "stem": "ding",
+   "animal": "Snake",
+   "name": "夏日火焰",
+   "intro": "當你把專注的心力放在重要的事上，熱情就變成了穩定的光。",
+   "focus": "專注地用心",
+   "natureArt": "art/nature/dingsi-v1.webp"
+  },
+  {
+   "no": 55,
+   "cn": "戊午",
+   "slug": "wuwu",
+   "py": "Wù Wǔ",
+   "stem": "wu",
+   "animal": "Horse",
+   "name": "向陽山",
+   "intro": "你的支援，體現在清楚的信念上。",
+   "focus": "為重要的事站出來",
+   "natureArt": "art/nature/wuwu-v1.webp"
+  },
+  {
+   "no": 56,
+   "cn": "己未",
+   "slug": "jiwei",
+   "py": "Jǐ Wèi",
+   "stem": "ji",
+   "animal": "Goat",
+   "name": "豐收田",
+   "intro": "你的關心就是堅持：照料小事，直到它們結出果實。",
+   "focus": "一直在場",
+   "natureArt": "art/nature/jiwei-v1.webp"
+  },
+  {
+   "no": 57,
+   "cn": "庚申",
+   "slug": "gengshen",
+   "py": "Gēng Shēn",
+   "stem": "geng",
+   "animal": "Monkey",
+   "name": "金工坊",
+   "intro": "你喜歡把手藝和直接行動結合起來，讓想法真正派上用場。",
+   "focus": "讓它管用",
+   "natureArt": "art/nature/gengshen-v1.webp"
+  },
+  {
+   "no": 58,
+   "cn": "辛酉",
+   "slug": "xinyou",
+   "py": "Xīn Yǒu",
+   "stem": "xin",
+   "animal": "Rooster",
+   "name": "打磨的寶石",
+   "intro": "你能看到品質和細節，也在學著給“人無完人”留點餘地。",
+   "focus": "重品質，也放輕鬆",
+   "natureArt": "art/nature/xinyou-v1.webp"
+  },
+  {
+   "no": 59,
+   "cn": "壬戌",
+   "slug": "renxu",
+   "py": "Rén Xū",
+   "stem": "ren",
+   "animal": "Dog",
+   "name": "峽谷河",
+   "intro": "你穩穩地前進，一步一步，時間久了就能帶來改變。",
+   "focus": "讓堅持慢慢塑形",
+   "natureArt": "art/nature/renxu-v1.webp"
+  },
+  {
+   "no": 60,
+   "cn": "癸亥",
+   "slug": "guihai",
+   "py": "Guǐ Hài",
+   "stem": "gui",
+   "animal": "Pig",
+   "name": "水上薄霧",
+   "intro": "你的想像力給可能性留出空間，同時等著事情慢慢變清楚。",
+   "focus": "等答案自己浮現",
+   "natureArt": "art/nature/guihai-v1.webp"
+  }
+ ],
+ "levels": {
+  "1": {
+   "word": "低調",
+   "line": "簡單點過。多休息，別做大動作。"
+  },
+  "2": {
+   "word": "留神",
+   "line": "會有些小摩擦。多檢查一遍，慢慢來。"
+  },
+  "3": {
+   "word": "平穩",
+   "line": "平平穩穩的一天，按平常的節奏來就好。"
+  },
+  "4": {
+   "word": "順",
+   "line": "事情很順，適合往前推進。"
+  },
+  "5": {
+   "word": "極順",
+   "line": "你最好的日子之一，放手去做吧。"
+  }
+ },
+ "themes": {
+  "正官": {
+   "xi": [
+    {
+     "title": "被看見的一天",
+     "line": "規矩站在你這邊。上司、規則和口碑今天都幫著你。",
+     "do": [
+      "把成果拿給前輩或上級看看",
+      "按流程走，會有回報"
+     ],
+     "dont": [
+      "偷工減料",
+      "跟上級對著幹"
+     ]
+    },
+    {
+     "title": "贏得信任的一天",
+     "line": "今天靠譜會被看見，就讓你穩穩當當、按規矩辦的事替你說話。",
+     "do": [
+      "說到的事，一件不差地做到",
+      "不等人問，主動跟上級同步進展"
+     ],
+     "dont": [
+      "在正式的事上即興發揮",
+      "跳過細則不看"
+     ]
+    },
+    {
+     "title": "定好節奏的一天",
+     "line": "今天規律的作息和清楚的規則讓人舒服，給生活多加一點條理吧。",
+     "do": [
+      "睡前把明天安排好",
+      "理順一個亂糟糟的習慣或系統"
+     ],
+     "dont": [
+      "對重要的承諾隨便應付",
+      "無視合理的規矩"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "被期待的一天",
+     "line": "今天別人的期待比平時更重。儘量滿足，但別為了迎合把自己擰巴了。",
+     "do": [
+      "早點把必須做的事做完",
+      "問清楚對方到底期待什麼"
+     ],
+     "dont": [
+      "為了討好人許下做不到的承諾",
+      "把批評當成定論"
+     ]
+    },
+    {
+     "title": "認清自己極限的一天",
+     "line": "責任一件件壓過來，標準也很高，先把精力放在真正需要你的事上。",
+     "do": [
+      "按截止時間給今天的事排個序",
+      "直說自己能交付什麼"
+     ],
+     "dont": [
+      "什麼請求都答應",
+      "用別人的標準評判自己"
+     ]
+    },
+    {
+     "title": "保持鎮定的一天",
+     "line": "今天規則和反饋可能讓你覺得有點緊，保持冷靜、穩住，做回自己。",
+     "do": [
+      "先聽完反饋，再深呼吸",
+      "回覆簡短、有禮貌"
+     ],
+     "dont": [
+      "為了合群委屈自己的原則",
+      "當場跟規則較勁"
+     ]
+    }
+   ]
+  },
+  "七杀": {
+   "xi": [
+    {
+     "title": "一鼓作氣的一天",
+     "line": "壓力會變成動力，今天你能推動一件大事。",
+     "do": [
+      "先啃最難的那件事",
+      "大膽拍板"
+     ],
+     "dont": [
+      "乾等別人點頭",
+      "把衝勁浪費在小事上"
+     ]
+    },
+    {
+     "title": "迎難而上的一天",
+     "line": "越難的挑戰越能激發你的潛力，主動接下那件難事吧。",
+     "do": [
+      "主動接一項有挑戰的任務",
+      "定一個緊湊又實際的截止時間"
+     ],
+     "dont": [
+      "習慣性求穩",
+      "迴避一場難開口的談話"
+     ]
+    },
+    {
+     "title": "突破的一天",
+     "line": "今天精力充沛又專注，正適合清掉一直擋路的障礙。",
+     "do": [
+      "說清楚障礙是什麼，然後搞定它",
+      "運動時稍微加點量"
+     ],
+     "dont": [
+      "想太多遲遲不動",
+      "讓猶豫拖慢腳步"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "壓力大的一天",
+     "line": "壓力大，耐心少。給自己留點餘力，挑重要的事去爭。",
+     "do": [
+      "劃清一條界線",
+      "中午好好休息一下"
+     ],
+     "dont": [
+      "把所有人的麻煩都攬過來",
+      "在氣頭上做重大決定"
+     ]
+    },
+    {
+     "title": "守住精力的一天",
+     "line": "今天各方都在找你，把力氣留給真正重要的事。",
+     "do": [
+      "砍掉一件可有可無的事",
+      "按時吃飯、按時睡覺"
+     ],
+     "dont": [
+      "在壓力下隨口答應",
+      "硬撐著不休息"
+     ]
+    },
+    {
+     "title": "保持冷靜的一天",
+     "line": "今天氣氛緊繃、容易上火，放慢一點，想清楚再回應。",
+     "do": [
+      "回覆前先數到十",
+      "出門透透氣"
+     ],
+     "dont": [
+      "把小摩擦鬧大",
+      "給別人下最後通牒"
+     ]
+    }
+   ]
+  },
+  "正印": {
+   "xi": [
+    {
+     "title": "被照顧的一天",
+     "line": "適合學習、休息，也適合讓別人幫幫你。",
+     "do": [
+      "讀書、學習或者上一堂課",
+      "向前輩請教"
+     ],
+     "dont": [
+      "硬談一場艱難的談判",
+      "為了顯得忙不休息"
+     ]
+    },
+    {
+     "title": "充電的一天",
+     "line": "今天的能量很溫和，正適合好好休養，聽聽好建議。",
+     "do": [
+      "今晚早點睡",
+      "找個安靜的地方待一會兒"
+     ],
+     "dont": [
+      "把每個空檔都塞滿事情",
+      "拒絕別人的好意"
+     ]
+    },
+    {
+     "title": "提升技能的一天",
+     "line": "今天學東西特別快，合適的老師或資料可能就在身邊。",
+     "do": [
+      "開始那門課或那個教程",
+      "謝謝曾經教過你的人"
+     ],
+     "dont": [
+      "不懂裝懂",
+      "跳過基礎急著往前"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "慢吞吞的一天",
+     "line": "今天總想待在舒服的地方，事情也推進得慢。休息沒問題，只是別把重要的事擱著。",
+     "do": [
+      "做一件一直拖著的事",
+      "計劃儘量簡單"
+     ],
+     "dont": [
+      "拿“再查查資料”當藉口",
+      "什麼都靠別人"
+     ]
+    },
+    {
+     "title": "動起來的一天",
+     "line": "今天很容易待在舒適區裡，邁出一小步，實實在在的一步。",
+     "do": [
+      "還沒準備好也先開始",
+      "定個二十分鐘的計時"
+     ],
+     "dont": [
+      "等萬事俱備",
+      "一整天都在做計劃"
+     ]
+    },
+    {
+     "title": "相信自己的一天",
+     "line": "有人幫忙是好事，不過今天要多靠自己的判斷。",
+     "do": [
+      "自己拿一個主意",
+      "獨立搞定一件小事"
+     ],
+     "dont": [
+      "一遍遍找人要定心丸",
+      "把該自己做的事推給別人"
+     ]
+    }
+   ]
+  },
+  "偏印": {
+   "xi": [
+    {
+     "title": "深度思考的一天",
+     "line": "腦子想要安靜。適合研究、做規劃，也適合獨處。",
+     "do": [
+      "留出兩小時專心時間",
+      "寫寫日記，或者規劃下個月"
+     ],
+     "dont": [
+      "把社交安排排得太滿",
+      "為一句小回復想太多"
+     ]
+    },
+    {
+     "title": "靈感新鮮的一天",
+     "line": "今天奇特的點子和直覺都很靈，跟著好奇心去新地方看看。",
+     "do": [
+      "瞭解一個專業以外的話題",
+      "畫一畫不走尋常路的方案"
+     ],
+     "dont": [
+      "太快否定一個怪點子",
+      "用噪音填滿每一刻安靜"
+     ]
+    },
+    {
+     "title": "獨處的一天",
+     "line": "今天獨處能讓你回血，護住這段時間，讓思緒慢慢沉下來。",
+     "do": [
+      "關掉通知一陣子",
+      "一個人出門走走"
+     ],
+     "dont": [
+      "為獨處感到內疚",
+      "硬聊沒話找話"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "心神不定的一天",
+     "line": "你可能跟別人有點不同步。多留點時間給自己，別把事情想太多。",
+     "do": [
+      "一個人散散步",
+      "想說的話先寫下來"
+     ],
+     "dont": [
+      "往最壞處想",
+      "憑直覺做重大決定"
+     ]
+    },
+    {
+     "title": "穩住自己的一天",
+     "line": "今天思緒容易亂飄，靠簡單的日常習慣讓自己穩下來。",
+     "do": [
+      "按平常的作息來",
+      "動手做點什麼"
+     ],
+     "dont": [
+      "陷在“萬一”裡出不來",
+      "一下子開太多新坑"
+     ]
+    },
+    {
+     "title": "多確認一下的一天",
+     "line": "今天別人的意思可能不太好懂，先問清楚，別急著下結論。",
+     "do": [
+      "問一個澄清的問題",
+      "找信得過的人聊聊"
+     ],
+     "dont": [
+      "從簡短訊息裡腦補語氣",
+      "跟所有人都拉開距離"
+     ]
+    }
+   ]
+  },
+  "比肩": {
+   "xi": [
+    {
+     "title": "結伴的一天",
+     "line": "朋友和隊友都挺你，一起幹吧。",
+     "do": [
+      "和別人一起做個專案",
+      "聯絡一位老朋友"
+     ],
+     "dont": [
+      "為了面子單打獨鬥",
+      "拒絕別人幫忙"
+     ]
+    },
+    {
+     "title": "團隊合作的一天",
+     "line": "今天齊心協力效果更好，依靠團隊，也幫團隊一把。",
+     "do": [
+      "和同伴分擔一件大事",
+      "當眾給隊友點個贊"
+     ],
+     "dont": [
+      "把資訊捂著不說",
+      "非要按自己的方式來"
+     ]
+    },
+    {
+     "title": "重新聯絡的一天",
+     "line": "今天身邊的人都很近，正是經營朋友圈的好時候。",
+     "do": [
+      "約朋友出來聚聚",
+      "參加一個小組或社團活動"
+     ],
+     "dont": [
+      "取消約會窩在家裡",
+      "有好訊息自己藏著"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "擠來擠去的一天",
+     "line": "大家都盯著同一樣東西。功勞可以分享，時間要守住。",
+     "do": [
+      "說清楚誰負責什麼",
+      "給自己留出一小時"
+     ],
+     "dont": [
+      "隨手借錢給別人",
+      "陷進跟別人的比較裡"
+     ]
+    },
+    {
+     "title": "守住立場的一天",
+     "line": "今天同伴可能擠佔你的空間或計劃，保持友好，但守住屬於你的東西。",
+     "do": [
+      "講清楚你的那一份",
+      "先顧好自己的優先事項"
+     ],
+     "dont": [
+      "把功勞讓出去",
+      "別人走一步你跟一步"
+     ]
+    },
+    {
+     "title": "跑好自己的一天",
+     "line": "今天很容易跟人比，專注自己的節奏，別人怎麼跑隨他們。",
+     "do": [
+      "只看自己的進度",
+      "把讓你眼紅的動態先遮蔽"
+     ],
+     "dont": [
+      "拿自己跟朋友比",
+      "沒商量好就分攤費用"
+     ]
+    }
+   ]
+  },
+  "劫财": {
+   "xi": [
+    {
+     "title": "有點競爭的一天",
+     "line": "一點競爭能讓你更鋒利。放手去爭，但要公平。",
+     "do": [
+      "為想要的東西爭一爭",
+      "自信地去結識人脈"
+     ],
+     "dont": [
+      "出於客氣退讓",
+      "低估自己"
+     ]
+    },
+    {
+     "title": "放手一搏的一天",
+     "line": "今天良性競爭讓你幹勁十足，主動站出來，目標定高一點。",
+     "do": [
+      "去申請、去提案、去報名",
+      "定一個要打破的個人紀錄"
+     ],
+     "dont": [
+      "等著輪到你",
+      "躲開挑戰"
+     ]
+    },
+    {
+     "title": "主動出擊的一天",
+     "line": "今天大膽又外向的能量對你有利，大聲說出來，拓展你的人脈。",
+     "do": [
+      "主動向新朋友介紹自己",
+      "直接開口要你想要的"
+     ],
+     "dont": [
+      "把位置讓給別人",
+      "為自己的野心道歉"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "看緊錢包的一天",
+     "line": "花錢的衝動和競爭心都很強。保持清醒，管好你的錢。",
+     "do": [
+      "仔細核對共用的錢",
+      "大額消費先緩一晚"
+     ],
+     "dont": [
+      "衝動消費",
+      "匆忙參與合夥的事"
+     ]
+    },
+    {
+     "title": "守住自己東西的一天",
+     "line": "今天別人可能想佔用你的時間、錢或功勞，穩住，把界線劃清楚。",
+     "do": [
+      "約定好的事落到紙面上",
+      "貴重物品放在身邊"
+     ],
+     "dont": [
+      "替人擔保",
+      "告訴別人密碼"
+     ]
+    },
+    {
+     "title": "不去比輸贏的一天",
+     "line": "今天的競爭可能讓人覺得針對自己，但你不必每一局都贏。",
+     "do": [
+      "放下一場爭論",
+      "按你的花錢計劃來"
+     ],
+     "dont": [
+      "為了跟上別人去花錢",
+      "把友誼賽玩成真較勁"
+     ]
+    }
+   ]
+  },
+  "食神": {
+   "xi": [
+    {
+     "title": "輕鬆的一天",
+     "line": "放鬆又有創意，做點你喜歡的事吧。",
+     "do": [
+      "做飯、做手工或者玩一玩",
+      "答應自己一個小小的享受"
+     ],
+     "dont": [
+      "把日程排得太滿",
+      "把好玩的事變成作業"
+     ]
+    },
+    {
+     "title": "細細品味的一天",
+     "line": "今天簡單的快樂格外美好，慢下來，享受眼前的一切。",
+     "do": [
+      "吃一頓不看螢幕的飯",
+      "和人分享一份好吃的"
+     ],
+     "dont": [
+      "匆匆扒完午飯",
+      "享受的時候心懷愧疚"
+     ]
+    },
+    {
+     "title": "玩出點子的一天",
+     "line": "輕鬆的時候靈感最多，做點東西，只為好玩。",
+     "do": [
+      "塗鴉、寫寫東西或者彈彈琴",
+      "試一道好玩的新菜"
+     ],
+     "dont": [
+      "對初稿太挑剔",
+      "只盯著結果"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "有點犯懶的一天",
+     "line": "舒服很誘人，注意力也軟綿綿的。享受一下可以，但要真正做完一件事。",
+     "do": [
+      "挑一件事做完",
+      "動一動身體"
+     ],
+     "dont": [
+      "放縱過頭",
+      "讓一整天隨波逐流"
+     ]
+    },
+    {
+     "title": "輕輕用力的一天",
+     "line": "今天動力不太足，定一個小目標，做到就夠了。",
+     "do": [
+      "把事情拆成小小的步驟",
+      "做完一件事就獎勵自己"
+     ],
+     "dont": [
+      "給一天排太多野心勃勃的計劃",
+      "刷手機刷掉一下午"
+     ]
+    },
+    {
+     "title": "保持平衡的一天",
+     "line": "今天容易放縱，享受一點點，然後回到重要的事上。",
+     "do": [
+      "喝點水，出去走走",
+      "定好什麼時候停"
+     ],
+     "dont": [
+      "把空閒時間一口氣刷完",
+      "一整天零食不停嘴"
+     ]
+    }
+   ]
+  },
+  "伤官": {
+   "xi": [
+    {
+     "title": "大膽發聲的一天",
+     "line": "想法源源不斷，你想被聽見。那就說出來。",
+     "do": [
+      "提出一個大膽的點子",
+      "寫東西、發帖或者上臺表演"
+     ],
+     "dont": [
+      "把最好的點子藏著",
+      "非要等到完美"
+     ]
+    },
+    {
+     "title": "說出心聲的一天",
+     "line": "今天你的話很有分量，想什麼就說什麼，讓它說到點子上。",
+     "do": [
+      "帶頭主持會議討論",
+      "把寫好的草稿發出去"
+     ],
+     "dont": [
+      "把觀點說得含含糊糊",
+      "讓別人替你說話"
+     ]
+    },
+    {
+     "title": "打破常規的一天",
+     "line": "今天你的創意特別強，質疑一下老辦法，試試你自己的路子。",
+     "do": [
+      "重新想想一個過時的流程",
+      "開一個有創意的副業專案"
+     ],
+     "dont": [
+      "別人怎麼做你就怎麼做",
+      "因為想法太特別就把它擱置"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "注意說話的一天",
+     "line": "你會很想把心裡話直接說出來。好好說，或者先緩一晚。",
+     "do": [
+      "先在日記裡發洩一下",
+      "挑對說話的物件"
+     ],
+     "dont": [
+      "發出那封氣頭上的郵件",
+      "當眾批評別人"
+     ]
+    },
+    {
+     "title": "先聽再說的一天",
+     "line": "今天你的觀點容易衝，先把別人的話聽完，再說你的。",
+     "do": [
+      "等別人把話說完",
+      "給意見之前先問一句"
+     ],
+     "dont": [
+      "打斷別人去糾正",
+      "為了贏而爭論"
+     ]
+    },
+    {
+     "title": "說話圓融的一天",
+     "line": "今天規則和權威可能讓你煩躁，寧可委婉也別太沖，護住你的人際關係。",
+     "do": [
+      "發訊息前再讀一遍",
+      "把批評說成建議"
+     ],
+     "dont": [
+      "當眾頂撞上司",
+      "心情不好時發帖"
+     ]
+    }
+   ]
+  },
+  "正财": {
+   "xi": [
+    {
+     "title": "有回報的一天",
+     "line": "踏實努力會有回報。適合處理錢和實際的事務。",
+     "do": [
+      "處理賬單、預算和雜事",
+      "把開了頭的事做完"
+     ],
+     "dont": [
+      "賭一把沒把握的事",
+      "事情做一半就丟下"
+     ]
+    },
+    {
+     "title": "穩步推進的一天",
+     "line": "今天踏踏實實做事很見效，把精力放在能積累價值的事情上。",
+     "do": [
+      "先搞定最重要的那件事",
+      "更新預算或記賬表"
+     ],
+     "dont": [
+      "被捷徑分了心",
+      "跳過枯燥的部分"
+     ]
+    },
+    {
+     "title": "整理一下的一天",
+     "line": "今天把東西理順會特別有成就感，正適合整理財務、檔案和計劃。",
+     "do": [
+      "清空收件箱或桌面",
+      "檢查一個自動續費的訂閱"
+     ],
+     "dont": [
+      "又把文書工作往後拖",
+      "開始做不完的事"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "小漏洞多的一天",
+     "line": "錢和時間都在不知不覺中溜走，今天把細節抓緊一點。",
+     "do": [
+      "看看自己的賬戶",
+      "推掉一個額外的約定"
+     ],
+     "dont": [
+      "沒想清楚就借錢給人",
+      "追求快錢"
+     ]
+    },
+    {
+     "title": "注意細節的一天",
+     "line": "今天小失誤容易越積越多，放慢一點，把基礎的東西再核對一遍。",
+     "do": [
+      "提交前再檢查一遍",
+      "核對一下小票和扣款"
+     ],
+     "dont": [
+      "匆匆忙忙填表",
+      "以為別人已經檢查過了"
+     ]
+    },
+    {
+     "title": "花得明白的一天",
+     "line": "今天小開銷和零碎的時間消耗會越積越多，留意它們都去了哪裡。",
+     "do": [
+      "記下花了哪些錢",
+      "取消一個沒在用的訂閱"
+     ],
+     "dont": [
+      "因為打折就買",
+      "什麼跑腿的事都答應"
+     ]
+    }
+   ]
+  },
+  "偏财": {
+   "xi": [
+    {
+     "title": "好運找上門的一天",
+     "line": "意外的機會和人脈會冒出來，保持開放。",
+     "do": [
+      "多認識人，或者答應一個邀約",
+      "試試一個副業或小專案"
+     ],
+     "dont": [
+      "忽略突然冒出來的機會",
+      "計劃得太死"
+     ]
+    },
+    {
+     "title": "說“好”的一天",
+     "line": "今天驚喜和新面孔會帶來新的可能，把門開著吧。",
+     "do": [
+      "答應一個臨時的邀約",
+      "跟剛認識的人再聯絡一下"
+     ],
+     "dont": [
+      "死守原計劃",
+      "錯過一次偶然的閒聊"
+     ]
+    },
+    {
+     "title": "四處探索的一天",
+     "line": "今天好奇心會幫到你，隨便逛逛，看看會碰到什麼。",
+     "do": [
+      "去一個新地方，或走一條新路線",
+      "提一個有創意的小點子"
+     ],
+     "dont": [
+      "想都不想就拒絕一個特別的提議",
+      "把每個小時都排滿"
+     ]
+    }
+   ],
+   "ji": [
+    {
+     "title": "誘惑多的一天",
+     "line": "亮眼的優惠和來得容易的錢在向你招手。今天大多不像看上去那麼好。",
+     "do": [
+      "答應之前再多問一個問題",
+      "時刻記著自己的預算"
+     ],
+     "dont": [
+      "錢還沒到手就先花掉",
+      "什麼新鮮都想追"
+     ]
+    },
+    {
+     "title": "細看條款的一天",
+     "line": "今天看起來輕鬆的好事可能附帶條件，先放慢，確認清楚再答應。",
+     "do": [
+      "報名之前先做做功課",
+      "再聽聽別人的意見"
+     ],
+     "dont": [
+      "被“限時”催著下決定",
+      "投資自己看不懂的東西"
+     ]
+    },
+    {
+     "title": "保持專注的一天",
+     "line": "今天分心的事和額外的邀約都在拉扯你，先把已經開始的事做下去。",
+     "do": [
+      "做完一個計劃再開始下一個",
+      "心裡有個花錢上限"
+     ],
+     "dont": [
+      "見到副業就想上",
+      "把自己攤得太開"
+     ]
+    }
+   ]
+  }
+ },
+ "elements": {
+  "Wood": {
+   "color": "#3F8F63",
+   "tint": "#E7F1EA",
+   "lucky": [
+    [
+     "森林綠",
+     "#2F7A4F"
+    ],
+    [
+     "鼠尾草綠",
+     "#9DBE8F"
+    ]
+   ],
+   "fuels": "成長和新的開始：植物、清晨散步、學點新東西。"
+  },
+  "Fire": {
+   "color": "#E0573E",
+   "tint": "#FBE9E4",
+   "lucky": [
+    [
+     "珊瑚紅",
+     "#E0573E"
+    ],
+    [
+     "梅子紫",
+     "#8E5AA8"
+    ]
+   ],
+   "fuels": "溫暖和活力：陽光、運動、和人待在一起。"
+  },
+  "Earth": {
+   "color": "#B8893F",
+   "tint": "#F5EEDF",
+   "lucky": [
+    [
+     "駝色",
+     "#B08A5B"
+    ],
+    [
+     "沙色",
+     "#E3CFA3"
+    ]
+   ],
+   "fuels": "穩定：規律作息、下廚、家、穩定的習慣。"
+  },
+  "Metal": {
+   "color": "#7D8794",
+   "tint": "#EEF0F3",
+   "lucky": [
+    [
+     "象牙白",
+     "#EDEDE6"
+    ],
+    [
+     "銀灰",
+     "#A3A8B0"
+    ]
+   ],
+   "fuels": "清爽：斷舍離、清楚的規則、清冽的空氣、把事情做完。"
+  },
+  "Water": {
+   "color": "#3A6FB0",
+   "tint": "#E6EEF8",
+   "lucky": [
+    [
+     "藏青",
+     "#2E4A7A"
+    ],
+    [
+     "墨黑",
+     "#22252B"
+    ]
+   ],
+   "fuels": "休息和沉澱：睡覺、閱讀、水邊、安靜的時光。"
+  }
+ },
+ "tenGods": {
+  "正官": [
+   "規矩",
+   "正官"
+  ],
+  "七杀": [
+   "壓力",
+   "七殺"
+  ],
+  "正印": [
+   "支援",
+   "正印"
+  ],
+  "偏印": [
+   "靈感",
+   "偏印"
+  ],
+  "比肩": [
+   "同伴",
+   "比肩"
+  ],
+  "劫财": [
+   "競爭",
+   "劫財"
+  ],
+  "食神": [
+   "自在",
+   "食神"
+  ],
+  "伤官": [
+   "表達",
+   "傷官"
+  ],
+  "正财": [
+   "收入",
+   "正財"
+  ],
+  "偏财": [
+   "機會",
+   "偏財"
+  ]
+ },
+ "seasons": {
+  "立春": "立春",
+  "雨水": "雨水",
+  "惊蛰": "驚蟄",
+  "春分": "春分",
+  "清明": "清明",
+  "谷雨": "穀雨",
+  "立夏": "立夏",
+  "小满": "小滿",
+  "芒种": "芒種",
+  "夏至": "夏至",
+  "小暑": "小暑",
+  "大暑": "大暑",
+  "立秋": "立秋",
+  "处暑": "處暑",
+  "白露": "白露",
+  "秋分": "秋分",
+  "寒露": "寒露",
+  "霜降": "霜降",
+  "立冬": "立冬",
+  "小雪": "小雪",
+  "大雪": "大雪",
+  "冬至": "冬至",
+  "小寒": "小寒",
+  "大寒": "大寒"
+ },
+ "moons": {
+  "新月": "新月",
+  "蛾眉月": "蛾眉月",
+  "上弦月": "上弦月",
+  "盈凸月": "盈凸月",
+  "满月": "滿月",
+  "亏凸月": "虧凸月",
+  "下弦月": "下弦月",
+  "残月": "殘月"
+ },
+ "pickTypes": {
+  "结婚": "結婚",
+  "订婚": "訂婚或求婚",
+  "约会": "約會",
+  "聚会": "聚會",
+  "面试": "面試",
+  "汇报": "彙報",
+  "谈判": "談判或談加薪",
+  "签约": "籤合同",
+  "发布": "釋出或發重要動態",
+  "开业": "開業",
+  "搬家": "搬家",
+  "买房": "買房",
+  "买车": "買車",
+  "出行": "出行",
+  "露营": "露營",
+  "入学": "開學或開課",
+  "理发": "理髮或換造型",
+  "休息": "休息一天"
+ },
+ "strength": {
+  "strong": "你的能量偏旺：自己的五行很足。把能量用出去最適合你——去創造、去賺錢、去承擔一些責任。",
+  "weak": "你的能量偏柔：更需要外界支援。多休息、多學習、和支援你的人在一起，最適合你。"
+ },
+ "pairRoles": {
+  "比肩": {
+   "role": "同路人",
+   "title": "你們是同路人",
+   "toYou": "你們節奏一樣，一說就懂。兩個人都有主見，誰也不愛被安排。",
+   "try": "這週挑一件事一起做，一人一半。",
+   "share": "我的同路人"
+  },
+  "劫财": {
+   "role": "對手兼隊友",
+   "title": "你們是對手，也是隊友",
+   "toYou": "你們什麼都能分享，也會暗暗較勁，正好讓彼此都更有勁頭。",
+   "try": "一起出門或做事之前，先說好錢怎麼分、誰拿主意。",
+   "share": "我的對手兼隊友"
+  },
+  "食神": {
+   "role": "開心搭子",
+   "title": "{n}讓你放鬆開心",
+   "toYou": "跟{n}在一起，你會放鬆下來，點子多、話也多，付出也不覺得累。",
+   "toThem": "{n}跟你在一起會放鬆下來，玩得更開心。",
+   "try": "一起做頓飯、畫張畫或玩個遊戲，不用有目的。",
+   "share": "讓我放鬆開心的人"
+  },
+  "伤官": {
+   "role": "靈感火花",
+   "title": "{n}讓你更敢說敢做",
+   "toYou": "在{n}面前，你更敢說真話、試新東西。有時說得太快，會忘了聽。",
+   "toThem": "{n}在你面前更敢說真話、試新東西。",
+   "try": "說一個你最大膽的想法，再請{n}講講真實看法。",
+   "share": "讓我更敢說敢做的人"
+  },
+  "偏财": {
+   "role": "機會夥伴",
+   "title": "{n}給你帶來機會",
+   "toYou": "{n}會給你帶來新朋友、新地方、新機會。你們之間，常常是你先主動。",
+   "toThem": "你會給{n}帶來新朋友、新地方、新機會。",
+   "try": "{n}下次提議的新鮮事，答應一次。",
+   "share": "給我帶來機會的人"
+  },
+  "正财": {
+   "role": "寶貝",
+   "title": "你會用心照顧{n}",
+   "toYou": "你願意在{n}身上穩穩地花時間、花心思，而且會有回應。",
+   "toThem": "{n}願意在你身上穩穩地花時間、花心思。",
+   "try": "問問{n}這週最需要什麼，然後去做。",
+   "share": "我想用心照顧的人"
+  },
+  "七杀": {
+   "role": "挑戰者",
+   "title": "{n}會挑戰你",
+   "toYou": "{n}會給你一些壓力。有時累，但你會因此變得更勇敢。",
+   "toThem": "你會給{n}一些壓力。{n}會因此更勇敢，但也要留點喘氣的空間。",
+   "try": "覺得太累時，直接告訴{n}，也說說你需要什麼。",
+   "share": "挑戰我的人"
+  },
+  "正官": {
+   "role": "主心骨",
+   "title": "{n}讓你更靠譜",
+   "toYou": "有{n}在，你更守承諾，也更能把事做完。",
+   "toThem": "有你在，{n}更守承諾，也更能把事做完。",
+   "try": "告訴{n}一個目標，請{n}週五來問你進度。",
+   "share": "讓我更靠譜的人"
+  },
+  "偏印": {
+   "role": "啟發者",
+   "title": "{n}給你新的啟發",
+   "toYou": "{n}常能看到別人沒注意的地方，帶你換個角度想問題。",
+   "toThem": "你常能看到{n}沒注意的地方，帶{n}換個角度想問題。",
+   "try": "問{n}一句：“有什麼是我沒看到的？”",
+   "share": "給我啟發的人"
+  },
+  "正印": {
+   "role": "靠山",
+   "title": "{n}是你的靠山",
+   "toYou": "{n}會照顧你、教你東西。有{n}在，你心裡踏實。",
+   "toThem": "你會照顧{n}、教{n}東西。有你在，{n}心裡踏實。",
+   "try": "讓{n}幫你一件事，再好好說聲謝謝。",
+   "share": "我的靠山"
+  }
+ },
+ "pairs": {
+  "jia-jia": {
+   "name": "並肩往上長",
+   "left": "jia",
+   "art": "jia-jia.webp"
+  },
+  "jia-yi": {
+   "name": "可以依靠，也各自成長",
+   "left": "jia",
+   "art": "jia-yi.webp"
+  },
+  "jia-bing": {
+   "name": "給彼此發光的空間",
+   "left": "jia",
+   "art": "jia-bing.webp"
+  },
+  "jia-ding": {
+   "name": "為彼此留一盞燈",
+   "left": "jia",
+   "art": "jia-ding.webp"
+  },
+  "jia-wu": {
+   "name": "一起紮根",
+   "left": "jia",
+   "art": "jia-wu.webp"
+  },
+  "jia-ji": {
+   "name": "一起收穫",
+   "left": "jia",
+   "art": "jia-ji.webp"
+  },
+  "jia-geng": {
+   "name": "找到共同的節奏",
+   "left": "geng",
+   "art": "jia-geng.webp"
+  },
+  "jia-xin": {
+   "name": "看見彼此的細節",
+   "left": "jia",
+   "art": "jia-xin.webp"
+  },
+  "jia-ren": {
+   "name": "帶來新鮮的水",
+   "left": "ren",
+   "art": "jia-ren.webp"
+  },
+  "jia-gui": {
+   "name": "每天一點關心",
+   "left": "gui",
+   "art": "jia-gui.webp"
+  },
+  "yi-yi": {
+   "name": "一起編織",
+   "left": "yi",
+   "art": "yi-yi.webp"
+  },
+  "yi-bing": {
+   "name": "在溫暖裡開花",
+   "left": "yi",
+   "art": "yi-bing.webp"
+  },
+  "yi-ding": {
+   "name": "把日子過暖",
+   "left": "ding",
+   "art": "yi-ding.webp"
+  },
+  "yi-wu": {
+   "name": "穩穩的，也好玩",
+   "left": "yi",
+   "art": "yi-wu.webp"
+  },
+  "yi-ji": {
+   "name": "照看同一座花園",
+   "left": "yi",
+   "art": "yi-ji.webp"
+  },
+  "yi-geng": {
+   "name": "剛柔正好",
+   "left": "yi",
+   "art": "yi-geng.webp"
+  },
+  "yi-xin": {
+   "name": "輕輕修剪",
+   "left": "xin",
+   "art": "yi-xin.webp"
+  },
+  "yi-ren": {
+   "name": "順流去看看",
+   "left": "yi",
+   "art": "yi-ren.webp"
+  },
+  "yi-gui": {
+   "name": "安靜的照顧",
+   "left": "gui",
+   "art": "yi-gui.webp"
+  },
+  "bing-bing": {
+   "name": "雙倍的陽光",
+   "left": "bing",
+   "art": "bing-bing.webp"
+  },
+  "bing-ding": {
+   "name": "大光和小光",
+   "left": "bing",
+   "art": "bing-ding.webp"
+  },
+  "bing-wu": {
+   "name": "又暖又穩",
+   "left": "wu",
+   "art": "bing-wu.webp"
+  },
+  "bing-ji": {
+   "name": "讓好事慢慢成熟",
+   "left": "bing",
+   "art": "bing-ji.webp"
+  },
+  "bing-geng": {
+   "name": "磨一磨，更亮",
+   "left": "geng",
+   "art": "bing-geng.webp"
+  },
+  "bing-xin": {
+   "name": "一起造彩虹",
+   "left": "bing",
+   "art": "bing-xin.webp"
+  },
+  "bing-ren": {
+   "name": "先停一停，再靠近",
+   "left": "bing",
+   "art": "bing-ren.webp"
+  },
+  "bing-gui": {
+   "name": "雨後出太陽",
+   "left": "gui",
+   "art": "bing-gui.webp"
+  },
+  "ding-ding": {
+   "name": "分享同一份光",
+   "left": "ding",
+   "art": "ding-ding.webp"
+  },
+  "ding-wu": {
+   "name": "山路上的燈",
+   "left": "wu",
+   "art": "ding-wu.webp"
+  },
+  "ding-ji": {
+   "name": "把溫暖變成成長",
+   "left": "ding",
+   "art": "ding-ji.webp"
+  },
+  "ding-geng": {
+   "name": "一起打磨",
+   "left": "ding",
+   "art": "ding-geng.webp"
+  },
+  "ding-xin": {
+   "name": "柔光裡見真色",
+   "left": "ding",
+   "art": "ding-xin.webp"
+  },
+  "ding-ren": {
+   "name": "靠近，也做自己",
+   "left": "ding",
+   "art": "ding-ren.webp"
+  },
+  "ding-gui": {
+   "name": "互相遮風擋雨",
+   "left": "ding",
+   "art": "ding-gui.webp"
+  },
+  "wu-wu": {
+   "name": "兩座山，一片踏實",
+   "left": "wu",
+   "art": "wu-wu.webp"
+  },
+  "wu-ji": {
+   "name": "搭一個安心的窩",
+   "left": "ji",
+   "art": "wu-ji.webp"
+  },
+  "wu-geng": {
+   "name": "把底子打牢",
+   "left": "wu",
+   "art": "wu-geng.webp"
+  },
+  "wu-xin": {
+   "name": "守住彼此的秘密",
+   "left": "wu",
+   "art": "wu-xin.webp"
+  },
+  "wu-ren": {
+   "name": "給彼此留點空間",
+   "left": "wu",
+   "art": "wu-ren.webp"
+  },
+  "wu-gui": {
+   "name": "穩穩接住你",
+   "left": "gui",
+   "art": "wu-gui.webp"
+  },
+  "ji-ji": {
+   "name": "好鄰居，好土壤",
+   "left": "ji",
+   "art": "ji-ji.webp"
+  },
+  "ji-geng": {
+   "name": "一起動手",
+   "left": "ji",
+   "art": "ji-geng.webp"
+  },
+  "ji-xin": {
+   "name": "讓對方更閃亮",
+   "left": "ji",
+   "art": "ji-xin.webp"
+  },
+  "ji-ren": {
+   "name": "引水入園",
+   "left": "ji",
+   "art": "ji-ren.webp"
+  },
+  "ji-gui": {
+   "name": "慢慢滲進心裡",
+   "left": "gui",
+   "art": "ji-gui.webp"
+  },
+  "geng-geng": {
+   "name": "站在同一邊",
+   "left": "geng",
+   "art": "geng-geng.webp"
+  },
+  "geng-xin": {
+   "name": "一個敢做，一個做細",
+   "left": "geng",
+   "art": "geng-xin.webp"
+  },
+  "geng-ren": {
+   "name": "一起開路",
+   "left": "geng",
+   "art": "geng-ren.webp"
+  },
+  "geng-gui": {
+   "name": "外表硬，心裡軟",
+   "left": "gui",
+   "art": "geng-gui.webp"
+  },
+  "xin-xin": {
+   "name": "一起閃光，不比較",
+   "left": "xin",
+   "art": "xin-xin.webp"
+  },
+  "xin-ren": {
+   "name": "收集閃亮的時刻",
+   "left": "xin",
+   "art": "xin-ren.webp"
+  },
+  "xin-gui": {
+   "name": "互相照亮",
+   "left": "gui",
+   "art": "xin-gui.webp"
+  },
+  "ren-ren": {
+   "name": "兩股水，一片海",
+   "left": "ren",
+   "art": "ren-ren.webp"
+  },
+  "ren-gui": {
+   "name": "每一滴都算數",
+   "left": "gui",
+   "art": "ren-gui.webp"
+  },
+  "gui-gui": {
+   "name": "不說也懂",
+   "left": "gui",
+   "art": "gui-gui.webp"
+  }
+ },
+ "oracle": {
+  "grades": {
+   "上签": "上籤",
+   "中签": "中籤",
+   "下签": "下籤"
+  },
+  "jiao": {
+   "sheng": {
+    "name": "聖盃",
+    "line": "一正一反——神明同意，這就是你的籤。"
+   },
+   "xiao": {
+    "name": "笑杯",
+    "line": "兩面朝上——再問一次，問得更清楚一點。"
+   },
+   "yin": {
+    "name": "陰杯",
+    "line": "兩面朝下——深呼吸，再擲一次。"
+   },
+   "ask": "擲筊杯，確認這是不是你的籤。",
+   "rules": "一正一反就是聖盃：馬上確認是你的籤。否則再擲，最多三次。連續三次都不是聖盃，就換個問法吧。",
+   "closed": "今天筊杯沒有給出聖盃。先放一放，明天再來。"
+  },
+  "lots": {
+   "1": {
+    "line": "願你的新開始，一切都順順利利。",
+    "title": "天地初開",
+    "verse": [
+     "天地初開好開端",
+     "時辰正好萬事全",
+     "抽到此籤非小可",
+     "行得正者被提攜"
+    ],
+    "reading": "籤意看到一個全新的開始，一切都已準備好，而且偏愛坦蕩老實做事的人。今天把一直憋著沒說的想法拿出來，直接說清楚。",
+    "keyword": "坦蕩開始"
+   },
+   "2": {
+    "line": "你一直在長大，只是別人還沒看見。",
+    "title": "鯨未化龍",
+    "verse": [
+     "鯨未化龍守江河",
+     "不必急著往高飛",
+     "總有一天形會變",
+     "一躍便過龍門去"
+    ],
+    "reading": "你還在熟悉的水域裡積攢力量，太早想一飛沖天反而吃虧。今天挑眼前的一件事，把它做紮實，把力氣留到後面。",
+    "keyword": "積蓄力量"
+   },
+   "3": {
+    "line": "你已經很努力了，剩下的一點一點來。",
+    "title": "雨中燕",
+    "verse": [
+     "風風雨雨把家還",
+     "好似燕子展翅飛",
+     "銜泥一口築新巢",
+     "巢落又要再銜泥"
+    ],
+    "reading": "籤意看到辛苦做的事一再白費，因為力氣分得太散。今天選一件最重要的事，把它做牢，其他的先放一放。",
+    "keyword": "收攏精力"
+   },
+   "4": {
+    "line": "願你想念的人，今天也正好想起你。",
+    "title": "破鏡重圓",
+    "verse": [
+     "古鏡重圓又一回",
+     "分開的人再相聚",
+     "家裡換上新氣象",
+     "福氣一路傳下去"
+    ],
+    "reading": "曾經斷開的東西準備好重新連上，舊關係裡也許藏著新機會。今天聯絡一位好久沒聊的朋友或前同事吧。",
+    "keyword": "重續舊緣"
+   },
+   "5": {
+    "line": "卡住的時候就開口，會有人願意幫你。",
+    "title": "掘地尋泉",
+    "verse": [
+     "草地鑽地找泉眼",
+     "挖來挖去不見水",
+     "忽然知己來相遇",
+     "攜手一同上青天"
+    ],
+    "reading": "死守一種辦法讓你很累，而幫助也許就在你沒留意的地方。今天別在同一個地方死磕了，找個新的人聊聊你的難題。",
+    "keyword": "與人同行"
+   },
+   "6": {
+    "line": "從低處穩穩地走，高處的風景會來的。",
+    "title": "鷹崖之下",
+    "verse": [
+     "安身低處在崖下",
+     "正是老鷹築巢處",
+     "要有沉穩踏實心",
+     "謀劃好了天地寬"
+    ],
+    "reading": "籤意讚賞甘願從低處做起、扛起真正分量的人，提前謀劃，直到有了施展的空間。今天接下一件大家都在躲的事，認真做好。",
+    "keyword": "踏實做事"
+   },
+   "7": {
+    "line": "你已經走了很遠，停下來歇歇也沒關係。",
+    "title": "山路泥濘",
+    "verse": [
+     "一關又一關走過",
+     "踩著泥濘翻山嶺",
+     "想去遠方謀生計",
+     "千里奔波未到家"
+    ],
+    "reading": "你也許總想換個地方繼續找，但此刻的東奔西跑正在消耗你。今天先別突然轉方向，把手上已有的事穩住。",
+    "keyword": "站穩腳跟"
+   },
+   "8": {
+    "line": "願你經歷過的風雨，都長成你的力量。",
+    "title": "四季松柏",
+    "verse": [
+     "松柏茂盛長得好",
+     "雨雪風霜傷不了",
+     "忽然一天派上用",
+     "長成棟梁撐起屋"
+    ],
+    "reading": "你在壓力中穩穩地成長，正悄悄變成真正的實力。今天不用急著證明自己，花一小時磨一磨以後會用到的本事。",
+    "keyword": "扎深根"
+   },
+   "9": {
+    "line": "願你心裡亮堂，夜夜都有好月光。",
+    "title": "月到中天",
+    "verse": [
+     "請把私心放一邊",
+     "交給公道的人辦",
+     "一片清心明又淨",
+     "好似明月掛中天"
+    ],
+    "reading": "籤意希望你心裡清楚坦蕩，像滿月一樣明亮。今天要是有分歧，就擺到桌面上，公平地說開。",
+    "keyword": "坦誠說開"
+   },
+   "10": {
+    "line": "你在找的東西，也許早就在你身邊。",
+    "title": "提燈找火",
+    "verse": [
+     "石中本有無價玉",
+     "你卻遠方去尋找",
+     "好比提燈去找火",
+     "不如停下看身邊"
+    ],
+    "reading": "你在遠處追的東西，可能早就在手邊了。今天先盤點一下自己已有的本事、工具和人脈，再考慮往別處找。",
+    "keyword": "向內看"
+   },
+   "11": {
+    "line": "願你需要的時候，剛好有人來帶路。",
+    "title": "路遇貴人",
+    "verse": [
+     "心想求件稀罕事",
+     "家中瑣事卻纏身",
+     "到頭終能如所願",
+     "貴人引路到佳處"
+    ],
+    "reading": "一些瑣碎的事拖慢了你，但有經驗的人能幫你找到方向。今天卡住的時候，就去問前輩或資深同事一個清楚的問題。",
+    "keyword": "請教前輩"
+   },
+   "12": {
+    "line": "好運就在拐角，再等一小會兒。",
+    "title": "轉機將至",
+    "verse": [
+     "難關將過好事近",
+     "高人下山來相助",
+     "虎兔時節有音信",
+     "心定忙中自從容"
+    ],
+    "reading": "籤意說，由難轉易只差一步。今天要是有小事不順，先別急著下結論，換個角度試試。",
+    "keyword": "扭轉局面"
+   },
+   "13": {
+    "line": "你身上有閃光的地方，大方讓人看見吧。",
+    "title": "金帶加身",
+    "verse": [
+     "生在富足人家裡",
+     "身邊盡是好物件",
+     "紫袍金帶加於身",
+     "名聲遠播傳四海"
+    ],
+    "reading": "你腳下有實實在在的底子，也有機會因此被看見。今天大方展示一項你的長處，再配上隨和謙虛的態度。",
+    "keyword": "亮出長處"
+   },
+   "14": {
+    "line": "放下一件舊事，你會輕鬆很多。",
+    "title": "鶴出樊籠",
+    "verse": [
+     "好似仙鶴出樊籠",
+     "脫開籠門路路通",
+     "東西南北無阻擋",
+     "一步直上青雲中"
+    ],
+    "reading": "一直困住你的東西可以放下了，放下之後路就開了。今天丟掉一箇舊習慣或一件拖著的舊事，把騰出來的空間留給真正想做的事。",
+    "keyword": "掙脫束縛"
+   },
+   "15": {
+    "line": "不用馬上回應，先找個安靜地方待會兒。",
+    "title": "無巢之鳥",
+    "verse": [
+     "出門在外受委屈",
+     "是非起時莫靠近",
+     "巢破鳥兒無處躲",
+     "尋片深林好安身"
+    ],
+    "reading": "你心裡可能憋著一口難嚥的氣，現在發作只會讓自己更亂。今天先別爭，找個安靜的地方穩住自己，道理留到以後再講。",
+    "keyword": "先穩住自己"
+   },
+   "16": {
+    "line": "你本來就是寶貝，灰塵擦掉就看見了。",
+    "title": "塵中美玉",
+    "verse": [
+     "愁眉漸漸得舒展",
+     "喜氣衝開雲霧散",
+     "好比美玉埋土中",
+     "巧手捧出見天光"
+    ],
+    "reading": "煩心事開始散去，你的好作品正等著被發現。今天把手頭的一件作品打磨一下，拿給懂行的人看看。",
+    "keyword": "走到臺前"
+   },
+   "17": {
+    "line": "閒話聽聽就算了，眼見的才算數。",
+    "title": "畫餅充飢",
+    "verse": [
+     "閒言碎語莫要聽",
+     "早晚靜心守本分",
+     "若把狂言當真話",
+     "畫餅豈能來充飢"
+    ],
+    "reading": "傳言和空頭承諾都靠不住。今天聽到什麼訊息，先核實再行動，把力氣花在實在的事上。",
+    "keyword": "先核實再說"
+   },
+   "18": {
+    "line": "願你日子有起有落，落下時也有月亮。",
+    "title": "日落月升",
+    "verse": [
+     "金烏西墜月東昇",
+     "晝夜輪轉自古今",
+     "各路求事皆如意",
+     "百業各自隨本心"
+    ],
+    "reading": "就像晝夜交替，事情在按自己的節奏走，你的路也在其中。今天按自己的步調推進計劃，做好分內的事，其餘的順其自然。",
+    "keyword": "保持節奏"
+   },
+   "19": {
+    "line": "等風浪小一點，再出發也不遲。",
+    "title": "急流行舟",
+    "verse": [
+     "急流灘頭放小船",
+     "何必硬闖風和浪",
+     "若要平安過河去",
+     "且等水面靜下來"
+    ],
+    "reading": "你面前的水又急又亂，這時候硬衝只會更冒險。今天要是有緊急又纏手的事找上門，先停一停，把情況弄清楚再動。",
+    "keyword": "等風平浪靜"
+   },
+   "20": {
+    "line": "雨下完了，可以開始新的事了。",
+    "title": "春雨初晴",
+    "verse": [
+     "春雨連綿終放晴",
+     "日月漸漸又光明",
+     "舊愁消散新事起",
+     "看準時機躍龍門"
+    ],
+    "reading": "漫長的陰天正在散去，正好收尾舊事、開啟新篇。今天先了結一件拖著的事，再輕裝開始下一件。",
+    "keyword": "翻開新篇"
+   },
+   "21": {
+    "line": "願愛的人都在身邊，桌上熱熱鬧鬧。",
+    "title": "龍蛇相會",
+    "verse": [
+     "陰陽相合正相宜",
+     "兩家相見喜盈盈",
+     "且看龍蛇來相會",
+     "熊羆入夢事圓滿"
+    ],
+    "reading": "籤意說兩邊很合拍，彼此成全。今天適合談合作、敲定約定，也適合和親近的人好好吃頓飯。",
+    "keyword": "攜手同行"
+   },
+   "22": {
+    "line": "你等的那場雨，已經在路上了。",
+    "title": "久旱逢雨",
+    "verse": [
+     "久旱田地正乾裂",
+     "甘霖落下透心田",
+     "花果青草飲個飽",
+     "方知雨水值千金"
+    ],
+    "reading": "如果你正處在乾旱期，幫助可能會以意想不到的樣子到來。今天留意誰在向你伸手，也找個小機會幫幫別人。",
+    "keyword": "接受幫助"
+   },
+   "23": {
+    "line": "去問吧去投吧，答案可能就是好。",
+    "title": "蟾宮折桂",
+    "verse": [
+     "伸手去折月中桂",
+     "天門並未對你關",
+     "忽然喜訊傳過來",
+     "人人笑看頭上花"
+    ],
+    "reading": "往上走的路比你想的更通暢，好訊息可能在最不經意時到來。今天把一直壓著沒發的申請、方案或邀請發出去。",
+    "keyword": "勇敢一躍"
+   },
+   "24": {
+    "line": "暫時不知道去哪裡，也沒關係。",
+    "title": "水上落花",
+    "verse": [
+     "無緣無故無定所",
+     "好似落花隨水流",
+     "求人幫忙費盡力",
+     "到頭仍是一團麻"
+    ],
+    "reading": "眼下事情有點亂，你可能正被各種聲音推著走。今天先別做大決定，遠離八卦，把自己的事一件件理清。",
+    "keyword": "理清頭緒"
+   },
+   "25": {
+    "line": "最難的那段已經過去，鬆口氣吧。",
+    "title": "憂事已過",
+    "verse": [
+     "幾番憂險都已過",
+     "從今腳下是平地",
+     "心寬自有好主意",
+     "遇上高人成大事"
+    ],
+    "reading": "你已經走過一段憂心的日子，可以在更穩的地方重新開始。今天放鬆肩膀，花點時間和信得過的人聊聊，好點子可能就在閒聊裡。",
+    "keyword": "放寬心"
+   },
+   "26": {
+    "line": "別守著那封信，你自己的花園正好看。",
+    "title": "遠方來信",
+    "verse": [
+     "訊息飄落化作煙",
+     "天邊寄來一封信",
+     "信中許你好前程",
+     "到頭終是一場空"
+    ],
+    "reading": "聽起來很美的事，可能沒看上去那麼實在；比起漂亮的承諾，你腳下的穩當更要緊。今天在指望任何邀約之前，先追問一個清楚的問題，同時把自己的事繼續做好。",
+    "keyword": "守住根本"
+   },
+   "27": {
+    "line": "等你準備好，身後會有人撐著你。",
+    "title": "背靠青山",
+    "verse": [
+     "一計一用一紙書",
+     "瞻前顧後心猶豫",
+     "時候到了有人幫",
+     "好似背靠一座山"
+    ],
+    "reading": "你想了很多、一直按兵不動，籤意說時機對了，支援自然會來。今天把計劃寫在一頁紙上，先請信得過的人說說真話，再決定什麼時候動。",
+    "keyword": "先謀後動"
+   },
+   "28": {
+    "line": "只是一片雲路過，月亮一直都在。",
+    "title": "雲遮明月",
+    "verse": [
+     "東邊月出正可愛",
+     "轉眼雲來遮月光",
+     "月有圓時也有缺",
+     "閒話終歸是閒話"
+    ],
+    "reading": "原本清楚的事暫時被遮住了，也許是誤會，也許是閒話，但光還在。今天忍住馬上解釋的衝動，等事情沉澱一下，雲散了再回頭說。",
+    "keyword": "等雲散去"
+   },
+   "29": {
+    "line": "你已經練得夠久了，這次就上吧。",
+    "title": "寶劍出鞘",
+    "verse": [
+     "寶劍出匣放光芒",
+     "藏在鞘中不染塵",
+     "如今穩手將它拔",
+     "鋒芒氣度惹人敬"
+    ],
+    "reading": "你私下一直磨著的本事可以亮出來了，尤其是在相信你的人身邊。今天主動接一件有分量的事，讓大家看你把它做好。",
+    "keyword": "亮出鋒芒"
+   },
+   "30": {
+    "line": "走慢一點，話留三分。",
+    "title": "草中藏蛇",
+    "verse": [
+     "莫向他人求人情",
+     "鶴來身後有暗箭",
+     "上山砍柴蛇在等",
+     "尖言利語擾人心"
+    ],
+    "reading": "這時候要小心行事，不是每隻伸來的手、每句好話都像表面那樣。今天重要的事自己辦，少求人，說話留三分。",
+    "keyword": "說話留心"
+   },
+   "31": {
+    "line": "先喝杯茶吧，今天什麼都不用趕。",
+    "title": "靜處品茶",
+    "verse": [
+     "閒坐安靜好地方",
+     "飯飽喝茶坐或躺",
+     "放下身心不著急",
+     "沒有是非找上門"
+    ],
+    "reading": "眼下什麼都不用硬來，平靜就是你的優勢。今天按平穩的節奏做完清單，再留十五分鐘喝杯茶、什麼也不做。",
+    "keyword": "放寬心"
+   },
+   "32": {
+    "line": "繼續做吧，懂你的人會看見的。",
+    "title": "石中藏玉",
+    "verse": [
+     "前路雖遠卻穩當",
+     "誰知石中藏美玉",
+     "一朝巧手劈開來",
+     "碧玉終於見天日"
+    ],
+    "reading": "你的價值也許還沒被看見，但它是真的，只等識貨的人。今天把一項本事再磨一磨，把作品拿給真正懂行的人看看。",
+    "keyword": "等待識貨人"
+   },
+   "33": {
+    "line": "你已經很好了，不用跟誰比。",
+    "title": "寶在自身",
+    "verse": [
+     "身懷無價好寶貝",
+     "手中有玉何外求",
+     "不如靜等識貨人",
+     "放寬心來再放寬"
+    ],
+    "reading": "你在外面找的東西，很多其實早就在你身上。今天別跟人比，相信自己攢下的底子，全心做好眼前這件事。",
+    "keyword": "相信自己"
+   },
+   "34": {
+    "line": "今天兌現一個小約定，心裡會很踏實。",
+    "title": "紅日當空",
+    "verse": [
+     "來來往往守禮節",
+     "言語忠厚守承諾",
+     "心中不明且靜下",
+     "好似正午紅太陽"
+    ],
+    "reading": "踏實守信是你最穩的立足點，心靜了路就清楚。今天把答應過朋友或同事的一件事做到。",
+    "keyword": "說到做到"
+   },
+   "35": {
+    "line": "先挪開一塊小石頭，路就通了。",
+    "title": "掃除荊棘",
+    "verse": [
+     "整好衣冠復舊規",
+     "路雖漫長終有報",
+     "掃淨前方荊棘路",
+     "三人同心再同行"
+    ],
+    "reading": "現在適合整頓、重新出發，和身邊的人找到共同目標。今天和團隊坐下來，對齊一個目標，一起清掉一個小障礙。",
+    "keyword": "整頓再出發"
+   },
+   "36": {
+    "line": "困住你的那根繩，其實沒那麼緊。",
+    "title": "猿脫金鎖",
+    "verse": [
+     "莫為眼前煩惱愁",
+     "曠野之中收穫多",
+     "好似猿猴脫金鎖",
+     "回到山洞自逍遙"
+    ],
+    "reading": "壓在你心上的事，其實沒有感覺上那麼緊。今天處理一件一直懸著的事，感受一下做完後輕鬆了多少。",
+    "keyword": "卸下包袱"
+   },
+   "37": {
+    "line": "今天護好小火苗，不用出去吹風。",
+    "title": "風中之燭",
+    "verse": [
+     "靜待風平好時節",
+     "風中燭火難長明",
+     "不如安坐內堂裡",
+     "靜焰長明不動搖"
+    ],
+    "reading": "這時候硬衝或出風頭，只會讓你的光搖搖晃晃。今天低調一點，按自己的節奏安靜做事，少跑一趟不必要的差事，或少開一個可有可無的會。",
+    "keyword": "守靜"
+   },
+   "38": {
+    "line": "現在看不清也沒關係，霧會散的。",
+    "title": "月照書卷",
+    "verse": [
+     "月照書卷靜無聲",
+     "忽然雲霧漫過來",
+     "寬心等到雲霧散",
+     "再轉方向正當時"
+    ],
+    "reading": "前路暫時看不清，但不用為此擔心。今天先別做大的改變，讓腦子歇一歇，等形勢重新明朗了再走下一步。",
+    "keyword": "等天晴"
+   },
+   "39": {
+    "line": "那件事可以放下了，本來就不歸你管。",
+    "title": "磨石成鏡",
+    "verse": [
+     "遠方音信難看清",
+     "莫多思慮莫強求",
+     "磨石想要做成鏡",
+     "只是白白費力氣"
+    ],
+    "reading": "有些結果眼下就不是你能夠得著的，硬去夠只會把自己累壞。今天把一件你控制不了的事放一放，把力氣花在你能掌控的事情上。",
+    "keyword": "別強求"
+   },
+   "40": {
+    "line": "今天溫柔一點，比用力更管用。",
+    "title": "日落月升",
+    "verse": [
+     "一輪紅日向西沉",
+     "玉兔東邊慢慢升",
+     "陰長陽消順勢流",
+     "柔和手段暖人心"
+    ],
+    "reading": "你周圍的節奏正在變，這個轉折點更適合柔和、肯接納的做法。今天別硬扛變化，把一個計劃調整得更合時宜；遇到難談的話題，換個溫和點的語氣試試。",
+    "keyword": "順勢而變"
+   },
+   "41": {
+    "line": "太甜的東西，多看一眼再嘗。",
+    "title": "甜中帶鉤",
+    "verse": [
+     "好言相勸要記牢",
+     "莫認賊人作至親",
+     "莫貪眼前一時甜",
+     "想想多年後如何"
+    ],
+    "reading": "格外誘人的好處，答應之前值得再看一眼。今天遇到好得過頭的事，先多瞭解一下對方是誰，再決定要不要點頭。",
+    "keyword": "看清再答應"
+   },
+   "42": {
+    "line": "願你被好好對待，也有餘力對別人好。",
+    "title": "恩澤萬物",
+    "verse": [
+     "恩澤從天灑下來",
+     "再問不減也不增",
+     "世間萬物同沾光",
+     "天上人間路路通"
+    ],
+    "reading": "你身邊的善意比你察覺到的更多，而且現在很容易傳出去。今天把一些善意傳下去：給家裡人打個電話，或者幫朋友一個小忙。",
+    "keyword": "回饋"
+   },
+   "43": {
+    "line": "願你什麼都不缺，心裡也知足。",
+    "title": "萬事圓滿",
+    "verse": [
+     "天地流轉萬物全",
+     "自養自持得安然",
+     "萬千生命皆光彩",
+     "事事如意要感恩"
+    ],
+    "reading": "你已經具備獨立做成事的條件，可以按自己的節奏往前推。今天把一個專案完全接到自己手裡，定好自己的節奏，拿出真心的全力。",
+    "keyword": "自立"
+   },
+   "44": {
+    "line": "不用急，走對一步就夠了。",
+    "title": "黑白棋局",
+    "verse": [
+     "棋逢對手兩相當",
+     "黑白未分勝負難",
+     "一步落子定輸贏",
+     "尋得妙手利自身"
+    ],
+    "reading": "你和眼前的挑戰勢均力敵，一步想清楚的棋比許多倉促的動作更有用。今天在有競爭的事情上出手前，先停一下，找到那關鍵一步，再認真走好。",
+    "keyword": "關鍵一步"
+   },
+   "45": {
+    "line": "願你口渴時，總能遇見一口甜泉。",
+    "title": "渴時得泉",
+    "verse": [
+     "自古柔能勝過剛",
+     "積善人家福滿堂",
+     "今日誰人抽此籤",
+     "口渴恰逢甘泉水"
+    ],
+    "reading": "柔和與善意是你此刻真正的力量，也會讓身邊的人都覺得清爽。今天遇到分歧時，多一點耐心，多一分體諒。",
+    "keyword": "以柔克剛"
+   },
+   "46": {
+    "line": "你沒有來晚，老樹也會開花的。",
+    "title": "枯木逢春",
+    "verse": [
+     "耐心守住舊時路",
+     "心定不起壞念頭",
+     "等人輕輕推一把",
+     "枯枝也會再開花"
+    ],
+    "reading": "現在不是換方向的時候，你在原來的路上踏實做事，正一點點攢出成果。今天把日常的事做好，也留意那個可能幫你一把、讓局面不同的人。",
+    "keyword": "堅持原路"
+   },
+   "47": {
+    "line": "願你的好事，一件接著一件來。",
+    "title": "錦上添花",
+    "verse": [
+     "錦上添花色更鮮",
+     "好運臨門兩邊歡",
+     "莫怨賞識來得晚",
+     "一朝躍起名遠傳"
+    ],
+    "reading": "你努力了很久的事正在起勢，來得晚不代表來得少。今天為你一直放在心上的目標，再堅定地推一把。",
+    "keyword": "堅持到底"
+   },
+   "48": {
+    "line": "夢想再大一點吧，你飛得動。",
+    "title": "大鵬展翅",
+    "verse": [
+     "秋來小鳥化大鵬",
+     "歡喜高飛愛攀升",
+     "一飛萬里入雲霄",
+     "眾鳥難以追上它"
+    ],
+    "reading": "你能接住的挑戰，比你允許自己去試的更大。今天定一個稍微超出舒適區的目標，給自己一點空間慢慢長到那個高度。",
+    "keyword": "乘風而起"
+   },
+   "49": {
+    "line": "只是冬天到了，先在暖和的地方待著。",
+    "title": "水結成冰",
+    "verse": [
+     "天寒地凍水成冰",
+     "何必此時爭功名",
+     "不如守己靜靜坐",
+     "時節一轉自分明"
+    ],
+    "reading": "眼下的條件太冷，不適合硬推難事；這只是一個季節，不是定論。今天為一件一直拖著的事悄悄做準備，真正的力氣留到回暖時再用。",
+    "keyword": "等冰化"
+   },
+   "50": {
+    "line": "風往你這邊吹，去看看新地方吧。",
+    "title": "滿帆順風",
+    "verse": [
+     "江湖四海任你遊",
+     "高掛風帆自在行",
+     "順風一到送你走",
+     "滿船珍寶層層裝"
+    ],
+    "reading": "勢頭站在你這邊，開闊的水面在邀請你去探索。今天聯絡一個新朋友，或者去一個平時不常去的地方，看看這一趟會帶來什麼。",
+    "keyword": "順風揚帆"
+   },
+   "51": {
+    "line": "願你最熱的時候，剛好有風來。",
+    "title": "夏日涼風",
+    "verse": [
+     "盛夏長日似火燒",
+     "人人都被熱氣熬",
+     "天知你心中所想",
+     "微風一來便清涼"
+    ],
+    "reading": "你也許正燥熱不安，但往往等你不再和這股熱較勁，涼意就來了。今天一冒火，先走開幾分鐘，讓自己冷靜下來再回應。",
+    "keyword": "心靜自涼"
+   },
+   "52": {
+    "line": "水裡的只是倒影，抬頭就有真的。",
+    "title": "水中撈月",
+    "verse": [
+     "伸手想撈水中月",
+     "費盡力氣一場空",
+     "閒言碎語隨它去",
+     "免得獨自累壞身"
+    ],
+    "reading": "你可能正把力氣花在一件看著真實、卻抓不住的事上。今天確認一下目標夠不夠具體，那些改變不了什麼的爭論就別參與了。",
+    "keyword": "務實"
+   },
+   "53": {
+    "line": "再試一次吧，這次可能不一樣。",
+    "title": "龍虎相應",
+    "verse": [
+     "失意轉眼變時機",
+     "龍吟虎嘯相和鳴",
+     "晴空之下路寬廣",
+     "機會還會再來臨"
+    ],
+    "reading": "上一次的失望，並不決定你最終走向哪裡。今天把同一件事再試一次，但換掉其中一個做法。",
+    "keyword": "再試一次"
+   },
+   "54": {
+    "line": "這次沒成也沒事，你還會有別的路。",
+    "title": "夢中得寶",
+    "verse": [
+     "夢中尋得寶滿箱",
+     "醒來兩手空蕩蕩",
+     "挖山只得一把鋤",
+     "換條路走有人幫"
+    ],
+    "reading": "現在把一個計劃抓得更緊，可能只會讓你更累。今天換個角度看問題，或者請人搭把手，先把局面穩住。",
+    "keyword": "換條路"
+   },
+   "55": {
+    "line": "好好吃飯早點睡，今天這樣就很好。",
+    "title": "餓了就吃",
+    "verse": [
+     "父母積德傳子孫",
+     "衣食豐足樣樣全",
+     "家中老人心安樂",
+     "餓了就吃困就眠"
+    ],
+    "reading": "你現在的生活不需要什麼轟轟烈烈，只要把平常的事好好照顧。今天把家人和日常放在前面：好好吃頓飯，早點上床睡覺。",
+    "keyword": "平常好日子"
+   },
+   "56": {
+    "line": "先想好去哪裡，路上的花再慢慢看。",
+    "title": "溪過小石",
+    "verse": [
+     "小石灘上溪聲響",
+     "風月之下貴人忙",
+     "先問前路向何方",
+     "莫隨花香入林深"
+    ],
+    "reading": "你身邊有好人，也有好路，只是方向還不太明顯。今天出發前先想清楚要去哪兒，也留意一下是什麼在引你偏離方向。",
+    "keyword": "先問再走"
+   },
+   "57": {
+    "line": "就當一陣風吹過，手裡留給好東西。",
+    "title": "耳邊風",
+    "verse": [
+     "閒話只是耳邊風",
+     "該來的自會聚攏",
+     "舊事不必再抱緊",
+     "你我心思本相同"
+    ],
+    "reading": "舊怨和閒話佔了你太多心思，它們不值得。今天放下一件過去的小委屈，聊天時多找找彼此的共同點，而不是盯著分歧。",
+    "keyword": "放下舊怨"
+   },
+   "58": {
+    "line": "做你最拿手的事，就很好。",
+    "title": "種好自家田",
+    "verse": [
+     "記住這句樸實話",
+     "莫往遠方做新行",
+     "守住熟悉老手藝",
+     "別的路子眼下難"
+    ],
+    "reading": "你此刻的安穩來自你已經熟悉的事，而不是陌生的新領域。今天別去做支線任務，把你本來就擅長的事再往深處做一層。",
+    "keyword": "精進本行"
+   },
+   "59": {
+    "line": "今天不用往上爬，待在安穩的地方就好。",
+    "title": "荊棘圍樓",
+    "verse": [
+     "登上高樓想躲藏",
+     "四面荊棘長成牆",
+     "天高路遠難測量",
+     "貪得一樣失兩樣"
+    ],
+    "reading": "這時候硬往前衝，可能得不償失。今天低調一點，別冒大風險，先照顧好自己的計劃。",
+    "keyword": "暫且蟄伏"
+   },
+   "60": {
+    "line": "今晚不用解決它，先讓它涼一涼。",
+    "title": "抱薪救火",
+    "verse": [
+     "抱著柴火去救火",
+     "火勢燒過三千里",
+     "與其此時爭榮光",
+     "不如收手養心神"
+    ],
+    "reading": "你為平息矛盾做的一些事，反而可能在火上澆油。今天要是氣氛緊張起來，回應前先停一停，給它一點時間冷下來。",
+    "keyword": "降降溫"
+   },
+   "61": {
+    "line": "去吧去玩吧，有人盼著你來。",
+    "title": "月下放歌",
+    "verse": [
+     "日落吟詩月下歌",
+     "隨興說笑樂呵呵",
+     "有些相逢躲不過",
+     "眾聲齊唱一支歌"
+    ],
+    "reading": "緣分正通過輕鬆的社交時刻找上你，而不是靠精心安排。今天不管在什麼聚會裡，都放鬆一點、真誠一點，說不定有人會給你驚喜。",
+    "keyword": "隨緣相逢"
+   },
+   "62": {
+    "line": "看著嚇人而已，你會沒事的。",
+    "title": "有驚無險",
+    "verse": [
+     "早晚暗中有人扶",
+     "看似危險實無險",
+     "可信之人牽你手",
+     "好事緊跟在後頭"
+    ],
+    "reading": "眼前的難題，可能沒有看上去那麼糟。今天先穩住心神，找一個信得過的人聊聊，也許比你想的更快理清。",
+    "keyword": "沉著應對"
+   },
+   "63": {
+    "line": "慢慢找也沒關係，先從第一步開始。",
+    "title": "海底撈針",
+    "verse": [
+     "昔日舟中失一針",
+     "今朝又向海中尋",
+     "縱然此針尋得到",
+     "也須費時又費心"
+    ],
+    "reading": "你想找回失去的東西，有可能，但快不了。今天把需要的步驟寫下來，先只做第一步。",
+    "keyword": "耐心找回"
+   },
+   "64": {
+    "line": "會有出口的，先浮一會兒。",
+    "title": "魚入網中",
+    "verse": [
+     "魚遊碧水綠潭中",
+     "忽然四面網來收",
+     "欲尋轉身脫困處",
+     "此時掙扎反添憂"
+    ],
+    "reading": "你也許覺得處處受限，亂掙扎只會越纏越緊。今天別去挑起衝突，安靜觀察，看出口在哪裡。",
+    "keyword": "靜待出口"
+   },
+   "65": {
+    "line": "不用假裝沒事，慢慢等就好。",
+    "title": "喜而未喜",
+    "verse": [
+     "眼前歡喜未成喜",
+     "不算兇險不算安",
+     "何須剜肉去補瘡",
+     "守住舊規靜待時"
+    ],
+    "reading": "有些事表面看起來不錯，其實悄悄讓你付出的比得到的多。今天別為了眼前的小贏丟了長遠的好處，守住陣地，等更好的時機。",
+    "keyword": "守住等待"
+   },
+   "66": {
+    "line": "這一路辛苦了，今晚先把行李放下。",
+    "title": "日暮逢霜",
+    "verse": [
+     "山路崎嶇馬已疲",
+     "人馬四散力難支",
+     "浪高槳折舟難渡",
+     "日暮花殘霜又降"
+    ],
+    "reading": "這段日子好幾頭都不太順，這正是該放慢的理由，而不是硬衝。今天好好休息、補充能量，準備好了再出發。",
+    "keyword": "休整充電"
+   },
+   "67": {
+    "line": "願你的真心，都換來真心。",
+    "title": "一杆金秤",
+    "verse": [
+     "金線一杆稱人心",
+     "不多不少恰均平",
+     "一生行事守正直",
+     "才華自會放光明"
+    ],
+    "reading": "公正和真誠是你眼下最大的底氣。今天做決定時一視同仁、只看事實，大家都看在眼裡。",
+    "keyword": "公正坦蕩"
+   },
+   "68": {
+    "line": "好訊息快到門口了，記得跟人分享。",
+    "title": "喜臨門",
+    "verse": [
+     "喜訊紛紛到門前",
+     "積善之家添光彩",
+     "謀事收成齊到手",
+     "病痛也得好良方"
+    ],
+    "reading": "你和身邊人攢下的善意，正在長出好事。今天和家人或朋友聚一聚，分享一個好訊息，把好心情傳下去。",
+    "keyword": "分享喜悅"
+   },
+   "69": {
+    "line": "你沒有落後，你有自己的花期。",
+    "title": "寒嶺梅花",
+    "verse": [
+     "冬來嶺上一枝梅",
+     "葉落枝空卻未摧",
+     "等到春風匆匆至",
+     "百花叢中第一開"
+    ],
+    "reading": "如果你正處在低谷，那只是一個季節，不是結論。今天別放棄你在乎的事，做一件小事，讓它撐到暖和的日子。",
+    "keyword": "熬到春來"
+   },
+   "70": {
+    "line": "你已經忙了很久，停一會兒也可以。",
+    "title": "忙碌的蜜蜂",
+    "verse": [
+     "日日如蜂去採花",
+     "飛到西南又向東",
+     "春盡花落無蹤影",
+     "依舊來回老路中"
+    ],
+    "reading": "東奔西跑可能讓你很累，卻沒多少收穫。今天停下來，說清你真正想要的那一件事，把力氣用在那裡。",
+    "keyword": "專注一件事"
+   },
+   "71": {
+    "line": "選一個吧，選哪個你都會好好的。",
+    "title": "一弓兩箭",
+    "verse": [
+     "路口忽見一條龍",
+     "一心牽掛兩處家",
+     "一張弓上搭兩箭",
+     "馬蹄徘徊定不下"
+    ],
+    "reading": "你也許想同時留著兩個選項，這讓你一直定不下心。今天把兩者放在一起坦誠比較，然後選一個，全力以赴。",
+    "keyword": "二選一"
+   },
+   "72": {
+    "line": "答應之前，多問一句。",
+    "title": "蜜與刺",
+    "verse": [
+     "為求蜂蜜去尋巢",
+     "卻怕尾上一根針",
+     "眼前或許另有路",
+     "暗處荊棘長得深"
+    ],
+    "reading": "看起來甜的機會，可能藏著你還沒看到的代價。今天多問幾個問題，弄清代價再做決定。",
+    "keyword": "三思而行"
+   },
+   "73": {
+    "line": "願春雷一響，你的好事都醒過來。",
+    "title": "春雷喚醒",
+    "verse": [
+     "春雷一響百蟲鳴",
+     "翻身躍出泥土中",
+     "方知來去有定數",
+     "一朝化作雲中龍"
+    ],
+    "reading": "腳下的土地正在甦醒，你等了很久的轉變已經可以動起來了。今天朝你一直想開始的事，邁出大膽、具體的一步。",
+    "keyword": "抓住時機"
+   },
+   "74": {
+    "line": "你不會一直困在這裡，現在只是暫停。",
+    "title": "鳥入籠中",
+    "verse": [
+     "好比天鵝入籠中",
+     "想要轉身無出路",
+     "東南西北門門難",
+     "此時只宜靜等待"
+    ],
+    "reading": "你可能走進了一個窄處，現在硬闖只會更緊。今天先別做大動作、別許新承諾，花點時間看清自己的位置。",
+    "keyword": "靜觀其變"
+   },
+   "75": {
+    "line": "你比自己想的更穩，一步一步來。",
+    "title": "負虎上山",
+    "verse": [
+     "好比負虎過高山",
+     "戰戰兢兢膽已寒",
+     "忽然之間好事到",
+     "仍須穩當保平安"
+    ],
+    "reading": "你正承受著不小的壓力，穩穩當當的每一步會帶你走過去。今天按順序來，站穩腳跟；好轉也許就在下一步。",
+    "keyword": "小心前行"
+   },
+   "76": {
+    "line": "安安靜靜做下去，會輪到你的。",
+    "title": "深水鯉魚",
+    "verse": [
+     "魚龍同在一池遊",
+     "且在深水靜靜留",
+     "一朝抬頭出水面",
+     "躍過龍門上雲頭"
+    ],
+    "reading": "你現在處在一個普普通通的位置，身邊人很多，屬於你的時刻還沒到。今天踏實做好手邊不起眼的事，讓實力慢慢攢起來。",
+    "keyword": "深水蓄力"
+   },
+   "77": {
+    "line": "不用看清整條路，今天走一小步就夠了。",
+    "title": "名在雲外",
+    "verse": [
+     "夢中常說富貴事",
+     "名聲飄在白雲外",
+     "山長水遠看不真",
+     "一句良言笑顏開"
+    ],
+    "reading": "大夢想現在還飄得太遠，夠不著，也沒法動手。今天把一個計劃變成一個具體的第一步；有人給建議時，敞開聽聽。",
+    "keyword": "邁出第一步"
+   },
+   "78": {
+    "line": "願你不急不躁，心裡有底。",
+    "title": "水正溫",
+    "verse": [
+     "冷水未曾燒到開",
+     "不冷不熱正溫溫",
+     "走遍天下無他物",
+     "百般手藝在雙手"
+    ],
+    "reading": "你正處在一個不錯、平衡的狀態，內在的本事才是真正的底氣。今天花點時間學習或打磨一項技能，走到哪兒都心裡有底。",
+    "keyword": "打磨本事"
+   },
+   "79": {
+    "line": "還記得那個小約定嗎，今天正好去做。",
+    "title": "未還的願",
+    "verse": [
+     "當初許願求平安",
+     "平安到手願未還",
+     "昔日誓言莫忘記",
+     "一諾千金不是輕"
+    ],
+    "reading": "你許下的某個承諾，也許只是個小承諾，還在等著兌現。今天翻翻你答應過別人的事，至少把其中一件做到。",
+    "keyword": "說到做到"
+   },
+   "80": {
+    "line": "願你敲的每扇門，都為你開啟。",
+    "title": "日月光明",
+    "verse": [
+     "登上高崖尋智慧",
+     "忽有召喚意外來",
+     "日月長照晴空裡",
+     "清白名聲傳四海"
+    ],
+    "reading": "你走在一條路上，機會可能從你沒留意的方向出現。今天繼續用誠實的方式做事，好機會來時，隨時準備說好。",
+    "keyword": "正直待機"
+   },
+   "81": {
+    "line": "願你一路順風，滿載而歸。",
+    "title": "順風歸",
+    "verse": [
+     "梧桐葉落秋將盡",
+     "遊子如雲飄回家",
+     "天借一陣好長風",
+     "滿船珍寶載回鄉"
+    ],
+    "reading": "一段辛苦的時節快結束了，風正從背後推著你。今天收尾一件做完的事，寫下學到的東西，也讓別人看到你的成果。",
+    "keyword": "滿載而歸"
+   },
+   "82": {
+    "line": "再難的時候，你也還在開花。",
+    "title": "火中蓮",
+    "verse": [
+     "烈焰熊熊衝上天",
+     "火中卻開一朵蓮",
+     "到頭終究無損傷",
+     "依舊生葉長根枝"
+    ],
+    "reading": "身邊的氣氛也許有點火熱，但你在乎的東西並沒有被毀掉。今天壓力上來時，放慢呼吸，一步一步回應。",
+    "keyword": "火中守靜"
+   },
+   "83": {
+    "line": "才到一半，一半也很了不起。",
+    "title": "等待月圓",
+    "verse": [
+     "好比初三那夜月",
+     "半明半缺未團圓",
+     "等到十五溫柔夜",
+     "清光圓滿照人間"
+    ],
+    "reading": "你手上的事才成形一半，這只是它所處的階段。今天走好平平常常的下一步，讓它按自己的節奏慢慢圓滿。",
+    "keyword": "靜待圓滿"
+   },
+   "84": {
+    "line": "不用讓每個人都滿意，回家歇著吧。",
+    "title": "松下夢",
+    "verse": [
+     "為求名聲失品行",
+     "好運也會轉過頭",
+     "醉中不認來時路",
+     "松蔭底下夢悠悠"
+    ],
+    "reading": "這陣子很容易被面子、喧鬧或別人的期待帶著跑，一不小心就站不穩。今天保持清醒，推掉一個可去可不去的應酬，別在頭腦發熱時做大決定。",
+    "keyword": "保持清醒"
+   },
+   "85": {
+    "line": "前面有霧，先跟著小小的光走。",
+    "title": "山路迷霧",
+    "verse": [
+     "烏雲濃霧鎖山路",
+     "明月依舊會再圓",
+     "埋首書中夢方醒",
+     "自有良師引登高"
+    ],
+    "reading": "前路還不清楚，盲目硬衝也沒用。今天投資自己，讀點書或學點有用的東西，也留意身邊誰可能為你指路。",
+    "keyword": "邊等邊學"
+   },
+   "86": {
+    "line": "願輪到你的時候，你閃閃發光。",
+    "title": "平地驚雷",
+    "verse": [
+     "春花開滿樓臺前",
+     "車馬從遠方趕來",
+     "躍過龍門三級浪",
+     "好似平地一聲雷"
+    ],
+    "reading": "能量正在你身邊聚集，現在是出手的時候。今天把全部力氣用在最重要的那場考試、提案或展示上。",
+    "keyword": "全力以赴"
+   },
+   "87": {
+    "line": "已經爬到一半了，站穩喘口氣。",
+    "title": "半山日暮",
+    "verse": [
+     "半山嶺上日西沉",
+     "懸崖陡峭難歇腳",
+     "抬頭天公仍照看",
+     "腳下原是平安地"
+    ],
+    "reading": "你正處在很累的一段，最難爬的路還在眼前。今天放慢腳步，專注把下一步踩穩，也找一個挺你的人聊聊。",
+    "keyword": "步步踏實"
+   },
+   "88": {
+    "line": "那隻老虎是木頭做的，走近看看吧。",
+    "title": "木雕老虎",
+    "verse": [
+     "木雕老虎守門前",
+     "看著兇猛碰無傷",
+     "其實這裡無可怕",
+     "只因擔憂心亂跳"
+    ],
+    "reading": "某件事或某個人，看起來比實際更有威脅。今天先別急著反應，冷靜地再看一眼，核實一下事實。",
+    "keyword": "別自己嚇自己"
+   },
+   "89": {
+    "line": "願有人懂你的好，你自己也懂。",
+    "title": "石中玉",
+    "verse": [
+     "來來往往都順遂",
+     "好比美玉藏石中",
+     "幸得高人指方向",
+     "寶光閃耀喜盈門"
+    ],
+    "reading": "你身上有真正的價值還沒被看見，也許連你自己都沒發現。今天請一個信得過的人看看你做的東西，指出你可能漏掉的地方。",
+    "keyword": "多聽良言"
+   },
+   "90": {
+    "line": "願你的好訊息，已經在風裡了。",
+    "title": "風中書信",
+    "verse": [
+     "忽然喜訊上雲天",
+     "滿船珍寶把家還",
+     "問起前路皆順利",
+     "前方還有貴人幫"
+    ],
+    "reading": "勢頭在你這邊，幫助比你想的更近。今天推進一件你一直等著開始的事，並聯系一個能幫上忙的人。",
+    "keyword": "順勢而為"
+   },
+   "91": {
+    "line": "把擔心放一放，前面的路很寬。",
+    "title": "路寬如天",
+    "verse": [
+     "舒展愁眉向前行",
+     "前方道路漸光明",
+     "大道敞開寬如天",
+     "手鬆心也自開懷"
+    ],
+    "reading": "拖住你的那些顧慮正在鬆開，前路比看上去寬。今天邁出你一直猶豫的那一步，也大方地和別人分享點什麼。",
+    "keyword": "大步向前"
+   },
+   "92": {
+    "line": "願你默默做的事，都有漂亮的結果。",
+    "title": "學成歸來",
+    "verse": [
+     "自幼用心謀與建",
+     "所需不求自然來",
+     "與人同心謀所願",
+     "出門學徒歸作師"
+    ],
+    "reading": "你一直穩穩地規劃和付出，即使看不見，也在一點點累積。今天寫下一個長期目標，挑一個能推動它的小行動。",
+    "keyword": "用心經營"
+   },
+   "93": {
+    "line": "讓他們說去吧，羽毛會幹的。",
+    "title": "雨打鳳羽",
+    "verse": [
+     "鳳凰羽毛雨淋溼",
+     "一時被那雀兒笑",
+     "有朝一日雲開散",
+     "重整羽翼再高飛"
+    ],
+    "reading": "你現在也許覺得被低估、受了委屈，心裡難受。今天別讓它壓得太深；先照顧好自己，相信你會有再舒展的空間。",
+    "keyword": "靜待天晴"
+   },
+   "94": {
+    "line": "不用解釋那麼多，懂你的人會懂。",
+    "title": "琴遇知音",
+    "verse": [
+     "莫學小人那一套",
+     "事情一亂怨滿天",
+     "琴聲需要知音聽",
+     "守靜守穩得安然"
+    ],
+    "reading": "你身邊有些摩擦或誤會，爭個明白也解決不了多少。今天先放下誰對誰錯，花點時間和一個真正懂你的朋友聊聊。",
+    "keyword": "找到知音"
+   },
+   "95": {
+    "line": "明天的早晨歸你，今晚早點睡。",
+    "title": "金雞報曉",
+    "verse": [
+     "志氣要靠日日攢",
+     "貪杯貪玩消磨光",
+     "金雞一聲報天曉",
+     "好事出門來相迎"
+    ],
+    "reading": "分心的事和舒適的享受，正悄悄耗掉你的目標需要的能量。今天少一樣放縱，早點起床，先做最重要的那件事。",
+    "keyword": "收攏心神"
+   },
+   "96": {
+    "line": "願你做過的好事，都慢慢回到你身邊。",
+    "title": "寶塔放光",
+    "verse": [
+     "寶塔高聳世無雙",
+     "八面玲瓏放光芒",
+     "立定心志勤修行",
+     "行善自有福來訪"
+    ],
+    "reading": "善良和堅定的心意，是你眼下最閃光的地方。今天為同事或陌生人做一件小小的好事，留意它也會讓你自己心情變好。",
+    "keyword": "一件善事"
+   },
+   "97": {
+    "line": "不用樣樣都忙，挑你在乎的做。",
+    "title": "鏡中花",
+    "verse": [
+     "風中點燭影兒薄",
+     "朦朧好似鏡中花",
+     "一遍一遍去整理",
+     "不知原是水上筏"
+    ],
+    "reading": "讓你忙個不停的事裡，有些看著熱鬧，卻未必通向真正的地方。今天放下一件只是做做樣子的事，把力氣留給真正重要的目標。",
+    "keyword": "選擇實在"
+   },
+   "98": {
+    "line": "只是打了個結，慢慢解就開了。",
+    "title": "鳥近羅網",
+    "verse": [
+     "謀事出行宜慢行",
+     "急躁煩憂惹事端",
+     "好比飛鳥投羅網",
+     "要尋出路需時間"
+    ],
+    "reading": "眼下事情有點亂，著急很可能讓結越拉越緊。今天先別開始新的事，穩住情緒，遠離爭執，等局面清楚再說。",
+    "keyword": "放慢腳步"
+   },
+   "99": {
+    "line": "難熬的會過去，現在可以先歇一歇。",
+    "title": "火後逢雨",
+    "verse": [
+     "手握韁繩直向前",
+     "一半是憂一半難",
+     "好比屋裡起了火",
+     "等到時雨澆清涼"
+    ],
+    "reading": "現在使勁往前衝，可能撞上比預期更多的麻煩。今天別那麼猛，為一件重要的事準備好備選方案，也記住難熬的日子總會過去。",
+    "keyword": "提前準備"
+   },
+   "100": {
+    "line": "想得累了吧，剩下的留給明天。",
+    "title": "守舊路",
+    "verse": [
+     "籤意早已說分明",
+     "心亂自把霧來生",
+     "老翁拿籤回家去",
+     "守舊靜待好時辰"
+    ],
+    "reading": "讓你看不清的，更多是想太多和太著急，而不是外面的難題。今天別做大變動，保持現在的節奏，讓對的時機自己到來。",
+    "keyword": "保持節奏"
+   }
+  },
+  "topics": {
+   "self": {
+    "name": "整體",
+    "advice": {
+     "1": {
+      "say": "這段時間偏低，用力過猛可能把自己耗光；先穩住。",
+      "do": [
+       "大決定先放一放",
+       "找信得過的人聊聊"
+      ]
+     },
+     "2": {
+      "say": "眼下勢頭偏慢，使勁也容易被攤薄；先把能量養起來。",
+      "do": [
+       "先不開新專案，專注一兩件",
+       "休息、動一動，給自己留點餘地"
+      ]
+     },
+     "3": {
+      "say": "不好不壞，平平穩穩；靠的是每天的用心。",
+      "do": [
+       "把眼前的事做好",
+       "作息規律，給自己留口氣"
+      ]
+     },
+     "4": {
+      "say": "形勢偏向你，但勢頭還需要你推一把。",
+      "do": [
+       "這個月定一個目標，每週看一次",
+       "遇到合適的先答應，再慢慢調整"
+      ]
+     },
+     "5": {
+      "say": "你的能量很足，付出容易有結果，適合大膽一點。",
+      "do": [
+       "重啟擱置的計劃，從最重要的開始",
+       "主動聯絡能幫你的人"
+      ]
+     }
+    }
+   },
+   "work": {
+    "name": "工作事業",
+    "advice": {
+     "1": {
+      "say": "這事現在很難落地，硬來可能要付出代價。",
+      "do": [
+       "先別做大變動，站穩腳跟",
+       "提升本事，為以後做準備"
+      ]
+     },
+     "2": {
+      "say": "現在阻力不小，答覆可能來得慢，事情也可能拖。",
+      "do": [
+       "別急著決定或辭職，多比較",
+       "先做好功課，時機好轉再推進"
+      ]
+     },
+     "3": {
+      "say": "有進展的可能，但要做好來回幾輪的準備。",
+      "do": [
+       "條件和日期要白紙黑字定下來",
+       "留一個備選方案，心裡更穩"
+      ]
+     },
+     "4": {
+      "say": "這事能順順利利談成，正適合主動牽頭。",
+      "do": [
+       "面試、提案或洽談儘快約起來",
+       "用一頁紙把你的想法講清楚"
+      ]
+     },
+     "5": {
+      "say": "你的專案和洽談前景不錯，身邊就有貴人。",
+      "do": [
+       "大方提出需要，別先讓步",
+       "關鍵點現在定下，並落到書面"
+      ]
+     }
+    }
+   },
+   "money": {
+    "name": "財運",
+    "advice": {
+     "1": {
+      "say": "現在錢容易溜走，守住手裡的最重要。",
+      "do": [
+       "不借錢、不作擔保、不追熱門",
+       "應急存款單獨放，不去動它"
+      ]
+     },
+     "2": {
+      "say": "賺錢變難了，花出去的可能比進來的多。",
+      "do": [
+       "暫緩大筆開支，也先別借錢給人",
+       "簽字或付款前再核對一遍"
+      ]
+     },
+     "3": {
+      "say": "有些進賬，但不多；穩穩地賺、細細地花最要緊。",
+      "do": [
+       "記一週的開銷",
+       "還沒弄懂的投資先別碰"
+      ]
+     },
+     "4": {
+      "say": "錢有增長的空間，付出多半有回報。",
+      "do": [
+       "專注主業的穩定收入",
+       "小嚐試可以，量力而行"
+      ]
+     },
+     "5": {
+      "say": "財路看起來很通，正職和副業都有機會。",
+      "do": [
+       "該收的錢收回來，價錢現在就談",
+       "先存一部分再花"
+      ]
+     }
+    }
+   },
+   "love": {
+    "name": "感情",
+    "advice": {
+     "1": {
+      "say": "這段感情眼下阻礙不少，強求可能讓你身心俱疲。",
+      "do": [
+       "給彼此空間，別在氣頭上做決定",
+       "把注意力放回自己的生活"
+      ]
+     },
+     "2": {
+      "say": "你們的節奏不同步，容易有誤會或拖延。",
+      "do": [
+       "有分歧先冷一冷再談",
+       "照顧好自己，別逼對方"
+      ]
+     },
+     "3": {
+      "say": "緣分是有的，但需要時間，彆著急。",
+      "do": [
+       "保持溝通，別急著要答案",
+       "單身的話，多出去走走，留意身邊人"
+      ]
+     },
+     "4": {
+      "say": "兩人感情溫暖又雙向，適合往前走一步。",
+      "do": [
+       "好好安排一次約會，別聊工作",
+       "用行動表達關心，別斤斤計較"
+      ]
+     },
+     "5": {
+      "say": "你們非常合拍，感覺很對，好事可能近了。",
+      "do": [
+       "把心裡話說出來，別再等",
+       "可以考慮見家長或聊聊未來"
+      ]
+     }
+    }
+   },
+   "health": {
+    "name": "健康",
+    "advice": {
+     "1": {
+      "say": "現在要多留意，別讓小毛病拖成大問題。",
+      "do": [
+       "儘快看醫生，必要時多問一位",
+       "讓家人知道你的情況"
+      ]
+     },
+     "2": {
+      "say": "身體在提醒你放慢，別硬撐。",
+      "do": [
+       "該看醫生就去，別拖",
+       "少熬夜，少應酬"
+      ]
+     },
+     "3": {
+      "say": "恢復需要些時間，不會一下子就好。",
+      "do": [
+       "作息規律，飲食清淡，按時複診",
+       "記下不舒服的地方，告訴醫生"
+      ]
+     },
+     "4": {
+      "say": "恢復得不錯，有效的照顧繼續保持。",
+      "do": [
+       "按醫囑把療程做完",
+       "睡好覺，比吃補品更管用"
+      ]
+     },
+     "5": {
+      "say": "你的底子好，小毛小病容易恢復。",
+      "do": [
+       "保持現在的睡眠和運動習慣",
+       "按時做定期體檢"
+      ]
+     }
+    }
+   },
+   "home": {
+    "name": "家庭",
+    "advice": {
+     "1": {
+      "say": "家裡眼下不太安寧，先求平靜。",
+      "do": [
+       "家裡的大決定先放一放",
+       "請長輩或信得過的朋友幫忙調解"
+      ]
+     },
+     "2": {
+      "say": "家裡可能有些不對勁，多花點心思。",
+      "do": [
+       "多聽多陪，少給建議",
+       "檢查一下門窗和水電"
+      ]
+     },
+     "3": {
+      "say": "家裡大體平穩，偶爾有些小摩擦。",
+      "do": [
+       "小事放過，飯桌上別爭論",
+       "常收拾，屋子清爽心也清爽"
+      ]
+     },
+     "4": {
+      "say": "家裡安穩，大家互相照應。",
+      "do": [
+       "留時間陪家人，打個電話也好",
+       "發現小毛病就順手修好"
+      ]
+     },
+     "5": {
+      "say": "家裡溫馨興旺，有值得慶祝的事。",
+      "do": [
+       "辦一次家庭聚會，拍張全家福",
+       "想搬家或裝修的話，可以開始計劃了"
+      ]
+     }
+    }
+   },
+   "move": {
+    "name": "出行搬家",
+    "advice": {
+     "1": {
+      "say": "現在不太適合遠行或搬家。",
+      "do": [
+       "非去不可的話，每一步都提前確認",
+       "保持警覺，貴重物品隨身帶"
+      ]
+     },
+     "2": {
+      "say": "動身會遇到阻礙，很可能延誤。",
+      "do": [
+       "搬家能緩就緩，準備好備選方案",
+       "別人可能遲到，別乾等"
+      ]
+     },
+     "3": {
+      "say": "可以出發，但不必著急，計劃裡留點餘地。",
+      "do": [
+       "空出半天，留作機動",
+       "搬家前把租約和費用說清楚"
+      ]
+     },
+     "4": {
+      "say": "出行多半順利，也適合搬家。",
+      "do": [
+       "早訂票和住宿，旅途更輕鬆",
+       "路上有人幫忙，就大方接受"
+      ]
+     },
+     "5": {
+      "say": "出行搬家都順暢，新地方可能帶來新開始。",
+      "do": [
+       "把想去的旅行或搬家定下來",
+       "留意你在等的那個人的訊息"
+      ]
+     }
+    }
+   },
+   "dispute": {
+    "name": "糾紛",
+    "advice": {
+     "1": {
+      "say": "形勢對你不利，早點止損是明智的。",
+      "do": [
+       "不挑起爭端，能退就退",
+       "留好記錄，維護自己的權益"
+      ]
+     },
+     "2": {
+      "say": "硬碰硬可能耗掉你的時間和精力。",
+      "do": [
+       "保持冷靜，別在氣頭上說話",
+       "下一步之前先聽聽專業意見"
+      ]
+     },
+     "3": {
+      "say": "雙方都有道理，各退一步可能對你更好。",
+      "do": [
+       "能和解就和解，省時又省心",
+       "找一個雙方都信任的人調解"
+      ]
+     },
+     "4": {
+      "say": "你佔了上風，但給對方留個臺階。",
+      "do": [
+       "說清你的訴求，保留聊天記錄和憑據",
+       "先協商，必要時再走正式程式"
+      ]
+     },
+     "5": {
+      "say": "你站得住腳，事情可能朝你這邊傾斜。",
+      "do": [
+       "收集好證據，把道理講清楚",
+       "請專業人士幫你看看立場"
+      ]
+     }
+    }
+   },
+   "find": {
+    "name": "尋物尋人",
+    "advice": {
+     "1": {
+      "say": "找回的希望不大，放下也是一種止損。",
+      "do": [
+       "把重點放在減少損失上",
+       "重要物品固定放在一個地方"
+      ]
+     },
+     "2": {
+      "say": "可能不好找，也許要花上一陣子。",
+      "do": [
+       "該掛失就掛失，該補辦就補辦",
+       "別讓它耗光你的精力"
+      ]
+     },
+     "3": {
+      "say": "多半能找到，但要花點功夫，耐心一點。",
+      "do": [
+       "常放的地方一處處找",
+       "換個方式聯絡對方"
+      ]
+     },
+     "4": {
+      "say": "找回的機會很大，順著線索找。",
+      "do": [
+       "按簽上提示的方向去找",
+       "問問附近的人有沒有看見"
+      ]
+     },
+     "5": {
+      "say": "東西很可能很快出現，人也聯絡得上。",
+      "do": [
+       "回想最後一次用它是在哪兒",
+       "主動聯絡，對方可能也在等你"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "moods": {
+  "happy": "開心",
+  "full": "充實",
+  "calm": "平靜",
+  "tired": "疲憊",
+  "upset": "心煩",
+  "low": "低落",
+  "grateful": "感恩",
+  "excited": "興奮",
+  "loved": "被愛",
+  "proud": "自豪",
+  "anxious": "焦慮",
+  "stressed": "壓力大",
+  "sad": "難過",
+  "angry": "生氣",
+  "lonely": "孤單"
+ },
+ "ratings": [
+  "很糟",
+  "一般",
+  "還行",
+  "不錯",
+  "很棒"
+ ],
+ "questions": [
+  "要不要接受新工作？",
+  "現在適合提加薪嗎？",
+  "這段感情會更進一步嗎？",
+  "今年該搬家嗎？",
+  "這筆投資靠譜嗎？",
+  "怎麼和朋友和好？",
+  "要不要自己出來做？",
+  "我把它放哪兒了？"
+ ],
+ "decades": {
+  "正官": "規矩成形的十年：職位、頭銜和承諾塑造著你。按規矩來，規矩就會幫你。",
+  "七杀": "在壓力中變強的十年：挑戰大，成長快，也需要找到同盟。",
+  "正印": "被支援的十年：學習、貴人和穩定的大本營。適合深耕技能。",
+  "偏印": "有洞見的十年：不尋常的路、獨自鑽研，想法常常走在時代前面。",
+  "比肩": "與同伴並肩的十年：獨立、合作，靠自己站穩。",
+  "劫财": "競爭的十年：對手更多，幹勁也更足。留意花銷和與人共用的錢。",
+  "食神": "輕鬆又有手藝的十年：享受生活、動手做東西，讓才華自然流露。",
+  "伤官": "表達的十年：敢於發聲、打破常規，願意為創意冒險。",
+  "正财": "穩定積累的十年：攢錢、養成習慣、打牢基礎。",
+  "偏财": "機會多的十年：交易、出行和意外之財，青睞行動快的人。"
+ },
+ "pickFor": {
+  "work": "面試",
+  "money": "簽約",
+  "love": "約會",
+  "home": "搬家",
+  "move": "出行",
+  "dispute": "談判",
+  "health": "休息"
+ },
+ "dailyRelationships": {
+  "比肩": "今天帶來{dayElement}，和你的本命五行相同，陰陽也一樣。在八字裡，這代表同伴、一起努力，以及和別人並肩。",
+  "劫财": "今天帶來{dayElement}，和你的本命五行相同，但陰陽相反。在八字裡，這代表分享資源、競爭，以及個人的邊界。",
+  "食神": "你本命的{yourElement}生今天的{dayElement}。在八字裡，這代表創造、享受過程，輕鬆自在地表達自己。",
+  "伤官": "你本命的{yourElement}生今天的{dayElement}。在八字裡，這代表敢於發聲、有自己的想法，並找到適合自己的表達方式。",
+  "正财": "你本命的{yourElement}克今天的{dayElement}，由你來掌控。在八字裡，這代表踏實付出、打理資源，用心經營穩定的成果。",
+  "偏财": "你本命的{yourElement}克今天的{dayElement}，由你來掌控。在八字裡，這代表發現機會、靈活思考，判斷什麼值得去追。",
+  "正官": "今天的{dayElement}克你本命的{yourElement}，為你帶來框架。在八字裡，這代表責任、清楚的邊界，以及在預期之內做事。",
+  "七杀": "今天的{dayElement}克你本命的{yourElement}，給你帶來挑戰。在八字裡，這代表壓力、勇氣，以及選擇哪些要求值得你花力氣。",
+  "正印": "今天的{dayElement}生你本命的{yourElement}，給你滋養。在八字裡，這代表得到支援、學習，並給自己時間恢復。",
+  "偏印": "今天的{dayElement}生你本命的{yourElement}，給你滋養。在八字裡，這代表新的領悟、反思，用適合自己的方式學習。"
+ },
+ "dailyRelationshipSummaries": {
+  "比肩": {
+   "title": "找到同伴",
+   "line": "今天的{dayElement}遇上你的{yourElement}。多和人合作，也保留自己的聲音。"
+  },
+  "劫财": {
+   "title": "分享有分寸",
+   "line": "今天的{dayElement}遇上你的{yourElement}。對人大方，也說清自己的時間和資源。"
+  },
+  "食神": {
+   "title": "留點時間創作",
+   "line": "今天的{dayElement}遇上你的{yourElement}。享受動手做東西的過程，不急著要結果。"
+  },
+  "伤官": {
+   "title": "用心表達",
+   "line": "今天的{dayElement}遇上你的{yourElement}。說出你的想法，也留點空間傾聽。"
+  },
+  "正财": {
+   "title": "把努力變成成果",
+   "line": "把力氣用在能看到實際成果的事上——完成一件重要的事、推進一個實際目標，或把你的本事變成有價值的東西。"
+  },
+  "偏财": {
+   "title": "看看有哪些可能",
+   "line": "今天的{dayElement}遇上你的{yourElement}。留意身邊的機會，再挑出值得投入的那個。"
+  },
+  "正官": {
+   "title": "穩住節奏",
+   "line": "今天的{dayElement}遇上你的{yourElement}。把責任拆成能應付的小步，一步一步來。"
+  },
+  "七杀": {
+   "title": "挑選你的挑戰",
+   "line": "今天的{dayElement}遇上你的{yourElement}。先停一停，別再往身上加事，專注真正重要的。"
+  },
+  "正印": {
+   "title": "給自己充電",
+   "line": "今天的{dayElement}遇上你的{yourElement}。接受別人的支援，給自己留出學習或休息的空間。"
+  },
+  "偏印": {
+   "title": "跟著好奇心走",
+   "line": "今天的{dayElement}遇上你的{yourElement}。留點時間反思，換個新角度看看。"
+  }
+ },
+ "relationshipRoleGroups": [
+  {
+   "title": "和你同五行",
+   "same": "比肩",
+   "opposite": "劫財"
+  },
+  {
+   "title": "你生的五行",
+   "same": "食神",
+   "opposite": "傷官"
+  },
+  {
+   "title": "你克的五行",
+   "same": "偏財",
+   "opposite": "正財"
+  },
+  {
+   "title": "克你的五行",
+   "same": "七殺",
+   "opposite": "正官"
+  },
+  {
+   "title": "生你的五行",
+   "same": "偏印",
+   "opposite": "正印"
+  }
+ ],
+ "relationshipRoles": {
+  "比肩": {
+   "title": "同伴與獨立",
+   "meaning": "與人並肩的角色：陪伴、合作，同時保有自己的聲音。",
+   "prompt": "在哪件事上，你可以和人合作，又不失去獨立？",
+   "short": "同伴"
+  },
+  "劫财": {
+   "title": "分享與邊界",
+   "meaning": "資源共享、需求相爭的角色：大方的同時劃清界限，效果最好。",
+   "prompt": "哪些你樂意分享，哪些需要守住？",
+   "short": "分享"
+  },
+  "食神": {
+   "title": "創造與享受",
+   "meaning": "自然流露的角色：動手做、照顧人、享受過程，不強求結果。",
+   "prompt": "有什麼事，你可以純粹為了開心去做？",
+   "short": "創造"
+  },
+  "伤官": {
+   "title": "表達與創新",
+   "meaning": "新想法、敢於質疑常規的角色：坦誠說話，也留空間傾聽。",
+   "prompt": "怎樣用心地提出一個新想法？",
+   "short": "表達"
+  },
+  "正财": {
+   "title": "踏實付出與資源",
+   "meaning": "持續付出、務實打理資源、長期經營成果的角色。它不代表會有錢進賬。",
+   "prompt": "哪件小事或哪筆開銷值得你留意？",
+   "short": "資源"
+  },
+  "偏财": {
+   "title": "機會與主動",
+   "meaning": "發現可能、主動出擊的角色：掂量一個機會需要投入多少資源。它不預示意外之財。",
+   "prompt": "哪個可能性值得在投入前先探一探？",
+   "short": "機會"
+  },
+  "正官": {
+   "title": "規矩與責任",
+   "meaning": "承諾、清楚的期待，以及在框架內踏實做事的角色。",
+   "prompt": "哪個承諾或責任，可以一步一步來完成？",
+   "short": "責任"
+  },
+  "七杀": {
+   "title": "挑戰與勇氣",
+   "meaning": "壓力與果斷行動的角色：挑選你的挑戰，給各種要求設好界限。這個傳統名稱並不是在警告危險。",
+   "prompt": "哪個挑戰值得接，哪個可以推掉？",
+   "short": "挑戰"
+  },
+  "正印": {
+   "title": "支援與學習",
+   "meaning": "接受照顧、從經歷中學習、給自己留出空間恢復能量的角色。",
+   "prompt": "你可以允許自己接受什麼樣的支援或指點？",
+   "short": "支援"
+  },
+  "偏印": {
+   "title": "洞察與探索",
+   "meaning": "獨立思考、相信直覺，以及走不尋常的路去學習的角色。",
+   "prompt": "換個角度，你可能會注意到什麼？",
+   "short": "洞察"
+  }
+ },
+ "energyCups": {
+  "_about": "Today page energy icons. Each day level (1–5) maps to one tea cup; images live in art/energy/.",
+  "full": {
+   "name": "滿杯",
+   "note": "順或極順",
+   "levels": [
+    4,
+    5
+   ],
+   "art": "art/energy/cup-full.webp"
+  },
+  "half": {
+   "name": "半杯",
+   "note": "平穩",
+   "levels": [
+    3
+   ],
+   "art": "art/energy/cup-half.webp"
+  },
+  "low": {
+   "name": "續杯",
+   "note": "慢慢來",
+   "levels": [
+    1,
+    2
+   ],
+   "art": "art/energy/cup-low.webp"
+  }
+ },
+ "luckyColors": {
+  "_about": "English names for the lucky colors served by content/outfit.json, keyed by hex.",
+  "#789262": "竹青",
+  "#A4E2C6": "艾綠",
+  "#21A675": "松柏綠",
+  "#9ED048": "豆綠",
+  "#4F6F46": "苔綠",
+  "#48C0A3": "青碧",
+  "#C8463D": "硃砂",
+  "#DB5A6B": "海棠紅",
+  "#9D2933": "胭脂",
+  "#CCA4E3": "丁香",
+  "#8C4356": "絳紫",
+  "#F9906F": "桃粉",
+  "#B08A5B": "駝色",
+  "#EEDEB0": "牙色",
+  "#CA6924": "琥珀",
+  "#F0C239": "蜜黃",
+  "#845A33": "赭石",
+  "#D9B611": "秋香",
+  "#D6ECF0": "月白",
+  "#A3A8B0": "銀灰",
+  "#F2ECDE": "素白",
+  "#75878A": "蒼色",
+  "#E9F1F6": "霜色",
+  "#EACD76": "淡金",
+  "#50616D": "墨灰",
+  "#4C8DAE": "群青",
+  "#3D3B4F": "玄青",
+  "#5AA4AE": "天水碧",
+  "#2E4E7E": "藏青",
+  "#177CB0": "靛青"
+ },
+ "pickGroups": {
+  "_about": "Plan sheet: activity groups (keys from pickTypes). quick: the chips on the Calendar Plan card.",
+  "groups": [
+   [
+    "感情與家庭",
+    [
+     "結婚",
+     "訂婚",
+     "約會",
+     "聚會"
+    ]
+   ],
+   [
+    "工作與財務",
+    [
+     "面試",
+     "彙報",
+     "談判",
+     "簽約",
+     "釋出",
+     "開業"
+    ]
+   ],
+   [
+    "居家",
+    [
+     "搬家",
+     "買房",
+     "買車"
+    ]
+   ],
+   [
+    "玩樂與放鬆",
+    [
+     "出行",
+     "露營",
+     "入學",
+     "理髮",
+     "休息"
+    ]
+   ]
+  ],
+  "quick": [
+   "結婚",
+   "面試",
+   "露營",
+   "搬家",
+   "約會"
+  ]
+ },
+ "luck": {
+  "_about": "Grow your luck on the Luck page. wishes: English names for the wish names in content/amulets.json, with the pouch tint (a CSS filter). The counts (5 kind acts, 3 a day, 20 calm minutes, 3 minutes per Let it go) come from content/luck.json on the server.",
+  "wishes": {
+   "姻缘": {
+    "name": "姻緣",
+    "tint": "none"
+   },
+   "事业": {
+    "name": "事業",
+    "tint": "hue-rotate(95deg) saturate(.8)"
+   },
+   "财运": {
+    "name": "財運",
+    "tint": "hue-rotate(35deg) saturate(1.2)"
+   },
+   "健康": {
+    "name": "健康",
+    "tint": "hue-rotate(140deg) saturate(.7)"
+   },
+   "学业": {
+    "name": "學業",
+    "tint": "hue-rotate(220deg) saturate(.7)"
+   },
+   "平安": {
+    "name": "平安",
+    "tint": "hue-rotate(255deg) saturate(.6)"
+   }
+  },
+  "kindExamples": [
+   "給同事帶了杯咖啡",
+   "給媽媽打了個電話",
+   "幫別人扶了門",
+   "撿起了地上的垃圾",
+   "寫了一條暖心好評",
+   "真心感謝了一個人"
+  ],
+  "breatheMinutes": [
+   3,
+   5,
+   10
+  ],
+  "release": {
+   "topic": {
+    "title": "想一件壓在心上的事",
+    "placeholder": "比如：明天要做彙報，有點緊張",
+    "hint": "寫下來，或者只在心裡想著也行。"
+   },
+   "before": "現在這種感覺有多強？",
+   "after": "現在呢，還有多強？",
+   "steps": [
+    "留意它在身體的哪個地方。只是留意就好。",
+    "讓它待在那裡。你不用解決它，也不用解釋它。",
+    "慢慢呼氣，呼氣的同時，讓它跟著離開一點。"
+   ],
+   "lighter": "比剛才輕了一些。",
+   "same": "Still there, and that's okay.",
+   "done": "情緒來來去去，你不必一直抓著它。",
+   "note": "這是放鬆練習，不是心理治療。"
+  },
+  "note": "善事由你自己記錄，我們從不評判。每天最多 3 件。“放下”是放鬆練習，不是心理治療；如果情緒一直很沉重，請找信得過的人或專業人士聊聊。"
+ },
+ "checkin": {
+  "_about": "The Check in card on Today. good / heavy: the moods offered (keys from content/moods.json; older moods like full, upset, low still show on old notes). tags: names for the reasons (keys from content/moods.json → tags).",
+  "good": [
+   "happy",
+   "calm",
+   "grateful",
+   "excited",
+   "loved",
+   "proud"
+  ],
+  "heavy": [
+   "tired",
+   "anxious",
+   "stressed",
+   "sad",
+   "angry",
+   "lonely"
+  ],
+  "tags": {
+   "work": "工作",
+   "family": "家人",
+   "partner": "伴侶",
+   "friends": "朋友",
+   "health": "健康",
+   "sleep": "睡眠",
+   "money": "金錢",
+   "weather": "天氣",
+   "me": "獨處時光"
+  }
+ },
+ "pouches": {
+  "_about": "Lucky pouches. designs: the name of each pouch (art in art/luck/pouches/<key>.webp); which ones are everyday, season, holiday or lucky, the dates and the odds live in content/amulets.json → pouches. focus: what an everyday pouch spotlights on Today, by category (the hour is your best hour of the day). tips: one small thing to do while any other pouch hangs on Today. seasons: what happens in nature in each of the 24 micro-seasons (the solar terms of the Chinese calendar; the English names follow the painting on the pouch).",
+  "designs": {
+   "plum": "姻緣",
+   "money": "財運",
+   "wave": "事業",
+   "moon": "學業",
+   "bamboo": "健康",
+   "cloud": "平安",
+   "clover": "轉運",
+   "peach": "蜜桃",
+   "gold": "金鳳",
+   "christmas": "聖誕",
+   "newyear": "新年",
+   "lunar": "春節",
+   "valentine": "情人節",
+   "stpatrick": "聖帕特里克節",
+   "eid": "開齋節",
+   "easter": "復活節",
+   "mothersday": "母親節",
+   "midautumn": "中秋",
+   "halloween": "萬聖節",
+   "diwali": "排燈節",
+   "thanksgiving": "感恩節",
+   "xiaohan": "小寒",
+   "dahan": "大寒",
+   "lichun": "立春",
+   "yushui": "雨水",
+   "jingzhe": "驚蟄",
+   "chunfen": "春分",
+   "qingming": "清明",
+   "guyu": "穀雨",
+   "lixia": "立夏",
+   "xiaoman": "小滿",
+   "mangzhong": "芒種",
+   "xiazhi": "夏至",
+   "xiaoshu": "小暑",
+   "dashu": "大暑",
+   "liqiu": "立秋",
+   "chushu": "處暑",
+   "bailu": "白露",
+   "qiufen": "秋分",
+   "hanlu": "寒露",
+   "shuangjiang": "霜降",
+   "lidong": "立冬",
+   "xiaoxue": "小雪",
+   "snow": "大雪",
+   "solstice": "冬至"
+  },
+  "focus": {
+   "姻缘": [
+    "主動聯絡的好時段",
+    "把那條改了又改的訊息發出去吧。"
+   ],
+   "事业": [
+    "聊工作的好時段",
+    "趁這個時段順，把你的想法提出來。"
+   ],
+   "财运": [
+    "理理錢的好時段",
+    "今天核對一筆賬單或一項訂閱。"
+   ],
+   "健康": [
+    "適合動一動的時段",
+    "散步 20 分鐘也算。"
+   ],
+   "学业": [
+    "你的專注時段",
+    "讀一章，手機放到別的房間。"
+   ],
+   "平安": [
+    "你的安靜時段",
+    "慢慢呼吸十次，別的什麼都不做。"
+   ]
+  },
+  "tips": {
+   "clover": "平時會猶豫的一件事，今天答應自己去試。",
+   "christmas": "給一個好久沒聯絡的人發句節日祝福吧。",
+   "newyear": "寫下今年想多要一點的一樣東西。",
+   "lunar": "收拾出家裡一個小角落，讓新的好運進來。",
+   "valentine": "當面告訴一個人，你喜歡他什麼。",
+   "stpatrick": "穿點綠色的，今天放開玩一會兒。",
+   "eid": "把一份甜的分給身邊的人。",
+   "easter": "挑一件小事，重新開始。",
+   "mothersday": "給照顧過你的人打個電話。",
+   "midautumn": "今晚抬頭看看月亮，給遠方的人發條訊息。",
+   "halloween": "做一件讓你有點怕的小事。",
+   "diwali": "今晚為心裡盼著的事點一支蠟燭。",
+   "thanksgiving": "謝謝一個人，並告訴他為什麼。",
+   "xiaohan": "穿暖一點，守住答應自己的一件事。",
+   "dahan": "過年前，把一件舊事收個尾。",
+   "lichun": "今天種下一個小小的開始。",
+   "yushui": "喝一杯水，再放下一件事。",
+   "jingzhe": "叫醒一個睡了很久的計劃。",
+   "chunfen": "今天工作和休息，各給一半。",
+   "qingming": "出去走走，想一想惦記的人。",
+   "guyu": "餵養一個想法，給它時間長大。",
+   "lixia": "能的話，午飯去外面吃。",
+   "xiaoman": "小滿就很好，夠了就停。",
+   "mangzhong": "再忙，也先做最等不得的那件。",
+   "xiazhi": "白天最長，在外面多待一會兒。",
+   "xiaoshu": "上火之前，先慢下來。",
+   "dashu": "找個陰涼，推掉一件事。",
+   "liqiu": "看看從春天到現在，什麼已經熟了。",
+   "chushu": "讓一件煩心事先涼一涼，再回應。",
+   "bailu": "早起一點，享受那段安靜。",
+   "qiufen": "把人情補平，還上一個。",
+   "hanlu": "多帶一件衣服，問候一個朋友。",
+   "shuangjiang": "放下一樣東西，樹每年都這樣做。",
+   "lidong": "今晚煮點熱乎的。",
+   "xiaoxue": "給週末安排一件暖和的小事。",
+   "snow": "待在家裡，安心休息。",
+   "solstice": "白天從今天開始變長，許一個願吧。"
+  },
+  "seasons": {
+   "xiaohan": "松枝掛霜，知更鳥還在唱。",
+   "dahan": "一年最冷的幾天，山茶照樣開。",
+   "lichun": "第一點新綠冒出來了。",
+   "yushui": "雪化成雨，柳條開始返青。",
+   "jingzhe": "第一聲春雷，小蟲都醒了。",
+   "chunfen": "晝夜一樣長，燕子回來了。",
+   "qingming": "天清氣明，風箏飛起來了。",
+   "guyu": "暖雨落下，牡丹開了。",
+   "lixia": "櫻桃紅了，蛙聲響起來。",
+   "xiaoman": "麥子快熟了，虞美人正紅。",
+   "mangzhong": "麥田金黃，螢火蟲出來了。",
+   "xiazhi": "一年裡白天最長的一天。",
+   "xiaoshu": "熱風來了，荷花開了。",
+   "dashu": "一年最熱的幾天，西瓜最甜。",
+   "liqiu": "清晨有了涼意，牽牛花爬上來。",
+   "chushu": "暑氣退去，傍晚的天是粉色的。",
+   "bailu": "夜裡轉涼，草葉上有了露水。",
+   "qiufen": "晝夜又一樣長，果子都熟了。",
+   "hanlu": "露水變冷，菊花開了。",
+   "shuangjiang": "初霜，紅葉，柿子甜了。",
+   "lidong": "小刺蝟蜷起來，睡到春天。",
+   "xiaoxue": "第一場小雪落下來。",
+   "snow": "大雪落下，世界安靜了。",
+   "solstice": "一年最長的夜，從此白天變長。"
+  }
+ }
+}

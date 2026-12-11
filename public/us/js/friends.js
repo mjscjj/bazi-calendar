@@ -1,6 +1,6 @@
 // Friends: your people, how each of you is doing today, and who to reach; the painting each pair makes;
 // inviting; and the pair page after opening a friend's link.
-import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, WEEK_LONG, EL, shishen } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen } from './core.js';
 import { sharePair } from './share.js';
 import { needAccount } from './onboard.js';
 
@@ -18,7 +18,7 @@ export function pairEn(pr, mine, name) {
   const file = String(pr.art || '').split('/').pop(), c = Object.values(S.C.pairs).find((x) => x.art === file) || {};
   const [a, b] = file.replace('.webp', '').split('-'), me = mine === b ? b : a, them = me === a ? b : a;
   const A = S.C.stems[me], B = S.C.stems[them], ten = shishen(A.cn, B.cn), back = REVERSE[ten], R = S.C.pairRoles, put = (x) => putName(x, name);
-  const both = zh ? R[ten].role : `${R[ten].role}s`; // Equals, Friendly Rivals
+  const both = zh ? R[ten].role : lang === 'es' ? R[ten].role.split(' ').map((w, i) => (i ? w : w + (/[aeiouáéó]$/i.test(w) ? 's' : 'es'))).join(' ') : `${R[ten].role}s`; // Equals, Friendly Rivals; Iguales
   const step = (EL.indexOf(B.element) - EL.indexOf(A.element) + 5) % 5, [X, Y] = [t(A.element), t(B.element)];
   const rel = [t('You are both {a}', { a: X }), t('{a} nourishes {b}', { a: X, b: Y }), t('{a} shapes {b}', { a: X, b: Y }), t('{a} shapes {b}', { a: Y, b: X }), t('{a} nourishes {b}', { a: Y, b: X })][step];
   const why = [`${rel}${zh ? '，' : ', '}${A.polarity === B.polarity ? t('and both are {p}.', { p: t(A.polarity) }) : t('and yin meets yang.')}`,
@@ -26,13 +26,13 @@ export function pairEn(pr, mine, name) {
     pr.kind === '合' ? t('You are also one of BaZi’s five natural matches: being together feels easy.') : ''].filter(Boolean).join(zh ? '' : ' ');
   return { name: c.name || '', friend: name, art: `art/nature-pairs/${file}`, me, them, meLeft: c.left === me, mutual: ten === back, role: ten === back ? both : R[ten].role, backRole: R[back].role, why,
     title: put(R[ten].title), toYou: put(R[ten].toYou), toThem: put(R[back].toThem || ''), tryIt: put(R[ten].try),
-    share: R[ten].share, sub: `${A.image} + ${B.image}`, shareBody: ten === back ? t('We are {a}.', { a: both }) : putName(t('{n} is my {a}. I’m {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' }), name || (zh ? '' : 'my friend')).replace(/^my/, 'My') };
+    share: R[ten].share, sub: `${A.image} + ${B.image}`, shareBody: ten === back ? t('We are {a}.', { a: both }) : putName(t('{n} is my {a}. I’m {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' }), name || (zh ? '' : lang === 'en' ? 'my friend' : t('my friend'))).replace(/^my/, 'My') };
 }
 // {n} → the friend's name; without one, "your friend" / TA (capitalized where a sentence starts). Latin names get spaces inside Chinese
 function putName(x, name) {
-  const n = name || (zh ? 'TA' : 'your friend'), latin = zh && /^[\x20-\x7e]+$/.test(n);
+  const n = name || (zh ? 'TA' : lang === 'en' ? 'your friend' : t('your friend')), latin = zh && /^[\x20-\x7e]+$/.test(n);
   const out = x.replace(/\{n\}/g, latin ? ` ${n} ` : n);
-  return zh ? out.replace(/ +(?=[，。、？！：“”])|^ +| +$/g, '').replace(/([，。、？！：“”]) +/g, '$1') : name ? out : out.replace(/(^|[.?!] )y(?=our friend)/g, '$1Y');
+  return zh ? out.replace(/ +(?=[，。、？！：“”])|^ +| +$/g, '').replace(/([，。、？！：“”]) +/g, '$1') : name ? out : out.replace(/(^|[.?!¿¡] )(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase()).replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 }
 // the two of you under the painting in the order you stand in it, then what you are to each other, why, and one thing to try
 function duoHtml(e, name) {

@@ -15,7 +15,7 @@ const view = () => $('#view');
 export function pageLanding() {
   // the server already sent this exact page as the first paint; only draw it when it isn't there (or today differs)
   const today = pillarOf(localDay()), v = view();
-  if (zh || v.dataset.ssr !== today.slug) v.innerHTML = landingHtml(S.C, today, t); // the server's first paint is English
+  if (lang !== 'en' || v.dataset.ssr !== today.slug) v.innerHTML = landingHtml(S.C, today, t); // the server's first paint is English
   const f = $('#birthForm'), field = $('#bday'), err = f.querySelector('.err');
   const go = async () => {
     if (!field.dataset.v) { field.click(); return; }
@@ -97,7 +97,7 @@ export function pageReveal() {
     <div class="after">
       <div class="who"><p class="label">${t('Your nature portrait · born {date}', { date: fmt(r.birth.date, 'long') })}</p><h1 class="display">${esc(p.name)}</h1><p class="poetic">${esc(p.focus)}</p></div>
       ${portraitIdentity(p)}<p class="intro">${esc(p.intro)}</p>
-      <div class="chips">${chipEl(elOf(p), zh ? t(s.polarity) + t(elOf(p)) : `${s.polarity} ${elOf(p)}`)}${s.traits.map((x) => `<span class="chip">${x}</span>`).join('')}</div>
+      <div class="chips">${chipEl(elOf(p), zh ? t(s.polarity) + t(elOf(p)) : lang === 'es' ? `${t(elOf(p))} ${s.polarity}` : `${s.polarity} ${elOf(p)}`)}${s.traits.map((x) => `<span class="chip">${x}</span>`).join('')}</div>
       ${young ? `<div class="card foryou"><p class="muted" style="margin:0">${t('Flow Day accounts and daily readings are for ages 13 and up. You can still explore all 60 signs.')}</p></div>
         <div class="btns"><a class="btn block" href="#/sixty">${t('See all 60 signs')}</a><button class="btn ghost block" id="shareMine">${t('Share')}</button></div>`
       : `<div class="card foryou" id="forYou">${'<div class="skeleton" style="height:92px"></div>'}</div>

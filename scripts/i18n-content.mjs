@@ -1,9 +1,10 @@
-// Content translation helper for public/us/content.json → content.zh.json.
-//   node scripts/i18n-content.mjs extract <dir>   writes <dir>/chunk-NN.json: { "<path>": "English text" }
-//   node scripts/i18n-content.mjs build <dir>     reads <dir>/zh-NN.json (same keys, Chinese values) and writes content.zh.json
+// Content translation helper for public/us/content.json → content.<lang>.json (zh, es; 繁體 is generated from zh by make-langs.mjs).
+//   node scripts/i18n-content.mjs extract <dir>        writes <dir>/chunk-NN.json: { "<path>": "English text" }
+//   node scripts/i18n-content.mjs build <dir> [lang]   reads <dir>/<lang>-NN.json (same keys, translated values; lang defaults to zh)
+//                                                      and writes content.<lang>.json
 // Only display text is translated; identifiers the code looks things up by stay English (see SKIP).
 import fs from 'node:fs';
-const SRC = 'public/us/content.json', OUT = 'public/us/content.zh.json';
+const SRC = 'public/us/content.json';
 const SKIP = new Set(['_about', 'cn', 'py', 'slug', 'natureArt', 'art', 'element', 'polarity', 'animal', 'stem', 'color', 'tint', 'same', 'opposite']);
 const C = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 const leaves = [];
@@ -13,7 +14,7 @@ const leaves = [];
   // lower-case single words (happy, tired…) are keys the code looks up, not text
   else if (typeof o === 'string' && /[A-Za-z]/.test(o) && !/^[a-z][a-z0-9_-]*$/.test(o) && !/\.(webp|png|jpg)$|deg\)|^#[0-9a-f]{6}$/i.test(o)) leaves.push([JSON.stringify(path), o]);
 })(C, []);
-const [cmd, dir] = process.argv.slice(2);
+const [cmd, dir, lang = 'zh'] = process.argv.slice(2), OUT = `public/us/content.${lang}.json`;
 if (cmd === 'extract') {
   const size = 9000; let cur = {}, n = 0, len = 0;
   const flush = () => { if (Object.keys(cur).length) fs.writeFileSync(`${dir}/chunk-${String(n++).padStart(2, '0')}.json`, JSON.stringify(cur, null, 1)); cur = {}; len = 0; };
@@ -22,7 +23,7 @@ if (cmd === 'extract') {
   console.log(`${leaves.length} strings, ${n} chunks, ${leaves.reduce((a, [, s]) => a + s.length, 0)} chars`);
 } else if (cmd === 'build') {
   const zh = {};
-  for (const f of fs.readdirSync(dir).filter((f) => /^zh-\d+\.json$/.test(f))) Object.assign(zh, JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')));
+  for (const f of fs.readdirSync(dir).filter((f) => new RegExp(`^${lang}-\\d+\\.json$`).test(f))) Object.assign(zh, JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')));
   const out = structuredClone(C); let missing = 0, bad = 0;
   for (const [p, en] of leaves) {
     const v = zh[p];

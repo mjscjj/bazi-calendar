@@ -1,0 +1,4337 @@
+{
+  "_about": "Flow Day (US) copy — edit freely, keep the keys. pillars: the 60 day signs; stems: element, image, traits; themes: what a day means, by its Ten God and tone (xi = the day's element fuels you, ji = it drains you; neutral uses xi), 3 variants each, rotated by date; oracle: the Daily Oracle (100 lots, toss texts, 9 topics × 1–5 stars); tenGods: [friendly name, classical name]; levels: the five day levels; seasons: the 24 solar terms; pairKinds/pairs: friend paintings; elements: colors and what fuels you. Nature portrait art lives in us/art/nature; other art lives in ../art/.",
+  "stems": {
+    "jia": {
+      "cn": "甲",
+      "py": "Jiǎ",
+      "element": "Wood",
+      "polarity": "Yang",
+      "image": "Árbol",
+      "traits": [
+        "Íntegro",
+        "Con criterio propio",
+        "Siempre creciendo"
+      ],
+      "familyPlural": "Árboles",
+      "familyIntro": "Crecer con raíces firmes, curiosidad y ganas de explorar."
+    },
+    "yi": {
+      "cn": "乙",
+      "py": "Yǐ",
+      "element": "Wood",
+      "polarity": "Yin",
+      "image": "Enredadera",
+      "traits": [
+        "Adaptable",
+        "Elegante",
+        "Constante sin hacer ruido"
+      ],
+      "familyPlural": "Enredaderas",
+      "familyIntro": "Crecer con flexibilidad, creatividad y conexión."
+    },
+    "bing": {
+      "cn": "丙",
+      "py": "Bǐng",
+      "element": "Fire",
+      "polarity": "Yang",
+      "image": "Sol",
+      "traits": [
+        "Cálido",
+        "Generoso",
+        "Difícil de ignorar"
+      ],
+      "familyPlural": "Soles",
+      "familyIntro": "Dar calidez con apertura, entusiasmo y ganas de compartir."
+    },
+    "ding": {
+      "cn": "丁",
+      "py": "Dīng",
+      "element": "Fire",
+      "polarity": "Yin",
+      "image": "Luz de vela",
+      "traits": [
+        "Atento",
+        "Intuitivo",
+        "Un brillo constante"
+      ],
+      "familyPlural": "Luces",
+      "familyIntro": "Dar calidez con atención plena, pequeños gestos y cuidado constante."
+    },
+    "wu": {
+      "cn": "戊",
+      "py": "Wù",
+      "element": "Earth",
+      "polarity": "Yang",
+      "image": "Montaña",
+      "traits": [
+        "Firme",
+        "Confiable",
+        "De gran corazón"
+      ],
+      "familyPlural": "Montañas",
+      "familyIntro": "Cuidar con apoyo firme, perspectiva y protección."
+    },
+    "ji": {
+      "cn": "己",
+      "py": "Jǐ",
+      "element": "Earth",
+      "polarity": "Yin",
+      "image": "Jardín",
+      "traits": [
+        "Sabe cuidar",
+        "Práctico",
+        "Paciente"
+      ],
+      "familyPlural": "Jardines",
+      "familyIntro": "Cuidar con cariño y paciencia, ayudando a crecer."
+    },
+    "geng": {
+      "cn": "庚",
+      "py": "Gēng",
+      "element": "Metal",
+      "polarity": "Yang",
+      "image": "Acero",
+      "traits": [
+        "Decidido",
+        "Con principios",
+        "Valiente"
+      ],
+      "familyPlural": "Retratos de acero",
+      "familyIntro": "Encontrar claridad al actuar, resistir y dar forma a lo que importa."
+    },
+    "xin": {
+      "cn": "辛",
+      "py": "Xīn",
+      "element": "Metal",
+      "polarity": "Yin",
+      "image": "Joya",
+      "traits": [
+        "Refinado",
+        "Con buen ojo",
+        "Orgullo discreto"
+      ],
+      "familyPlural": "Joyas",
+      "familyIntro": "Encontrar claridad con sensibilidad, buen criterio y atención al detalle."
+    },
+    "ren": {
+      "cn": "壬",
+      "py": "Rén",
+      "element": "Water",
+      "polarity": "Yang",
+      "image": "Océano",
+      "traits": [
+        "Audaz",
+        "De mente libre",
+        "Inquieto"
+      ],
+      "familyPlural": "Paisajes de agua",
+      "familyIntro": "Fluye al explorar, moverte y ampliar tu perspectiva."
+    },
+    "gui": {
+      "cn": "癸",
+      "py": "Guǐ",
+      "element": "Water",
+      "polarity": "Yin",
+      "image": "Lluvia y rocío",
+      "traits": [
+        "Dulce",
+        "Perceptivo",
+        "Profundo"
+      ],
+      "familyPlural": "Gotas de lluvia",
+      "familyIntro": "Fluye con atención, imaginación y una renovación tranquila."
+    }
+  },
+  "pillars": [
+    {
+      "no": 1,
+      "cn": "甲子",
+      "slug": "jiazi",
+      "py": "Jiǎ Zǐ",
+      "stem": "jia",
+      "animal": "Rat",
+      "name": "Árbol junto al río",
+      "intro": "Raíces firmes y mente abierta: tu crecimiento empieza al escuchar y aprender.",
+      "focus": "Crece con curiosidad",
+      "natureArt": "art/nature/jiazi-v1.webp"
+    },
+    {
+      "no": 2,
+      "cn": "乙丑",
+      "slug": "yichou",
+      "py": "Yǐ Chǒu",
+      "stem": "yi",
+      "animal": "Ox",
+      "name": "Brote de invierno",
+      "intro": "A veces creces sin que se note. Tu fuerza está en la paciencia de seguir a tu ritmo.",
+      "focus": "Confía en los pequeños avances",
+      "natureArt": "art/nature/yichou-v1.webp"
+    },
+    {
+      "no": 3,
+      "cn": "丙寅",
+      "slug": "bingyin",
+      "py": "Bǐng Yín",
+      "stem": "bing",
+      "animal": "Tiger",
+      "name": "Amanecer en el bosque",
+      "intro": "Aportas optimismo e iniciativa: contigo, las posibilidades están listas para despegar.",
+      "focus": "Trae un nuevo comienzo",
+      "natureArt": "art/nature/bingyin-v1.webp"
+    },
+    {
+      "no": 4,
+      "cn": "丁卯",
+      "slug": "dingmao",
+      "py": "Dīng Mǎo",
+      "stem": "ding",
+      "animal": "Rabbit",
+      "name": "Farol de jardín",
+      "intro": "Tu sensibilidad y creatividad convierten un momento común en algo cálido y acogedor.",
+      "focus": "Haz que todos se sientan a gusto",
+      "natureArt": "art/nature/dingmao-v1.webp"
+    },
+    {
+      "no": 5,
+      "cn": "戊辰",
+      "slug": "wuchen",
+      "py": "Wù Chén",
+      "stem": "wu",
+      "animal": "Dragon",
+      "name": "Tierra inmensa",
+      "intro": "Das espacio a los planes que necesitan tiempo.",
+      "focus": "Espacio para mirar a largo plazo",
+      "natureArt": "art/nature/wuchen-v1.webp"
+    },
+    {
+      "no": 6,
+      "cn": "己巳",
+      "slug": "jisi",
+      "py": "Jǐ Sì",
+      "stem": "ji",
+      "animal": "Snake",
+      "name": "Jardín al sol",
+      "intro": "Tu cuidado convierte el entusiasmo en algo útil y tangible.",
+      "focus": "Cuida con acciones",
+      "natureArt": "art/nature/jisi-v1.webp"
+    },
+    {
+      "no": 7,
+      "cn": "庚午",
+      "slug": "gengwu",
+      "py": "Gēng Wǔ",
+      "stem": "geng",
+      "animal": "Horse",
+      "name": "Acero forjado",
+      "intro": "Tu determinación crece con la práctica, sobre todo cuando te das permiso de aprender.",
+      "focus": "Fortalécete con la práctica",
+      "natureArt": "art/nature/gengwu-v1.webp"
+    },
+    {
+      "no": 8,
+      "cn": "辛未",
+      "slug": "xinwei",
+      "py": "Xīn Wèi",
+      "stem": "xin",
+      "animal": "Goat",
+      "name": "Gema en Tierra cálida",
+      "intro": "Tu belleza discreta encuentra espacio para brillar cuando te dejas apoyar.",
+      "focus": "Acepta el apoyo",
+      "natureArt": "art/nature/xinwei-v1.webp"
+    },
+    {
+      "no": 9,
+      "cn": "壬申",
+      "slug": "renshen",
+      "py": "Rén Shēn",
+      "stem": "ren",
+      "animal": "Monkey",
+      "name": "Río entre rocas",
+      "intro": "Tu ingenio te ayuda a adaptarte y encontrar un camino para sortear los obstáculos.",
+      "focus": "Busca otro camino",
+      "natureArt": "art/nature/renshen-v1.webp"
+    },
+    {
+      "no": 10,
+      "cn": "癸酉",
+      "slug": "guiyou",
+      "py": "Guǐ Yǒu",
+      "stem": "gui",
+      "animal": "Rooster",
+      "name": "Rocío sobre plata",
+      "intro": "Captas pequeños detalles y cambios sutiles que otros pasan por alto.",
+      "focus": "Nota las cosas sutiles",
+      "natureArt": "art/nature/guiyou-v1.webp"
+    },
+    {
+      "no": 11,
+      "cn": "甲戌",
+      "slug": "jiaxu",
+      "py": "Jiǎ Xū",
+      "stem": "jia",
+      "animal": "Dog",
+      "name": "Roble de otoño",
+      "intro": "Cuidas con constancia a las personas y los compromisos que eliges apoyar.",
+      "focus": "Protege lo que importa",
+      "natureArt": "art/nature/jiaxu-v1.webp"
+    },
+    {
+      "no": 12,
+      "cn": "乙亥",
+      "slug": "yihai",
+      "py": "Yǐ Hài",
+      "stem": "yi",
+      "animal": "Pig",
+      "name": "Enredadera de la selva",
+      "intro": "Encuentras nuevas posibilidades con tu imaginación, tu flexibilidad y tus vínculos.",
+      "focus": "Crece al conectar",
+      "natureArt": "art/nature/yihai-v1.webp"
+    },
+    {
+      "no": 13,
+      "cn": "丙子",
+      "slug": "bingzi",
+      "py": "Bǐng Zǐ",
+      "stem": "bing",
+      "animal": "Rat",
+      "name": "Luz de sol sobre el agua",
+      "intro": "Tu calidez invita a conectar y deja espacio para tu mundo interior reflexivo.",
+      "focus": "Conecta con una mente abierta",
+      "natureArt": "art/nature/bingzi-v1.webp"
+    },
+    {
+      "no": 14,
+      "cn": "丁丑",
+      "slug": "dingchou",
+      "py": "Dīng Chǒu",
+      "stem": "ding",
+      "animal": "Ox",
+      "name": "Fogón de invierno",
+      "intro": "Tu calidez discreta brinda apoyo constante sin buscar ser el centro de atención.",
+      "focus": "Brinda consuelo constante",
+      "natureArt": "art/nature/dingchou-v1.webp"
+    },
+    {
+      "no": 15,
+      "cn": "戊寅",
+      "slug": "wuyin",
+      "py": "Wù Yín",
+      "stem": "wu",
+      "animal": "Tiger",
+      "name": "Montaña boscosa",
+      "intro": "Das a las nuevas ideas un lugar seguro donde crecer.",
+      "focus": "Fuerza que apoya",
+      "natureArt": "art/nature/wuyin-v1.webp"
+    },
+    {
+      "no": 16,
+      "cn": "己卯",
+      "slug": "jimao",
+      "py": "Jǐ Mǎo",
+      "stem": "ji",
+      "animal": "Rabbit",
+      "name": "Jardín en flor",
+      "intro": "Tu cariño da ánimo y ayuda a que las personas y las ideas florezcan.",
+      "focus": "Ayuda a florecer",
+      "natureArt": "art/nature/jimao-v1.webp"
+    },
+    {
+      "no": 17,
+      "cn": "庚辰",
+      "slug": "gengchen",
+      "py": "Gēng Chén",
+      "stem": "geng",
+      "animal": "Dragon",
+      "name": "Mineral en la Tierra",
+      "intro": "Con paciencia, conviertes tu talento oculto en algo útil y concreto.",
+      "focus": "Dale vida a tu potencial",
+      "natureArt": "art/nature/gengchen-v1.webp"
+    },
+    {
+      "no": 18,
+      "cn": "辛巳",
+      "slug": "xinsi",
+      "py": "Xīn Sì",
+      "stem": "xin",
+      "animal": "Snake",
+      "name": "Oro en proceso",
+      "intro": "Perfeccionas lo que haces sin perder ese toque que lo hace tuyo.",
+      "focus": "Mejora sin perder tu esencia",
+      "natureArt": "art/nature/xinsi-v1.webp"
+    },
+    {
+      "no": 19,
+      "cn": "壬午",
+      "slug": "renwu",
+      "py": "Rén Wǔ",
+      "stem": "ren",
+      "animal": "Horse",
+      "name": "Costa soleada",
+      "intro": "Disfrutas compartir y renovar tu energía, con pausas de calma para encontrar tu centro.",
+      "focus": "Busca equilibrio en el movimiento",
+      "natureArt": "art/nature/renwu-v1.webp"
+    },
+    {
+      "no": 20,
+      "cn": "癸未",
+      "slug": "guiwei",
+      "py": "Guǐ Wèi",
+      "stem": "gui",
+      "animal": "Goat",
+      "name": "Lluvia sobre el campo",
+      "intro": "Tu bondad se vuelve ayuda concreta cuando notas dónde puedes marcar la diferencia.",
+      "focus": "Apoya donde hagas falta",
+      "natureArt": "art/nature/guiwei-v1.webp"
+    },
+    {
+      "no": 21,
+      "cn": "甲申",
+      "slug": "jiashen",
+      "py": "Jiǎ Shēn",
+      "stem": "jia",
+      "animal": "Monkey",
+      "name": "Árbol al viento",
+      "intro": "Puedes mantener el rumbo y adaptar tus pasos cuando la vida cambia.",
+      "focus": "Cede y sigue creciendo",
+      "natureArt": "art/nature/jiashen-v1.webp"
+    },
+    {
+      "no": 22,
+      "cn": "乙酉",
+      "slug": "yiyou",
+      "py": "Yǐ Yǒu",
+      "stem": "yi",
+      "animal": "Rooster",
+      "name": "Rama en flor podada",
+      "intro": "Poner límites con intención te ayuda a enfocarte en lo que más quieres cuidar.",
+      "focus": "Elige en qué enfocarte",
+      "natureArt": "art/nature/yiyou-v1.webp"
+    },
+    {
+      "no": 23,
+      "cn": "丙戌",
+      "slug": "bingxu",
+      "py": "Bǐng Xū",
+      "stem": "bing",
+      "animal": "Dog",
+      "name": "Atardecer en la montaña",
+      "intro": "Tu generosidad se nota en tu compromiso constante y en el cuidado con que cierras cada etapa.",
+      "focus": "Cierra con cuidado",
+      "natureArt": "art/nature/bingxu-v1.webp"
+    },
+    {
+      "no": 24,
+      "cn": "丁亥",
+      "slug": "dinghai",
+      "py": "Dīng Hài",
+      "stem": "ding",
+      "animal": "Pig",
+      "name": "Farol junto al Agua",
+      "intro": "Tu reflexión e imaginación aportan un poco de luz cuando el camino no está claro.",
+      "focus": "Ilumina el siguiente paso",
+      "natureArt": "art/nature/dinghai-v1.webp"
+    },
+    {
+      "no": 25,
+      "cn": "戊子",
+      "slug": "wuzi",
+      "py": "Wù Zǐ",
+      "stem": "wu",
+      "animal": "Rat",
+      "name": "Montaña junto al río",
+      "intro": "Haces espacio para el cambio sin perder la estabilidad.",
+      "focus": "Pies firmes, mente abierta",
+      "natureArt": "art/nature/wuzi-v1.webp"
+    },
+    {
+      "no": 26,
+      "cn": "己丑",
+      "slug": "jichou",
+      "py": "Jǐ Chǒu",
+      "stem": "ji",
+      "animal": "Ox",
+      "name": "Jardín de invierno",
+      "intro": "Tu cuidado deja espacio para descansar, prepararse y avanzar con calma.",
+      "focus": "Dale tiempo",
+      "natureArt": "art/nature/jichou-v1.webp"
+    },
+    {
+      "no": 27,
+      "cn": "庚寅",
+      "slug": "gengyin",
+      "py": "Gēng Yín",
+      "stem": "geng",
+      "animal": "Tiger",
+      "name": "Herramientas del bosque",
+      "intro": "Tu iniciativa convierte un gran reto en algo concreto que puedes empezar a resolver.",
+      "focus": "Convierte una idea en un paso",
+      "natureArt": "art/nature/gengyin-v1.webp"
+    },
+    {
+      "no": 28,
+      "cn": "辛卯",
+      "slug": "xinmao",
+      "py": "Xīn Mǎo",
+      "stem": "xin",
+      "animal": "Rabbit",
+      "name": "Joya entre flores",
+      "intro": "Tu sensibilidad y tu esencia dan un toque personal a todo lo que creas.",
+      "focus": "Expresa tu propia belleza",
+      "natureArt": "art/nature/xinmao-v1.webp"
+    },
+    {
+      "no": 29,
+      "cn": "壬辰",
+      "slug": "renchen",
+      "py": "Rén Chén",
+      "stem": "ren",
+      "animal": "Dragon",
+      "name": "Lago profundo",
+      "intro": "Tu profundidad te da reservas de fuerza y espacio para pensar cuándo actuar.",
+      "focus": "Mantén la perspectiva",
+      "natureArt": "art/nature/renchen-v1.webp"
+    },
+    {
+      "no": 30,
+      "cn": "癸巳",
+      "slug": "guisi",
+      "py": "Guǐ Sì",
+      "stem": "gui",
+      "animal": "Snake",
+      "name": "Lluvia de verano",
+      "intro": "Una mirada fresca te ayuda a aliviar la tensión sin perder el impulso.",
+      "focus": "Renueva tu perspectiva",
+      "natureArt": "art/nature/guisi-v1.webp"
+    },
+    {
+      "no": 31,
+      "cn": "甲午",
+      "slug": "jiawu",
+      "py": "Jiǎ Wǔ",
+      "stem": "jia",
+      "animal": "Horse",
+      "name": "Árbol al sol",
+      "intro": "Como un árbol que busca la luz, creces al expresarte y compartir lo que sabes.",
+      "focus": "Comparte tus talentos",
+      "natureArt": "art/nature/jiawu-v1.webp"
+    },
+    {
+      "no": 32,
+      "cn": "乙未",
+      "slug": "yiwei",
+      "py": "Yǐ Wèi",
+      "stem": "yi",
+      "animal": "Goat",
+      "name": "Pradera de verano",
+      "intro": "Tu fuerza serena da espacio para que otras personas e ideas crezcan contigo.",
+      "focus": "Deja espacio para los demás",
+      "natureArt": "art/nature/yiwei-v1.webp"
+    },
+    {
+      "no": 33,
+      "cn": "丙申",
+      "slug": "bingshen",
+      "py": "Bǐng Shēn",
+      "stem": "bing",
+      "animal": "Monkey",
+      "name": "Sol de otoño",
+      "intro": "Combinas calidez y enfoque para darle un rumbo claro a tu energía.",
+      "focus": "Calidez con propósito",
+      "natureArt": "art/nature/bingshen-v1.webp"
+    },
+    {
+      "no": 34,
+      "cn": "丁酉",
+      "slug": "dingyou",
+      "py": "Dīng Yǒu",
+      "stem": "ding",
+      "animal": "Rooster",
+      "name": "Luz de vela plateada",
+      "intro": "Cuidas los detalles y encuentras belleza en el trabajo bien hecho y los pequeños rituales.",
+      "focus": "Aprecia los detalles bonitos",
+      "natureArt": "art/nature/dingyou-v1.webp"
+    },
+    {
+      "no": 35,
+      "cn": "戊戌",
+      "slug": "wuxu",
+      "py": "Wù Xū",
+      "stem": "wu",
+      "animal": "Dog",
+      "name": "Fortaleza de piedra",
+      "intro": "Brindas protección y eliges a qué le abres la puerta.",
+      "focus": "Cuida con límites",
+      "natureArt": "art/nature/wuxu-v1.webp"
+    },
+    {
+      "no": 36,
+      "cn": "己亥",
+      "slug": "jihai",
+      "py": "Jǐ Hài",
+      "stem": "ji",
+      "animal": "Pig",
+      "name": "Jardín nutrido por la lluvia",
+      "intro": "Cuidas con generosidad y también dejas espacio para recibir apoyo.",
+      "focus": "Deja que el cuidado sea mutuo",
+      "natureArt": "art/nature/jihai-v1.webp"
+    },
+    {
+      "no": 37,
+      "cn": "庚子",
+      "slug": "gengzi",
+      "py": "Gēng Zǐ",
+      "stem": "geng",
+      "animal": "Rat",
+      "name": "Acero templado",
+      "intro": "La experiencia te fortalece y llevas lo aprendido a tu próxima decisión.",
+      "focus": "Aprende sin perder claridad",
+      "natureArt": "art/nature/gengzi-v1.webp"
+    },
+    {
+      "no": 38,
+      "cn": "辛丑",
+      "slug": "xinchou",
+      "py": "Xīn Chǒu",
+      "stem": "xin",
+      "animal": "Ox",
+      "name": "Gema escondida",
+      "intro": "Tus fortalezas más discretas pueden revelarse con tiempo, paciencia y cuidado.",
+      "focus": "Deja que tu valor se revele",
+      "natureArt": "art/nature/xinchou-v1.webp"
+    },
+    {
+      "no": 39,
+      "cn": "壬寅",
+      "slug": "renyin",
+      "py": "Rén Yín",
+      "stem": "ren",
+      "animal": "Tiger",
+      "name": "Río del bosque",
+      "intro": "Das vida a tus ideas al seguir tu curiosidad y compartir lo que descubres.",
+      "focus": "Pon tu curiosidad en marcha",
+      "natureArt": "art/nature/renyin-v1.webp"
+    },
+    {
+      "no": 40,
+      "cn": "癸卯",
+      "slug": "guimao",
+      "py": "Guǐ Mǎo",
+      "stem": "gui",
+      "animal": "Rabbit",
+      "name": "Rocío de la mañana",
+      "intro": "Tu atención hace que los pequeños gestos de cariño signifiquen mucho.",
+      "focus": "Cuida en los pequeños gestos",
+      "natureArt": "art/nature/guimao-v1.webp"
+    },
+    {
+      "no": 41,
+      "cn": "甲辰",
+      "slug": "jiachen",
+      "py": "Jiǎ Chén",
+      "stem": "jia",
+      "animal": "Dragon",
+      "name": "Raíces profundas",
+      "intro": "Das una base sólida a las ideas, sabiendo que el crecimiento duradero toma tiempo.",
+      "focus": "Construye una base",
+      "natureArt": "art/nature/jiachen-v1.webp"
+    },
+    {
+      "no": 42,
+      "cn": "乙巳",
+      "slug": "yisi",
+      "py": "Yǐ Sì",
+      "stem": "yi",
+      "animal": "Snake",
+      "name": "Enredadera al sol",
+      "intro": "Con ingenio, encuentras el siguiente paso para transformar la inspiración en crecimiento.",
+      "focus": "Busca nuevas posibilidades",
+      "natureArt": "art/nature/yisi-v1.webp"
+    },
+    {
+      "no": 43,
+      "cn": "丙午",
+      "slug": "bingwu",
+      "py": "Bǐng Wǔ",
+      "stem": "bing",
+      "animal": "Horse",
+      "name": "Sol de verano",
+      "intro": "Tu entusiasmo da espacio a la expresión y la alegría. Descansar mantiene viva esa calidez.",
+      "focus": "Date permiso de brillar",
+      "natureArt": "art/nature/bingwu-v1.webp"
+    },
+    {
+      "no": 44,
+      "cn": "丁未",
+      "slug": "dingwei",
+      "py": "Dīng Wèi",
+      "stem": "ding",
+      "animal": "Goat",
+      "name": "Chimenea al atardecer",
+      "intro": "Con pequeños gestos atentos, creas comodidad y haces que los demás se sientan en casa.",
+      "focus": "Convierte la bondad en acciones",
+      "natureArt": "art/nature/dingwei-v1.webp"
+    },
+    {
+      "no": 45,
+      "cn": "戊申",
+      "slug": "wushen",
+      "py": "Wù Shēn",
+      "stem": "wu",
+      "animal": "Monkey",
+      "name": "Montaña de gemas ocultas",
+      "intro": "Ves recursos y posibilidades más allá de la superficie.",
+      "focus": "Descubre el potencial",
+      "natureArt": "art/nature/wushen-v1.webp"
+    },
+    {
+      "no": 46,
+      "cn": "己酉",
+      "slug": "jiyou",
+      "py": "Jǐ Yǒu",
+      "stem": "ji",
+      "animal": "Rooster",
+      "name": "Tesoro del jardín",
+      "intro": "Tu atención te permite ver el valor de los detalles que otros pasan por alto.",
+      "focus": "Aprecia lo valioso",
+      "natureArt": "art/nature/jiyou-v1.webp"
+    },
+    {
+      "no": 47,
+      "cn": "庚戌",
+      "slug": "gengxu",
+      "py": "Gēng Xū",
+      "stem": "geng",
+      "animal": "Dog",
+      "name": "Puerta de hierro",
+      "intro": "Tu integridad te ayuda a proteger lo importante y a elegir cuándo abrir la puerta.",
+      "focus": "Mantén límites claros",
+      "natureArt": "art/nature/gengxu-v1.webp"
+    },
+    {
+      "no": 48,
+      "cn": "辛亥",
+      "slug": "xinhai",
+      "py": "Xīn Hài",
+      "stem": "xin",
+      "animal": "Pig",
+      "name": "Joya en agua cristalina",
+      "intro": "Reflexionar un poco te ayuda a ver lo que importa más allá de la superficie.",
+      "focus": "Mira con otros ojos",
+      "natureArt": "art/nature/xinhai-v1.webp"
+    },
+    {
+      "no": 49,
+      "cn": "壬子",
+      "slug": "renzi",
+      "py": "Rén Zǐ",
+      "stem": "ren",
+      "animal": "Rat",
+      "name": "Mar abierto",
+      "intro": "Tu independencia abre posibilidades. Elegir un rumbo te ayuda a disfrutar esa libertad.",
+      "focus": "Explora con rumbo",
+      "natureArt": "art/nature/renzi-v1.webp"
+    },
+    {
+      "no": 50,
+      "cn": "癸丑",
+      "slug": "guichou",
+      "py": "Guǐ Chǒu",
+      "stem": "gui",
+      "animal": "Ox",
+      "name": "Escarcha de invierno",
+      "intro": "Observar con calma te ayuda a ver qué necesita más tiempo para florecer.",
+      "focus": "Dale tiempo a las cosas",
+      "natureArt": "art/nature/guichou-v1.webp"
+    },
+    {
+      "no": 51,
+      "cn": "甲寅",
+      "slug": "jiayin",
+      "py": "Jiǎ Yín",
+      "stem": "jia",
+      "animal": "Tiger",
+      "name": "Bosque de primavera",
+      "intro": "Los nuevos comienzos le dan espacio a tu energía para crecer. Ayudas a que las ideas echen raíces.",
+      "focus": "Vuelve a empezar",
+      "natureArt": "art/nature/jiayin-v1.webp"
+    },
+    {
+      "no": 52,
+      "cn": "乙卯",
+      "slug": "yimao",
+      "py": "Yǐ Mǎo",
+      "stem": "yi",
+      "animal": "Rabbit",
+      "name": "Jardín de primavera",
+      "intro": "La creatividad y los vínculos te ayudan a florecer a tu manera.",
+      "focus": "Encuentra tu camino",
+      "natureArt": "art/nature/yimao-v1.webp"
+    },
+    {
+      "no": 53,
+      "cn": "丙辰",
+      "slug": "bingchen",
+      "py": "Bǐng Chén",
+      "stem": "bing",
+      "animal": "Dragon",
+      "name": "Sol tras la lluvia",
+      "intro": "Mirar desde otro ángulo te ayuda a encontrar esperanza y dar el siguiente paso tras un momento difícil.",
+      "focus": "Busca renovarte",
+      "natureArt": "art/nature/bingchen-v1.webp"
+    },
+    {
+      "no": 54,
+      "cn": "丁巳",
+      "slug": "dingsi",
+      "py": "Dīng Sì",
+      "stem": "ding",
+      "animal": "Snake",
+      "name": "Llama de verano",
+      "intro": "Tu pasión se vuelve una luz constante cuando dedicas tu atención a lo que importa.",
+      "focus": "Cuida con atención",
+      "natureArt": "art/nature/dingsi-v1.webp"
+    },
+    {
+      "no": 55,
+      "cn": "戊午",
+      "slug": "wuwu",
+      "py": "Wù Wǔ",
+      "stem": "wu",
+      "animal": "Horse",
+      "name": "Montaña soleada",
+      "intro": "Tu apoyo se expresa en convicciones claras.",
+      "focus": "Defiende lo que importa",
+      "natureArt": "art/nature/wuwu-v1.webp"
+    },
+    {
+      "no": 56,
+      "cn": "己未",
+      "slug": "jiwei",
+      "py": "Jǐ Wèi",
+      "stem": "ji",
+      "animal": "Goat",
+      "name": "Campo de cosecha",
+      "intro": "Tu cariño está en la constancia: cuidar lo pequeño hasta que dé frutos.",
+      "focus": "Sigue presente",
+      "natureArt": "art/nature/jiwei-v1.webp"
+    },
+    {
+      "no": 57,
+      "cn": "庚申",
+      "slug": "gengshen",
+      "py": "Gēng Shēn",
+      "stem": "geng",
+      "animal": "Monkey",
+      "name": "Taller de Metal",
+      "intro": "Disfrutas unir habilidad y acción para convertir tus ideas en algo útil.",
+      "focus": "Haz que funcione",
+      "natureArt": "art/nature/gengshen-v1.webp"
+    },
+    {
+      "no": 58,
+      "cn": "辛酉",
+      "slug": "xinyou",
+      "py": "Xīn Yǒu",
+      "stem": "xin",
+      "animal": "Rooster",
+      "name": "Joya pulida",
+      "intro": "Notas la calidad y los detalles, y aprendes a dejar espacio para las imperfecciones.",
+      "focus": "Valora la calidad, relájate",
+      "natureArt": "art/nature/xinyou-v1.webp"
+    },
+    {
+      "no": 59,
+      "cn": "壬戌",
+      "slug": "renxu",
+      "py": "Rén Xū",
+      "stem": "ren",
+      "animal": "Dog",
+      "name": "Río del cañón",
+      "intro": "Tu avance constante puede generar cambios con el tiempo, paso a paso y con paciencia.",
+      "focus": "Deja que la constancia dé forma",
+      "natureArt": "art/nature/renxu-v1.webp"
+    },
+    {
+      "no": 60,
+      "cn": "癸亥",
+      "slug": "guihai",
+      "py": "Guǐ Hài",
+      "stem": "gui",
+      "animal": "Pig",
+      "name": "Niebla sobre el agua",
+      "intro": "Tu imaginación deja espacio a las posibilidades mientras esperas a que todo se aclare.",
+      "focus": "Deja que llegue la claridad",
+      "natureArt": "art/nature/guihai-v1.webp"
+    }
+  ],
+  "levels": {
+    "1": {
+      "word": "Tranquilo",
+      "line": "Sin complicarte. Descansa y evita grandes pasos."
+    },
+    "2": {
+      "word": "Cautela",
+      "line": "Puede haber roces. Revisa bien y ve despacio."
+    },
+    "3": {
+      "word": "Estable",
+      "line": "Un día parejo. Sigue tu ritmo habitual."
+    },
+    "4": {
+      "word": "Bueno",
+      "line": "Todo fluye. Buen día para avanzar."
+    },
+    "5": {
+      "word": "Excelente",
+      "line": "Uno de tus mejores días. ¡Lánzate!"
+    }
+  },
+  "themes": {
+    "正官": {
+      "xi": [
+        {
+          "title": "Un día para brillar",
+          "line": "El orden te favorece. Jefes, reglas y reputación están de tu lado.",
+          "do": [
+            "Muestra tu trabajo a alguien con más experiencia",
+            "Sigue el proceso: vale la pena"
+          ],
+          "dont": [
+            "Tomar atajos",
+            "Pelear con la autoridad"
+          ]
+        },
+        {
+          "title": "Un día para ganar confianza",
+          "line": "Hoy se nota que cumples. Deja que tu trabajo constante y en regla hable por ti.",
+          "do": [
+            "Cumple exactamente lo que prometiste",
+            "Cuéntale a tu jefe cómo vas sin que te pregunte"
+          ],
+          "dont": [
+            "Improvisar en tareas formales",
+            "Saltarte la letra pequeña"
+          ]
+        },
+        {
+          "title": "Un día para marcar tu ritmo",
+          "line": "Hoy las rutinas y las reglas claras se sienten bien. Dale un poco más de orden a tu vida.",
+          "do": [
+            "Planea mañana antes de dormir",
+            "Pon orden en una rutina caótica"
+          ],
+          "dont": [
+            "Improvisar con compromisos importantes",
+            "Ignorar una regla razonable"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día de expectativas",
+          "line": "Las expectativas ajenas pesan más de lo normal. Intenta cumplirlas sin dejar de ser tú.",
+          "do": [
+            "Resuelve lo indispensable temprano",
+            "Pregunta qué se espera realmente de ti"
+          ],
+          "dont": [
+            "Prometer de más para agradar",
+            "Tomar una crítica como una sentencia"
+          ]
+        },
+        {
+          "title": "Un día para conocer tus límites",
+          "line": "Las obligaciones se acumulan y la exigencia es alta. Enfócate en lo que de verdad te necesita.",
+          "do": [
+            "Ordena tus pendientes de hoy por fecha límite",
+            "Di claramente qué puedes cumplir"
+          ],
+          "dont": [
+            "Decir que sí a todo",
+            "Juzgarte con criterios ajenos"
+          ]
+        },
+        {
+          "title": "Un día para mantener la calma",
+          "line": "Hoy las reglas y los comentarios pueden agobiarte. Mantén la calma y la firmeza sin dejar de ser tú.",
+          "do": [
+            "Escucha los comentarios y luego respira",
+            "Responde con brevedad y amabilidad"
+          ],
+          "dont": [
+            "Ceder en tus valores para encajar",
+            "Discutir las reglas en el momento"
+          ]
+        }
+      ]
+    },
+    "七杀": {
+      "xi": [
+        {
+          "title": "Un día para seguir adelante",
+          "line": "La presión se vuelve impulso. Hoy puedes hacer avanzar algo grande.",
+          "do": [
+            "Empieza por la tarea más difícil",
+            "Atrévete a tomar esa decisión"
+          ],
+          "dont": [
+            "Esperar permiso",
+            "Gastar tu impulso en pequeñeces"
+          ]
+        },
+        {
+          "title": "Un día para estar a la altura",
+          "line": "Un gran reto saca lo mejor de ti. Da un paso al frente y hazte cargo de lo difícil.",
+          "do": [
+            "Ofrécete para una tarea desafiante",
+            "Fija un plazo corto y realista"
+          ],
+          "dont": [
+            "Ir a lo seguro por costumbre",
+            "Evitar una conversación difícil"
+          ]
+        },
+        {
+          "title": "Un día para superar barreras",
+          "line": "Hoy tienes mucha energía y concentración: ideal para quitar ese obstáculo que lleva tiempo en tu camino.",
+          "do": [
+            "Identifica el obstáculo y enfréntalo",
+            "Dale un poco más a tu entrenamiento"
+          ],
+          "dont": [
+            "Pensar demasiado antes de actuar",
+            "Dejar que las dudas te frenen"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día de mucha presión",
+          "line": "Mucha presión y poca paciencia. Ve a tu ritmo y elige tus batallas.",
+          "do": [
+            "Pon un límite claro",
+            "Toma un buen descanso al mediodía"
+          ],
+          "dont": [
+            "Cargar con los problemas de todos",
+            "Tomar grandes decisiones con enojo"
+          ]
+        },
+        {
+          "title": "Un día para cuidar tu energía",
+          "line": "Hoy te piden cosas por todos lados. Guarda fuerzas para lo que de verdad importa.",
+          "do": [
+            "Elimina una tarea que pueda esperar",
+            "Come y duerme a tus horas"
+          ],
+          "dont": [
+            "Decir que sí por presión",
+            "Seguir cuando ya no tienes energía"
+          ]
+        },
+        {
+          "title": "Un día para mantener la calma",
+          "line": "Hay tensión y los ánimos se encienden fácilmente. Baja el ritmo y piensa antes de responder.",
+          "do": [
+            "Cuenta hasta diez antes de responder",
+            "Sal a tomar aire"
+          ],
+          "dont": [
+            "Hacer grande un conflicto pequeño",
+            "Dar ultimátums"
+          ]
+        }
+      ]
+    },
+    "正印": {
+      "xi": [
+        {
+          "title": "Un día para recibir apoyo",
+          "line": "Ideal para aprender, descansar y dejar que te ayuden.",
+          "do": [
+            "Lee, estudia o toma una clase",
+            "Pide consejo a alguien con experiencia"
+          ],
+          "dont": [
+            "Forzar una negociación difícil",
+            "Saltarte el descanso para aparentar actividad"
+          ]
+        },
+        {
+          "title": "Un día para recargar energías",
+          "line": "Hoy te rodea una energía suave, ideal para recuperarte y recibir buenos consejos.",
+          "do": [
+            "Acuéstate temprano esta noche",
+            "Pasa un rato en un lugar tranquilo"
+          ],
+          "dont": [
+            "Llenar cada rato libre de tareas",
+            "Rechazar un gesto amable"
+          ]
+        },
+        {
+          "title": "Un día para mejorar tus habilidades",
+          "line": "Hoy aprendes con facilidad. Quizá tengas cerca a quien te guíe o el recurso que necesitas.",
+          "do": [
+            "Empieza ese curso o tutorial",
+            "Dale las gracias a quien te enseñó"
+          ],
+          "dont": [
+            "Fingir que lo sabes todo",
+            "Saltarte lo básico por avanzar"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día lento y pesado",
+          "line": "La comodidad te llama y todo avanza lento. Descansar está bien, pero no dejes lo importante para después.",
+          "do": [
+            "Haz algo que llevas posponiendo",
+            "Haz planes sencillos"
+          ],
+          "dont": [
+            "Usar la investigación como excusa",
+            "Depender de otros para todo"
+          ]
+        },
+        {
+          "title": "Un día para ponerte en marcha",
+          "line": "Hoy es fácil quedarte en tu zona de confort. Da un paso pequeño, pero real.",
+          "do": [
+            "Empieza aunque no sea el momento perfecto",
+            "Pon un temporizador de veinte minutos"
+          ],
+          "dont": [
+            "Esperar a que todo sea perfecto",
+            "Pasarte el día planeando"
+          ]
+        },
+        {
+          "title": "Un día para confiar en ti",
+          "line": "La ayuda es bienvenida, pero hoy toca confiar un poco más en tu propio criterio.",
+          "do": [
+            "Toma una decisión por tu cuenta",
+            "Resuelve una tarea sin ayuda"
+          ],
+          "dont": [
+            "Buscar aprobación una y otra vez",
+            "Dejarle a alguien lo que te toca"
+          ]
+        }
+      ]
+    },
+    "偏印": {
+      "xi": [
+        {
+          "title": "Un día para pensar a fondo",
+          "line": "Tu mente pide calma. Buen día para investigar, planear y pasar tiempo a solas.",
+          "do": [
+            "Reserva dos horas para concentrarte",
+            "Escribe en tu diario o planea el próximo mes"
+          ],
+          "dont": [
+            "Llenar tu agenda de planes sociales",
+            "Darle mil vueltas a una respuesta breve"
+          ]
+        },
+        {
+          "title": "Un día de ideas nuevas",
+          "line": "Hoy tus ideas fuera de lo común y tu intuición están afinadas. Deja que la curiosidad te lleve a algo nuevo.",
+          "do": [
+            "Explora un tema fuera de tu área",
+            "Esboza una solución poco común"
+          ],
+          "dont": [
+            "Descartar una idea rara sin pensarlo",
+            "Llenar cada silencio de ruido"
+          ]
+        },
+        {
+          "title": "Un día para estar a solas",
+          "line": "Hoy el tiempo a solas te recarga. Cuídalo y deja que tus ideas se acomoden.",
+          "do": [
+            "Apaga las notificaciones un rato",
+            "Sal a pasear por tu cuenta"
+          ],
+          "dont": [
+            "Sentir culpa por estar a solas",
+            "Forzar una charla"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día de inquietud interior",
+          "line": "Quizá te cueste conectar con los demás. Date un poco de espacio y no le des tantas vueltas a todo.",
+          "do": [
+            "Da un paseo a solas",
+            "Escríbelo antes de decirlo"
+          ],
+          "dont": [
+            "Suponer lo peor",
+            "Tomar decisiones importantes por una corazonada"
+          ]
+        },
+        {
+          "title": "Un día para mantener el equilibrio",
+          "line": "Hoy tu mente puede ir de un lado a otro. Apóyate en rutinas sencillas para mantener la calma.",
+          "do": [
+            "Sigue tu rutina de siempre",
+            "Haz algo con las manos"
+          ],
+          "dont": [
+            "Enredarte en los «¿y si…?»",
+            "Empezar demasiadas cosas nuevas"
+          ]
+        },
+        {
+          "title": "Un día para aclarar las cosas",
+          "line": "Hoy puede costarte entender a los demás. Pregunta antes de sacar conclusiones.",
+          "do": [
+            "Pregunta para aclarar tus dudas",
+            "Háblalo con alguien de confianza"
+          ],
+          "dont": [
+            "Imaginar el tono de un mensaje corto",
+            "Alejarte de todo el mundo"
+          ]
+        }
+      ]
+    },
+    "比肩": {
+      "xi": [
+        {
+          "title": "Un día para hacer equipo",
+          "line": "Tus amigos y tu equipo te respaldan. Colabora.",
+          "do": [
+            "Colabora en un proyecto compartido",
+            "Contacta a un amigo de siempre"
+          ],
+          "dont": [
+            "Hacerlo todo sin ayuda por orgullo",
+            "Rechazar ayuda"
+          ]
+        },
+        {
+          "title": "Un día para trabajar en equipo",
+          "line": "Hoy llegan más lejos en equipo. Apóyate en los demás y dales una mano.",
+          "do": [
+            "Comparte una tarea grande con alguien",
+            "Reconoce a alguien del equipo en público"
+          ],
+          "dont": [
+            "Guardarte la información",
+            "Insistir en hacerlo a tu manera"
+          ]
+        },
+        {
+          "title": "Un día para reconectar",
+          "line": "Hoy tu gente está cerca. Aprovecha para fortalecer tus lazos.",
+          "do": [
+            "Organiza una salida con amigos",
+            "Súmate a una actividad de grupo"
+          ],
+          "dont": [
+            "Cancelar planes para quedarte en casa",
+            "Guardarte las buenas noticias"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día con poco espacio",
+          "line": "Todos quieren lo mismo. Comparte el mérito, pero cuida tu tiempo.",
+          "do": [
+            "Aclara quién hace qué",
+            "Reserva una hora para ti"
+          ],
+          "dont": [
+            "Prestar dinero a la ligera",
+            "Caer en comparaciones"
+          ]
+        },
+        {
+          "title": "Un día para mantenerte firme",
+          "line": "Hoy otros pueden invadir tu espacio o tus planes. Sé amable, pero cuida lo tuyo.",
+          "do": [
+            "Aclara qué parte te corresponde",
+            "Pon tus prioridades primero"
+          ],
+          "dont": [
+            "Ceder tu mérito",
+            "Seguir cada paso de los demás"
+          ]
+        },
+        {
+          "title": "Un día para ir a tu ritmo",
+          "line": "Hoy es fácil caer en comparaciones. Sigue tu ritmo y deja que los demás sigan el suyo.",
+          "do": [
+            "Mide solo tu propio avance",
+            "Silencia publicaciones que te den envidia"
+          ],
+          "dont": [
+            "Compararte con tus amigos",
+            "Dividir gastos sin acordarlo antes"
+          ]
+        }
+      ]
+    },
+    "劫财": {
+      "xi": [
+        {
+          "title": "Un día para competir",
+          "line": "Un poco de competencia te hace mejorar. Ve por lo que quieres y juega limpio.",
+          "do": [
+            "Compite por lo que quieres",
+            "Haz contactos con confianza"
+          ],
+          "dont": [
+            "Ceder por cortesía",
+            "Restarte valor"
+          ]
+        },
+        {
+          "title": "Un día para lanzarte",
+          "line": "Hoy la competencia sana te enciende. Toma la iniciativa y apunta alto.",
+          "do": [
+            "Postúlate, presenta tu idea o inscríbete",
+            "Elige un récord personal que superar"
+          ],
+          "dont": [
+            "Esperar tu turno",
+            "Evitar un reto"
+          ]
+        },
+        {
+          "title": "Un día para tomar la iniciativa",
+          "line": "Hoy te favorece una energía audaz y sociable. Hazte oír y amplía tus contactos.",
+          "do": [
+            "Preséntate a alguien nuevo",
+            "Pide lo que quieres sin rodeos"
+          ],
+          "dont": [
+            "Dejar que otros tomen tu lugar",
+            "Disculparte por tu ambición"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día para cuidar tu dinero",
+          "line": "Suben las ganas de gastar y competir. Mantente alerta y cuida tu dinero.",
+          "do": [
+            "Revisa bien el dinero compartido",
+            "Espera una noche antes de comprar algo caro"
+          ],
+          "dont": [
+            "Comprar por impulso",
+            "Apresurarte a hacer negocios en conjunto"
+          ]
+        },
+        {
+          "title": "Un día para cuidar lo tuyo",
+          "line": "Hoy podrían querer tu tiempo, tu dinero o el mérito por lo que haces. Mantente firme y pon límites claros.",
+          "do": [
+            "Deja los acuerdos por escrito",
+            "Mantén cerca tus cosas de valor"
+          ],
+          "dont": [
+            "Firmar como aval o dar garantías",
+            "Compartir contraseñas o PINs"
+          ]
+        },
+        {
+          "title": "Un día para no competir",
+          "line": "Hoy la rivalidad puede sentirse personal, pero no tienes que ganar cada ronda.",
+          "do": [
+            "Deja pasar una discusión",
+            "Respeta tu presupuesto"
+          ],
+          "dont": [
+            "Gastar para estar a la par de otros",
+            "Tomarte un juego amistoso muy en serio"
+          ]
+        }
+      ]
+    },
+    "食神": {
+      "xi": [
+        {
+          "title": "Un día sin prisas",
+          "line": "Relájate y deja fluir tu creatividad. Haz algo que disfrutes.",
+          "do": [
+            "Cocina, crea o juega",
+            "Date un pequeño gusto"
+          ],
+          "dont": [
+            "Llenarte la agenda",
+            "Convertir la diversión en tarea"
+          ]
+        },
+        {
+          "title": "Un día para saborear",
+          "line": "Hoy los placeres simples se disfrutan más. Baja el ritmo y disfruta lo que tienes enfrente.",
+          "do": [
+            "Come sin pantallas",
+            "Comparte algo rico con alguien"
+          ],
+          "dont": [
+            "Almorzar a las carreras",
+            "Sentir culpa por disfrutar"
+          ]
+        },
+        {
+          "title": "Un día para jugar con ideas",
+          "line": "La creatividad fluye cuando te relajas. Crea algo por el puro gusto de hacerlo.",
+          "do": [
+            "Dibuja, escribe o toca música",
+            "Prueba una receta nueva y divertida"
+          ],
+          "dont": [
+            "Juzgar tu primer borrador",
+            "Enfocarte solo en los resultados"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día con algo de flojera",
+          "line": "La comodidad tienta y cuesta concentrarse. Disfruta, pero termina al menos una tarea.",
+          "do": [
+            "Elige una tarea y termínala",
+            "Mueve el cuerpo"
+          ],
+          "dont": [
+            "Excederte con los gustos",
+            "Dejar que se te vaya el día"
+          ]
+        },
+        {
+          "title": "Un día para avanzar sin forzar",
+          "line": "Hoy hay poca motivación. Ponte una meta pequeña y deja que eso sea suficiente.",
+          "do": [
+            "Divide el trabajo en pasos pequeños",
+            "Prémiate al terminar una tarea"
+          ],
+          "dont": [
+            "Planear más de lo que puedes hacer",
+            "Pasarte la tarde mirando el celular"
+          ]
+        },
+        {
+          "title": "Un día para buscar el equilibrio",
+          "line": "Hoy dan ganas de darse todos los gustos. Disfruta un poco y vuelve a lo importante.",
+          "do": [
+            "Toma agua y sal a caminar",
+            "Fija una hora para parar"
+          ],
+          "dont": [
+            "Pasarte el tiempo libre viendo series o redes",
+            "Comer botanas todo el día sin pensar"
+          ]
+        }
+      ]
+    },
+    "伤官": {
+      "xi": [
+        {
+          "title": "Un día para alzar la voz",
+          "line": "Las ideas fluyen y quieres que te escuchen. Anímate.",
+          "do": [
+            "Propón una idea audaz",
+            "Escribe, publica o sal a escena"
+          ],
+          "dont": [
+            "Guardarte tu mejor idea",
+            "Esperar a que todo sea perfecto"
+          ]
+        },
+        {
+          "title": "Un día para expresarte",
+          "line": "Hoy tus palabras tienen fuerza. Di lo que piensas y haz que cuente.",
+          "do": [
+            "Guía la conversación en la reunión",
+            "Publica ese borrador que tienes"
+          ],
+          "dont": [
+            "Suavizar demasiado tu opinión",
+            "Dejar que otros hablen por ti"
+          ]
+        },
+        {
+          "title": "Un día para romper moldes",
+          "line": "Hoy tu creatividad está a tope. Cuestiona lo de siempre y prueba a tu manera.",
+          "do": [
+            "Replantea un proceso anticuado",
+            "Empieza un proyecto creativo aparte"
+          ],
+          "dont": [
+            "Copiar lo que hacen los demás",
+            "Descartar una idea por ser diferente"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día para cuidar tus palabras",
+          "line": "Querrás decir justo lo que piensas. Hazlo con cariño o consúltalo con la almohada.",
+          "do": [
+            "Desahógate primero en tu diario",
+            "Elige bien con quién hablar"
+          ],
+          "dont": [
+            "Enviar ese correo lleno de enojo",
+            "Criticar a alguien en público"
+          ]
+        },
+        {
+          "title": "Un día para escuchar primero",
+          "line": "Hoy tus opiniones vienen con intensidad. Escucha a los demás antes de compartir las tuyas.",
+          "do": [
+            "Deja que los demás terminen de hablar",
+            "Pregunta antes de dar tu opinión"
+          ],
+          "dont": [
+            "Interrumpir para corregir a alguien",
+            "Discutir solo para ganar"
+          ]
+        },
+        {
+          "title": "Un día para hablar con tacto",
+          "line": "Hoy las reglas y la autoridad pueden irritarte. Habla con tacto y cuida tus relaciones.",
+          "do": [
+            "Relee tus mensajes antes de enviarlos",
+            "Convierte las críticas en sugerencias"
+          ],
+          "dont": [
+            "Desafiar a tu jefe en público",
+            "Publicar cuando algo te molesta"
+          ]
+        }
+      ]
+    },
+    "正财": {
+      "xi": [
+        {
+          "title": "Un día de frutos",
+          "line": "El esfuerzo constante da frutos. Buen día para tus finanzas y tareas prácticas.",
+          "do": [
+            "Revisa cuentas, presupuestos y trámites",
+            "Termina lo que empezaste"
+          ],
+          "dont": [
+            "Apostar a lo improbable",
+            "Dejar las cosas a medias"
+          ]
+        },
+        {
+          "title": "Un día para avanzar con constancia",
+          "line": "Hoy la constancia rinde mucho. Dedica tu energía a tareas que aporten valor.",
+          "do": [
+            "Resuelve lo más importante",
+            "Actualiza tu presupuesto o registro de gastos"
+          ],
+          "dont": [
+            "Distraerte buscando atajos",
+            "Saltarte las partes aburridas"
+          ]
+        },
+        {
+          "title": "Un día para organizarte",
+          "line": "Hoy da gusto poner orden. Aprovecha para organizar tus finanzas, archivos y planes.",
+          "do": [
+            "Limpia tu bandeja de entrada o escritorio",
+            "Revisa una suscripción recurrente"
+          ],
+          "dont": [
+            "Volver a dejar los trámites para después",
+            "Empezar algo que no puedas terminar"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día de pequeñas fugas",
+          "line": "El dinero y el tiempo se te escapan de a poco. Presta atención a los detalles.",
+          "do": [
+            "Revisa tus cuentas",
+            "Di que no a un compromiso extra"
+          ],
+          "dont": [
+            "Prestar dinero sin un plan",
+            "Buscar ganancias rápidas"
+          ]
+        },
+        {
+          "title": "Un día para cuidar los detalles",
+          "line": "Hoy los pequeños errores se acumulan. Baja el ritmo y revisa bien lo básico.",
+          "do": [
+            "Revisa el texto antes de enviarlo",
+            "Revisa recibos y cargos"
+          ],
+          "dont": [
+            "Llenar formularios a las prisas",
+            "Dar por hecho que alguien más revisó"
+          ]
+        },
+        {
+          "title": "Un día para gastar con cabeza",
+          "line": "Hoy se acumulan los pequeños gastos y las pérdidas de tiempo. Fíjate en qué se te van.",
+          "do": [
+            "Anota lo que gastas",
+            "Cancela una suscripción que no uses"
+          ],
+          "dont": [
+            "Comprar solo porque está en oferta",
+            "Aceptar todos los mandados"
+          ]
+        }
+      ]
+    },
+    "偏财": {
+      "xi": [
+        {
+          "title": "Un día de golpes de suerte",
+          "line": "Surgen oportunidades y contactos inesperados. Ábrete a lo que llegue.",
+          "do": [
+            "Haz contactos o acepta una invitación",
+            "Prueba un proyecto paralelo"
+          ],
+          "dont": [
+            "Ignorar una oportunidad inesperada",
+            "Planear demasiado"
+          ]
+        },
+        {
+          "title": "Un día para decir que sí",
+          "line": "Hoy las sorpresas y las caras nuevas traen posibilidades. Deja la puerta abierta.",
+          "do": [
+            "Acepta una invitación de último momento",
+            "Retoma el contacto con alguien nuevo"
+          ],
+          "dont": [
+            "Aferrarte al plan",
+            "Restarle valor a una charla casual"
+          ]
+        },
+        {
+          "title": "Un día para explorar",
+          "line": "Hoy la curiosidad está de tu lado. Explora un poco y mira qué encuentras.",
+          "do": [
+            "Prueba un lugar o una ruta nueva",
+            "Propón un pequeño proyecto creativo"
+          ],
+          "dont": [
+            "Rechazar sin pensar una oferta inusual",
+            "Llenar cada hora de planes"
+          ]
+        }
+      ],
+      "ji": [
+        {
+          "title": "Un día de tentaciones",
+          "line": "Las ofertas llamativas y el dinero fácil te tientan. Hoy casi nada es lo que parece.",
+          "do": [
+            "Haz una pregunta más antes de aceptar",
+            "Ten presente tu presupuesto"
+          ],
+          "dont": [
+            "Gastar un ingreso extra antes de recibirlo",
+            "Ir tras todo lo que brilla"
+          ]
+        },
+        {
+          "title": "Un día para leer la letra chica",
+          "line": "Hoy las ofertas fáciles pueden ocultar condiciones. Ve con calma y revisa antes de aceptar.",
+          "do": [
+            "Investiga antes de inscribirte",
+            "Pide una segunda opinión"
+          ],
+          "dont": [
+            "Ceder a la presión de ofertas por tiempo limitado",
+            "Invertir en lo que no entiendes"
+          ]
+        },
+        {
+          "title": "Un día para enfocarte",
+          "line": "Hoy te tientan distracciones y otras propuestas. Sigue con lo que ya empezaste.",
+          "do": [
+            "Termina un plan antes de empezar otro",
+            "Ten claro tu límite de gastos"
+          ],
+          "dont": [
+            "Lanzarte a cada oportunidad de ingreso extra",
+            "Intentar abarcar demasiado"
+          ]
+        }
+      ]
+    }
+  },
+  "elements": {
+    "Wood": {
+      "color": "#3F8F63",
+      "tint": "#E7F1EA",
+      "lucky": [
+        [
+          "Verde bosque",
+          "#2F7A4F"
+        ],
+        [
+          "Verde salvia",
+          "#9DBE8F"
+        ]
+      ],
+      "fuels": "Crecimiento y nuevos comienzos: plantas, paseos matutinos, aprender algo nuevo."
+    },
+    "Fire": {
+      "color": "#E0573E",
+      "tint": "#FBE9E4",
+      "lucky": [
+        [
+          "Rojo coral",
+          "#E0573E"
+        ],
+        [
+          "Ciruela",
+          "#8E5AA8"
+        ]
+      ],
+      "fuels": "Calidez y energía: sol, movimiento, estar con gente."
+    },
+    "Earth": {
+      "color": "#B8893F",
+      "tint": "#F5EEDF",
+      "lucky": [
+        [
+          "Camel",
+          "#B08A5B"
+        ],
+        [
+          "Arena",
+          "#E3CFA3"
+        ]
+      ],
+      "fuels": "Estabilidad: rutinas, cocinar, el hogar, hábitos constantes."
+    },
+    "Metal": {
+      "color": "#7D8794",
+      "tint": "#EEF0F3",
+      "lucky": [
+        [
+          "Marfil",
+          "#EDEDE6"
+        ],
+        [
+          "Gris plata",
+          "#A3A8B0"
+        ]
+      ],
+      "fuels": "Claridad: despejar tu espacio, reglas claras, aire fresco, terminar lo pendiente."
+    },
+    "Water": {
+      "color": "#3A6FB0",
+      "tint": "#E6EEF8",
+      "lucky": [
+        [
+          "Azul marino",
+          "#2E4A7A"
+        ],
+        [
+          "Negro tinta",
+          "#22252B"
+        ]
+      ],
+      "fuels": "Descanso y profundidad: dormir, leer, agua, momentos de calma."
+    }
+  },
+  "tenGods": {
+    "正官": [
+      "Estructura",
+      "Oficial directo"
+    ],
+    "七杀": [
+      "Presión",
+      "Siete muertes"
+    ],
+    "正印": [
+      "Apoyo",
+      "Recurso directo"
+    ],
+    "偏印": [
+      "Intuición",
+      "Recurso indirecto"
+    ],
+    "比肩": [
+      "Aliados",
+      "Amigo"
+    ],
+    "劫财": [
+      "Competencia",
+      "Ladrón de riqueza"
+    ],
+    "食神": [
+      "Calma",
+      "Dios de la comida"
+    ],
+    "伤官": [
+      "Expresión",
+      "Oficial herido"
+    ],
+    "正财": [
+      "Ingresos",
+      "Riqueza directa"
+    ],
+    "偏财": [
+      "Oportunidad",
+      "Riqueza indirecta"
+    ]
+  },
+  "seasons": {
+    "立春": "Inicio de la primavera",
+    "雨水": "Agua de lluvia",
+    "惊蛰": "Despertar de los insectos",
+    "春分": "Equinoccio de primavera",
+    "清明": "Claridad y brillo",
+    "谷雨": "Lluvia de granos",
+    "立夏": "Inicio del verano",
+    "小满": "Granos en formación",
+    "芒种": "Granos en espiga",
+    "夏至": "Solsticio de verano",
+    "小暑": "Calor leve",
+    "大暑": "Calor intenso",
+    "立秋": "Inicio del otoño",
+    "处暑": "Fin del calor",
+    "白露": "Rocío blanco",
+    "秋分": "Equinoccio de otoño",
+    "寒露": "Rocío frío",
+    "霜降": "Llegada de la escarcha",
+    "立冬": "Inicio del invierno",
+    "小雪": "Nieve ligera",
+    "大雪": "Nieve intensa",
+    "冬至": "Solsticio de invierno",
+    "小寒": "Frío leve",
+    "大寒": "Frío intenso"
+  },
+  "moons": {
+    "新月": "Luna nueva",
+    "蛾眉月": "Luna creciente",
+    "上弦月": "Cuarto creciente",
+    "盈凸月": "Luna gibosa creciente",
+    "满月": "Luna llena",
+    "亏凸月": "Luna gibosa menguante",
+    "下弦月": "Cuarto menguante",
+    "残月": "Luna menguante"
+  },
+  "pickTypes": {
+    "结婚": "Una boda",
+    "订婚": "Un compromiso o propuesta de matrimonio",
+    "约会": "Una cita",
+    "聚会": "Una fiesta o reunión",
+    "面试": "Una entrevista de trabajo",
+    "汇报": "Una presentación",
+    "谈判": "Negociar o pedir un aumento",
+    "签约": "Firmar un contrato",
+    "发布": "Un lanzamiento o publicación importante",
+    "开业": "Abrir un negocio",
+    "搬家": "Una mudanza",
+    "买房": "Comprar una casa",
+    "买车": "Comprar un auto",
+    "出行": "Un viaje",
+    "露营": "Acampar",
+    "入学": "Empezar una clase o curso",
+    "理发": "Un corte o cambio de look",
+    "休息": "Un día de descanso"
+  },
+  "strength": {
+    "strong": "Tu energía es fuerte: tienes mucho de tu propio elemento. Te va mejor cuando usas esa energía para crear, ganar dinero y asumir responsabilidades.",
+    "weak": "Tu energía es suave: el apoyo es clave para ti. Te va mejor cuando descansas, aprendes y te rodeas de gente que te apoya."
+  },
+  "pairRoles": {
+    "比肩": {
+      "role": "Igual",
+      "title": "Ustedes van a la par",
+      "toYou": "Van al mismo ritmo y se entienden al instante. A ninguno le gusta que le digan qué hacer.",
+      "try": "Elijan algo para hacer juntos esta semana y repártanse la tarea por igual.",
+      "share": "Mi igual"
+    },
+    "劫财": {
+      "role": "Rival amistoso",
+      "title": "Son rivales en buena onda",
+      "toYou": "Comparten casi todo y también compiten un poco. Eso les ayuda a dar lo mejor.",
+      "try": "Antes de un viaje o proyecto, acuerden cómo repartir los gastos y quién decide.",
+      "share": "Mi rival amistoso"
+    },
+    "食神": {
+      "role": "Compañía de juegos",
+      "title": "{n} saca tu lado divertido",
+      "toYou": "Con {n} te relajas. Las ideas y las bromas fluyen, y dar no te cuesta trabajo.",
+      "toThem": "{n} se relaja y se divierte más contigo.",
+      "try": "Cocinen, dibujen o jueguen juntos, sin ninguna meta.",
+      "share": "Saca mi lado divertido"
+    },
+    "伤官": {
+      "role": "Chispa",
+      "title": "{n} saca tu lado atrevido",
+      "toYou": "Con {n} te animas a decir lo que piensas y probar cosas nuevas. A veces hablas más de lo que escuchas.",
+      "toThem": "Contigo, {n} se atreve a más y dice lo que piensa.",
+      "try": "Comparte una idea loca y pídele a {n} su opinión sincera.",
+      "share": "Saca mi lado atrevido"
+    },
+    "偏财": {
+      "role": "Abrepuertas",
+      "title": "{n} te abre puertas",
+      "toYou": "{n} trae gente, lugares y oportunidades nuevas a tu vida. Tú sueles dar el primer paso.",
+      "toThem": "Traes gente, lugares y oportunidades nuevas a la vida de {n}.",
+      "try": "Dile que sí a algo nuevo que proponga {n}.",
+      "share": "Me abre puertas"
+    },
+    "正财": {
+      "role": "Tesoro",
+      "title": "Cuidas de {n}",
+      "toYou": "{n} te importa. Le dedicas tiempo y esfuerzo con gusto, y recibes lo mismo a cambio.",
+      "toThem": "Le importas a {n}, que te dedica tiempo y esfuerzo con gusto.",
+      "try": "Pregúntale a {n} qué le ayudaría más esta semana y hazlo.",
+      "share": "A quien cuido"
+    },
+    "七杀": {
+      "role": "Retador",
+      "title": "{n} te reta",
+      "toYou": "{n} te presiona un poco. Puede cansarte, pero te hace más valiente.",
+      "toThem": "Le pones algo de presión a {n}. Eso le da más valor a {n}, pero dale espacio para descansar.",
+      "try": "Dile a {n} cuando sea demasiado y qué te ayudaría más.",
+      "share": "Quien me reta"
+    },
+    "正官": {
+      "role": "Ancla",
+      "title": "{n} te ayuda a seguir tu rumbo",
+      "toYou": "Con {n} cerca, cumples tus promesas y terminas lo que empiezas.",
+      "toThem": "Contigo cerca, {n} cumple sus promesas y termina lo que empieza.",
+      "try": "Cuéntale una meta a {n} y pídele un registro de tu avance el viernes.",
+      "share": "Me ayuda a seguir mi rumbo"
+    },
+    "偏印": {
+      "role": "Musa",
+      "title": "{n} te da nuevas ideas",
+      "toYou": "{n} nota lo que otros no ven y te muestra otra forma de ver las cosas.",
+      "toThem": "Notas lo que {n} no ve y le muestras otra forma de ver las cosas.",
+      "try": "Pregúntale a {n}: “¿Qué no estoy viendo?”",
+      "share": "Me da nuevas ideas"
+    },
+    "正印": {
+      "role": "Guardián",
+      "title": "{n} te respalda",
+      "toYou": "{n} te cuida y te enseña cosas. Con {n}, sientes tranquilidad.",
+      "toThem": "Cuidas a {n} y le enseñas cosas a {n}. Contigo, {n} siente tranquilidad.",
+      "try": "Deja que {n} te ayude con algo y dale las gracias.",
+      "share": "Siempre me respalda"
+    }
+  },
+  "pairs": {
+    "jia-jia": {
+      "name": "Crecer lado a lado",
+      "left": "jia",
+      "art": "jia-jia.webp"
+    },
+    "jia-yi": {
+      "name": "Apoyarse y seguir creciendo",
+      "left": "jia",
+      "art": "jia-yi.webp"
+    },
+    "jia-bing": {
+      "name": "Darse espacio para brillar",
+      "left": "jia",
+      "art": "jia-bing.webp"
+    },
+    "jia-ding": {
+      "name": "Dejar una luz encendida",
+      "left": "jia",
+      "art": "jia-ding.webp"
+    },
+    "jia-wu": {
+      "name": "Echar raíces en compañía",
+      "left": "jia",
+      "art": "jia-wu.webp"
+    },
+    "jia-ji": {
+      "name": "Compartir la cosecha",
+      "left": "jia",
+      "art": "jia-ji.webp"
+    },
+    "jia-geng": {
+      "name": "Encontrar un ritmo común",
+      "left": "geng",
+      "art": "jia-geng.webp"
+    },
+    "jia-xin": {
+      "name": "Notar los detalles",
+      "left": "jia",
+      "art": "jia-xin.webp"
+    },
+    "jia-ren": {
+      "name": "Traer agua fresca",
+      "left": "ren",
+      "art": "jia-ren.webp"
+    },
+    "jia-gui": {
+      "name": "Un detalle de cariño al día",
+      "left": "gui",
+      "art": "jia-gui.webp"
+    },
+    "yi-yi": {
+      "name": "Tejer en compañía",
+      "left": "yi",
+      "art": "yi-yi.webp"
+    },
+    "yi-bing": {
+      "name": "Florecer en buena compañía",
+      "left": "yi",
+      "art": "yi-bing.webp"
+    },
+    "yi-ding": {
+      "name": "Crear un rincón acogedor",
+      "left": "ding",
+      "art": "yi-ding.webp"
+    },
+    "yi-wu": {
+      "name": "Estabilidad con un toque de juego",
+      "left": "yi",
+      "art": "yi-wu.webp"
+    },
+    "yi-ji": {
+      "name": "Cuidar el mismo jardín",
+      "left": "yi",
+      "art": "yi-ji.webp"
+    },
+    "yi-geng": {
+      "name": "Fuerza y suavidad en armonía",
+      "left": "yi",
+      "art": "yi-geng.webp"
+    },
+    "yi-xin": {
+      "name": "Podar con cuidado",
+      "left": "xin",
+      "art": "yi-xin.webp"
+    },
+    "yi-ren": {
+      "name": "Dejarse llevar",
+      "left": "yi",
+      "art": "yi-ren.webp"
+    },
+    "yi-gui": {
+      "name": "El cariño discreto cuenta",
+      "left": "gui",
+      "art": "yi-gui.webp"
+    },
+    "bing-bing": {
+      "name": "El doble de sol",
+      "left": "bing",
+      "art": "bing-bing.webp"
+    },
+    "bing-ding": {
+      "name": "Una gran luz, una lucecita",
+      "left": "bing",
+      "art": "bing-ding.webp"
+    },
+    "bing-wu": {
+      "name": "Calidez y estabilidad",
+      "left": "wu",
+      "art": "bing-wu.webp"
+    },
+    "bing-ji": {
+      "name": "Ayudar a madurar lo bueno",
+      "left": "bing",
+      "art": "bing-ji.webp"
+    },
+    "bing-geng": {
+      "name": "Tras la chispa, el brillo",
+      "left": "geng",
+      "art": "bing-geng.webp"
+    },
+    "bing-xin": {
+      "name": "Crear arcoíris",
+      "left": "bing",
+      "art": "bing-xin.webp"
+    },
+    "bing-ren": {
+      "name": "Pausar y reconectar",
+      "left": "bing",
+      "art": "bing-ren.webp"
+    },
+    "bing-gui": {
+      "name": "Sol después de la lluvia",
+      "left": "gui",
+      "art": "bing-gui.webp"
+    },
+    "ding-ding": {
+      "name": "Compartir el brillo",
+      "left": "ding",
+      "art": "ding-ding.webp"
+    },
+    "ding-wu": {
+      "name": "Una luz en el camino",
+      "left": "wu",
+      "art": "ding-wu.webp"
+    },
+    "ding-ji": {
+      "name": "Convertir calidez en crecimiento",
+      "left": "ding",
+      "art": "ding-ji.webp"
+    },
+    "ding-geng": {
+      "name": "Forjar algo bueno",
+      "left": "ding",
+      "art": "ding-geng.webp"
+    },
+    "ding-xin": {
+      "name": "Luz suave, colores reales",
+      "left": "ding",
+      "art": "ding-xin.webp"
+    },
+    "ding-ren": {
+      "name": "Cercanía sin dejar de ser tú",
+      "left": "ding",
+      "art": "ding-ren.webp"
+    },
+    "ding-gui": {
+      "name": "Darse refugio",
+      "left": "ding",
+      "art": "ding-gui.webp"
+    },
+    "wu-wu": {
+      "name": "Terreno firme para dos",
+      "left": "wu",
+      "art": "wu-wu.webp"
+    },
+    "wu-ji": {
+      "name": "Crear un refugio",
+      "left": "ji",
+      "art": "wu-ji.webp"
+    },
+    "wu-geng": {
+      "name": "Confiar en las bases",
+      "left": "wu",
+      "art": "wu-geng.webp"
+    },
+    "wu-xin": {
+      "name": "Guardarse los secretos",
+      "left": "wu",
+      "art": "wu-xin.webp"
+    },
+    "wu-ren": {
+      "name": "Darse espacio",
+      "left": "wu",
+      "art": "wu-ren.webp"
+    },
+    "wu-gui": {
+      "name": "Un aterrizaje suave",
+      "left": "gui",
+      "art": "wu-gui.webp"
+    },
+    "ji-ji": {
+      "name": "Buena vecindad, tierra fértil",
+      "left": "ji",
+      "art": "ji-ji.webp"
+    },
+    "ji-geng": {
+      "name": "Manos a la obra en equipo",
+      "left": "ji",
+      "art": "ji-geng.webp"
+    },
+    "ji-xin": {
+      "name": "Sacar lo mejor de cada quien",
+      "left": "ji",
+      "art": "ji-xin.webp"
+    },
+    "ji-ren": {
+      "name": "Guiar la corriente",
+      "left": "ji",
+      "art": "ji-ren.webp"
+    },
+    "ji-gui": {
+      "name": "Dejar que llegue poco a poco",
+      "left": "gui",
+      "art": "ji-gui.webp"
+    },
+    "geng-geng": {
+      "name": "Del mismo equipo, del mismo lado",
+      "left": "geng",
+      "art": "geng-geng.webp"
+    },
+    "geng-xin": {
+      "name": "Audacia y delicadeza",
+      "left": "geng",
+      "art": "geng-xin.webp"
+    },
+    "geng-ren": {
+      "name": "Abrir camino",
+      "left": "geng",
+      "art": "geng-ren.webp"
+    },
+    "geng-gui": {
+      "name": "Coraza fuerte, corazón tierno",
+      "left": "gui",
+      "art": "geng-gui.webp"
+    },
+    "xin-xin": {
+      "name": "Brillar sin compararse",
+      "left": "xin",
+      "art": "xin-xin.webp"
+    },
+    "xin-ren": {
+      "name": "Coleccionar momentos brillantes",
+      "left": "xin",
+      "art": "xin-ren.webp"
+    },
+    "xin-gui": {
+      "name": "Ayudarse a brillar",
+      "left": "gui",
+      "art": "xin-gui.webp"
+    },
+    "ren-ren": {
+      "name": "Dos corrientes, un solo mar",
+      "left": "ren",
+      "art": "ren-ren.webp"
+    },
+    "ren-gui": {
+      "name": "Cada gota cuenta",
+      "left": "gui",
+      "art": "ren-gui.webp"
+    },
+    "gui-gui": {
+      "name": "Entenderse sin palabras",
+      "left": "gui",
+      "art": "gui-gui.webp"
+    }
+  },
+  "oracle": {
+    "grades": {
+      "上签": "Varita superior",
+      "中签": "Varita media",
+      "下签": "Varita inferior"
+    },
+    "jiao": {
+      "sheng": {
+        "name": "Sí",
+        "line": "Uno hacia arriba y otro hacia abajo: el oráculo confirma que esta es tu varita."
+      },
+      "xiao": {
+        "name": "Bloques risueños",
+        "line": "Ambos boca arriba: pregunta de nuevo, con un poco más de claridad."
+      },
+      "yin": {
+        "name": "Aún no",
+        "line": "Ambos boca abajo: respira y vuelve a lanzarlos."
+      },
+      "ask": "Lanza los bloques lunares para confirmar si esta es tu varita.",
+      "rules": "Uno hacia arriba y otro hacia abajo significa sí: tu varita se confirma al instante. Si no, vuelve a lanzar, hasta tres veces. Tres \"aún no\" seguidos indican que toca reformular la pregunta.",
+      "closed": "Los bloques no dijeron que sí hoy. Déjalo por ahora y vuelve mañana."
+    },
+    "lots": {
+      "1": {
+        "line": "Mi nuevo capítulo empieza ahora.",
+        "title": "El inicio del cielo y la tierra",
+        "verse": [
+          "Cielo y tierra se abren a un buen comienzo",
+          "Es el momento, todo está en su lugar",
+          "Sacar esta varita no es poca cosa",
+          "Quien obra con rectitud recibe apoyo"
+        ],
+        "reading": "El verso anuncia un nuevo comienzo con todo listo y favorece a quienes actúan con sencillez y honestidad. Hoy comparte esa idea que te has guardado y dilo sin rodeos.",
+        "keyword": "Empieza con integridad"
+      },
+      "2": {
+        "line": "Sigo creciendo, aunque nadie lo vea.",
+        "title": "La ballena ante la puerta",
+        "verse": [
+          "La ballena, aún sin ser dragón, permanece en el río",
+          "No intentes volar tan alto todavía",
+          "Un día cambiará de forma",
+          "Y de un salto cruzará la Puerta del Dragón"
+        ],
+        "reading": "Aún estás reuniendo fuerzas en aguas conocidas, y saltar antes de tiempo podría costarte. Hoy elige una tarea pendiente y hazla bien, guardando energía para después.",
+        "keyword": "Reúne fuerzas"
+      },
+      "3": {
+        "line": "Construyo mi vida paso a paso.",
+        "title": "Golondrina bajo la lluvia",
+        "verse": [
+          "Entre viento y lluvia, de vuelta a casa",
+          "Como una golondrina en pleno vuelo",
+          "Lleva barro para construir su nido",
+          "El nido cae y hace falta barro de nuevo"
+        ],
+        "reading": "El verso habla de esfuerzos que se deshacen una y otra vez por intentar abarcar demasiado. Hoy elige lo más importante, hazlo con firmeza y deja que lo demás espere.",
+        "keyword": "Concentra tu energía"
+      },
+      "4": {
+        "line": "Mi gente siempre encuentra el camino de vuelta a mí.",
+        "title": "El viejo espejo vuelve a unirse",
+        "verse": [
+          "Un antiguo espejo vuelve a estar entero",
+          "Lo que se separó vuelve a unirse",
+          "La casa se llena de nuevos aires",
+          "Las bendiciones pasan a quienes vienen después"
+        ],
+        "reading": "Un lazo que se rompió puede volver a unirse, y los viejos vínculos pueden traer nuevas oportunidades. Hoy, escríbele a un amigo o excompañero de trabajo con quien no hayas hablado en un tiempo.",
+        "keyword": "Retoma viejos lazos"
+      },
+      "5": {
+        "line": "Me dejo ayudar.",
+        "title": "En busca de un manantial",
+        "verse": [
+          "Cavas en el prado buscando un manantial",
+          "Por más que cavas, el agua no llega",
+          "De pronto aparece una amistad sincera",
+          "De la mano, suben hasta el cielo"
+        ],
+        "reading": "Insistir con el mismo método te está agotando, y quizá la ayuda esté donde no has mirado. Hoy deja de darle vueltas a lo mismo y habla de tu problema con alguien nuevo.",
+        "keyword": "Camina en compañía"
+      },
+      "6": {
+        "line": "Empiezo con poco y sigo adelante.",
+        "title": "Al pie del risco del águila",
+        "verse": [
+          "Te instalas al pie del risco",
+          "Justo donde el águila hace su nido",
+          "Hace falta un corazón firme y sereno",
+          "Planea bien y el mundo se abrirá"
+        ],
+        "reading": "El verso celebra a quien empieza desde abajo, asume responsabilidades de peso y planea hasta encontrar espacio para avanzar. Hoy encárgate de una tarea que otros evitan y hazla con cuidado.",
+        "keyword": "Trabaja con dedicación"
+      },
+      "7": {
+        "line": "He llegado muy lejos. Puedo descansar.",
+        "title": "Lodo en el camino de montaña",
+        "verse": [
+          "Vas superando un obstáculo tras otro",
+          "Cruzas montañas pisando el lodo",
+          "Buscas trabajo en tierras lejanas",
+          "Mil millas y aún no llegas a casa"
+        ],
+        "reading": "Quizá sientas ganas de seguir buscando en otro lugar, pero tanto ir y venir te está agotando. Hoy evita cambiar de rumbo de golpe y afianza lo que ya tienes entre manos.",
+        "keyword": "Mantente firme"
+      },
+      "8": {
+        "line": "Todo lo que viví me hizo más fuerte.",
+        "title": "Pinos en cada estación",
+        "verse": [
+          "Pinos y cipreses crecen frondosos",
+          "Ni lluvia, nieve, viento o hielo los dañan",
+          "Un día, de pronto, llega su momento",
+          "Se vuelven vigas que sostienen una casa"
+        ],
+        "reading": "Tu crecimiento constante bajo presión se está convirtiendo, poco a poco, en verdadera fortaleza. Hoy, en vez de apresurarte a demostrar lo que vales, dedica una hora a pulir una habilidad que necesitarás después.",
+        "keyword": "Echa raíces profundas"
+      },
+      "9": {
+        "line": "Mi mente está clara. Mi corazón, en calma.",
+        "title": "La luna en lo más alto",
+        "verse": [
+          "Deja a un lado los intereses propios",
+          "Pon el asunto en manos de alguien justo",
+          "Un corazón limpio y luminoso",
+          "Como la luna en lo alto del cielo"
+        ],
+        "reading": "El verso invita a tener un corazón abierto y sincero, claro como la luna llena. Si hoy surge un desacuerdo, ponlo sobre la mesa y habla con honestidad y sin tomar partido.",
+        "keyword": "Habla con franqueza"
+      },
+      "10": {
+        "line": "Ya tengo todo lo que necesito.",
+        "title": "Buscar fuego con una lámpara",
+        "verse": [
+          "Tu piedra esconde un jade de valor incalculable",
+          "Pero te vas a buscarlo en tierras lejanas",
+          "Como quien lleva una lámpara y busca fuego",
+          "Mejor detente y mira a tu alrededor"
+        ],
+        "reading": "Eso que buscas tan lejos quizá ya esté a tu alcance. Hoy haz un repaso de tus habilidades, herramientas y contactos antes de buscar en otro lado.",
+        "keyword": "Mira en tu interior"
+      },
+      "11": {
+        "line": "Las personas indicadas llegan a mí en el momento justo.",
+        "title": "Una guía en el camino",
+        "verse": [
+          "Anhelas algo único y especial",
+          "Pero los asuntos de familia te ocupan",
+          "Al final logras lo que buscas",
+          "Alguien te guía hacia un buen lugar"
+        ],
+        "reading": "Las pequeñas obligaciones te han frenado, pero alguien con experiencia puede orientarte. Si hoy te atoras, hazle una pregunta concreta a un mentor o colega con más experiencia.",
+        "keyword": "Pide orientación"
+      },
+      "12": {
+        "line": "Mi suerte está cambiando. Lo siento.",
+        "title": "El cambio está cerca",
+        "verse": [
+          "Lo difícil se va, lo bueno se acerca",
+          "Una amistad sabia baja de la montaña",
+          "Llegan noticias con el Tigre y el Conejo",
+          "Calma tu mente y las prisas se apaciguan"
+        ],
+        "reading": "El verso anuncia que estás a un paso de dejar atrás lo difícil. Si hoy algo pequeño sale mal, no saques conclusiones todavía y prueba desde otro ángulo.",
+        "keyword": "Cambia el rumbo"
+      },
+      "13": {
+        "line": "Ya no oculto mi talento.",
+        "title": "El cinturón dorado",
+        "verse": [
+          "Creciste en un hogar de abundancia",
+          "Con cosas bellas a tu alrededor",
+          "Recibes túnica púrpura y cinturón dorado",
+          "Tu nombre cruza los cuatro mares"
+        ],
+        "reading": "Tienes una base sólida y la oportunidad de recibir reconocimiento por ella. Hoy muestra una de tus fortalezas con naturalidad y humildad.",
+        "keyword": "Muestra tus fortalezas"
+      },
+      "14": {
+        "line": "Suelto y me quito un peso de encima.",
+        "title": "La grulla sale de su jaula",
+        "verse": [
+          "Como una grulla que sale de su jaula",
+          "Sin barrotes, todo camino se abre",
+          "Norte, sur, este y oeste, nada te frena",
+          "Puedes subir directo a las nubes"
+        ],
+        "reading": "Ya puedes soltar eso que te ha limitado: al hacerlo, el camino se abre. Hoy deja un viejo hábito o una tarea estancada y haz espacio para lo que de verdad quieres hacer.",
+        "keyword": "Libérate"
+      },
+      "15": {
+        "line": "No le debo a nadie una respuesta inmediata.",
+        "title": "Aves sin nido",
+        "verse": [
+          "Quien viaja pasa un día amargo",
+          "Si surge un conflicto, no te acerques",
+          "El nido se rompe, las aves quedan sin refugio",
+          "Busca abrigo en lo profundo del bosque"
+        ],
+        "reading": "Quizá cargas con un disgusto difícil de aceptar, y reaccionar ahora solo te alteraría más. Hoy evita discutir, busca un lugar tranquilo para recuperar la calma y explica tu postura después.",
+        "keyword": "Primero recupera la calma"
+      },
+      "16": {
+        "line": "Siempre fui una joya.",
+        "title": "Jade entre el polvo",
+        "verse": [
+          "El ceño preocupado se relaja",
+          "La alegría se abre paso entre las nubes",
+          "Como jade oculto en la tierra",
+          "Una mano hábil lo saca a la luz"
+        ],
+        "reading": "Tus preocupaciones empiezan a disiparse, y tu buen trabajo espera que lo descubran. Hoy pule algo que hayas creado y muéstraselo a alguien que conozca el tema.",
+        "keyword": "Hazte ver"
+      },
+      "17": {
+        "line": "Ignoro el ruido y sigo en lo mío.",
+        "title": "Un pastel pintado",
+        "verse": [
+          "No escuches chismes sin fundamento",
+          "Haz lo tuyo en calma, de día y de noche",
+          "Si tomas los disparates por verdades",
+          "¿Puede un pastel pintado calmar el hambre?"
+        ],
+        "reading": "Los rumores y las promesas vacías no son una base firme. Verifica lo que escuches hoy antes de actuar y dedica tu esfuerzo a lo real.",
+        "keyword": "Verifica los hechos"
+      },
+      "18": {
+        "line": "Voy a tiempo en mi propia vida.",
+        "title": "El sol se pone, la luna sale",
+        "verse": [
+          "El sol dorado baja, la luna sube por el este",
+          "Día y noche se turnan desde siempre",
+          "Quienes buscan su camino encuentran dicha",
+          "Cada oficio sigue su corazón"
+        ],
+        "reading": "Como el día y la noche, todo sigue su ritmo natural, y tu camino es parte de él. Hoy avanza con tus planes a tu paso, haz bien lo tuyo y deja que lo demás fluya.",
+        "keyword": "Sigue tu ritmo"
+      },
+      "19": {
+        "line": "Puedo esperar el momento indicado.",
+        "title": "Una barca en los rápidos",
+        "verse": [
+          "Lanzas una barca al borde de los rápidos",
+          "¿Para qué desafiar al viento y las olas?",
+          "Si quieres cruzar con calma y seguridad",
+          "Espera a que el agua se calme"
+        ],
+        "reading": "Las aguas están rápidas y revueltas; lanzarte ahora solo aumenta el riesgo. Si hoy surge algo urgente y complicado, haz una pausa y aclara los hechos antes de actuar.",
+        "keyword": "Espera la calma"
+      },
+      "20": {
+        "line": "Ya pasó la lluvia. Empiezo de nuevo.",
+        "title": "Cielo despejado tras la lluvia de primavera",
+        "verse": [
+          "Tras la larga lluvia de primavera, el cielo se abre",
+          "El sol y la luna recobran poco a poco su brillo",
+          "Las viejas penas se van, lo nuevo echa raíces",
+          "Elige el momento y salta la Puerta del Dragón"
+        ],
+        "reading": "Una larga etapa gris se despeja y deja espacio para cerrar lo viejo y abrir lo nuevo. Hoy termina una tarea pendiente y empieza la siguiente sin esa carga.",
+        "keyword": "Pasa la página"
+      },
+      "21": {
+        "line": "Atraigo un amor que se siente como un hogar.",
+        "title": "El Dragón y la Serpiente se encuentran",
+        "verse": [
+          "Yin y Yang se unen en armonía",
+          "Dos familias se reúnen con serena alegría",
+          "Mira cómo se unen el Dragón y la Serpiente",
+          "Los osos llegan a los sueños, el círculo se completa"
+        ],
+        "reading": "El verso habla de dos partes que encajan y se complementan. Es un buen día para hablar de una colaboración, cerrar un acuerdo o compartir una buena comida con alguien cercano.",
+        "keyword": "Une fuerzas"
+      },
+      "22": {
+        "line": "Lo que he esperado ya viene en camino.",
+        "title": "Lluvia sobre campos secos",
+        "verse": [
+          "La sequía deja los campos resecos",
+          "Luego cae la dulce lluvia y lo empapa todo",
+          "Flores, frutos y hierba beben hasta saciarse",
+          "Ahora sabes cuánto vale la lluvia"
+        ],
+        "reading": "Si atraviesas una etapa de sequía, la ayuda puede llegar de una forma inesperada. Hoy fíjate en quién te ofrece una mano y busca también un pequeño gesto para ayudar a alguien más.",
+        "keyword": "Acepta la ayuda"
+      },
+      "23": {
+        "line": "Pido lo que quiero.",
+        "title": "En busca del laurel lunar",
+        "verse": [
+          "Buscas alcanzar el laurel de la luna",
+          "La puerta del cielo sigue abierta para ti",
+          "De pronto llegan buenas noticias",
+          "Todos sonríen al ver la flor que llevas"
+        ],
+        "reading": "El camino para avanzar está más abierto de lo que crees, y las buenas noticias pueden llegar cuando menos lo esperas. Envía hoy esa solicitud, propuesta o invitación que tienes pendiente.",
+        "keyword": "Da el salto"
+      },
+      "24": {
+        "line": "No tengo que tenerlo todo resuelto.",
+        "title": "Pétalos en el agua",
+        "verse": [
+          "Sin motivo claro ni hogar fijo",
+          "A la deriva, como pétalos en el agua",
+          "Conseguir ayuda cuesta mucho esfuerzo",
+          "Y aun así, todo acaba en un enredo"
+        ],
+        "reading": "Todo parece confuso y quizá cada corriente te lleva por su lado. Hoy evita las grandes decisiones, aléjate de los chismes y pon en orden tus pendientes, uno a la vez.",
+        "keyword": "Desenreda los hilos"
+      },
+      "25": {
+        "line": "Ya superé lo más difícil.",
+        "title": "La preocupación quedó atrás",
+        "verse": [
+          "Ya pasaron tantas penas y peligros",
+          "Desde ahora pisas terreno firme",
+          "Con calma surgen buenas ideas",
+          "Con alguien sabio lograrás grandes cosas"
+        ],
+        "reading": "Ya pasaste una etapa de preocupación y puedes volver a construir sobre terreno más firme. Hoy relaja los hombros y conversa con alguien de confianza; una buena idea puede surgir de una charla casual.",
+        "keyword": "Dale calma a tu mente"
+      },
+      "26": {
+        "line": "Dejé de esperar y mi vida floreció.",
+        "title": "Una carta de lejos",
+        "verse": [
+          "Las noticias llegan y se desvanecen",
+          "Una carta llega del confín del cielo",
+          "Promete los honores que esperabas",
+          "Pero al final, todo queda en nada"
+        ],
+        "reading": "Algo que suena increíble quizá tenga poca sustancia. Tu estabilidad vale más que una promesa brillante. Hoy, antes de contar con una oferta, pide una aclaración concreta y sigue cuidando tu propio trabajo.",
+        "keyword": "Mantén los pies en la tierra"
+      },
+      "27": {
+        "line": "Siempre hay alguien que me apoya.",
+        "title": "Con la montaña a tu espalda",
+        "verse": [
+          "Un plan, una acción, una página escrita",
+          "Miras atrás y adelante, y aún dudas",
+          "A su tiempo, llega la ayuda",
+          "Como una montaña en la que apoyarte"
+        ],
+        "reading": "Has pensado mucho sin dar el paso, y el verso dice que el apoyo suele llegar a su tiempo. Hoy escribe tu plan en una página y pide una opinión sincera a alguien de confianza antes de decidir cuándo actuar.",
+        "keyword": "Primero planea, luego actúa"
+      },
+      "28": {
+        "line": "Es solo una nube. Yo sigo brillando.",
+        "title": "La luna tras las nubes",
+        "verse": [
+          "Por el este sale la luna, hermosa",
+          "En un instante, las nubes cubren su luz",
+          "A veces crece y a veces mengua",
+          "Los chismes no dejan de ser chismes"
+        ],
+        "reading": "Algo que estaba claro se nubló por un momento, quizá por un malentendido o un chisme, pero la luz sigue ahí. Hoy resiste las ganas de dar explicaciones de inmediato; deja que todo se calme y retoma el tema cuando se despeje.",
+        "keyword": "Deja pasar las nubes"
+      },
+      "29": {
+        "line": "Llegó mi momento. Que me vean.",
+        "title": "La espada sale de su vaina",
+        "verse": [
+          "La espada brilla al salir de su vaina",
+          "Guardada, no acumuló ni una mota de polvo",
+          "Ahora una mano firme la saca",
+          "Su filo y su porte inspiran respeto"
+        ],
+        "reading": "Ese talento que has pulido en silencio está listo para brillar, sobre todo junto a alguien que cree en ti. Hoy, ofrécete para una tarea importante y deja que vean lo bien que la haces.",
+        "keyword": "Muestra tu talento"
+      },
+      "30": {
+        "line": "Me muevo en silencio.",
+        "title": "Serpiente entre la hierba",
+        "verse": [
+          "No vayas pidiendo favores",
+          "Llega una grulla; la siguen flechas ocultas",
+          "Vas por leña y una serpiente te espera",
+          "Las palabras hirientes roban la calma"
+        ],
+        "reading": "Es momento de ir con cuidado: no toda ayuda ni toda palabra amable es lo que parece. Hoy, ocúpate de lo importante por tu cuenta, pide menos favores y no cuentes todo.",
+        "keyword": "Cuida tus palabras"
+      },
+      "31": {
+        "line": "Nada urge. Estoy tomando mi té.",
+        "title": "Té en un rincón tranquilo",
+        "verse": [
+          "Siéntate a gusto en un lugar tranquilo",
+          "Tras comer, toma té, descansa o recuéstate",
+          "Relaja cuerpo y mente, sin prisa",
+          "Ni reproches ni problemas llaman a tu puerta"
+        ],
+        "reading": "No hace falta forzar nada: ahora la calma juega a tu favor. Hoy, avanza con tus pendientes a un ritmo constante y reserva quince minutos para tomar té y no hacer nada.",
+        "keyword": "Dale calma a tu mente"
+      },
+      "32": {
+        "line": "Las personas indicadas ven lo que valgo.",
+        "title": "Jade dentro de la piedra",
+        "verse": [
+          "El camino es largo, pero seguro",
+          "Quién sabe que la piedra esconde jade",
+          "Un día, una mano hábil la abre",
+          "Y el jade verde por fin sale a la luz"
+        ],
+        "reading": "Quizá tu valor aún no se vea, pero es real y espera a quien sepa apreciarlo. Hoy, pule un poco más una habilidad y comparte tu trabajo con alguien que de verdad sepa del tema.",
+        "keyword": "Espera a quien sepa ver"
+      },
+      "33": {
+        "line": "Soy suficiente, tal como soy.",
+        "title": "El tesoro ya está en ti",
+        "verse": [
+          "Llevas tesoros de valor incalculable",
+          "Con jade en tus manos, ¿por qué buscar fuera?",
+          "Mejor espera a quien sepa apreciarlo",
+          "Dale calma a tu corazón, y un poco más"
+        ],
+        "reading": "Mucho de lo que buscas fuera ya está en ti. Hoy, deja las comparaciones, confía en lo que has construido y dedica toda tu atención a la tarea que tienes enfrente.",
+        "keyword": "Confía en ti"
+      },
+      "34": {
+        "line": "Cumplo mi palabra, empezando conmigo.",
+        "title": "Sol rojo al mediodía",
+        "verse": [
+          "Ve y ven con cortesía y respeto",
+          "Palabras sinceras y amables, promesas cumplidas",
+          "Si tu corazón duda, deja que se calme",
+          "Como el sol rojo que brilla al mediodía"
+        ],
+        "reading": "La honestidad y la constancia son tu mejor base; con el corazón en calma, el camino se aclara. Hoy, cumple algo que le hayas prometido a un amigo o a alguien de tu equipo.",
+        "keyword": "Cumple tu palabra"
+      },
+      "35": {
+        "line": "Mi camino se despeja.",
+        "title": "Quitando las espinas",
+        "verse": [
+          "Arregla tu ropa, retoma las buenas costumbres",
+          "El camino parece eterno, pero da frutos",
+          "Quita las espinas del camino que viene",
+          "Tres se ponen de acuerdo y vuelven a caminar en unión"
+        ],
+        "reading": "Es momento de reorganizarte, empezar de nuevo y encontrar un propósito común con quienes te rodean. Hoy, reúnete con tu equipo para enfocarse en una meta y superar juntos un pequeño obstáculo.",
+        "keyword": "Reorganízate y vuelve a empezar"
+      },
+      "36": {
+        "line": "Nada me detiene.",
+        "title": "El Mono se libera de su cadena",
+        "verse": [
+          "No te angusties por los problemas de hoy",
+          "En campo abierto hay mucho por cosechar",
+          "Como un Mono que suelta su cadena de oro",
+          "Y vuelve libre a su cueva en la montaña"
+        ],
+        "reading": "Eso que te pesa no te ata tanto como parece. Hoy, resuelve una tarea que llevas tiempo postergando y nota cuánto peso te quitas de encima.",
+        "keyword": "Suelta la carga"
+      },
+      "37": {
+        "line": "Cuido mi paz.",
+        "title": "Una vela al viento",
+        "verse": [
+          "Espera la calma y días mejores",
+          "Una vela al viento no dura encendida",
+          "Mejor busca un rincón adentro",
+          "Donde la llama brille sin temblar"
+        ],
+        "reading": "Forzar las cosas o buscar destacar ahora solo haría temblar tu luz. Hoy, mantén un perfil bajo, trabaja con calma a tu ritmo y evita una vuelta o reunión innecesaria.",
+        "keyword": "Mantén la calma"
+      },
+      "38": {
+        "line": "No necesito todas las respuestas esta noche.",
+        "title": "Luz de luna sobre un libro secreto",
+        "verse": [
+          "La luna ilumina un libro secreto en silencio",
+          "De pronto llegan nubes y niebla",
+          "Calma tu corazón hasta que se despeje",
+          "Entonces será hora de cambiar de rumbo"
+        ],
+        "reading": "Por ahora no se ve el camino, pero no hay por qué preocuparse. Hoy, deja los grandes cambios para después, dale un descanso a tu mente y da el siguiente paso cuando todo esté más claro.",
+        "keyword": "Espera a que despeje"
+      },
+      "39": {
+        "line": "Suelto lo que no me toca cargar.",
+        "title": "Pulir una piedra hasta hacerla espejo",
+        "verse": [
+          "Las noticias lejanas son difíciles de entender",
+          "No le des tantas vueltas ni fuerces el resultado",
+          "Pulir una piedra para hacer un espejo",
+          "Solo gasta tus fuerzas en vano"
+        ],
+        "reading": "Algunos resultados están fuera de tu alcance por ahora, y forzarlos solo te agota. Hoy, deja de lado algo que no puedes controlar y dedica tu energía a lo que sí está en tus manos.",
+        "keyword": "No lo fuerces"
+      },
+      "40": {
+        "line": "Mi suavidad es mi fuerza.",
+        "title": "El sol se pone, la luna sale",
+        "verse": [
+          "El sol rojo se hunde en el oeste",
+          "El Conejo lunar asciende por el este",
+          "El Yin crece, el Yang cede y todo fluye",
+          "Un gesto suave abriga el corazón"
+        ],
+        "reading": "El ritmo a tu alrededor está cambiando, y este giro pide más suavidad y apertura. Hoy, adapta un plan al cambio en vez de resistirte y prueba un tono más amable en una conversación difícil.",
+        "keyword": "Adáptate al cambio"
+      },
+      "41": {
+        "line": "Si algo no me cuadra, me alejo.",
+        "title": "Dulzura con anzuelo",
+        "verse": [
+          "Recuerda los buenos consejos que has oído",
+          "No recibas a un ladrón como de la familia",
+          "No te dejes tentar por lo dulce del momento",
+          "Piensa cómo se verá dentro de unos años"
+        ],
+        "reading": "Una oferta demasiado tentadora merece otra mirada antes de comprometerte. Hoy, si algo parece demasiado generoso, tómate el tiempo de conocer mejor a quien lo ofrece antes de decir que sí.",
+        "keyword": "Revisa antes de aceptar"
+      },
+      "42": {
+        "line": "Me llueven bendiciones.",
+        "title": "Bendiciones para todo ser vivo",
+        "verse": [
+          "Las bendiciones llueven desde lo alto",
+          "Pregunta de nuevo: nada se pierde ni se gana",
+          "Todo ser vivo comparte sus bendiciones",
+          "En la tierra y el cielo se abren caminos"
+        ],
+        "reading": "Te rodea más bondad de la que notas, y ahora es fácil compartirla. Hoy, pásala: llama a alguien de tu familia o hazle un pequeño favor a un amigo.",
+        "keyword": "Devolver lo bueno"
+      },
+      "43": {
+        "line": "Tengo más que suficiente.",
+        "title": "Todo en plenitud",
+        "verse": [
+          "Cielo y tierra giran, todo está completo",
+          "Cuídate, sostente y encuentra paz",
+          "Las mil formas de vida brillan",
+          "Todo sale como deseas; da gracias"
+        ],
+        "reading": "Tienes lo necesario para avanzar por tu cuenta y a tu ritmo. Hoy, toma las riendas de un proyecto, marca tu propio paso y da lo mejor de ti.",
+        "keyword": "Valerte por ti"
+      },
+      "44": {
+        "line": "Solo necesito una buena jugada.",
+        "title": "Tablero en blanco y negro",
+        "verse": [
+          "Dos rivales a la par ante el tablero",
+          "Blanco y negro, la partida sigue abierta",
+          "Una sola jugada lo decide todo",
+          "Encuentra la jugada que más te favorece"
+        ],
+        "reading": "Estás a la altura del reto, y un paso bien pensado valdrá más que muchos con prisa. Hoy, antes de competir, haz una pausa, encuentra la jugada clave y hazla con cuidado.",
+        "keyword": "Una jugada clave"
+      },
+      "45": {
+        "line": "Siempre encuentro lo que necesito.",
+        "title": "Un manantial para tu sed",
+        "verse": [
+          "La suavidad siempre ha durado más que la fuerza",
+          "Un hogar bondadoso crece y prospera",
+          "Quien saque hoy esta varita",
+          "Hallará agua dulce para su sed"
+        ],
+        "reading": "La suavidad y la buena voluntad son tu verdadera fuerza ahora, y renuevan a quienes te rodean. Hoy, ante un desacuerdo, ofrece un poco más de paciencia y comprensión.",
+        "keyword": "Lo suave vence a lo duro"
+      },
+      "46": {
+        "line": "No llego tarde. Estoy por florecer.",
+        "title": "El viejo árbol vuelve a florecer",
+        "verse": [
+          "Sigue con paciencia tu camino de siempre",
+          "Mantén la calma y las buenas intenciones",
+          "Espera el pequeño impulso de alguien",
+          "Y la vieja rama seca volverá a florecer"
+        ],
+        "reading": "No es momento de cambiar de rumbo; tu esfuerzo constante ya está dando frutos, aunque no se note. Hoy, haz bien lo de siempre y presta atención a quien podría marcar la diferencia con una pequeña ayuda.",
+        "keyword": "Mantener el rumbo"
+      },
+      "47": {
+        "line": "Lo bueno me llega una y otra vez.",
+        "title": "Flores sobre brocado",
+        "verse": [
+          "Flores sobre brocado, colores aún más vivos",
+          "Llega la buena suerte y alegra a ambas partes",
+          "No lamentes que el reconocimiento tarde",
+          "Un salto, y tu nombre llega lejos"
+        ],
+        "reading": "Eso por lo que tanto has trabajado está tomando impulso, y que tarde no significa que valga menos. Hoy, dale un empujón más, con decisión, a esa meta que llevas tanto tiempo persiguiendo.",
+        "keyword": "Seguir hasta el final"
+      },
+      "48": {
+        "line": "Nací para cosas más grandes.",
+        "title": "La gran ave alza el vuelo",
+        "verse": [
+          "En otoño, un pajarito se vuelve un ave gigante",
+          "Feliz, disfruta volar cada vez más alto",
+          "Vuela diez mil millas entre las nubes",
+          "Ninguna otra ave puede seguirle el paso"
+        ],
+        "reading": "Puedes con retos más grandes de lo que te permites intentar. Hoy, elige una meta un poco fuera de tu zona de confort y date espacio para crecer.",
+        "keyword": "Elévate con el viento"
+      },
+      "49": {
+        "line": "Es mi temporada de estar a gusto.",
+        "title": "Agua hecha hielo",
+        "verse": [
+          "Cielo frío, tierra helada, agua hecha hielo",
+          "¿Para qué buscar honores ahora?",
+          "Mejor ve a lo tuyo y descansa en calma",
+          "Cuando cambie la estación, todo se aclarará"
+        ],
+        "reading": "Hace demasiado frío para forzar las cosas difíciles; es una temporada, no una sentencia. Hoy, prepara con calma esa tarea que intentas sacar adelante y guarda las fuerzas para cuando llegue el calor.",
+        "keyword": "Espera el deshielo"
+      },
+      "50": {
+        "line": "Digo sí a nuevas aventuras.",
+        "title": "Velas llenas de viento",
+        "verse": [
+          "Lagos y mares te esperan",
+          "Iza la vela y navega a tu aire",
+          "Cuando llega el viento a favor, te lleva",
+          "Un barco lleno de tesoros apilados"
+        ],
+        "reading": "Llevas el impulso a tu favor y el mar abierto te invita a explorar. Hoy, habla con alguien nuevo o visita un lugar fuera de tu ruta habitual y descubre qué te trae el viaje.",
+        "keyword": "Navega con el viento"
+      },
+      "51": {
+        "line": "La suerte sopla a mi favor.",
+        "title": "Una brisa fresca de verano",
+        "verse": [
+          "Los largos días de verano arden,",
+          "y el calor nos agota a todos.",
+          "Pero el mundo sabe cómo te sientes:",
+          "llega una suave brisa y todo refresca."
+        ],
+        "reading": "Quizá el calor te tenga sin calma, pero el alivio suele llegar cuando dejas de luchar contra él. Si hoy te irritas, aléjate unos minutos y deja que baje la temperatura antes de responder.",
+        "keyword": "La calma refresca"
+      },
+      "52": {
+        "line": "Solo quiero lo que es real.",
+        "title": "Atrapar la luna",
+        "verse": [
+          "Intentas atrapar la luna en el agua,",
+          "y tras tanto esfuerzo, no queda nada.",
+          "Deja pasar las habladurías y los chismes,",
+          "o solo lograrás agotarte."
+        ],
+        "reading": "Quizá estés dedicando esfuerzo a algo que parece real, pero no puedes alcanzar. Hoy, revisa si tu meta es concreta y evita las discusiones que no cambiarán nada.",
+        "keyword": "Pon los pies en la tierra"
+      },
+      "53": {
+        "line": "Me levanto y vuelvo a intentarlo.",
+        "title": "El llamado del Dragón y el Tigre",
+        "verse": [
+          "Un tropiezo se vuelve tu oportunidad,",
+          "el Dragón y el Tigre rugen en armonía.",
+          "Bajo el cielo despejado se abre el camino,",
+          "y tu oportunidad volverá a llegar."
+        ],
+        "reading": "La última decepción no decide tu destino. Hoy, vuelve a intentarlo, pero cambia una parte de cómo lo haces.",
+        "keyword": "Inténtalo de nuevo"
+      },
+      "54": {
+        "line": "No salió, y aun así estoy bien.",
+        "title": "Un tesoro en sueños",
+        "verse": [
+          "Encuentras un tesoro en sueños",
+          "y despiertas con las manos vacías.",
+          "Cavaste el cerro y solo te dio una azada;",
+          "toma otro camino, con alguien que te ayude."
+        ],
+        "reading": "Aferrarte más a un plan quizá solo te deje con más cansancio. Hoy, mira el problema desde otro ángulo o pide una mano. Primero, busca estabilidad.",
+        "keyword": "Toma otro camino"
+      },
+      "55": {
+        "line": "Como bien, duermo bien y voy a lo mío.",
+        "title": "Come cuando tengas hambre",
+        "verse": [
+          "La bondad de los padres llega a hijos y nietos;",
+          "abundan la comida y la ropa.",
+          "Los mayores de la casa están en paz;",
+          "come si tienes hambre, duerme si tienes sueño."
+        ],
+        "reading": "Tu vida no pide nada extraordinario ahora, solo cuidar bien lo cotidiano. Hoy, pon primero a tu familia y tu día a día: come bien y acuéstate un poco más temprano.",
+        "keyword": "Días sencillos y buenos"
+      },
+      "56": {
+        "line": "Sé hacia dónde voy.",
+        "title": "Arroyo sobre piedritas",
+        "verse": [
+          "Sobre piedritas, el arroyo suena fuerte;",
+          "entre viento y luna, hay quien trabaja para ayudarte.",
+          "Pregunta hacia dónde va el camino,",
+          "y no sigas el aroma de las flores al bosque."
+        ],
+        "reading": "Hay buenas personas y buenos caminos a tu alrededor, pero el rumbo aún no está claro. Hoy, define adónde vas antes de salir y nota qué te tienta a desviarte.",
+        "keyword": "Pregunta antes de ir"
+      },
+      "57": {
+        "line": "Lo que digan de mí no es asunto mío.",
+        "title": "Palabras al viento",
+        "verse": [
+          "Los chismes son viento que pasa junto a tu oído;",
+          "lo que necesitas llegará por su cuenta.",
+          "No te aferres a historias pasadas;",
+          "tu corazón y el suyo se parecen mucho."
+        ],
+        "reading": "Los viejos rencores y los chismes ocupan más espacio en tu mente del que merecen. Hoy, suelta una ofensa del pasado y, al conversar, busca lo que tienen en común, no sus diferencias.",
+        "keyword": "Suelta viejos rencores"
+      },
+      "58": {
+        "line": "Lo que hago, lo hago bien.",
+        "title": "Cultiva tu propio campo",
+        "verse": [
+          "Recuerda estas sencillas palabras:",
+          "no busques un oficio nuevo lejos de casa.",
+          "Sigue con el oficio que ya conoces;",
+          "otros caminos no te sirven por ahora."
+        ],
+        "reading": "Tu estabilidad ahora viene de lo que ya sabes hacer, no de algo desconocido. Hoy, deja las misiones secundarias y sube de nivel en algo que ya se te da bien.",
+        "keyword": "Perfecciona tu oficio"
+      },
+      "59": {
+        "line": "No tengo que ir tras todo.",
+        "title": "Una torre rodeada de espinas",
+        "verse": [
+          "Subes a la torre alta para esconderte;",
+          "las espinas crecen por todos lados.",
+          "El cielo es alto; la distancia, incierta;",
+          "por querer ganar una cosa, puedes perder dos."
+        ],
+        "reading": "Ahora, forzar el avance podría costarte más de lo que ganas. Hoy, mantén un perfil bajo, no corras grandes riesgos y cuida primero tus propios planes.",
+        "keyword": "Mantén un perfil bajo"
+      },
+      "60": {
+        "line": "No tengo que resolverlo esta noche.",
+        "title": "Leña para el fuego",
+        "verse": [
+          "Llevas leña para apagar un incendio,",
+          "y el fuego se extiende por tres mil millas.",
+          "En vez de perseguir la gloria ahora,",
+          "deja todo a un lado y dale paz a tu corazón."
+        ],
+        "reading": "Quizá algo de lo que haces para resolver un conflicto lo esté avivando. Hoy, si sube la tensión, haz una pausa antes de responder y dale tiempo para bajar.",
+        "keyword": "Baja la tensión"
+      },
+      "61": {
+        "line": "Le hago espacio a la alegría.",
+        "title": "Canciones bajo la luna",
+        "verse": [
+          "Poemas al atardecer, canciones bajo la luna,",
+          "risas al ritmo del momento.",
+          "Hay encuentros inevitables;",
+          "las voces se unen en una canción."
+        ],
+        "reading": "Las conexiones llegan en momentos de convivencia espontánea, no con planes perfectos. Hoy, estés en la reunión que estés, relájate y sé tú: alguien podría sorprenderte.",
+        "keyword": "Ábrete a lo que llegue"
+      },
+      "62": {
+        "line": "Mi valentía es más grande que mis miedos.",
+        "title": "Peligro que no lo es",
+        "verse": [
+          "Día y noche, alguien te apoya en silencio;",
+          "lo que parece peligro no lo es.",
+          "Cuando alguien de confianza te toma de la mano,",
+          "lo bueno no tarda en llegar."
+        ],
+        "reading": "El problema que tienes enfrente quizá parezca peor de lo que es. Hoy, mantén la calma y háblalo con alguien de confianza: podría resolverse antes de lo que esperas.",
+        "keyword": "Mantén la calma"
+      },
+      "63": {
+        "line": "Confío en el proceso.",
+        "title": "Una aguja perdida en el mar",
+        "verse": [
+          "Hace tiempo, una aguja cayó del barco;",
+          "hoy vuelves a buscarla en el mar.",
+          "Aunque sea posible encontrarla,",
+          "te tomará tiempo y dedicación."
+        ],
+        "reading": "Intentas recuperar algo perdido. Es posible, pero tomará tiempo. Hoy, anota los pasos que necesitas seguir y concéntrate solo en el primero.",
+        "keyword": "Recupera con paciencia"
+      },
+      "64": {
+        "line": "Mantengo la calma y se abre un camino.",
+        "title": "Pez en la red",
+        "verse": [
+          "Un pez nada en una poza verdeazulada,",
+          "y de pronto la red lo cerca.",
+          "Buscas cómo dar la vuelta y escapar;",
+          "forcejear ahora solo complica las cosas."
+        ],
+        "reading": "Quizá sientas que no hay salida, pero forcejear solo enredaría más las cosas. Hoy, evita provocar conflictos y observa con calma por dónde puedes salir.",
+        "keyword": "Busca una salida"
+      },
+      "65": {
+        "line": "No tengo que fingir que estoy bien.",
+        "title": "Alegría que aún no llega",
+        "verse": [
+          "La alegría que ves aún no es alegría;",
+          "no hay peligro, pero tampoco calma.",
+          "¿Para qué cortar carne y tapar una herida?",
+          "Sigue el camino conocido y espera."
+        ],
+        "reading": "Algo puede verse bien por fuera, pero costarte más de lo que te da. Hoy, no sacrifiques un beneficio duradero por una victoria pasajera; mantente firme y espera un mejor momento.",
+        "keyword": "Mantente firme y espera"
+      },
+      "66": {
+        "line": "Hoy fue mucho. Hice suficiente.",
+        "title": "Escarcha al anochecer",
+        "verse": [
+          "El camino es empinado, el caballo está cansado,",
+          "las tropas, dispersas y agotadas.",
+          "Las altas olas rompen remo y barco;",
+          "al anochecer, las flores se marchitan y cae la escarcha."
+        ],
+        "reading": "Esta etapa se complica por varios lados a la vez. Es motivo para bajar el ritmo, no para forzarte. Hoy, descansa y repón energías; retoma el camino solo cuando de verdad puedas.",
+        "keyword": "Descansa y recarga"
+      },
+      "67": {
+        "line": "Sé muy bien lo que valgo.",
+        "title": "Una balanza de oro",
+        "verse": [
+          "Un hilo de oro pesa tu corazón:",
+          "ni más ni menos, en justo equilibrio.",
+          "Vive siempre con rectitud,",
+          "y tus talentos brillarán por sí solos."
+        ],
+        "reading": "Tu sentido de justicia y tu honestidad son tu mayor fortaleza ahora. Hoy, al decidir, trata a todos por igual y apégate a los hechos; la gente lo nota.",
+        "keyword": "Justicia y rectitud"
+      },
+      "68": {
+        "line": "Siempre tengo algo que celebrar.",
+        "title": "Alegría a la puerta",
+        "verse": [
+          "Las buenas noticias llegan a tu puerta;",
+          "un hogar bondadoso se llena de luz.",
+          "Los planes y sus frutos se reúnen,",
+          "y lo que duele encuentra alivio."
+        ],
+        "reading": "La bondad que tú y quienes te rodean han sembrado está dando frutos. Hoy, reúnete con familia o amigos, comparte una buena noticia y contagia el buen ánimo.",
+        "keyword": "Comparte la alegría"
+      },
+      "69": {
+        "line": "Florezco a mi tiempo.",
+        "title": "Ciruelo en la cumbre invernal",
+        "verse": [
+          "Llega el invierno; una rama de ciruelo en la cumbre,",
+          "sin hojas, desnuda, pero intacta.",
+          "Cuando la primavera llega de prisa,",
+          "florece antes que todas las flores."
+        ],
+        "reading": "Si pasas por una mala temporada, recuerda: es una etapa, no una sentencia. Hoy, no abandones eso que te importa; haz algo pequeño para mantenerlo vivo hasta que lleguen días más cálidos.",
+        "keyword": "Resiste hasta la primavera"
+      },
+      "70": {
+        "line": "No tengo que ganarme el descanso.",
+        "title": "La abeja inquieta",
+        "verse": [
+          "Día tras día, como abeja entre flores,",
+          "vuelas al suroeste y luego al este.",
+          "La primavera acaba, las flores caen y se van,",
+          "pero tú sigues la misma ruta."
+        ],
+        "reading": "Ir de un lado a otro puede agotarte sin darte muchos resultados. Hoy, detente y define qué es lo que de verdad quieres. Pon tu energía ahí.",
+        "keyword": "Enfócate en una cosa"
+      },
+      "71": {
+        "line": "Elija lo que elija, estaré bien.",
+        "title": "Dos flechas, un arco",
+        "verse": [
+          "Ves un dragón en la encrucijada,",
+          "un corazón dividido entre dos hogares.",
+          "Un arco con dos flechas listas,",
+          "y el caballo no logra quedarse quieto."
+        ],
+        "reading": "Quizá intentas mantener dos opciones abiertas, y eso no te deja en paz. Hoy, compáralas con honestidad, elige una y dedícale todo tu esfuerzo.",
+        "keyword": "Elige una"
+      },
+      "72": {
+        "line": "Conozco el costo antes de decir que sí.",
+        "title": "La miel y el aguijón",
+        "verse": [
+          "Por la miel, te acercas a la colmena,",
+          "pero temes la punta del aguijón.",
+          "Quizá otro camino se abra ante ti,",
+          "pero en la oscuridad abundan las espinas."
+        ],
+        "reading": "Una oportunidad que parece dulce puede tener un costo que aún no ves. Hoy, haz unas cuantas preguntas más y entiende el precio antes de decidir.",
+        "keyword": "Piénsalo dos veces"
+      },
+      "73": {
+        "line": "Este es mi regreso.",
+        "title": "El trueno primaveral despierta",
+        "verse": [
+          "Truena en primavera y los insectos cantan;",
+          "con un giro te alzas del lodo.",
+          "Ahora entiendes las idas y venidas;",
+          "en una mañana te vuelves dragón."
+        ],
+        "reading": "La tierra bajo tus pies despierta, y el cambio que esperabas ya está por llegar. Hoy, da un paso audaz y concreto hacia eso que tanto has querido empezar.",
+        "keyword": "Aprovecha el momento"
+      },
+      "74": {
+        "line": "No estoy sin salida. Estoy en pausa.",
+        "title": "Un ave en la jaula",
+        "verse": [
+          "Como un cisne que entra en una jaula,",
+          "intentas girar, pero no hay salida.",
+          "Norte, sur, este, oeste: ninguna puerta cede;",
+          "es momento de esperar."
+        ],
+        "reading": "Quizá entraste en una situación difícil, y forzar la salida solo la complicaría más. Hoy, evita los grandes movimientos y las nuevas promesas. Date tiempo para ver con claridad dónde estás.",
+        "keyword": "Espera y observa"
+      },
+      "75": {
+        "line": "Soy más fuerte que esta semana.",
+        "title": "Con un tigre a cuestas",
+        "verse": [
+          "Como llevar un tigre por una alta montaña,",
+          "tiemblas, con el valor helado.",
+          "De pronto llegan cosas buenas;",
+          "aun así, cuídate y mantén el paso firme."
+        ],
+        "reading": "La presión es real, y avanzar con cuidado y firmeza te ayudará a superarla. Hoy, ve en orden y pisa con seguridad; las cosas podrían mejorar con el siguiente paso.",
+        "keyword": "Avanza con cuidado"
+      },
+      "76": {
+        "line": "Mi momento está por llegar.",
+        "title": "La carpa en aguas profundas",
+        "verse": [
+          "Peces y dragones nadan en un mismo estanque,",
+          "así que espera en calma en lo profundo.",
+          "Una mañana asomas la cabeza",
+          "y saltas la puerta de los dragones."
+        ],
+        "reading": "Hoy ocupas un lugar común entre muchas personas, y tu momento aún no llega. Dedícate con constancia a esas tareas poco vistosas que tienes enfrente y deja que tu fuerza crezca en silencio.",
+        "keyword": "Espera en lo profundo"
+      },
+      "77": {
+        "line": "Con pasos pequeños, llego.",
+        "title": "Fama más allá de las nubes",
+        "verse": [
+          "En sueños hablas de grandes riquezas,",
+          "y la fama flota más allá de las nubes.",
+          "Largos ríos y montañas lejanas nublan la verdad;",
+          "un consejo sabio te devuelve la sonrisa."
+        ],
+        "reading": "Tus grandes sueños aún flotan lejos de tu alcance, demasiado para actuar. Hoy, convierte un plan en un primer paso concreto y escucha con apertura si alguien te da un consejo.",
+        "keyword": "Da el primer paso"
+      },
+      "78": {
+        "line": "Tengo calma, capacidad y puedo con esto.",
+        "title": "Agua tibia",
+        "verse": [
+          "El agua fría, aún sin hervir,",
+          "queda tibia, ni fría ni caliente.",
+          "Para recorrer el mundo no necesitas más",
+          "si en tus manos viven cien habilidades."
+        ],
+        "reading": "Estás en un buen punto de equilibrio, y tu verdadera fuerza está en lo que llevas dentro. Hoy, dedica un rato a aprender o perfeccionar una habilidad para pisar firme dondequiera que vayas.",
+        "keyword": "Pule tus habilidades"
+      },
+      "79": {
+        "line": "Estoy presente para mi gente.",
+        "title": "La promesa pendiente",
+        "verse": [
+          "Pediste protección e hiciste una promesa,",
+          "la protección llegó, pero no cumpliste.",
+          "No olvides lo que un día prometiste;",
+          "una promesa no es poca cosa."
+        ],
+        "reading": "Una promesa que hiciste, quizá pequeña, sigue pendiente. Hoy repasa lo que prometiste a otros y cumple al menos una de esas cosas.",
+        "keyword": "Cumple tu palabra"
+      },
+      "80": {
+        "line": "Todas las puertas se abren para mí.",
+        "title": "El sol y la luna brillan",
+        "verse": [
+          "Subiste altos riscos buscando sabiduría",
+          "y llegó un llamado de una puerta inesperada.",
+          "El sol y la luna siguen brillando en cielos claros;",
+          "un nombre honrado cruza los cuatro mares."
+        ],
+        "reading": "Vas por un camino y puede surgir una oportunidad donde no mirabas. Hoy sigue actuando con honestidad y prepárate para decir que sí cuando llegue una buena oportunidad.",
+        "keyword": "Actúa bien y prepárate"
+      },
+      "81": {
+        "line": "El dinero llega a mí con facilidad.",
+        "title": "Viento a favor de vuelta a casa",
+        "verse": [
+          "Caen las hojas del parasol chino al terminar el otoño,",
+          "y quien viaja vuelve a casa como una nube.",
+          "El cielo presta un viento firme y constante,",
+          "que lleva a casa un barco lleno de tesoros."
+        ],
+        "reading": "Una etapa de esfuerzo llega a su fin y tienes el viento a favor. Hoy dale cierre a algo que ya terminaste, anota lo que aprendiste y comparte tu trabajo.",
+        "keyword": "Vuelve con tus logros"
+      },
+      "82": {
+        "line": "Puedo florecer ante cualquier dificultad.",
+        "title": "Un loto entre las llamas",
+        "verse": [
+          "Llamas intensas se elevan al cielo,",
+          "pero entre ellas florece un loto.",
+          "Al final no sufre daño alguno,",
+          "y sigue echando hojas, raíces y ramas."
+        ],
+        "reading": "Puede que el ambiente esté tenso, pero lo que te importa sigue a salvo. Hoy, cuando aumente la presión, respira más despacio y responde paso a paso.",
+        "keyword": "Calma entre las llamas"
+      },
+      "83": {
+        "line": "Sigo creciendo, y eso me enorgullece.",
+        "title": "Esperando la luna llena",
+        "verse": [
+          "Como la luna en su tercera noche,",
+          "mitad presente, mitad ausente, aún incompleta.",
+          "Espera la noche serena del día quince,",
+          "cuando su luz plena llegue a todas partes."
+        ],
+        "reading": "Lo que estás creando va a medio camino: es solo una etapa de su ciclo. Hoy da el siguiente paso, por sencillo que sea, y deja que se complete a su ritmo.",
+        "keyword": "Dale tiempo de crecer"
+      },
+      "84": {
+        "line": "Puedo irme a casa temprano.",
+        "title": "Soñando bajo los pinos",
+        "verse": [
+          "Si cambias tus valores por fama,",
+          "hasta la buena suerte puede darte la espalda.",
+          "Entre copas, pierdes el camino",
+          "y sueñas entre brumas a la sombra de los pinos."
+        ],
+        "reading": "Ahora es fácil dejarte llevar por las apariencias, el ruido o las expectativas ajenas y perder el rumbo. Hoy mantén la mente clara, evita un compromiso social que no sea necesario y no tomes grandes decisiones por impulso.",
+        "keyword": "Mantén la mente clara"
+      },
+      "85": {
+        "line": "Confío en mi próximo paso.",
+        "title": "Niebla en el camino de montaña",
+        "verse": [
+          "Nubes oscuras y niebla cubren el camino de montaña;",
+          "aun así, la luna volverá a estar llena.",
+          "Despierta del largo sueño entre tus libros,",
+          "y alguien te guiará hacia lo alto."
+        ],
+        "reading": "El camino aún no está claro, y avanzar a ciegas no ayuda. Hoy, invierte en ti: lee o aprende algo útil y fíjate quién a tu alrededor podría orientarte.",
+        "keyword": "Aprende mientras esperas"
+      },
+      "86": {
+        "line": "Me toca brillar.",
+        "title": "Trueno en campo abierto",
+        "verse": [
+          "Las flores de primavera iluminan la terraza,",
+          "y llegan carretas desde lejos.",
+          "Salta las tres grandes olas del portal,",
+          "como un trueno que estalla en campo abierto."
+        ],
+        "reading": "La energía se reúne a tu alrededor: es hora de actuar. Hoy, da lo mejor de ti en el examen, la propuesta o la presentación que más importa.",
+        "keyword": "Da el todo"
+      },
+      "87": {
+        "line": "Mira qué alto he llegado.",
+        "title": "A media montaña al atardecer",
+        "verse": [
+          "A media montaña, el sol desciende;",
+          "los riscos apenas dejan descansar.",
+          "Mira arriba: el cielo aún te cuida,",
+          "y tus pies pisan terreno seguro."
+        ],
+        "reading": "Estás en un tramo agotador y aún no superas lo más difícil de la subida. Hoy, baja el ritmo, da tu próximo paso con firmeza y busca a alguien que te apoye.",
+        "keyword": "Pasos firmes"
+      },
+      "88": {
+        "line": "Mis preocupaciones son más pequeñas de lo que parecen.",
+        "title": "El tigre de madera",
+        "verse": [
+          "Un tigre tallado en madera guarda la puerta,",
+          "parece feroz, pero al tocarlo no hace daño.",
+          "Aquí no hay nada que temer;",
+          "solo la preocupación agita el corazón."
+        ],
+        "reading": "Algo o alguien parece más amenazante de lo que es. Hoy, antes de reaccionar, vuelve a mirar con calma y comprueba los hechos.",
+        "keyword": "No te asustes de más"
+      },
+      "89": {
+        "line": "Soy una joya difícil de encontrar.",
+        "title": "Jade dentro de la piedra",
+        "verse": [
+          "Tus idas y venidas fluyen sin tropiezos,",
+          "como jade puro oculto en la piedra.",
+          "Cuando una amistad sabia te indica dónde mirar,",
+          "el tesoro brilla y te llena de alegría."
+        ],
+        "reading": "Hay algo valioso en lo que tienes que aún nadie ha visto, quizá ni tú. Hoy, pídele a alguien de confianza que revise tu trabajo y te señale lo que tal vez no ves.",
+        "keyword": "Busca buenos consejos"
+      },
+      "90": {
+        "line": "Las mejores noticias ya vienen en camino.",
+        "title": "Una carta en el viento",
+        "verse": [
+          "De pronto, buenas noticias surcan el cielo,",
+          "y un barco vuelve a casa lleno de tesoros.",
+          "Pregunta por el camino: te será favorable,",
+          "y más adelante aún habrá quien te ayude."
+        ],
+        "reading": "El impulso está de tu lado y el apoyo está más cerca de lo que crees. Hoy, avanza con algo que llevas tiempo queriendo empezar y contacta a alguien que pueda ayudarte.",
+        "keyword": "Aprovecha el impulso"
+      },
+      "91": {
+        "line": "Elijo la ilusión en vez de la preocupación.",
+        "title": "Camino ancho como el cielo",
+        "verse": [
+          "Relaja el ceño y sigue adelante;",
+          "el camino empieza a iluminarse.",
+          "Se abre una gran senda, ancha como el cielo,",
+          "y al abrir las manos, se abre el corazón."
+        ],
+        "reading": "Las preocupaciones que te frenaban pierden fuerza, y el camino es más amplio de lo que parece. Hoy, da ese paso que tanto has dudado y comparte algo con generosidad.",
+        "keyword": "Avanza con libertad"
+      },
+      "92": {
+        "line": "Todo mi esfuerzo está dando frutos.",
+        "title": "Regresa como maestro",
+        "verse": [
+          "Desde joven planeas y construyes con cuidado;",
+          "lo que necesitas llega sin perseguirlo.",
+          "Haz planes con alguien que comparta tus sueños;",
+          "sales como aprendiz, vuelves como maestro."
+        ],
+        "reading": "Tus planes y tu esfuerzo constante han dado frutos, aunque no los vieras. Hoy, traza una meta a largo plazo y elige un pequeño paso para acercarte a ella.",
+        "keyword": "Construye con cuidado"
+      },
+      "93": {
+        "line": "Que hablen. Yo sigo subiendo.",
+        "title": "Lluvia sobre las plumas del fénix",
+        "verse": [
+          "Las plumas del fénix gotean bajo la lluvia,",
+          "y por ahora los gorriones se burlan.",
+          "Un día las nubes se despejarán,",
+          "y volverá a alisar sus alas."
+        ],
+        "reading": "Tal vez sientes que no te valoran o te tratan injustamente, y eso duele. Hoy, no dejes que te afecte tanto; cuídate primero y confía en que podrás volver a desplegar tus alas.",
+        "keyword": "Espera a que despeje"
+      },
+      "94": {
+        "line": "No tengo que dar explicaciones.",
+        "title": "La cítara y quien la escucha",
+        "verse": [
+          "No te rebajes a actuar con mezquindad;",
+          "cuando algo falla, vuelan las culpas.",
+          "La cítara necesita un oído que la entienda;",
+          "mantén la calma y el silencio, y volverá la paz."
+        ],
+        "reading": "Hay roces o malentendidos a tu alrededor, y discutir no resolverá mucho. Hoy, deja de lado quién tiene la razón y dedica un rato a hablar con alguien que de verdad te entienda.",
+        "keyword": "Busca quien te escuche"
+      },
+      "95": {
+        "line": "El mañana es mío.",
+        "title": "Cuando canta el Gallo dorado",
+        "verse": [
+          "La ambición se construye mañana a mañana;",
+          "el exceso de vino y placer la desgasta.",
+          "Cuando el Gallo dorado anuncia el alba,",
+          "lo bueno sale a tu encuentro."
+        ],
+        "reading": "Las distracciones y las comodidades van consumiendo la energía que tus metas necesitan. Hoy, modera un gusto y levántate temprano para hacer primero lo más importante.",
+        "keyword": "Recupera tu enfoque"
+      },
+      "96": {
+        "line": "El bien que doy vuelve a mí.",
+        "title": "La pagoda resplandeciente",
+        "verse": [
+          "Una pagoda imponente, sin igual,",
+          "brilla por sus ocho lados.",
+          "Afirma tu intención y practica con devoción;",
+          "haz el bien y las bendiciones llegarán."
+        ],
+        "reading": "Tu bondad y tu firme intención son lo que más brilla en ti ahora. Hoy, haz algo bueno por un colega o alguien que no conozcas, y nota cómo también te levanta el ánimo.",
+        "keyword": "Una buena acción"
+      },
+      "97": {
+        "line": "Pongo mi energía en lo que importa.",
+        "title": "Flores en un espejo",
+        "verse": [
+          "Una vela al viento proyecta sombras tenues,",
+          "borrosas como flores en un espejo.",
+          "Intentas poner todo en orden, una y otra vez,",
+          "sin ver que es solo una balsa a la deriva."
+        ],
+        "reading": "Algunas cosas te mantienen en movimiento, pero quizá no te llevan a nada concreto. Hoy, deja una tarea que sea solo para aparentar y dedica esa energía a una meta que de verdad importe.",
+        "keyword": "Elige lo real"
+      },
+      "98": {
+        "line": "Voy desenredando esto, hilo por hilo.",
+        "title": "Un ave cerca de la red",
+        "verse": [
+          "En tus planes y viajes, ve despacio;",
+          "las prisas y la inquietud solo traen problemas.",
+          "Como un ave que cae en una red,",
+          "encontrar la salida lleva tiempo."
+        ],
+        "reading": "Ahora todo parece enredado, y las prisas pueden apretar más el nudo. Hoy, evita empezar algo nuevo, cuida tus emociones y aléjate de las discusiones hasta que todo se aclare.",
+        "keyword": "Baja el ritmo"
+      },
+      "99": {
+        "line": "Esto es difícil, pero lo estoy superando.",
+        "title": "Lluvia después del fuego",
+        "verse": [
+          "Riendas en mano, avanzas sin freno,",
+          "entre preocupaciones y problemas.",
+          "Como una casa que empieza a arder,",
+          "hasta que la lluvia de temporada la refresca."
+        ],
+        "reading": "Forzar las cosas ahora puede traerte más problemas de los que esperas. Hoy, baja la intensidad, prepara un plan B para algo importante y recuerda que las etapas difíciles también pasan.",
+        "keyword": "Prepárate con tiempo"
+      },
+      "100": {
+        "line": "Por hoy, dejo de darle tantas vueltas.",
+        "title": "Sigue el camino conocido",
+        "verse": [
+          "Las señales ya te han hablado claro;",
+          "la mente inquieta crea su propia niebla.",
+          "El anciano toma la varita y vuelve a casa,",
+          "fiel a lo de siempre, hasta que llegue el momento."
+        ],
+        "reading": "Pensar demasiado y apresurarte te nubla la vista más que cualquier problema externo. Hoy, evita los grandes cambios, mantén tu ritmo y deja que el momento indicado llegue a ti.",
+        "keyword": "Mantén tu ritmo"
+      }
+    },
+    "topics": {
+      "self": {
+        "name": "General",
+        "advice": {
+          "1": {
+            "say": "Es una etapa baja y exigirte mucho puede desgastarte; por ahora, mantén la calma.",
+            "do": [
+              "Deja las grandes decisiones para después",
+              "Háblalo con alguien de confianza"
+            ]
+          },
+          "2": {
+            "say": "Ahora todo avanza lento y tu esfuerzo puede diluirse; primero recarga energías.",
+            "do": [
+              "No empieces proyectos; enfócate en uno o dos",
+              "Descansa, muévete y deja espacio para ti"
+            ]
+          },
+          "3": {
+            "say": "Ni bien ni mal: todo va estable. Tu esfuerzo diario es lo que te hace avanzar.",
+            "do": [
+              "Haz bien lo que tienes por delante",
+              "Mantén horarios regulares y date un respiro"
+            ]
+          },
+          "4": {
+            "say": "Las cosas están a tu favor, pero aún necesitan un empujón de tu parte.",
+            "do": [
+              "Fija una meta este mes y revísala cada semana",
+              "Di que sí a lo que encaje y luego ajusta"
+            ]
+          },
+          "5": {
+            "say": "Tienes mucha energía y tu esfuerzo suele dar frutos; es momento de atreverte.",
+            "do": [
+              "Retoma tus planes pendientes; empieza por el principal",
+              "Contacta a quienes puedan ayudarte"
+            ]
+          }
+        }
+      },
+      "work": {
+        "name": "Trabajo y carrera",
+        "advice": {
+          "1": {
+            "say": "Ahora es difícil concretarlo, y forzarlo puede salirte caro.",
+            "do": [
+              "Evita grandes cambios; pisa firme",
+              "Mejora tus habilidades para lo que venga"
+            ]
+          },
+          "2": {
+            "say": "Ahora hay bastante resistencia; el sí puede tardar y las cosas pueden alargarse.",
+            "do": [
+              "No te apresures a decidir o renunciar; compara opciones",
+              "Prepárate bien y avanza cuando mejore el momento"
+            ]
+          },
+          "3": {
+            "say": "Puedes avanzar, pero quizá hagan falta varias rondas para concretarlo.",
+            "do": [
+              "Deja las condiciones y fechas por escrito",
+              "Ten un plan B para sentir más tranquilidad"
+            ]
+          },
+          "4": {
+            "say": "Esto puede concretarse sin tropiezos; es buen momento para tomar la iniciativa.",
+            "do": [
+              "Agenda pronto entrevistas, propuestas o reuniones",
+              "Expón tu idea con claridad en una página"
+            ]
+          },
+          "5": {
+            "say": "Tus proyectos y conversaciones prometen, y tienes cerca a quienes pueden ayudarte.",
+            "do": [
+              "Pide lo que necesitas; no cedas de entrada",
+              "Acuerda lo clave ahora y déjalo por escrito"
+            ]
+          }
+        }
+      },
+      "money": {
+        "name": "Dinero",
+        "advice": {
+          "1": {
+            "say": "El dinero puede irse fácilmente ahora; lo principal es cuidar lo que tienes.",
+            "do": [
+              "Evita préstamos, ser aval y compras de moda",
+              "Separa tus ahorros de emergencia y no los toques"
+            ]
+          },
+          "2": {
+            "say": "Ganar dinero cuesta más ahora, y podrías gastar más de lo que entra.",
+            "do": [
+              "Pausa los gastos grandes y no prestes dinero por ahora",
+              "Revisa bien antes de firmar o pagar"
+            ]
+          },
+          "3": {
+            "say": "Entra algo de dinero, pero no mucho; lo clave es ganar con constancia y gastar con cuidado.",
+            "do": [
+              "Anota tus gastos durante una semana",
+              "Evita inversiones que aún no entiendas"
+            ]
+          },
+          "4": {
+            "say": "Tu dinero tiene margen para crecer, y tu esfuerzo suele dar frutos.",
+            "do": [
+              "Enfócate en tu fuente principal de ingresos estables",
+              "Prueba en pequeño, sin gastar más de lo que puedes"
+            ]
+          },
+          "5": {
+            "say": "Se abren caminos para el dinero, con oportunidades en tu trabajo y en ingresos extra.",
+            "do": [
+              "Cobra lo que te deben; negocia precios ahora",
+              "Ahorra una parte antes de gastar"
+            ]
+          }
+        }
+      },
+      "love": {
+        "name": "Amor",
+        "advice": {
+          "1": {
+            "say": "Esta relación enfrenta varios obstáculos; forzarla puede desgastarte.",
+            "do": [
+              "Dense espacio; no decidas en pleno enojo",
+              "Vuelve a enfocarte en tu propia vida"
+            ]
+          },
+          "2": {
+            "say": "Van a ritmos distintos, así que puede haber malentendidos o demoras.",
+            "do": [
+              "Deja que se calmen los ánimos antes de hablar",
+              "Cuídate; no presiones a la otra persona"
+            ]
+          },
+          "3": {
+            "say": "Hay conexión, pero necesita tiempo; no la apresures.",
+            "do": [
+              "Sigue conversando; no exijas una respuesta definitiva",
+              "Si no tienes pareja, sal y fíjate en quienes te rodean"
+            ]
+          },
+          "4": {
+            "say": "Hay cariño mutuo; es buen momento para dar un paso más.",
+            "do": [
+              "Planea una buena cita; deja fuera el trabajo",
+              "Demuestra tu cariño; no lleves la cuenta"
+            ]
+          },
+          "5": {
+            "say": "Están en plena sintonía; todo se siente bien y puede venir algo bonito.",
+            "do": [
+              "Di lo que sientes; no esperes más",
+              "Considera conocer a la familia o hablar del futuro"
+            ]
+          }
+        }
+      },
+      "health": {
+        "name": "Salud",
+        "advice": {
+          "1": {
+            "say": "Presta atención ahora; no dejes que las pequeñas molestias se vuelvan grandes problemas.",
+            "do": [
+              "Consulta pronto al médico; considera una segunda opinión",
+              "Cuéntale a tu familia cómo estás"
+            ]
+          },
+          "2": {
+            "say": "Tu cuerpo te pide bajar el ritmo; no te fuerces.",
+            "do": [
+              "Si necesitas ir al médico, ve; no esperes",
+              "Reduce los desvelos y los compromisos sociales"
+            ]
+          },
+          "3": {
+            "say": "Recuperarte toma tiempo; no pasa de un día para otro.",
+            "do": [
+              "Mantén horarios, come ligero y acude a tus controles",
+              "Anota cualquier molestia y cuéntasela a tu médico"
+            ]
+          },
+          "4": {
+            "say": "Tu recuperación va por buen camino; mantén los cuidados que te funcionan.",
+            "do": [
+              "Completa el tratamiento que te indicó tu médico",
+              "Prioriza dormir bien; ayuda más que los suplementos"
+            ]
+          },
+          "5": {
+            "say": "Tienes una buena base de salud y sueles recuperarte bien de molestias leves.",
+            "do": [
+              "Mantén tus hábitos de sueño y ejercicio",
+              "Hazte tus chequeos médicos a tiempo"
+            ]
+          }
+        }
+      },
+      "home": {
+        "name": "Hogar y familia",
+        "advice": {
+          "1": {
+            "say": "Hay tensión en casa; busca la calma primero.",
+            "do": [
+              "Deja las grandes decisiones familiares para después",
+              "Pide ayuda para mediar a alguien mayor o de confianza"
+            ]
+          },
+          "2": {
+            "say": "Algo en casa no parece ir bien; dale más atención.",
+            "do": [
+              "Escucha y acompaña más; aconseja menos",
+              "Revisa puertas, ventanas, agua y electricidad"
+            ]
+          },
+          "3": {
+            "say": "En casa todo va estable, con algún roce de vez en cuando.",
+            "do": [
+              "Deja pasar lo pequeño; evita discutir en la mesa",
+              "Ordena seguido; un espacio despejado aclara la mente"
+            ]
+          },
+          "4": {
+            "say": "Hay calma en casa y todos se cuidan entre sí.",
+            "do": [
+              "Dedica tiempo a tu familia, aunque sea una llamada",
+              "Haz los pequeños arreglos en cuanto los notes"
+            ]
+          },
+          "5": {
+            "say": "En casa hay cariño, prosperidad y algo que celebrar.",
+            "do": [
+              "Organiza una reunión familiar y tomen una foto",
+              "Si quieres mudarte o remodelar, empieza a planear"
+            ]
+          }
+        }
+      },
+      "move": {
+        "name": "Viajes y mudanzas",
+        "advice": {
+          "1": {
+            "say": "No es un gran momento para viajes largos o mudanzas.",
+            "do": [
+              "Si tienes que ir, confirma cada paso de antemano",
+              "Mantente alerta y lleva contigo lo de valor"
+            ]
+          },
+          "2": {
+            "say": "Puede haber obstáculos y retrasos al ponerte en marcha.",
+            "do": [
+              "Pospón la mudanza si puedes; ten un plan B",
+              "Otros podrían llegar tarde; no te quedes esperando"
+            ]
+          },
+          "3": {
+            "say": "Puedes salir, pero sin prisa; deja margen en tus planes.",
+            "do": [
+              "Deja medio día libre por si cambian los planes",
+              "Antes de mudarte, aclara el contrato de renta y los gastos"
+            ]
+          },
+          "4": {
+            "say": "Los viajes suelen ir bien y es buen momento para mudarte.",
+            "do": [
+              "Reserva transporte y alojamiento con tiempo",
+              "Acepta la ayuda de quienes conozcas en el camino"
+            ]
+          },
+          "5": {
+            "say": "Viajes y mudanzas fluyen; un nuevo lugar puede traer un nuevo comienzo.",
+            "do": [
+              "Concreta ese viaje o esa mudanza que tanto quieres",
+              "Presta atención a las noticias de esa persona que esperas"
+            ]
+          }
+        }
+      },
+      "dispute": {
+        "name": "Conflictos",
+        "advice": {
+          "1": {
+            "say": "La situación no te favorece; conviene frenar las pérdidas a tiempo.",
+            "do": [
+              "No provoques peleas; da un paso atrás si puedes",
+              "Guarda tus registros y protege tus derechos"
+            ]
+          },
+          "2": {
+            "say": "Enfrentarte de lleno puede costarte tiempo y energía.",
+            "do": [
+              "Mantén la calma; no hables desde el enojo",
+              "Busca asesoría profesional antes de dar otro paso"
+            ]
+          },
+          "3": {
+            "say": "Ambas partes tienen razón en algo; ceder un poco puede convenirte más.",
+            "do": [
+              "Llega a un acuerdo si puedes; ahorra tiempo y estrés",
+              "Busca a alguien de confianza para ambas partes que medie"
+            ]
+          },
+          "4": {
+            "say": "Tienes ventaja, pero deja que la otra parte salga con dignidad.",
+            "do": [
+              "Aclara lo que buscas; guarda mensajes y comprobantes",
+              "Negocia primero; recurre a vías formales si hace falta"
+            ]
+          },
+          "5": {
+            "say": "Tienes una base sólida y las cosas pueden ir a tu favor.",
+            "do": [
+              "Reúne tus pruebas y presenta tus argumentos",
+              "Pide a un profesional que revise tu postura"
+            ]
+          }
+        }
+      },
+      "find": {
+        "name": "Objetos y personas perdidas",
+        "advice": {
+          "1": {
+            "say": "Es poco probable recuperarlo; soltar también puede reducir la pérdida.",
+            "do": [
+              "Enfócate en reducir el daño",
+              "Dale un lugar fijo a lo importante"
+            ]
+          },
+          "2": {
+            "say": "Puede ser difícil encontrarlo y tomar algo de tiempo.",
+            "do": [
+              "Repórtalo como perdido y repón lo necesario",
+              "No dejes que te quite toda la energía"
+            ]
+          },
+          "3": {
+            "say": "Es probable que aparezca, pero llevará algo de esfuerzo; ten paciencia.",
+            "do": [
+              "Busca en los lugares de siempre, uno por uno",
+              "Intenta contactar a esa persona por otra vía"
+            ]
+          },
+          "4": {
+            "say": "Hay buenas posibilidades de recuperarlo; sigue las pistas.",
+            "do": [
+              "Busca en la dirección que indica tu lectura",
+              "Pregunta por ahí si alguien lo ha visto"
+            ]
+          },
+          "5": {
+            "say": "Lo perdido puede aparecer pronto, y podrás contactar a quien buscas.",
+            "do": [
+              "Recuerda dónde lo usaste por última vez",
+              "Da el primer paso; quizá también espera saber de ti"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "moods": {
+    "happy": "Feliz",
+    "full": "En plenitud",
+    "calm": "En calma",
+    "tired": "Sin energía",
+    "upset": "Con fastidio",
+    "low": "Sin ánimo",
+    "grateful": "Con gratitud",
+    "excited": "Con emoción",
+    "loved": "Con amor",
+    "proud": "Con orgullo",
+    "anxious": "Con ansiedad",
+    "stressed": "Con estrés",
+    "sad": "Triste",
+    "angry": "Con enojo",
+    "lonely": "En soledad"
+  },
+  "ratings": [
+    "Muy mal",
+    "Más o menos",
+    "Aceptable",
+    "Bien",
+    "Genial"
+  ],
+  "questions": [
+    "¿Acepto el nuevo trabajo?",
+    "¿Es momento de pedir un aumento?",
+    "¿Esta relación avanzará?",
+    "¿Debería mudarme este año?",
+    "¿Es una buena inversión?",
+    "¿Cómo me reconcilio con un amigo?",
+    "¿Debería emprender por mi cuenta?",
+    "¿Dónde lo dejé?"
+  ],
+  "decades": {
+    "正官": "Una década de estructura: cargos, títulos y compromisos te dan forma. Las reglas te favorecen si las sigues.",
+    "七杀": "Una década para ganar fuerza bajo presión: grandes retos, crecimiento rápido y aliados que hacen falta.",
+    "正印": "Una década de apoyo: aprendizaje, mentores y una base estable. Buen momento para perfeccionar tus habilidades.",
+    "偏印": "Una década de ideas reveladoras: caminos poco comunes, estudio por tu cuenta e ideas adelantadas a su tiempo.",
+    "比肩": "Una década entre pares: independencia, trabajo en equipo y aprender a sostenerte por tu cuenta.",
+    "劫财": "Una década de competencia: más rivales y más impulso. Cuida los gastos y el dinero compartido.",
+    "食神": "Una década de calma y creatividad: disfrutar la vida, crear y dejar que tu talento brille.",
+    "伤官": "Una década para expresarte: alzar la voz, romper moldes y arriesgarte a crear.",
+    "正财": "Una década de ingresos estables: ahorrar, crear hábitos y construir una base sólida.",
+    "偏财": "Una década de oportunidades: negocios, viajes y ganancias inesperadas que premian la rapidez."
+  },
+  "pickFor": {
+    "work": "面试",
+    "money": "签约",
+    "love": "约会",
+    "home": "搬家",
+    "move": "出行",
+    "dispute": "谈判",
+    "health": "休息"
+  },
+  "dailyRelationships": {
+    "比肩": "Hoy llega {dayElement}, el mismo elemento y la misma expresión yin/yang que tu esencia. En BaZi, esto destaca los vínculos entre iguales, el esfuerzo compartido y el apoyo mutuo.",
+    "劫财": "Hoy llega {dayElement}, el mismo elemento que tu esencia, pero con la expresión yin/yang opuesta. En BaZi, esto destaca los recursos compartidos, la competencia y los límites personales.",
+    "食神": "Tu esencia {yourElement} nutre al elemento {dayElement} de hoy. En BaZi, esto destaca la creatividad, el disfrute del proceso y la expresión natural.",
+    "伤官": "Tu esencia {yourElement} nutre al elemento {dayElement} de hoy. En BaZi, esto destaca alzar la voz, tener ideas originales y encontrar tu propia forma de expresarlas.",
+    "正财": "Tu esencia {yourElement} da forma al elemento {dayElement} de hoy. En BaZi, esto destaca el esfuerzo práctico, la gestión de recursos y el cuidado de los resultados estables.",
+    "偏财": "Tu esencia {yourElement} da forma al elemento {dayElement} de hoy. En BaZi, esto destaca detectar oportunidades, pensar con flexibilidad y decidir qué vale la pena perseguir.",
+    "正官": "El elemento {dayElement} de hoy da estructura a tu esencia {yourElement}. En BaZi, esto destaca las responsabilidades, los límites claros y cumplir con lo esperado.",
+    "七杀": "El elemento {dayElement} de hoy desafía a tu esencia {yourElement}. En BaZi, esto destaca la presión, el valor y la elección de qué exigencias merecen tu energía.",
+    "正印": "El elemento {dayElement} de hoy nutre tu esencia {yourElement}. En BaZi, esto destaca recibir apoyo, aprender y darte tiempo para recuperarte.",
+    "偏印": "El elemento {dayElement} de hoy nutre tu esencia {yourElement}. En BaZi, esto destaca las nuevas ideas, la reflexión y aprender a tu manera."
+  },
+  "dailyRelationshipSummaries": {
+    "比肩": {
+      "title": "Encuentra a tu gente",
+      "line": "Hoy, {dayElement} se encuentra con tu {yourElement}. Haz espacio para colaborar sin perder tu propia voz."
+    },
+    "劫财": {
+      "title": "Comparte con límites",
+      "line": "Hoy, {dayElement} se encuentra con tu {yourElement}. Comparte con generosidad y pon límites claros a tu tiempo y recursos."
+    },
+    "食神": {
+      "title": "Haz espacio para crear",
+      "line": "Hoy, {dayElement} se encuentra con tu {yourElement}. Disfruta de crear algo sin apresurar el resultado."
+    },
+    "伤官": {
+      "title": "Exprésate con cuidado",
+      "line": "Hoy, {dayElement} se encuentra con tu {yourElement}. Dale voz a tus ideas y deja espacio para escuchar."
+    },
+    "正财": {
+      "title": "Convierte esfuerzo en resultados",
+      "line": "Dedica tu energía a lo que da resultados concretos: termina una tarea importante, avanza hacia una meta práctica o convierte tus habilidades en algo valioso."
+    },
+    "偏财": {
+      "title": "Explora las posibilidades",
+      "line": "Hoy, {dayElement} se encuentra con tu {yourElement}. Detecta oportunidades y elige cuáles merecen tu energía."
+    },
+    "正官": {
+      "title": "Mantén el ritmo",
+      "line": "Hoy, {dayElement} se encuentra con tu {yourElement}. Atiende tus responsabilidades con pasos pequeños, uno a la vez."
+    },
+    "七杀": {
+      "title": "Elige tus retos",
+      "line": "Hoy, {dayElement} se encuentra con tu {yourElement}. Haz una pausa antes de asumir más y enfócate en lo importante."
+    },
+    "正印": {
+      "title": "Date tiempo para recargar",
+      "line": "Hoy, {dayElement} se encuentra con tu {yourElement}. Acepta apoyo y date espacio para aprender o descansar."
+    },
+    "偏印": {
+      "title": "Sigue tu curiosidad",
+      "line": "Hoy, {dayElement} se encuentra con tu {yourElement}. Haz espacio para reflexionar y ver las cosas desde otro ángulo."
+    }
+  },
+  "relationshipRoleGroups": [
+    {
+      "title": "Tu mismo elemento",
+      "same": "比肩",
+      "opposite": "劫财"
+    },
+    {
+      "title": "Nutres este elemento",
+      "same": "食神",
+      "opposite": "伤官"
+    },
+    {
+      "title": "Das forma a este elemento",
+      "same": "偏财",
+      "opposite": "正财"
+    },
+    {
+      "title": "Este elemento te da forma",
+      "same": "七杀",
+      "opposite": "正官"
+    },
+    {
+      "title": "Este elemento te nutre",
+      "same": "偏印",
+      "opposite": "正印"
+    }
+  ],
+  "relationshipRoles": {
+    "比肩": {
+      "title": "Compañerismo e independencia",
+      "meaning": "Un rol de apoyo mutuo: compañía, trabajo en equipo y conservar tu propia voz.",
+      "prompt": "¿En qué podrías colaborar sin perder tu independencia?",
+      "short": "Compañeros"
+    },
+    "劫财": {
+      "title": "Compartir y poner límites",
+      "meaning": "Un rol de recursos compartidos y necesidades en competencia: la generosidad funciona mejor con límites claros.",
+      "prompt": "¿Qué compartes con gusto y qué necesitas proteger?",
+      "short": "Compartir"
+    },
+    "食神": {
+      "title": "Creatividad y disfrute",
+      "meaning": "Un rol de expresión natural: crear, cuidar y disfrutar el proceso sin forzar el resultado.",
+      "prompt": "¿Qué podrías crear por el puro gusto de hacerlo?",
+      "short": "Creatividad"
+    },
+    "伤官": {
+      "title": "Expresión e innovación",
+      "meaning": "Un rol de ideas frescas y de cuestionar lo establecido: habla con sinceridad y deja espacio para escuchar.",
+      "prompt": "¿Cómo podrías proponer una idea nueva con tacto?",
+      "short": "Expresión"
+    },
+    "正财": {
+      "title": "Constancia y recursos",
+      "meaning": "Un rol de esfuerzo constante, manejo práctico de recursos y cuidado de los resultados a largo plazo. No promete que llegará dinero.",
+      "prompt": "¿Qué pequeña tarea o decisión de gasto merece tu atención?",
+      "short": "Recursos"
+    },
+    "偏财": {
+      "title": "Oportunidad e iniciativa",
+      "meaning": "Un rol de ver posibilidades y tomar la iniciativa: evalúa los recursos que requeriría una oportunidad. No predice dinero inesperado.",
+      "prompt": "¿Qué posibilidad vale la pena explorar antes de comprometerte?",
+      "short": "Oportunidad"
+    },
+    "正官": {
+      "title": "Estructura y responsabilidad",
+      "meaning": "Un rol de compromisos, expectativas claras y acciones confiables dentro de una estructura.",
+      "prompt": "¿Qué promesa o responsabilidad podrías cumplir paso a paso?",
+      "short": "Responsabilidad"
+    },
+    "七杀": {
+      "title": "Reto y valentía",
+      "meaning": "Un rol de presión y acción decidida: elige tus retos y pon límites a las exigencias. Su nombre tradicional no es una advertencia de peligro.",
+      "prompt": "¿Qué reto vale la pena y cuál puedes rechazar?",
+      "short": "Reto"
+    },
+    "正印": {
+      "title": "Apoyo y aprendizaje",
+      "meaning": "Un rol de recibir cuidados, aprender de la experiencia y darte espacio para recuperar energía.",
+      "prompt": "¿Qué apoyo u orientación podrías permitirte recibir?",
+      "short": "Apoyo"
+    },
+    "偏印": {
+      "title": "Intuición y exploración",
+      "meaning": "Un rol de reflexión independiente, intuición y aprendizaje por caminos poco convencionales.",
+      "prompt": "¿Qué podrías notar al cambiar de perspectiva?",
+      "short": "Intuición"
+    }
+  },
+  "energyCups": {
+    "_about": "Today page energy icons. Each day level (1–5) maps to one tea cup; images live in art/energy/.",
+    "full": {
+      "name": "Taza llena",
+      "note": "Bien o excelente",
+      "levels": [
+        4,
+        5
+      ],
+      "art": "art/energy/cup-full.webp"
+    },
+    "half": {
+      "name": "Media taza",
+      "note": "Estable",
+      "levels": [
+        3
+      ],
+      "art": "art/energy/cup-half.webp"
+    },
+    "low": {
+      "name": "Recarga",
+      "note": "Ve con calma",
+      "levels": [
+        1,
+        2
+      ],
+      "art": "art/energy/cup-low.webp"
+    }
+  },
+  "luckyColors": {
+    "_about": "English names for the lucky colors served by content/outfit.json, keyed by hex.",
+    "#789262": "Verde bambú",
+    "#A4E2C6": "Bruma de menta",
+    "#21A675": "Verde pino",
+    "#9ED048": "Verde chícharo",
+    "#4F6F46": "Musgo",
+    "#48C0A3": "Jade",
+    "#C8463D": "Cinabrio",
+    "#DB5A6B": "Rosa begonia",
+    "#9D2933": "Carmín",
+    "#CCA4E3": "Lila",
+    "#8C4356": "Ciruela",
+    "#F9906F": "Rosa durazno",
+    "#B08A5B": "Camello",
+    "#EEDEB0": "Marfil",
+    "#CA6924": "Ámbar",
+    "#F0C239": "Dorado miel",
+    "#845A33": "Ocre",
+    "#D9B611": "Dorado otoñal",
+    "#D6ECF0": "Blanco lunar",
+    "#A3A8B0": "Gris plata",
+    "#F2ECDE": "Lino",
+    "#75878A": "Pizarra",
+    "#E9F1F6": "Escarcha",
+    "#EACD76": "Dorado suave",
+    "#50616D": "Gris tinta",
+    "#4C8DAE": "Azul ultramar",
+    "#3D3B4F": "Medianoche",
+    "#5AA4AE": "Turquesa celeste",
+    "#2E4E7E": "Azul marino",
+    "#177CB0": "Índigo"
+  },
+  "pickGroups": {
+    "_about": "Plan sheet: activity groups (keys from pickTypes). quick: the chips on the Calendar Plan card.",
+    "groups": [
+      [
+        "Amor y familia",
+        [
+          "结婚",
+          "订婚",
+          "约会",
+          "聚会"
+        ]
+      ],
+      [
+        "Trabajo y dinero",
+        [
+          "面试",
+          "汇报",
+          "谈判",
+          "签约",
+          "发布",
+          "开业"
+        ]
+      ],
+      [
+        "Hogar",
+        [
+          "搬家",
+          "买房",
+          "买车"
+        ]
+      ],
+      [
+        "Diversión y autocuidado",
+        [
+          "出行",
+          "露营",
+          "入学",
+          "理发",
+          "休息"
+        ]
+      ]
+    ],
+    "quick": [
+      "结婚",
+      "面试",
+      "露营",
+      "搬家",
+      "约会"
+    ]
+  },
+  "luck": {
+    "_about": "Grow your luck on the Luck page. wishes: English names for the wish names in content/amulets.json, with the pouch tint (a CSS filter). The counts (5 kind acts, 3 a day, 20 calm minutes, 3 minutes per Let it go) come from content/luck.json on the server.",
+    "wishes": {
+      "姻缘": {
+        "name": "Amor",
+        "tint": "none"
+      },
+      "事业": {
+        "name": "Trabajo",
+        "tint": "hue-rotate(95deg) saturate(.8)"
+      },
+      "财运": {
+        "name": "Dinero",
+        "tint": "hue-rotate(35deg) saturate(1.2)"
+      },
+      "健康": {
+        "name": "Salud",
+        "tint": "hue-rotate(140deg) saturate(.7)"
+      },
+      "学业": {
+        "name": "Estudios",
+        "tint": "hue-rotate(220deg) saturate(.7)"
+      },
+      "平安": {
+        "name": "Paz",
+        "tint": "hue-rotate(255deg) saturate(.6)"
+      }
+    },
+    "kindExamples": [
+      "Llevé café a alguien del trabajo",
+      "Llamé a mi mamá",
+      "Sostuve la puerta para alguien",
+      "Recogí basura",
+      "Dejé una reseña amable",
+      "Le di las gracias a alguien de corazón"
+    ],
+    "breatheMinutes": [
+      3,
+      5,
+      10
+    ],
+    "release": {
+      "topic": {
+        "title": "Piensa en algo que te preocupe",
+        "placeholder": "Ej.: Me pone nervioso presentar mañana",
+        "hint": "Escríbelo o solo tenlo en mente."
+      },
+      "before": "¿Qué tan intensa es la sensación ahora?",
+      "after": "¿Y ahora qué tan intensa es?",
+      "steps": [
+        "Nota en qué parte del cuerpo lo sientes. Solo observa.",
+        "Deja que esté ahí. No tienes que resolverlo ni explicarlo.",
+        "Exhala despacio y, al hacerlo, suelta un poco."
+      ],
+      "lighter": "Pesa menos que antes.",
+      "same": "Still there, and that's okay.",
+      "done": "Las emociones van y vienen; no tienes que aferrarte a ellas.",
+      "note": "Es un ejercicio de relajación, no terapia."
+    },
+    "note": "Tú registras tus buenas acciones; no las juzgamos. Hasta 3 al día. Soltar es un ejercicio de relajación, no terapia; si lo que sientes sigue pesando, habla con alguien de confianza o un profesional."
+  },
+  "checkin": {
+    "_about": "The Check in card on Today. good / heavy: the moods offered (keys from content/moods.json; older moods like full, upset, low still show on old notes). tags: names for the reasons (keys from content/moods.json → tags).",
+    "good": [
+      "happy",
+      "calm",
+      "grateful",
+      "excited",
+      "loved",
+      "proud"
+    ],
+    "heavy": [
+      "tired",
+      "anxious",
+      "stressed",
+      "sad",
+      "angry",
+      "lonely"
+    ],
+    "tags": {
+      "work": "Trabajo",
+      "family": "Familia",
+      "partner": "Pareja",
+      "friends": "Amigos",
+      "health": "Salud",
+      "sleep": "Sueño",
+      "money": "Dinero",
+      "weather": "Clima",
+      "me": "Tiempo para mí"
+    }
+  },
+  "pouches": {
+    "_about": "Lucky pouches. designs: the name of each pouch (art in art/luck/pouches/<key>.webp); which ones are everyday, season, holiday or lucky, the dates and the odds live in content/amulets.json → pouches. focus: what an everyday pouch spotlights on Today, by category (the hour is your best hour of the day). tips: one small thing to do while any other pouch hangs on Today. seasons: what happens in nature in each of the 24 micro-seasons (the solar terms of the Chinese calendar; the English names follow the painting on the pouch).",
+    "designs": {
+      "plum": "Amor",
+      "money": "Dinero",
+      "wave": "Trabajo",
+      "moon": "Estudios",
+      "bamboo": "Salud",
+      "cloud": "Paz",
+      "clover": "Trébol de la suerte",
+      "peach": "Dulce durazno",
+      "gold": "Fénix dorado",
+      "christmas": "Navidad",
+      "newyear": "Año Nuevo",
+      "lunar": "Año Nuevo Lunar",
+      "valentine": "San Valentín",
+      "stpatrick": "San Patricio",
+      "eid": "Eid",
+      "easter": "Pascua",
+      "mothersday": "Día de la Madre",
+      "midautumn": "Festival de Medio Otoño",
+      "halloween": "Halloween",
+      "diwali": "Diwali",
+      "thanksgiving": "Acción de Gracias",
+      "xiaohan": "Pinos con escarcha",
+      "dahan": "Camelias en la nieve",
+      "lichun": "Primer verdor",
+      "yushui": "Lluvia suave",
+      "jingzhe": "Despiertan las abejas",
+      "chunfen": "Equinoccio de primavera",
+      "qingming": "Tiempo de cometas",
+      "guyu": "Florecen las peonías",
+      "lixia": "Primeras cerezas",
+      "xiaoman": "Campos de amapolas",
+      "mangzhong": "Primeras luciérnagas",
+      "xiazhi": "Solsticio de verano",
+      "xiaoshu": "Lotos en flor",
+      "dashu": "Días de sandía",
+      "liqiu": "Campanillas",
+      "chushu": "Juncos dorados",
+      "bailu": "Rocío de la mañana",
+      "qiufen": "Equinoccio de otoño",
+      "hanlu": "Días de crisantemos",
+      "shuangjiang": "Arces rojos",
+      "lidong": "Siestas de erizos",
+      "xiaoxue": "Primera nieve",
+      "snow": "Nieve abundante",
+      "solstice": "Solsticio de invierno"
+    },
+    "focus": {
+      "姻缘": [
+        "Mejor hora para dar el primer paso",
+        "Envía ese mensaje que llevas rato escribiendo."
+      ],
+      "事业": [
+        "Mejor hora para hablar de trabajo",
+        "Comparte tu idea mientras la hora está a tu favor."
+      ],
+      "财运": [
+        "Buena hora para revisar tus finanzas",
+        "Revisa una factura o suscripción hoy."
+      ],
+      "健康": [
+        "Una hora para moverte sin prisa",
+        "Caminar 20 minutos también cuenta."
+      ],
+      "学业": [
+        "Tu momento de concentración",
+        "Lee un capítulo, con el celular en otro cuarto."
+      ],
+      "平安": [
+        "Tu hora de calma",
+        "Respira despacio diez veces. Nada más."
+      ]
+    },
+    "tips": {
+      "clover": "Dile que sí a algo que normalmente no te animarías a hacer.",
+      "christmas": "Envía un saludo festivo a alguien que extrañas.",
+      "newyear": "Anota algo que quieras tener más en tu vida este año.",
+      "lunar": "Ordena un rinconcito de tu casa y deja entrar la buena suerte.",
+      "valentine": "Dile a alguien en voz alta qué te encanta de su forma de ser.",
+      "stpatrick": "Ponte algo verde y date permiso de divertirte un poco.",
+      "eid": "Comparte algo dulce con alguien que tengas cerca.",
+      "easter": "Vuelve a empezar con algo pequeño, desde cero.",
+      "mothersday": "Llama a alguien que te haya cuidado.",
+      "midautumn": "Mira la luna esta noche y escríbele a alguien que esté lejos.",
+      "halloween": "Haz algo que te dé un poquito de miedo.",
+      "diwali": "Enciende una vela esta noche por algo que deseas.",
+      "thanksgiving": "Dale las gracias a alguien y dile exactamente por qué.",
+      "xiaohan": "Abrígate y cumple una promesa que te hiciste.",
+      "dahan": "Cierra un pendiente antes de que cambie el año.",
+      "lichun": "Siembra un pequeño comienzo hoy.",
+      "yushui": "Toma un vaso de agua y luego suelta algo.",
+      "jingzhe": "Despierta un plan que lleva tiempo dormido.",
+      "chunfen": "Dedica el mismo tiempo al trabajo y al descanso hoy.",
+      "qingming": "Sal a caminar y piensa en alguien que extrañas.",
+      "guyu": "Nutre una idea y dale tiempo para crecer.",
+      "lixia": "Si puedes, almuerza al aire libre.",
+      "xiaoman": "Casi lleno ya está bien. Basta con lo suficiente.",
+      "mangzhong": "¿Día ocupado? Haz eso que no puede esperar.",
+      "xiazhi": "Aprovecha la luz. Quédate afuera un rato más.",
+      "xiaoshu": "Baja el ritmo antes de que suba el calor.",
+      "dashu": "Busca un poco de sombra y cancela un plan.",
+      "liqiu": "Mira lo que ha madurado desde la primavera.",
+      "chushu": "Deja que se enfríe una preocupación antes de responder.",
+      "bailu": "Despierta un poco más temprano y disfruta la calma.",
+      "qiufen": "Equilibra la balanza: devuelve un favor.",
+      "hanlu": "Lleva algo para abrigarte y pregúntale a un amigo cómo está.",
+      "shuangjiang": "Suelta algo. Los árboles lo hacen cada año.",
+      "lidong": "Cocina algo calientito esta noche.",
+      "xiaoxue": "Haz un plan sencillo y acogedor para el fin de semana.",
+      "snow": "Quédate en casa y descansa sin culpa.",
+      "solstice": "Desde hoy vuelve la luz. Pide un deseo."
+    },
+    "seasons": {
+      "xiaohan": "La escarcha cubre los pinos y un petirrojo se queda a cantar.",
+      "dahan": "Son los días más fríos del año, pero las camelias igual florecen.",
+      "lichun": "Los primeros brotecitos se abren paso.",
+      "yushui": "La nieve se vuelve lluvia y los sauces empiezan a reverdecer.",
+      "jingzhe": "Suena el primer trueno y despiertan los bichitos.",
+      "chunfen": "El día y la noche duran lo mismo, y vuelven las golondrinas.",
+      "qingming": "El aire se aclara y los papalotes alzan vuelo.",
+      "guyu": "Cae una lluvia tibia y se abren las peonías.",
+      "lixia": "Las cerezas se tiñen de rojo y las ranas empiezan a cantar.",
+      "xiaoman": "Las amapolas brillan entre el trigo, ya casi maduro.",
+      "mangzhong": "El trigo se vuelve dorado y salen las primeras luciérnagas.",
+      "xiazhi": "El día más largo del año. La luz se queda hasta tarde.",
+      "xiaoshu": "Llegan vientos cálidos y se abre la flor de loto.",
+      "dashu": "Los días más calurosos del año, dulces y lentos.",
+      "liqiu": "Las mañanas refrescan y las campanillas trepan.",
+      "chushu": "El calor afloja y los atardeceres se tiñen de rosa.",
+      "bailu": "Las noches frescas dejan rocío en el pasto.",
+      "qiufen": "El día y la noche duran lo mismo otra vez, y la fruta ya está madura.",
+      "hanlu": "El rocío se enfría y florecen los crisantemos.",
+      "shuangjiang": "Primera helada, hojas rojas y caquis dulces.",
+      "lidong": "Los erizos se hacen bolita hasta la primavera.",
+      "xiaoxue": "Cae la primera nevada ligera.",
+      "snow": "Cae mucha nieve y el mundo queda en silencio.",
+      "solstice": "La noche más larga. A partir de aquí, vuelve la luz."
+    }
+  }
+}

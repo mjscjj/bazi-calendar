@@ -11,6 +11,7 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const HOUR = 3600000;
+export const LANG_CODES = ['en', 'es', 'zh', 'zh-Hant'];
 
 // 发信：配了 RESEND_API_KEY 就用 Resend 发；没配时把链接写进日志，由人转发
 function makeMailer(env, log) {
@@ -30,11 +31,17 @@ function makeMailer(env, log) {
 export function registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair, homePath = '/us/' }) {
   const C = JSON.parse(fs.readFileSync(path.join(HERE, '../public/us/content.json'), 'utf8'));
   // 中文：content.zh.json 同结构；请求语言看 X-Lang（前端每个请求都带），用户自己的东西（邮件、日历订阅、锁屏）看账号的 lang
-  const CZ = (() => { try { return JSON.parse(fs.readFileSync(path.join(HERE, '../public/us/content.zh.json'), 'utf8')); } catch { return null; } })();
-  const CL = (lang) => (lang === 'zh' && CZ) || C;
+  // 繁体（zh-Hant）的内容由简体转出（scripts/make-langs.mjs）；服务端写死的中文用同一份转换表 _s2t 转
+  const readJson = (f) => { try { return JSON.parse(fs.readFileSync(path.join(HERE, '../public/us', f), 'utf8')); } catch { return null; } };
+  const CZ = readJson('content.zh.json'), CLS = { zh: CZ, 'zh-Hant': readJson('content.zh-Hant.json'), es: readJson('content.es.json') };
+  const S2T = readJson('i18n/zh-Hant.json')?._s2t || {};
+  const CL = (lang) => CLS[lang] || C;
+  const isZh = (lang) => lang === 'zh' || lang === 'zh-Hant';
+  const hz = (lang, s) => (lang === 'zh-Hant' ? String(s).replace(/[\u3400-\u9fff]+/g, (run) => S2T[run] || [...run].map((c) => S2T[c] || c).join('')) : s);
   const userLang = (u) => u?.lang || (env.DEFAULT_LANG === 'zh' ? 'zh' : 'en'); // 没选过语言的账号按这份网站的默认
-  const reqLang = (req) => (req.headers['x-lang'] === 'zh' ? 'zh' : 'en');
-  const say = (lang, en, zh) => (lang === 'zh' ? zh : en);
+  const reqLang = (req) => (LANG_CODES.includes(req.headers['x-lang']) ? req.headers['x-lang'] : 'en');
+  // 写死的句子：中文（繁体自动转），西语有就用，没有用英文
+  const say = (lang, en, zh, es) => (isZh(lang) ? hz(lang, zh) : lang === 'es' && es ? es : en);
   const WEEK_ZH = '日一二三四五六';
   const pillar = (gz) => C.pillars.find((p) => p.cn === gz);
   const signName = (p) => p.name;
@@ -53,9 +60,13 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
       const token = crypto.randomBytes(24).toString('base64url'), now = Date.now();
       db.run('INSERT INTO password_resets(token_hash, user_id, created_at, expires_at) VALUES(?,?,?,?)', sha(token), u.id, new Date(now).toISOString(), new Date(now + HOUR).toISOString());
       const link = `${publicBase(req)}${homePath}#/reset/${token}`;
-      if ((u.lang || (env.DEFAULT_LANG === 'zh' ? 'zh' : lg)) === 'zh') await mailer.send(email, '重设你的 Flow Day 密码',
-        `<p>有人（希望是你）申请重设 Flow Day 的密码。</p><p><a href="${link}">设置新密码</a>——链接 1 小时内有效。</p><p>如果不是你本人操作，忽略这封邮件就好。</p>`,
-        `重设 Flow Day 密码：${link}（1 小时内有效）`).catch((e) => log.error(`[us-mail] ${e.message}`));
+      const ml = u.lang || (env.DEFAULT_LANG === 'zh' ? 'zh' : lg);
+      if (isZh(ml)) await mailer.send(email, hz(ml, '重设你的 Flow Day 密码'),
+        hz(ml, `<p>有人（希望是你）申请重设 Flow Day 的密码。</p><p><a href="${link}">设置新密码</a>——链接 1 小时内有效。</p><p>如果不是你本人操作，忽略这封邮件就好。</p>`),
+        hz(ml, `重设 Flow Day 密码：${link}（1 小时内有效）`)).catch((e) => log.error(`[us-mail] ${e.message}`));
+      else if (ml === 'es') await mailer.send(email, 'Restablece tu contraseña de Flow Day',
+        `<p>Alguien (esperamos que tú) pidió restablecer tu contraseña de Flow Day.</p><p><a href="${link}">Elige una nueva contraseña</a>: este enlace funciona durante una hora.</p><p>Si no fuiste tú, puedes ignorar este correo.</p>`,
+        `Restablece tu contraseña de Flow Day: ${link} (válido por una hora)`).catch((e) => log.error(`[us-mail] ${e.message}`));
       else await mailer.send(email, 'Reset your Flow Day password',
         `<p>Someone (hopefully you) asked to reset your Flow Day password.</p><p><a href="${link}">Choose a new password</a> — this link works for one hour.</p><p>If it wasn't you, you can ignore this email.</p>`,
         `Reset your Flow Day password: ${link} (works for one hour)`).catch((e) => log.error(`[us-mail] ${e.message}`));
@@ -83,12 +94,12 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
     // og:url 写分享页自己（不是跳转后的应用地址）：Facebook 会按 og:url 重新抓取，写成首页就拿到首页的通用预览
     const self = req.sharePath || to;
     const base = publicBase(req);
-    return `<!doctype html><html lang="${lang === 'zh' ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><title>${esc(title)}</title>
+    return hz(lang, `<!doctype html><html lang="${{ zh: 'zh-CN', 'zh-Hant': 'zh-TW' }[lang] || 'en'}"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="${esc(desc)}">
 ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Flow Day"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(base + image)}">${/\/og\/s\//.test(image) ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">' : ''}<meta property="og:url" content="${esc(base.replace(/\/$/, '') + self)}"><meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0;url=${esc(base + to)}"></head><body><script>location.replace(${JSON.stringify(base + to)})</script><a href="${esc(base + to)}">${lang === 'zh' ? '打开 Flow Day' : 'Open Flow Day'}</a></body></html>`;
+<meta http-equiv="refresh" content="0;url=${esc(base + to)}"></head><body><script>location.replace(${JSON.stringify(base + to)})</script><a href="${esc(base + to)}">${isZh(lang) ? '打开 Flow Day' : 'Open Flow Day'}</a></body></html>`);
   };
   // 手机日历订阅（英文）：未来 60 天每天一条全天日程；定了时段的计划按手机本地时间（不带时区）
   const GAN = '甲乙丙丁戊己庚辛壬癸', pad = (n) => String(n).padStart(2, '0'), DAY = 86400000;
@@ -97,7 +108,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
   const hourLabel = (i) => { const a = (i * 2 + 23) % 24, f = (h) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`; return `${f(a)}–${f((a + 2) % 24)}`; };
   const hourZh = (i) => { const a = (i * 2 + 23) % 24; return `${a}–${(a + 2) % 24 || 24}点`; };
   function ics({ c, userId, name, today, plans, expired, url, days = 60, lang = 'en' }) {
-    const zh = lang === 'zh', CC = CL(lang);
+    const zh = isZh(lang), es = lang === 'es', CC = CL(lang);
     const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MindFlow//FlowDay//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
       `X-WR-CALNAME:${icsText('Flow Day' + (name ? ' · ' + name : ''))}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H'];
@@ -105,13 +116,15 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const allDay = (uid, t, summary, desc) => L.push('BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${dv(t)}`, `DTEND;VALUE=DATE:${dv(t + DAY)}`,
       `SUMMARY:${icsText(summary)}`, `DESCRIPTION:${icsText(desc)}`, 'TRANSP:TRANSPARENT', `URL:${url}`, 'END:VEVENT');
     const [ty, tm, td] = today.split('-').map(Number), t0 = Date.UTC(ty, tm - 1, td);
-    if (expired) allDay(`expired-${userId}@mindflow.zone`, t0, say(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期'), `${say(lang, 'Renew to bring your daily readings back.', '续费后每天的解读会回来。')}\n${url}`);
+    if (expired) allDay(`expired-${userId}@mindflow.zone`, t0, say(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期', 'Flow Day Plus terminó'), `${say(lang, 'Renew to bring your daily readings back.', '续费后每天的解读会回来。', 'Renueva para recuperar tus lecturas diarias.')}\n${url}`);
     else {
       for (let k = 0; k < days; k++) {
         const t = t0 + k * DAY, d = new Date(t), x = dayOut(c, d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), true);
         const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = CC.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length], best = bestHours(x).top.map((h) => (zh ? hourZh(h.i) : hourLabel(h.i)));
-        if (zh) allDay(`day-${dv(t)}-${userId}@mindflow.zone`, t, `${CC.levels[x.level.k].word} · ${th.title} · 好时段 ${best[0]}`,
-          `${th.title}\n${th.line}\n宜：${th.do.join('；')}\n少做：${th.dont.join('；')}\n好时段：${best.join('、')}\n\n仅供自我观察和娱乐，不构成建议。`);
+        if (zh) allDay(`day-${dv(t)}-${userId}@mindflow.zone`, t, hz(lang, `${CC.levels[x.level.k].word} · ${th.title} · 好时段 ${best[0]}`),
+          hz(lang, `${th.title}\n${th.line}\n宜：${th.do.join('；')}\n少做：${th.dont.join('；')}\n好时段：${best.join('、')}\n\n仅供自我观察和娱乐，不构成建议。`));
+        else if (es) allDay(`day-${dv(t)}-${userId}@mindflow.zone`, t, `${CC.levels[x.level.k].word} · ${th.title} · mejor ${best[0]}`,
+          `${th.title}\n${th.line}\nHaz: ${th.do.join('; ')}\nEvita: ${th.dont.join('; ')}\nMejores horas: ${best.join(', ')}\n\nPara reflexionar y divertirte, no es un consejo.`);
         else allDay(`day-${dv(t)}-${userId}@mindflow.zone`, t, `${C.levels[x.level.k].word} · ${th.title.replace(/^A Day (to|for|of) /, '').replace(/^An? /, '')} · best ${best[0]}`,
           `${th.title}\n${th.line}\nDo: ${th.do.join('; ')}\nSkip: ${th.dont.join('; ')}\nBest hours: ${best.join(', ')}\n\nFor reflection and fun — not advice.`);
       }
@@ -146,7 +159,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const { createCanvas, loadImage } = await loadCanvas();
     const date = new Intl.DateTimeFormat('en-CA', { timeZone: validTz(tz) || env.DAY_TZ || 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     const [y, m, d] = date.split('-').map(Number), t = Date.UTC(y, m - 1, d);
-    const lg = userLang(u), zh = lg === 'zh', CC = CL(lg);
+    const lg = userLang(u), zh = isZh(lg), CC = CL(lg);
     const c = chartOf(u), x = dayOut(c, y, m, d, true), p = pillar(x.gz), pz = CC.pillars.find((q) => q.cn === x.gz) || p;
     const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = CC.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length];
     const fSans = zh ? '"Noto Sans CJK SC", Inter' : 'Inter', fSerif = zh ? '"Noto Serif CJK SC", "Noto Sans CJK SC", "Instrument Serif"' : '"Instrument Serif"';
@@ -167,11 +180,11 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     ctx.save(); ctx.beginPath(); ctx.roundRect(X, Y, S, S, 44); ctx.clip(); const ih = S * img.height / img.width; ctx.fillStyle = "#fff8ed"; ctx.fillRect(X, Y, S, S); ctx.drawImage(img, X, Y + (S - ih) / 2, S, ih); ctx.restore();
     const k = W / 1179, cx = W / 2; let ty = Y + S + 96 * k;
     ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = `600 ${30 * k}px ${fSans}`;
-    const dateLine = zh ? `${m}月${d}日 周${WEEK_ZH[new Date(t).getUTCDay()]}  ·  ${pz.name}` : `${new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}  ·  ${signName(p).toUpperCase()}`;
+    const dateLine = zh ? hz(lg, `${m}月${d}日 周${WEEK_ZH[new Date(t).getUTCDay()]}  ·  ${pz.name}`) : `${new Date(t).toLocaleDateString(lg === 'es' ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).toUpperCase()}  ·  ${signName(p).toUpperCase()}`;
     ctx.fillText(dateLine, cx, ty);
     ty += 104 * k; ctx.fillStyle = '#fff'; ctx.font = `400 ${(zh ? 84 : 96) * k}px ${fSerif}`; ctx.fillText(`${CC.levels[x.level.k].word} · ${x.score}`, cx, ty);
     ty += 70 * k; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = zh ? `400 ${48 * k}px ${fSerif}` : `400 ${54 * k}px "Instrument Serif Italic"`; ctx.fillText(th.title, cx, ty);
-    ty += 74 * k; ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = `500 ${34 * k}px ${fSans}`; ctx.fillText(zh ? `好时段 ${best.join('  ·  ')}` : `Best ${best.join('  ·  ')}`, cx, ty);
+    ty += 74 * k; ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = `500 ${34 * k}px ${fSans}`; ctx.fillText(zh ? hz(lg, `好时段 ${best.join('  ·  ')}`) : `${lg === 'es' ? 'Mejor' : 'Best'} ${best.join('  ·  ')}`, cx, ty);
     return cv.encode('jpeg', 88);
   }
   // 锁屏有自己的凭证（和日历订阅分开），拿到链接的人只能看到这张图
@@ -191,11 +204,11 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
   const slot = () => (busy < 2 ? (busy++, Promise.resolve()) : new Promise((r) => waiters.push(r)));
   const free = () => { const w = waiters.shift(); if (w) w(); else busy--; };
   async function endedImage(W, H, lang) {
-    const { createCanvas } = await loadCanvas(), zh = lang === 'zh';
+    const { createCanvas } = await loadCanvas(), zh = isZh(lang);
     const cv = createCanvas(W, H), ctx = cv.getContext('2d'), k = W / 1179;
     ctx.fillStyle = '#16151A'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#F2F1EE'; ctx.textAlign = 'center';
-    ctx.font = zh ? `400 ${64 * k}px "Noto Serif CJK SC", "Noto Sans CJK SC"` : `400 ${72 * k}px "Instrument Serif"`; ctx.fillText(say(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期'), W / 2, H * 0.6);
-    ctx.font = zh ? `500 ${32 * k}px "Noto Sans CJK SC"` : `500 ${32 * k}px Inter`; ctx.fillStyle = 'rgba(242,241,238,.7)'; ctx.fillText(say(lang, 'Renew to bring your daily lock screen back.', '续费后，每天的锁屏会回来。'), W / 2, H * 0.6 + 70 * k);
+    ctx.font = zh ? `400 ${64 * k}px "Noto Serif CJK SC", "Noto Sans CJK SC"` : `400 ${72 * k}px "Instrument Serif"`; ctx.fillText(say(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期', 'Flow Day Plus terminó'), W / 2, H * 0.6);
+    ctx.font = zh ? `500 ${32 * k}px "Noto Sans CJK SC"` : `500 ${32 * k}px Inter`; ctx.fillStyle = 'rgba(242,241,238,.7)'; ctx.fillText(say(lang, 'Renew to bring your daily lock screen back.', '续费后，每天的锁屏会回来。', 'Renueva para recuperar tu pantalla de bloqueo diaria.'), W / 2, H * 0.6 + 70 * k);
     return cv.encode('jpeg', 85);
   }
   route('GET', '/api/us/wallpaper/:token', async ({ req, params, q, ip }) => {
@@ -276,7 +289,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     seo,
     page(p, req) {
       // ?lang=zh：分享的人用的是中文，预览和打开后的页面都用中文
-      const sp = new URL(req.url, 'http://x').searchParams, zh = sp.get('lang') === 'zh';
+      const sp = new URL(req.url, 'http://x').searchParams, lg = LANG_CODES.includes(sp.get('lang')) ? sp.get('lang') : 'en', zh = isZh(lg);
       // 链接里的语言和来源（utm_*、src）原样带进应用，访客统计才知道这个人是被分享带来的
       const keep = new URLSearchParams([...sp].filter(([k]) => k === 'lang' || k === 'src' || k.startsWith('utm_'))).toString(), q = keep ? '?' + keep : '';
       req.sharePath = p.replace(/\/$/, '') + q; // 分享页自己的地址（去掉 BASE，只留语言和来源参数），给 og:url 用
@@ -285,7 +298,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
       if (m) {
         const x = C.pillars.find((y) => y.slug === m[1]);
         if (!x) return null;
-        if (zh) { const z = CZ?.pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} 60 幅自然画像，看看哪一幅是你？`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, null, 'zh'); }
+        if (zh) { const z = CZ?.pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} 60 幅自然画像，看看哪一幅是你？`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, null, lg); }
         return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, seo?.sharePath(x.slug));
       }
       m = p.match(/^\/i\/([A-Za-z0-9]{4,12})\/?$/);
@@ -296,7 +309,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
         if (zh) {
           const z = x && (CZ?.pillars.find((y) => y.cn === x.cn) || x), whoZ = inv?.nickname || '你的朋友';
           return sharePage(req, z ? `${whoZ}的日柱是「${z.name}」，你们俩会是怎样的一幅画？` : '朋友邀请你来 Flow Day',
-            '每两个日柱都会组成一幅独一无二的画。填上你的生日，看看你们的那一幅。', z ? og(x.slug) : homePath + 'og-zh.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`, null, 'zh');
+            '每两个日柱都会组成一幅独一无二的画。填上你的生日，看看你们的那一幅。', z ? og(x.slug) : homePath + 'og-zh.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`, null, lg);
         }
         return sharePage(req, x ? `${who} is a${/^[AEIOU]/.test(signName(x)) ? 'n' : ''} ${signName(x)}. What do you two make?` : 'You are invited to Flow Day',
           'Every pair of signs makes a painting of its own. Add your birthday to see yours.', x ? og(x.slug) : homePath + 'og.jpg', `${homePath}${q}#/i/${m[1].toUpperCase()}`);

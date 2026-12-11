@@ -1,6 +1,6 @@
 # Flow Day 开发约定（所有 Agent 必读）
 
-这个仓库现在只有一个产品：**Flow Day**（中英文都有，设置里切换），线上两份：美国 https://flowday.mindflow.zone/ 和新加坡 https://flowday-sg.mindflow.zone/ （后台都是 `/admin`）。中文版「流日历 / flowday」已于 2026-12-08 下线，不再部署到任何机器；`public/` 下的中文前端和 `/bazi` 相关代码只是历史，别再发布它。
+这个仓库现在只有一个产品：**Flow Day**（English / Español / 简体中文 / 繁體中文，右上角地球按钮或设置里切换），线上两份：美国 https://flowday.mindflow.zone/ 和新加坡 https://flowday-sg.mindflow.zone/ （后台都是 `/admin`）。中文版「流日历 / flowday」已于 2026-12-08 下线，不再部署到任何机器；`public/` 下的中文前端和 `/bazi` 相关代码只是历史，别再发布它。
 
 ## 链接
 
@@ -46,10 +46,12 @@
 
 ## 中英文
 
-- 界面支持 English / 中文，在「设置 → Language · 语言」切换。用哪种语言按这个顺序定：链接里的 `?lang=`（用一次就从地址栏去掉）→ 浏览器里存的选择（`localStorage` 的 `fd.lang`）→ 登录后账号上的（`users.lang`，换设备跟着走）→ 这份网站的默认（`DEFAULT_LANG`，新加坡那份是 zh）→ 手机系统语言。账号没选过语言时，邮件、日历订阅、锁屏也按这份网站的默认出。
-- 代码里的界面文字写英文并用 `t('…')` 包起来（`public/us/js/i18n.js`）；中文写在 `public/us/i18n/zh/<文件名>.json`，发布前用 `node scripts/i18n-check.mjs --merge` 检查缺漏并合并成 `public/us/i18n/zh.json`。新增或改了英文文字，记得同时补中文。
-- 内容（日柱名字、主题、签文等）的中文是 `public/us/content.zh.json`，结构和 `content.json` 一样。改了 `content.json` 的文字，用 `node scripts/i18n-content.mjs extract <目录>` 抽出要翻译的条目、翻好后 `build` 生成。
-- 服务端：请求带 `X-Lang`；邮件、日历订阅、锁屏按账号语言出中文。中文分享预览图是 `public/us/og-zh.jpg`。锁屏的中文字体用服务器上的 `fonts-noto-cjk`。
+- 界面支持 English / Español / 简体中文 / 繁體中文（代码 `en` `es` `zh` `zh-Hant`），每页右上角的地球按钮和「设置 → Language」打开同一个语言列表（`public/us/js/langs.js`）。用哪种语言按这个顺序定：链接里的 `?lang=`（用一次就从地址栏去掉）→ 浏览器里存的选择（`localStorage` 的 `fd.lang`）→ 登录后账号上的（`users.lang`，换设备跟着走）→ 这份网站的默认（`DEFAULT_LANG`，新加坡那份是 zh）→ 手机系统语言（zh-TW/HK 算繁体，es-* 算西语）。账号没选过语言时，邮件、日历订阅、锁屏也按这份网站的默认出。
+- 代码里的界面文字写英文并用 `t('…')` 包起来（`public/us/js/i18n.js`）；中文写在 `public/us/i18n/zh/<文件名>.json`，发布前用 `node scripts/i18n-check.mjs --merge` 检查缺漏并合并成 `public/us/i18n/zh.json`。新增或改了英文文字，记得同时补中文，再补西语、重新生成繁体（见下两条）。
+- 内容（日柱名字、主题、签文等）的译文是 `public/us/content.<语言>.json`，结构和 `content.json` 一样。改了 `content.json` 的文字，用 `node scripts/i18n-content.mjs extract <目录>` 抽出要翻译的条目，翻成 `<目录>/zh-NN.json`、`es-NN.json` 后 `build <目录> zh`、`build <目录> es` 生成。
+- 西语界面文字直接写在 `public/us/i18n/es.json`（英文键 → 西语，没有分片），要覆盖 `zh.json` 的全部键，占位符一致（`test/us-i18n.test.js` 会查）。西语用拉美通用西语、用 tú，元素、生肖等用词和现有 `es.json` 保持一致。
+- 繁体不手翻：简体改完跑 `node scripts/make-langs.mjs`，用 OpenCC 从 `zh.json`、`content.zh.json` 生成 `i18n/zh-Hant.json`、`content.zh-Hant.json`。代码和服务端里直接写的中文（引擎原话的白话、报错提示）也由它生成转换表 `_s2t`，前端 `hz()`、服务端 `us-site.js` 的 `hz` 用它转。
+- 服务端：请求带 `X-Lang`；邮件、日历订阅、锁屏按账号语言出（中文、繁体、西语；服务端写死的句子用 `say(lang, 英文, 中文, 西语)`，没写西语就出英文）。分享预览页和预览图只有中英文。中文分享预览图是 `public/us/og-zh.jpg`。锁屏的中文字体用服务器上的 `fonts-noto-cjk`。
 
 ## 改之前
 

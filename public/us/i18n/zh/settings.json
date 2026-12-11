@@ -58,5 +58,7 @@
  "This permanently deletes your account, birth details, collection, friends and history. It can't be undone.": "这会永久删除你的账号、出生信息、收藏、朋友和全部记录，无法恢复。",
  "Type your password to confirm": "输入密码确认",
  "Delete everything": "全部删除",
- "Your account has been deleted": "你的账号已注销"
+ "Your account has been deleted": "你的账号已注销",
+ "Language": "语言",
+ "Type your email to confirm": "输入你的邮箱确认"
 }

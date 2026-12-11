@@ -4,7 +4,8 @@ import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn
 import { pickDate, pickTime, pickCity, timeLabel } from './pickers.js';
 import { needAccount, setGuest } from './onboard.js';
 import { applyTheme } from './me.js';
-import { lang, setLang } from './i18n.js';
+import { langName } from './i18n.js';
+import { langSheet } from './langs.js';
 
 const view = () => $('#view');
 const FB_TYPE = '建议'; // the Chinese edition's feedback category; the US edition files everything as a suggestion
@@ -27,7 +28,7 @@ export function pageSettings() {
         <div class="setrow"><span>${t('Email')}</span><small>${esc(u.username)}</small></div></div></div>`
       : `<div class="sec"><div class="card"><h3 class="h3">${t('Keep your days on any device')}</h3><p class="small" style="margin:4px 0 12px;color:var(--ink-2)">${t('A free account keeps your collection, moods, plans, oracle journal and friends.')}</p><div class="btnrow"><button class="btn sm" id="stSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div></div>`}
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('App')}</h2></div><div class="card linklist">
-      <div class="setrow"><span>Language · 语言</span>${seg('data-lang', [['en', 'English'], ['zh', '中文']], lang)}</div>
+      <button data-a="lang"><span>${t('Language')}</span><small>${langName()} ›</small></button>
       <div class="setrow"><span>${t('Appearance')}</span>${seg('data-theme', [['light', t('Light')], ['dark', t('Dark')], ['auto', t('Auto')]], store.get('theme') || 'auto')}</div>
       <div class="setrow"><span>${t('Sounds')}</span>${seg('data-sound', [['1', t('On')], ['0', t('Off')]], soundOn() ? '1' : '0')}</div>
       ${S.me ? `<a href="#/lockscreen"><span>${t('Living lock screen')}</span><small>${t('Repainted every morning')} ›</small></a>
@@ -43,16 +44,7 @@ export function pageSettings() {
   </div>`;
   $$('[data-e]').forEach((x) => x.addEventListener('click', () => { if (!x.disabled) editBirth(x.dataset.e); }));
   $$('[data-sex]').forEach((x) => x.addEventListener('click', () => saveBirth({ ...birthNow(), gender: x.dataset.sex || null })));
-  // the language lives in this browser and, when signed in, on the account (so other devices follow)
-  $$('[data-lang]').forEach((x) => x.addEventListener('click', async () => {
-    const l = x.dataset.lang; if (l === lang) return;
-    track('us_lang', { lang: l });
-    if (S.me) {
-      // signed in: the account keeps the language; if saving fails, don't switch (it would flip back on reload)
-      try { await api('PUT', 'me/settings', { lang: l }); } catch (e) { toast(e.message || t("Couldn't save that. Try again.")); return; }
-    }
-    setLang(l);
-  }));
+  $('[data-a=lang]').addEventListener('click', langSheet);
   $$('[data-theme]').forEach((x) => x.addEventListener('click', () => { store.set('theme', x.dataset.theme); applyTheme(); $$('[data-theme]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); }));
   $$('[data-sound]').forEach((x) => x.addEventListener('click', () => { store.set('sound', +x.dataset.sound); $$('[data-sound]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); if (+x.dataset.sound) sfx('chime'); }));
   $$('[data-feed]').forEach((x) => x.addEventListener('click', () => addFeed(x.dataset.feed)));

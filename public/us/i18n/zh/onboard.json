@@ -78,5 +78,14 @@
  "Continue": "继续",
  "Sign out": "退出登录",
  "We can't send email right now. Please try again later.": "现在发不了邮件，请稍后再试。",
- "Share": "分享"
+ "Share": "分享",
+ "Continue with Google": "用 Google 继续",
+ "or with email": "或用邮箱",
+ "By continuing you agree to the {terms} and {privacy}.": "继续即表示你同意{terms}和{privacy}。",
+ "Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.": "{app} 里没法用 Google 登录。请在 Safari 或 Chrome 里打开这个页面，或者用邮箱。",
+ "this app": "这个 App",
+ "Signed in": "已登录",
+ "No Flow Day account with that Google account yet. Find your sign first, then save it with Google.": "这个 Google 账号还没有 Flow Day 账号。先测一下你的日柱，再用 Google 保存。",
+ "This account has been turned off. Contact us if this is a mistake.": "这个账号已停用，如有疑问请联系我们。",
+ "Google sign-in didn't go through. Please try again.": "Google 登录没成功，请再试一次。"
 }

@@ -4,7 +4,7 @@
 // then toss the moon blocks to confirm (one up one down = yes; both up = ask more clearly; both down = not yet;
 // three "not yet" = rephrase) → 3. the reading. Every lot is kept in My lots to read again; a Lower lot can be burned
 // (an old temple custom), which hides it from My lots and the monthly recap.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, you, data, openSheet, closeSheet, t, zh, shareLink } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, you, data, openSheet, closeSheet, t, zh, lang, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
 import { shareImage } from './share.js';
 import { growHtml, bindGrow, loadLuck, pouchReady, openPouch } from './luck.js';
@@ -20,7 +20,7 @@ let lots = []; // My lots, newest first
 const LOWER = '下签';
 const gcls = (g) => (g === '上签' ? 1 : g === LOWER ? 3 : 2);
 // the lot number on its own ("No. 12"); Chinese reads it as 第 12 签 ("No. {n}" is taken by another screen)
-const lotNo = (n) => (zh ? t('Lot No. {n}', { n }) : `No. ${n}`);
+const lotNo = (n) => (lang === 'en' ? `No. ${n}` : t('Lot No. {n}', { n }));
 
 export async function pageOracle(tab) {
   const grow = tab === 'grow';

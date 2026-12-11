@@ -1,7 +1,7 @@
 // Flow Day — entry and routing. Same backend and features as the Chinese edition (流日历), in English.
 // Tabs: Today / Calendar / Oracle / Friends; You and Settings open from the avatar. Without an account the app still
 // works on a birthday kept on this phone; saving things asks for a free account.
-import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast } from './js/core.js';
+import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords } from './js/core.js';
 import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth } from './js/onboard.js';
 import { pageToday } from './js/today.js';
 import { pageCalendar } from './js/calendar.js';
@@ -9,7 +9,8 @@ import { pageMe, pageCollection, pageSign, pageSixty, applyTheme, pageLegal, pag
 import { pageFriends, pagePair } from './js/friends.js';
 import { pageSettings } from './js/settings.js';
 import { pageOracle } from './js/oracle.js';
-import { t, lang, zh, chosen, loadLang, save as saveLang } from './js/i18n.js';
+import { t, lang, chosen, loadLang, save as saveLang } from './js/i18n.js';
+import { langSheet, langShort } from './js/langs.js';
 
 applyTheme();
 const view = $('#view');
@@ -95,9 +96,10 @@ function render() {
 // top right: your avatar (opens You); "Sign in" for anyone without an account
 function topRight(page) {
   const p = you(), mine = ['me', 'settings', 'collection', 'recap', 'lockscreen'].includes(page);
-  $('#topRight').innerHTML = `${!S.me && !['signin', 'reveal'].includes(page) ? `<a class="toplink" href="#/signin">${t('Sign in')}</a>` : ''}
+  $('#topRight').innerHTML = `<button class="toplang" id="langBtn" aria-label="${esc(t('Language'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>${langShort()}</span></button>${!S.me && !['signin', 'reveal'].includes(page) ? `<a class="toplink" href="#/signin">${t('Sign in')}</a>` : ''}
     ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip" href="#/me" aria-label="${esc(t('You · {name} — your energy card', { name: p.name }))}"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>${t('You')}</small>${esc(p.name)}</span></a>` : ''}`;
 }
+$('#topRight').addEventListener('click', (e) => { if (e.target.closest('#langBtn')) langSheet(); });
 addEventListener('hashchange', render);
 // tapping the tab you're already on refreshes it (back to today on Today)
 $$('.tabs a').forEach((a) => a.addEventListener('click', () => { if (location.hash === a.getAttribute('href')) render(); }));
@@ -120,6 +122,6 @@ function googleReturn() {
   if (say) setTimeout(() => toast(say), 300);
 }
 
-Promise.all([fetch(zh ? 'content.zh.json' : 'content.json').then((r) => r.json()), loadLang()])
-  .then(async ([c]) => { S.C = c; if (await loadMe() !== 'reload') { googleReturn(); render(); } })
+Promise.all([fetch(lang === 'en' ? 'content.json' : `content.${lang}.json`).then((r) => r.json()), loadLang()])
+  .then(async ([c]) => { S.C = c; hzWords(); if (await loadMe() !== 'reload') { googleReturn(); render(); } })
   .catch((e) => { console.error(e); delete view.dataset.ssr; view.innerHTML = `<div class="page"><p class="intro">${t('Flow Day could not load. Please refresh.')}</p></div>`; });

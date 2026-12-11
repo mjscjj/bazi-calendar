@@ -21,9 +21,9 @@ export function registerGoogleAuth({ route, db, env, log, limit, HttpError, publ
     const next = typeof body.next === 'string' && /^#\/[\w\-/?=&.%]{0,100}$/.test(body.next) ? body.next : '#/today';
     const state = token(), nonce = token(), now = Date.now();
     for (const [k, v] of pending) if (now - v.at > TTL) pending.delete(k);
-    pending.set(state, { nonce, at: now, birth, next, invite: body.invite, anonId: body.anonId, lang: ['en', 'zh'].includes(body.lang) ? body.lang : null });
+    pending.set(state, { nonce, at: now, birth, next, invite: body.invite, anonId: body.anonId, lang: ['en', 'es', 'zh', 'zh-Hant'].includes(body.lang) ? body.lang : null });
     setCookie(res, 'lrl_g', nonce, TTL / 1000); // 跳回来时核对是同一个浏览器发起的
-    const q = new URLSearchParams({ client_id: id, redirect_uri: callbackUrl(req), response_type: 'code', scope: 'openid email profile', state, prompt: 'select_account', hl: body.lang === 'zh' || req.headers['x-lang'] === 'zh' ? 'zh-CN' : 'en' });
+    const q = new URLSearchParams({ client_id: id, redirect_uri: callbackUrl(req), response_type: 'code', scope: 'openid email profile', state, prompt: 'select_account', hl: { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es-419' }[body.lang || req.headers['x-lang']] || 'en' });
     return { url: 'https://accounts.google.com/o/oauth2/v2/auth?' + q };
   });
 

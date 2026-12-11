@@ -1,7 +1,7 @@
 // 流日历服务端：账号、资料、日历（服务端排盘）、计划、免费次数、月度会员与支付宝、反馈、管理后台。
 import http from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { registerUsSite, ageOf } from './us-site.js';
+import { registerUsSite, ageOf, LANG_CODES } from './us-site.js';
 import { registerGoogleAuth } from './google-auth.js';
 import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 import crypto from 'node:crypto';
@@ -599,7 +599,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const r = db.run('INSERT INTO users(username, pass_hash, nickname, birth_date, birth_time, gender, birth_cal, birth_city, birth_lng, birth_tz, birth_zhi, invite_code, created_at, last_seen_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       username, passHash, nickname, ...(birth ? birthCols(birth) : [null, null, null, 'solar', null, null, null, null]), newInviteCode(), nowIso(), nowIso());
     const uid = Number(r.lastInsertRowid);
-    if (['en', 'zh'].includes(lang)) db.run('UPDATE users SET lang = ? WHERE id = ?', lang, uid);
+    if (LANG_CODES.includes(lang)) db.run('UPDATE users SET lang = ? WHERE id = ?', lang, uid);
     linkInvite(uid, invite, anonId);
     return uid;
   }
@@ -694,7 +694,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     if ('proMode' in body) db.run('UPDATE users SET pro_mode = ? WHERE id = ?', body.proMode ? 1 : 0, u.id);
     if ('lang' in body) {
-      if (!['en', 'zh'].includes(body.lang)) throw bad('语言不对');
+      if (!LANG_CODES.includes(body.lang)) throw bad('语言不对');
       db.run('UPDATE users SET lang = ? WHERE id = ?', body.lang, u.id);
     }
     if ('xiOverride' in body) {
@@ -1610,7 +1610,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const c = chartOf(u);
     const opts = { c, C, userId: u.id, name: u.nickname, today: bjDay(), plans: plansOf(u, null), expired: access(u).mode === 'blocked', url: publicBase(req) + '/' };
     const lg = u.lang || env.DEFAULT_LANG || 'en'; // 没选过语言的账号按这份网站的默认（新加坡那份是中文）
-    const body = usSite ? usSite.ics({ ...opts, lang: lg, url: publicBase(req) + (US_ROOT ? '/' : '/us/') + (lg === 'zh' ? '?lang=zh' : '') }) : buildIcs(opts);
+    const body = usSite ? usSite.ics({ ...opts, lang: lg, url: publicBase(req) + (US_ROOT ? '/' : '/us/') + (lg !== 'en' ? '?lang=' + lg : '') }) : buildIcs(opts);
     return { __raw: body, __type: 'text/calendar; charset=utf-8', __headers: { 'Cache-Control': 'private, max-age=1800', 'Content-Disposition': 'inline; filename="liurili.ics"' } };
   });
 

@@ -1,4 +1,4 @@
-import { esc, EL, WX, elOf, S, GAN, shishen, t, zh } from './core.js';
+import { esc, EL, WX, elOf, S, GAN, shishen, t, zh, es } from './core.js';
 
 const SEP = zh ? '、' : ', ', DOT = zh ? '。' : '. ', SP = zh ? '' : ' ';
 
@@ -122,7 +122,7 @@ export function readingWhy(d, chart, me, dp, today = true) {
 
 function roleDetail(dm, stem, current) {
   const key=shishen(dm,stem), item=S.C.relationshipRoles[key], a=GAN.indexOf(dm), b=GAN.indexOf(stem), delta=((b>>1)-(a>>1)+5)%5;
-  const X=t(EL[a>>1]), Y=t(EL[b>>1]), pe=(i,e)=>zh?t(i%2?'Yin':'Yang')+e:`${i%2?'Yin':'Yang'} ${e}`;
+  const X=t(EL[a>>1]), Y=t(EL[b>>1]), pe=(i,e)=>zh?t(i%2?'Yin':'Yang')+e:es?`${e} ${i%2?'Yin':'Yang'}`:`${i%2?'Yin':'Yang'} ${e}`;
   const me=pe(a,X), other=pe(b,Y);
   const relations=[t('{a} and {b} are the same element',{a:X,b:Y}),t('{a} nourishes {b}',{a:X,b:Y}),t('{a} shapes {b}',{a:X,b:Y}),t('{a} shapes {b}',{a:Y,b:X}),t('{a} nourishes {b}',{a:Y,b:X})];
   return `<p class="label">${key===current?t('This day’s role for you'):t('Exploring another role')}</p><h4>${esc(item.title)}</h4><p>${t('Your {me} meets {other}.',{me:`<b>${me}</b>`,other:`<b>${other}</b>`})}</p><ol class="role-steps"><li>${relations[delta]}${zh?'。':'.'}</li><li>${t('The yin–yang expressions are {x}.',{x:`<b>${a%2===b%2?t('the same'):t('opposite')}</b>`})}</li><li>${t('Together that makes {role}.',{role:`<b>${esc(item.short)}</b>`})}</li></ol><p>${esc(item.meaning)}</p><p class="role-prompt">${t('Try reflecting: {q}',{q:esc(item.prompt)})}</p>${key!==current?`<button type="button" class="why-btn return-day-role">${t('Back to this day’s role')}</button>`:''}`;

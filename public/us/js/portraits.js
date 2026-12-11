@@ -1,7 +1,7 @@
 // Content owns the 60 portraits; membership follows each pillar's day stem.
-import { S, esc, stemOf, art, t, zh } from './core.js';
+import { S, esc, stemOf, art, t, zh, es } from './core.js';
 // "Yang Wood" / 阳木: polarity and element are English identifiers in content, translated only for display
-export const polEl = (s) => (zh ? `${t(s.polarity)}${t(s.element)}` : `${s.polarity} ${s.element}`);
+export const polEl = (s) => (zh ? `${t(s.polarity)}${t(s.element)}` : es ? `${t(s.element)} ${s.polarity}` : `${s.polarity} ${s.element}`);
 export const familyName = (p) => { const s = stemOf(p); return `${polEl(s)} · ${s.image}`; };
 export function portraitIdentity(p) {
   const s = stemOf(p);

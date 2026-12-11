@@ -1,6 +1,6 @@
 // Choose, don't type: birthday and birth time on wheels (the same wheel as the Chinese edition), birth place by search.
 // Each picker opens a sheet and resolves with the value, or null if the sheet was closed.
-import { $, $$, esc, openSheet, closeSheet, MONTHS, iso, localDay, fmt, t, zh } from './core.js';
+import { $, $$, esc, openSheet, closeSheet, MONTHS, iso, localDay, fmt, t, zh, es, hz } from './core.js';
 
 const ROW = 40;
 const itemsHtml = (items) => '<div class="wpad"></div>' + items.map((it) => `<div class="witem" data-v="${esc(it.v)}">${esc(it.label)}</div>`).join('') + '<div class="wpad"></div>';
@@ -56,7 +56,7 @@ export async function pickDate(value, { title = t('Your birthday'), note = '' } 
   m -= 1;
   const years = Array.from({ length: maxY - 1902 + 1 }, (_, i) => 1902 + i);
   const days = (yy, mm) => Array.from({ length: daysIn(yy, mm) }, (_, i) => ({ v: i + 1, label: zh ? `${i + 1}日` : String(i + 1) }));
-  const order = zh ? ['y', 'm', 'd'] : ['m', 'd', 'y'], D = order.indexOf('d');
+  const order = zh ? ['y', 'm', 'd'] : es ? ['d', 'm', 'y'] : ['m', 'd', 'y'], D = order.indexOf('d');
   const col = {
     m: { name: t('Month'), flex: zh ? 1 : 1.6, items: MONTHS.map((x, i) => ({ v: i, label: x })), index: m },
     d: { name: t('Day'), items: days(y, m), index: d - 1 },
@@ -82,7 +82,7 @@ export async function pickDate(value, { title = t('Your birthday'), note = '' } 
 export async function pickTime(value) {
   let [h, mi] = value ? value.split(':').map(Number) : [8, 0];
   let ap = h >= 12 ? 1 : 0, h12 = h % 12 || 12;
-  const hours = Array.from({ length: 12 }, (_, i) => ({ v: i + 1, label: zh ? `${i + 1}点` : String(i + 1) }));
+  const hours = Array.from({ length: 12 }, (_, i) => ({ v: i + 1, label: zh ? hz(`${i + 1}点`) : String(i + 1) }));
   const mins = Array.from({ length: 60 }, (_, i) => ({ v: i, label: String(i).padStart(2, '0') + (zh ? '分' : '') }));
   const order = zh ? ['ap', 'h', 'mi'] : ['h', 'mi', 'ap'];
   const col = {
@@ -99,7 +99,7 @@ export async function pickTime(value) {
   $('#ptNo').addEventListener('click', () => panel._done?.(''));
   return p;
 }
-export const timeLabel = (v) => { if (!v) return ''; const [h, m] = v.split(':').map(Number), hm = `${h % 12 || 12}:${String(m).padStart(2, '0')}`; return zh ? `${h < 12 ? '上午' : '下午'}${hm}` : `${hm} ${h < 12 ? 'AM' : 'PM'}`; };
+export const timeLabel = (v) => { if (!v) return ''; const [h, m] = v.split(':').map(Number), hm = `${h % 12 || 12}:${String(m).padStart(2, '0')}`; return zh ? hz(`${h < 12 ? '上午' : '下午'}${hm}`) : `${hm} ${h < 12 ? 'AM' : 'PM'}`; };
 
 // ---------- birth place: type a few letters ----------
 let CITIES = null;

@@ -1,8 +1,8 @@
 // Shared pieces for Flow Day (US). The backend is the same as the Chinese edition; this file turns its
 // structured answers (stems, ten gods, levels, hours) into English using content.json.
 import { cycleIndex } from './landing.js';
-import { t, zh, lang } from './i18n.js';
-export { t, zh, lang };
+import { t, zh, lang, es, hz } from './i18n.js';
+export { t, zh, lang, es, hz };
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -14,12 +14,16 @@ export const ANIMAL = 'Rat Ox Tiger Rabbit Dragon Snake Horse Goat Monkey Rooste
 export const STEM_PY = 'Jiǎ Yǐ Bǐng Dīng Wù Jǐ Gēng Xīn Rén Guǐ'.split(' ');
 // display words. Element, animal and Yin/Yang names in code are English identifiers (keys into content.json);
 // show them through t() — e.g. t(el) — so 中文 reads 木/火/土/金/水.
-export const MONTHS = zh ? '1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月'.split(' ') : 'January February March April May June July August September October November December'.split(' ');
-export const WEEK = zh ? '周日 周一 周二 周三 周四 周五 周六'.split(' ') : 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
-export const WEEK_LONG = zh ? '星期日 星期一 星期二 星期三 星期四 星期五 星期六'.split(' ') : 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
-export const WEEK_MIN = zh ? '日一二三四五六'.split('') : 'SMTWTFS'.split(''); // calendar column heads
-export const LOCALE = zh ? 'zh-CN' : 'en-US'; // for toLocaleString / toLocaleTimeString
-export const monthTitle = (y, m) => (zh ? `${y}年${m}月` : `${MONTHS[m - 1]} ${y}`);
+const words = (s) => s.split(' ');
+export const MONTHS = words(zh ? '1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月' : es ? 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre' : 'January February March April May June July August September October November December');
+export const WEEK = words(zh ? '周日 周一 周二 周三 周四 周五 周六' : es ? 'dom lun mar mié jue vie sáb' : 'Sun Mon Tue Wed Thu Fri Sat');
+export const WEEK_LONG = words(zh ? '星期日 星期一 星期二 星期三 星期四 星期五 星期六' : es ? 'domingo lunes martes miércoles jueves viernes sábado' : 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday');
+export const WEEK_MIN = zh ? '日一二三四五六'.split('') : es ? 'DLMXJVS'.split('') : 'SMTWTFS'.split(''); // calendar column heads
+export const LOCALE = { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es-US' }[lang] || 'en-US'; // for toLocaleString / toLocaleTimeString
+// 繁體: the Chinese word lists above are converted once the conversion table has loaded (us.js calls this after loadLang)
+export const hzWords = () => { for (const a of [MONTHS, WEEK, WEEK_LONG]) a.forEach((x, i) => { a[i] = hz(x); }); };
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+export const monthTitle = (y, m) => (zh ? `${y}年${m}月` : es ? `${cap(MONTHS[m - 1])} de ${y}` : `${MONTHS[m - 1]} ${y}`);
 export const S = { C: null, me: null, guest: null, today: null }; // content, /api/me (signed in), guest (birthday kept on this phone only), last today
 
 // ---------- who is looking: an account, or a guest whose birthday stays on this phone ----------
@@ -49,15 +53,21 @@ export function fmt(s, style = 'short') {
     if (style === 'md') return md;
     return `${md} ${WEEK[t.getDay()]}`;
   }
+  if (es) {
+    const d = t.getDate();
+    if (style === 'long') return `${d} de ${m} de ${t.getFullYear()}`;
+    if (style === 'full') return `${cap(WEEK_LONG[t.getDay()])}, ${d} de ${m}`;
+    if (style === 'md') return `${d} ${m.slice(0, 3)}`;
+    return `${cap(WEEK[t.getDay()])}, ${d} ${m.slice(0, 3)}`;
+  }
   if (style === 'long') return `${m} ${t.getDate()}, ${t.getFullYear()}`;
   if (style === 'full') return `${WEEK_LONG[t.getDay()]}, ${m} ${t.getDate()}`;
   if (style === 'md') return `${m.slice(0, 3)} ${t.getDate()}`;
   return `${WEEK[t.getDay()]}, ${m.slice(0, 3)} ${t.getDate()}`;
 }
-const clock = (h) => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
-const clockZh = (h) => `${h}点`;
+const clock = (h) => (h % 12 || 12) + (h < 12 ? (es ? ' a. m.' : ' AM') : es ? ' p. m.' : ' PM');
 // the 12 two-hour blocks: block 0 is 11 PM – 1 AM
-export const hourRange = (i) => { const a = (i * 2 + 23) % 24, b = (a + 2) % 24; if (zh) return `${a}–${b || 24}点`; return (a < 12) === (b < 12) && b !== 0 ? `${a % 12 || 12}–${clock(b)}` : `${clock(a)}–${clock(b)}`; };
+export const hourRange = (i) => { const a = (i * 2 + 23) % 24, b = (a + 2) % 24; if (zh) return hz(`${a}–${b || 24}点`); return (a < 12) === (b < 12) && b !== 0 ? `${a % 12 || 12}–${clock(b)}` : `${clock(a)}–${clock(b)}`; };
 export const hourNow = () => Math.floor(((new Date().getHours() + 1) % 24) / 2);
 
 // ---------- signs ----------
@@ -68,9 +78,11 @@ export const bySlug = (slug) => S.C.pillars.find((p) => p.slug === slug);
 export const stemOf = (p) => S.C.stems[p.stem];
 export const elOf = (p) => stemOf(p).element;
 export const signName = (p) => p.name;
-export const aSign = (p) => (zh ? signName(p) : `${/^[AEIOU]/.test(signName(p)) ? 'an' : 'a'} ${signName(p)}`);
-export const fullName = (p) => (zh ? `${p.cn} · ${t(stemOf(p).polarity)}${t(elOf(p))}${t(p.animal)}` : `${stemOf(p).polarity} ${elOf(p)} ${p.animal}`);
-export const gzName = (gz) => { const g = GAN.indexOf(gz[0]), z = ZHI.indexOf(gz[1]); return zh ? gz : `${g % 2 ? 'Yin' : 'Yang'} ${EL[g >> 1]} ${ANIMAL[z]}`; };
+export const aSign = (p) => (lang === 'en' ? `${/^[AEIOU]/.test(signName(p)) ? 'an' : 'a'} ${signName(p)}` : signName(p));
+// "Yang Wood Rat"; in Spanish "Rata de Madera Yang"
+const triple = (pol, el, animal) => (es ? `${t(animal)} de ${t(el)} ${pol}` : `${pol} ${el} ${animal}`);
+export const fullName = (p) => (zh ? `${p.cn} · ${t(stemOf(p).polarity)}${t(elOf(p))}${t(p.animal)}` : triple(stemOf(p).polarity, elOf(p), p.animal));
+export const gzName = (gz) => { const g = GAN.indexOf(gz[0]), z = ZHI.indexOf(gz[1]); return zh ? gz : triple(g % 2 ? 'Yin' : 'Yang', EL[g >> 1], ANIMAL[z]); };
 export const art = (p) => p.natureArt;
 export const artOf = (gz) => art(byGz(gz));
 export const elStyle = (el) => `--el:${S.C.elements[el].color};--el-tint:${S.C.elements[el].tint}`;
@@ -93,24 +105,26 @@ export const tenFull = (ten) => tenName(ten);
 const SLOT = { 年: 'birth year', 月: 'birth month', 日: 'birth day', 时: 'birth hour' };
 const SLOT_ZH = { 年: '年柱', 月: '月柱', 日: '日柱', 时: '时柱' };
 export function whyEn(w) {
-  if (zh) return whyZh(w);
-  const t = w.t || '';
-  let m = t.match(/^(日|时)([干支])(.)（(.)）为(.{2})，属(喜用|忌神)/) || t.match(/^(日|时)([干支])(.)·(.{2})/);
+  if (zh) return hz(whyZh(w));
+  const s = w.t || '';
+  let m = s.match(/^(日|时)([干支])(.)（(.)）为(.{2})，属(喜用|忌神)/) || s.match(/^(日|时)([干支])(.)·(.{2})/);
+  const day = m && m[1] === '日', main = m && m[2] === '干';
   if (m && m.length === 7) {
-    const part = m[2] === '干' ? 'main' : 'underlying', what = m[1] === '日' ? "Today's" : "This hour's";
-    return `${what} ${part} energy is ${WX[m[4]]} — ${tenFull(m[5])} for you. ${m[6] === '喜用' ? 'It fuels you.' : 'It drains you a little.'}`;
+    const v = { el: t(WX[m[4]]), ten: tenFull(m[5]) };
+    const a = day ? (main ? t("Today's main energy is {el} — {ten} for you.", v) : t("Today's underlying energy is {el} — {ten} for you.", v))
+      : main ? t("This hour's main energy is {el} — {ten} for you.", v) : t("This hour's underlying energy is {el} — {ten} for you.", v);
+    return `${a} ${m[6] === '喜用' ? t('It fuels you.') : t('It drains you a little.')}`;
   }
-  if (m) return `${m[1] === '时' ? "This hour's" : "Today's"} ${m[2] === '干' ? 'main' : 'underlying'} energy: ${tenFull(m[4])}.`;
-  if (/合日主/.test(t)) return 'Today’s energy pairs with yours — rapport and help come easily.';
-  const slot = (t.match(/原局(.)支/) || [])[1];
-  const where = slot ? ` with your ${SLOT[slot]}` : '';
-  if (/六合|半合|三合/.test(t)) return `In harmony${where || ' with your chart'}.`;
-  if (/冲/.test(t)) return `Clashes${where} — expect a jolt.`;
-  if (/刑/.test(t)) return `Some tension${where}.`;
-  if (/害|破/.test(t)) return `A little friction${where}.`;
-  if (/贵人/.test(t)) return 'A helper day: support shows up when you ask.';
-  if (/黑道/.test(t)) return 'A traditionally quiet hour in the old almanac.';
-  if (/黄道/.test(t)) return 'A traditionally lucky hour in the old almanac.';
+  if (m) { const v = { ten: tenFull(m[4]) }; return day ? (main ? t("Today's main energy: {ten}.", v) : t("Today's underlying energy: {ten}.", v)) : main ? t("This hour's main energy: {ten}.", v) : t("This hour's underlying energy: {ten}.", v); }
+  if (/合日主/.test(s)) return t('Today’s energy pairs with yours — rapport and help come easily.');
+  const slot = (s.match(/原局(.)支/) || [])[1], v = slot ? { slot: t(SLOT[slot]) } : null;
+  if (/六合|半合|三合/.test(s)) return v ? t('In harmony with your {slot}.', v) : t('In harmony with your chart.');
+  if (/冲/.test(s)) return v ? t('Clashes with your {slot} — expect a jolt.', v) : t('Clashes — expect a jolt.');
+  if (/刑/.test(s)) return v ? t('Some tension with your {slot}.', v) : t('Some tension.');
+  if (/害|破/.test(s)) return v ? t('A little friction with your {slot}.', v) : t('A little friction.');
+  if (/贵人/.test(s)) return t('A helper day: support shows up when you ask.');
+  if (/黑道/.test(s)) return t('A traditionally quiet hour in the old almanac.');
+  if (/黄道/.test(s)) return t('A traditionally lucky hour in the old almanac.');
   return null;
 }
 // 中文：引擎原话本来就是中文，换成白话
@@ -141,7 +155,7 @@ export function weekRank(days, date) {
   if (i < 0) return '';
   if (i === 0) return t('Best day this week');
   if (i === sorted.length - 1) return t('Toughest day this week');
-  return zh ? `本周第 ${i + 1} 好` : `${['', '2nd', '3rd', '4th', '5th', '6th'][i]} best this week`;
+  return zh ? hz(`本周第 ${i + 1} 好`) : lang === 'en' ? `${['', '2nd', '3rd', '4th', '5th', '6th'][i]} best this week` : t('No. {n} this week', { n: i + 1 });
 }
 export const whyList = (why, n = 6) => why.map((w) => ({ v: w.v, en: whyEn(w), t: w.t })).filter((x) => x.en).slice(0, n);
 // lucky colors from the engine's pick (an element), in English
@@ -165,13 +179,16 @@ export const shareBase = () => location.origin + location.pathname.replace(/(?:u
 export const SITE = shareBase().replace(/^https?:\/\//, '').replace(/\/$/, '');
 // a public link (sign, invite) that opens in the sharer's language
 // a public link that keeps the sharer's language and says it came from a share (utm_content = what was shared)
-export const shareLink = (path, content = 'link') => { const q = new URLSearchParams({ utm_source: 'share', utm_content: content }); if (zh) q.set('lang', 'zh'); return shareBase() + path + (path.includes('?') ? '&' : '?') + q; };
+export const shareLink = (path, content = 'link') => { const q = new URLSearchParams({ utm_source: 'share', utm_content: content }); if (lang !== 'en') q.set('lang', lang); return shareBase() + path + (path.includes('?') ? '&' : '?') + q; };
 // opened inside an app's own browser (Instagram, TikTok, Facebook, WeChat…): sharing files and downloads often don't work there
 const UA = navigator.userAgent || '';
 export const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|MicroMessenger|Line\/|Snapchat|Pinterest|Twitter|; wv\)/.test(UA);
 export const IN_APP_NAME = (() => { const m = UA.match(/Instagram|TikTok|musical_ly|FBAN|FBAV|FB_IAB|MicroMessenger|Snapchat|Pinterest|Twitter|Line\//); return m ? ({ musical_ly: 'TikTok', FBAN: 'Facebook', FBAV: 'Facebook', FB_IAB: 'Facebook', MicroMessenger: 'WeChat', Twitter: 'X', 'Line/': 'LINE' })[m[0]] || m[0] : ''; })();
 export const ageOf = (date) => { const [y, m, d] = date.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
-export class ApiError extends Error { constructor(status, data) { super(zh ? (data?.message && /[一-鿿]/.test(data.message) ? data.message : status >= 500 ? '出了点问题，请再试一次。' : data?.message || '出了点问题。') : ERR.find(([r]) => r.test(data?.message || ''))?.[1] || (status >= 500 ? 'Something went wrong. Please try again.' : data?.message && !/[一-鿿]/.test(data.message) ? data.message : 'Something went wrong.')); this.status = status; this.code = data?.error; } }
+// the server speaks Chinese (the shared backend); Chinese shows it as is, other languages get the English line for it, translated
+const apiMessage = (status, data) => (zh ? hz(data?.message && /[一-鿿]/.test(data.message) ? data.message : status >= 500 ? '出了点问题，请再试一次。' : data?.message || '出了点问题。')
+  : t(ERR.find(([r]) => r.test(data?.message || ''))?.[1] || (status >= 500 ? 'Something went wrong. Please try again.' : data?.message && !/[一-鿿]/.test(data.message) ? data.message : 'Something went wrong.')));
+export class ApiError extends Error { constructor(status, data) { super(apiMessage(status, data)); this.status = status; this.code = data?.error; } }
 export async function api(method, path, body) {
   if (method !== 'GET' && !body) body = {}; // the server only takes JSON on writes (sign out, reset link…)
   const headers = { 'X-TZ': TZ, 'X-Lang': lang, ...(body ? { 'Content-Type': 'application/json' } : {}) };

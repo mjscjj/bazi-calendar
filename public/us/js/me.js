@@ -3,7 +3,7 @@ import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits
 // with what this one means. Also the collection of 60, all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
 import { $, $$, esc, S, SITE, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
-  WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, LOCALE, MONTHS, shareLink, aSign } from './core.js';
+  WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, hz, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic, CJK } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
@@ -179,7 +179,7 @@ export function pageHow() {
     ${sec(t('60 signs, one for every day'), t('For over 3,000 years the Chinese calendar has named every day with one of 60 signs. Each sign joins one of ten "stems" (Wood, Fire, Earth, Metal or Water, in a Yang and a Yin form) with one of twelve animals. After 60 days the cycle starts again.'))}
     ${sec(t('Your sign'), t('Your sign is the sign of the day you were born. Your year, month and hour of birth have signs too — together they are your four pillars, and they decide how much of each element you carry.'))}
     ${sec(t('How a day treats you'), t('Each day\'s sign meets yours. The classical "Ten Gods" name the ten ways two stems can meet — Structure, Support, Opportunity, Competition and so on — and whether the day\'s element fuels you or drains you. Harmonies and clashes with your other pillars add or take away points. That gives the score, the level (Excellent to Low-key), and the theme.'))}
-    <details class="how-glossary"><summary>${t('For BaZi readers: our names for the Ten Gods')}</summary><table>${['正印','偏印','比肩','劫财','食神','伤官','正财','偏财','正官','七杀'].map((k) => `<tr><td><b>${esc(S.C.relationshipRoles[k].short)}</b></td><td>${esc(S.C.tenGods[k][1])}</td><td>${k}</td></tr>`).join('')}</table></details>
+    <details class="how-glossary"><summary>${t('For BaZi readers: our names for the Ten Gods')}</summary><table>${['正印','偏印','比肩','劫财','食神','伤官','正财','偏财','正官','七杀'].map((k) => `<tr><td><b>${esc(S.C.relationshipRoles[k].short)}</b></td><td>${esc(S.C.tenGods[k][1])}</td><td>${hz(k)}</td></tr>`).join('')}</table></details>
     ${sec(t('Hours, months and best days'), t('Every two-hour block has its own sign, scored the same way — that\'s your best hours. The best-day finder scores the days ahead for what you\'re planning and sets aside days that clash with your chart or that the old almanac marks as wrong for it.'))}
     ${sec(t('Ten-year cycles'), t('Your life also moves through signs, one every ten years, counted from your month of birth. Their direction depends on your sex at birth and your year sign.'))}
     ${sec(t('The Daily Oracle'), t('The oracle follows the temple ritual: draw one of 100 lots, then toss two moon blocks — one up and one down means yes. Its verses are rewritten in English for today.'))}

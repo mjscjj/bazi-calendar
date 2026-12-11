@@ -6,7 +6,7 @@
 // an everyday color, this solar term's, or very rarely the Lucky Clover. Holiday pouches hang themselves on Today on the day.
 // Hang one on Today for 24 hours, once; then it turns grey on the shelf. Earned only, never sold. The server decides everything.
 // The counts come from the server (content/luck.json); the English text lives in content.json → luck.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, t, zh, shareLink, store, soundOn, ac } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, t, zh, LOCALE, shareLink, store, soundOn, ac } from './core.js';
 import { calmSound, BREATH } from './calm.js';
 import { needAccount } from './onboard.js';
 
@@ -195,9 +195,9 @@ function kindSheet() {
 // ---- history: every kind act (tap one to change or delete it) and every calm practice ----
 const pad = (n) => String(n).padStart(2, '0');
 const dayOf = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-const clockOf = (iso) => new Date(iso).toLocaleTimeString(zh ? 'zh-CN' : 'en-US', { hour: 'numeric', minute: '2-digit', hour12: !zh });
+const clockOf = (iso) => new Date(iso).toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit', hour12: !zh });
 // every row says which day (a little calendar leaf), what it was, and the time stamp with the weekday
-const loc = () => (zh ? 'zh-CN' : 'en-US');
+const loc = () => LOCALE;
 // the date leaf shows once per day; more records on the same day line up under it
 const dateLeaf = (iso, first = true) => { if (!first) return '<span class="lk-hdate none"></span>'; const d = new Date(iso); return `<span class="lk-hdate"><small>${d.toLocaleDateString(loc(), { month: 'short' })}</small><b>${d.getDate()}</b></span>`; };
 const stamp = (iso) => `${dayOf(iso) === localDay() ? t('Today') : dayOf(iso) === localDay(-1) ? t('Yesterday') : new Date(iso).toLocaleDateString(loc(), { weekday: 'short' })} ${clockOf(iso)}`;
