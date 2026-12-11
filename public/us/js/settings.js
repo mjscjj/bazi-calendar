@@ -1,7 +1,7 @@
 // Settings: birth details (all picked, none typed), name, appearance, sounds, lock screen, calendar app, help and account.
 // Works for guests too: their birth details stay on this phone.
 import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh } from './core.js';
-import { pickDate, pickTime, pickCity, timeLabel } from './pickers.js';
+import { pickDate, pickTime, pickCity, timeLabel, cityLabel, loadCityNames } from './pickers.js';
 import { needAccount, setGuest } from './onboard.js';
 import { applyTheme } from './me.js';
 import { langName } from './i18n.js';
@@ -20,7 +20,7 @@ export function pageSettings() {
       <div class="card linklist">
         <button data-e="date"><span>${t('Birthday')}</span><small>${b.date ? fmt(b.date, 'long') : t('Add')} ›</small></button>
         <button data-e="time"><span>${t('Birth time')}</span><small>${b.time ? timeLabel(b.time) : t('Add')} ›</small></button>
-        <button data-e="city"${b.time ? '' : ' disabled style="opacity:.55;cursor:default"'}><span>${t('Birth place')}</span><small>${b.city ? esc(b.city) : b.time ? t('Add') : t('Add a birth time first')} ›</small></button>
+        <button data-e="city"${b.time ? '' : ' disabled style="opacity:.55;cursor:default"'}><span>${t('Birth place')}</span><small id="cityVal">${b.city ? esc(cityLabel(b.city)) : b.time ? t('Add') : t('Add a birth time first')} ›</small></button>
         <div class="setrow"><span>${t('Sex at birth')}</span>${seg('data-sex', [['女', t('Female')], ['男', t('Male')], ['', t('Not set')]], b.gender || '')}</div>
       </div><p class="hint">${t('Time and place sharpen your hour sign. Sex at birth sets the direction of your ten-year cycles.')}${S.me ? '' : (zh ? '' : ' ') + t('Without an account these stay on this phone.')}</p></div>
     ${S.me ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Account')}</h2></div><div class="card linklist">
@@ -42,6 +42,7 @@ export function pageSettings() {
       : `<button data-a="restart" class="danger"><span>${t('Start over with a different birthday')}</span></button>`}</div>
       ${S.me?.access?.beta ? `<p class="hint">${t('Flow Day Plus is free for everyone during the beta.')}</p>` : ''}</div>
   </div>`;
+  if (b.city && zh) loadCityNames().then(() => { const el = $('#cityVal'); if (el) el.textContent = `${cityLabel(b.city)} ›`; });
   $$('[data-e]').forEach((x) => x.addEventListener('click', () => { if (!x.disabled) editBirth(x.dataset.e); }));
   $$('[data-sex]').forEach((x) => x.addEventListener('click', () => saveBirth({ ...birthNow(), gender: x.dataset.sex || null })));
   $('[data-a=lang]').addEventListener('click', langSheet);

@@ -8,7 +8,9 @@ const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 export const EDGE_MINUTES = 15;
 
 export const CITIES = JSON.parse(fs.readFileSync(new URL('./cities.json', import.meta.url), 'utf8'));
-const BY_NAME = new Map(CITIES.map((c) => [c.name, c]));
+// 美国版出生地是全球的（public/us/geo，scripts/make-cities.mjs 生成）：只用来校验和查经度、时区，不进中文版的城市联想
+const WORLD = JSON.parse(fs.readFileSync(new URL('./cities-world.json', import.meta.url), 'utf8'));
+const BY_NAME = new Map([...WORLD, ...CITIES].map((c) => [c.name, c]));
 export const cityByName = (name) => BY_NAME.get(String(name || '').trim()) || null;
 
 // 城市联想：名字开头匹配的排前面，其次是名字或省份里包含

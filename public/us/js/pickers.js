@@ -1,6 +1,7 @@
 // Choose, don't type: birthday and birth time on wheels (the same wheel as the Chinese edition), birth place by search.
 // Each picker opens a sheet and resolves with the value, or null if the sheet was closed.
 import { $, $$, esc, openSheet, closeSheet, MONTHS, iso, localDay, fmt, t, zh, es, hz } from './core.js';
+import { lang } from './i18n.js';
 
 const ROW = 40;
 const itemsHtml = (items) => '<div class="wpad"></div>' + items.map((it) => `<div class="witem" data-v="${esc(it.v)}">${esc(it.label)}</div>`).join('') + '<div class="wpad"></div>';
@@ -101,25 +102,76 @@ export async function pickTime(value) {
 }
 export const timeLabel = (v) => { if (!v) return ''; const [h, m] = v.split(':').map(Number), hm = `${h % 12 || 12}:${String(m).padStart(2, '0')}`; return zh ? hz(`${h < 12 ? '上午' : '下午'}${hm}`) : `${hm} ${h < 12 ? 'AM' : 'PM'}`; };
 
-// ---------- birth place: type a few letters ----------
-let CITIES = null;
-export const cities = async () => (CITIES = CITIES || await fetch('cities.json').then((r) => r.json()).catch(() => []));
+// ---------- birth place: pick the country, then the city (public/us/geo, from GeoNames) ----------
+// The stored value is the city's canonical name ("Chicago, IL", "Lyon, France"); older accounts keep the names of the first city list.
+const GEO = {};
+const geo = (f) => (GEO[f] ||= fetch(`geo/${f}.json`).then((r) => r.json()).catch(() => { delete GEO[f]; return f === 'zh' ? {} : []; }));
+const regionNames = (() => { try { return new Intl.DisplayNames([{ zh: 'zh-Hans', 'zh-Hant': 'zh-Hant', es: 'es' }[lang] || 'en'], { type: 'region' }); } catch { return null; } })();
+const SHORT = { zh: { HK: '香港', MO: '澳门', TW: '台湾' }, 'zh-Hant': { HK: '香港', MO: '澳門', TW: '台灣' } };
+export const countryName = (cc, en) => SHORT[lang]?.[cc] || regionNames?.of(cc) || en || cc;
+// which country a stored name belongs to: "City, ST" is the US; otherwise the last part is the country
+const AKA = { UK: 'GB', UAE: 'AE', 'South Korea': 'KR', Taiwan: 'TW', Vietnam: 'VN', 'South Africa': 'ZA', 'New Zealand': 'NZ', Netherlands: 'NL', 'Hong Kong': 'HK', Singapore: 'SG' };
+const countryOf = (name, list) => {
+  if (!name) return null;
+  if (/, [A-Z]{2}$/.test(name) && !/, UK$/.test(name)) return 'US';
+  const tail = name.split(', ').pop();
+  return AKA[tail] || list.find((c) => c.en === tail)?.cc || null;
+};
+// a city name for people to read: Chinese, Japanese, Hong Kong, Macau and Taiwan cities in Chinese on the Chinese site
+let ZHN = null;
+export async function loadCityNames() { if (zh && !ZHN) ZHN = await geo('zh'); }
+export const cityLabel = (name) => (name && zh && ZHN?.[name] ? ZHN[name] : name || '');
+const guessCc = () => { const m = /-([A-Z]{2})\b/.exec(navigator.language || ''); return m ? m[1] : zh ? 'CN' : 'US'; };
+const TOP = ['US', 'CN', 'CA', 'GB', 'AU', 'HK', 'TW', 'SG', 'JP', 'KR', 'IN', 'DE', 'FR', 'MX', 'ES', 'BR'];
 export async function pickCity(value) {
-  const list = await cities();
-  const p = sheet(t('Birth place'), `<input class="input" id="pcQ" type="search" placeholder="${t('Search a city')}" autocomplete="off" value="${esc(value || '')}" style="margin-top:12px">
-    <div class="citylist" id="pcList"></div><button class="linkbtn" id="pcNone">${t("I'm not sure — skip this")}</button>`, t('Your local solar time comes from where you were born.'));
-  const panel = $('#sheet .panel'), q = $('#pcQ'), out = $('#pcList');
-  const draw = () => {
-    const s = q.value.trim().toLowerCase();
-    const hits = (s ? list.filter((c) => c.name.toLowerCase().includes(s)).sort((a, b) => a.name.toLowerCase().indexOf(s) - b.name.toLowerCase().indexOf(s)) : list).slice(0, 40);
-    out.innerHTML = hits.length ? hits.map((c) => `<button data-c="${esc(c.name)}"><span>${esc(c.name)}</span>${c.name === value ? `<small>${t('Selected')}</small>` : ''}</button>`).join('')
-      : `<p>${t('No match. Try the nearest big city.')}</p>`;
+  const [list] = await Promise.all([geo('countries'), loadCityNames()]);
+  let cc = countryOf(value, list);
+  const p = sheet(t('Birth place'), '<div id="pcBody"></div>', t('Your local solar time comes from where you were born.'));
+  const panel = $('#sheet .panel'), body = $('#pcBody');
+  const coll = new Intl.Collator(zh ? 'zh' : lang);
+  const row = (c) => `<button data-cc="${c.cc}"><span>${esc(countryName(c.cc, c.en))}</span><small>›</small></button>`;
+  const countries = () => {
+    body.innerHTML = `<input class="input" id="pcQ" type="search" placeholder="${t('Search a country or region')}" autocomplete="off" style="margin-top:12px">
+      <div class="citylist" id="pcList"></div><button class="linkbtn" id="pcNone">${t("I'm not sure — skip this")}</button>`;
+    const q = $('#pcQ'), out = $('#pcList'), guess = guessCc();
+    const draw = () => {
+      const s = q.value.trim().toLowerCase();
+      if (s) {
+        const hits = list.filter((c) => countryName(c.cc, c.en).toLowerCase().includes(s) || c.en.toLowerCase().includes(s) || c.cc.toLowerCase() === s);
+        out.innerHTML = hits.length ? hits.map(row).join('') : `<p>${t('No match.')}</p>`; return;
+      }
+      const top = [...new Set([guess, ...TOP])].map((k) => list.find((c) => c.cc === k)).filter(Boolean).slice(0, 8);
+      const rest = [...list].sort((a, b) => coll.compare(countryName(a.cc, a.en), countryName(b.cc, b.en)));
+      out.innerHTML = `<p class="pc-h">${t('Common')}</p>${top.map(row).join('')}<p class="pc-h">${t('All countries and regions')}</p>${rest.map(row).join('')}`;
+    };
+    draw(); q.addEventListener('input', draw);
+    out.addEventListener('click', (e) => { const b = e.target.closest('[data-cc]'); if (b) { cc = b.dataset.cc; cities(); } });
+    $('#pcNone').addEventListener('click', () => panel._done?.(''));
+    if (matchMedia('(pointer: fine)').matches) q.focus();
   };
-  draw();
-  q.addEventListener('input', draw);
-  out.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) panel._done?.(b.dataset.c); });
-  $('#pcNone').addEventListener('click', () => panel._done?.(''));
-  if (matchMedia('(pointer: fine)').matches) q.focus();
+  const cities = async () => {
+    const c = list.find((x) => x.cc === cc);
+    body.innerHTML = `<button class="pc-back" id="pcBack"><span>‹</span>${esc(countryName(cc, c?.en))}<small>${t('Change')}</small></button>
+      <input class="input" id="pcQ" type="search" placeholder="${t('Search a city')}" autocomplete="off">
+      <div class="citylist" id="pcList"><p>${t('Loading…')}</p></div><p class="pc-note">${t('Not listed? Pick the nearest big city — it’s close enough for the hour.')}</p><button class="linkbtn" id="pcNone">${t("I'm not sure — skip this")}</button>`;
+    $('#pcBack').addEventListener('click', countries);
+    $('#pcNone').addEventListener('click', () => panel._done?.(''));
+    const all = await geo(cc), q = $('#pcQ'), out = $('#pcList');
+    if (!out) return;
+    const label = (x) => (zh && x.zh) || x.city;
+    const draw = () => {
+      const s = q.value.trim().toLowerCase();
+      const hit = (x) => [label(x), x.city, x.alt || '', x.region].some((v) => v.toLowerCase().includes(s));
+      const rank = (x) => (label(x).toLowerCase().startsWith(s) || x.city.toLowerCase().startsWith(s) ? 0 : 1);
+      const hits = (s ? all.filter(hit).sort((a, b) => rank(a) - rank(b)) : all).slice(0, 80);
+      out.innerHTML = hits.length ? hits.map((x) => `<button data-c="${esc(x.name)}"${x.name === value ? ' class="on"' : ''}><span>${esc(label(x))}${x.region ? `<em>${esc(x.region)}</em>` : ''}</span>${x.name === value ? `<small>${t('Selected')}</small>` : ''}</button>`).join('')
+        : `<p>${t('No match. Try the nearest big city.')}</p>`;
+    };
+    draw(); q.addEventListener('input', draw);
+    out.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) panel._done?.(b.dataset.c); });
+    if (matchMedia('(pointer: fine)').matches) q.focus();
+  };
+  if (cc && list.some((x) => x.cc === cc)) cities(); else countries();
   return p;
 }
 

@@ -4,7 +4,7 @@ import { portraitIdentity, familyExplorer, wireFamily } from './portraits.js';
 // Also sign in, password reset, a friend's invite link, and the "add your birthday" step.
 import { $, esc, S, api, pillarOf, ageOf, store, track, toast, buzz, reduced, localDay, fmt, byGz, signName, aSign, fullName, stemOf, elOf, art, elStyle, chipEl,
   openSheet, closeSheet, WX, EL, anonId, countUp, data, level, theme, toneOf, bestHour, hourRange, ring, t, zh, lang, IN_APP, IN_APP_NAME } from './core.js';
-import { dateField, wireDateField, pickTime, pickCity, timeLabel } from './pickers.js';
+import { dateField, wireDateField, pickTime, pickCity, timeLabel, cityLabel } from './pickers.js';
 import { shareSign } from './share.js';
 import { landingHtml } from './landing.js';
 import { chosen } from './i18n.js';
@@ -56,7 +56,7 @@ function theater(birth, card, p) {
       [t('Sun'), t('{deg}° ecliptic · {sign}', { deg: s.lam.toFixed(1), sign: t(s.west) })],
       [t('Solar term'), born.term ? t(born.days === 1 ? '{term} + {n} day' : '{term} + {n} days', { term: C.seasons[born.term] || born.term, n: born.days }) : '—'],
       [t('Moon'), C.moons[born.moon] || '—'],
-      ...(card.basis?.solar ? [[t('Local solar time'), `${card.basis.time} · ${card.basis.city}`]] : []),
+      ...(card.basis?.solar ? [[t('Local solar time'), `${card.basis.time} · ${cityLabel(card.basis.city)}`]] : []),
     ];
     const pct = Object.fromEntries((card.force || []).map((f) => [WX[f.el], f.pct]));
     const pts = EL.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [150 + 108 * Math.cos(a), 150 + 108 * Math.sin(a)]; });
@@ -101,7 +101,7 @@ export function pageReveal() {
       ${young ? `<div class="card foryou"><p class="muted" style="margin:0">${t('Flow Day accounts and daily readings are for ages 13 and up. You can still explore all 60 signs.')}</p></div>
         <div class="btns"><a class="btn block" href="#/sixty">${t('See all 60 signs')}</a><button class="btn ghost block" id="shareMine">${t('Share')}</button></div>`
       : `<div class="card foryou" id="forYou">${'<div class="skeleton" style="height:92px"></div>'}</div>
-        <button class="addtime" id="addTime">${r.birth.time ? `<span>${t(r.birth.city ? 'Born at {time} in {city}' : 'Born at {time}', { time: `<b>${timeLabel(r.birth.time)}</b>`, city: `<b>${esc(r.birth.city || '')}</b>` })}</span><span>${t('Edit')}</span>` : `<span>${t('{b} for a sharper reading — optional', { b: `<b>${t('Add your birth time')}</b>` })}</span><span class="go">›</span>`}</button>
+        <button class="addtime" id="addTime">${r.birth.time ? `<span>${t(r.birth.city ? 'Born at {time} in {city}' : 'Born at {time}', { time: `<b>${timeLabel(r.birth.time)}</b>`, city: `<b>${esc(cityLabel(r.birth.city || ''))}</b>` })}</span><span>${t('Edit')}</span>` : `<span>${t('{b} for a sharper reading — optional', { b: `<b>${t('Add your birth time')}</b>` })}</span><span class="go">›</span>`}</button>
         <div class="btns"><a class="btn block" href="#/today" id="toToday">${t('See my full day')}</a><button class="btn ghost block" id="shareMine">${t('Share')}</button></div>
         <p class="hint" style="text-align:center">${t('Already have an account?')} <a href="#/signin">${t('Sign in')}</a></p>`}
     </div>${familyExplorer(p)}</div>`;

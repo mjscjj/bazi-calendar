@@ -20,5 +20,12 @@
  "Your local solar time comes from where you were born.": "你的真太阳时由出生地决定。",
  "Selected": "已选",
  "No match. Try the nearest big city.": "没找到，试试离你最近的大城市。",
- "Select your birthday": "选择你的生日"
+ "Select your birthday": "选择你的生日",
+ "Search a country or region": "搜索国家或地区",
+ "No match.": "没有找到。",
+ "Common": "常用",
+ "All countries and regions": "全部国家和地区",
+ "Change": "更换",
+ "Loading…": "加载中…",
+ "Not listed? Pick the nearest big city — it’s close enough for the hour.": "没有你的城市？选离出生地最近的大城市就行，算时辰足够准。"
 }

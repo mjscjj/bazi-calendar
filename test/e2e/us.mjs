@@ -37,7 +37,9 @@ await p.click('#bday'); await shot(p, 'a2-wheel'); await wheelTo(p, 1992, 3, 14)
 step('theater'); await p.waitForSelector('.theater'); await p.waitForTimeout(1000); await shot(p, 'b1-wheel'); await p.waitForTimeout(1200); await shot(p, 'b2-sky'); await p.waitForTimeout(1300); await shot(p, 'b3-five');
 step('reveal'); await p.waitForSelector('.revealpage'); await p.waitForSelector('#forYou .word'); await p.waitForTimeout(1200); await shot(p, 'c1-reveal', true);
 await p.click('#addTime'); await p.waitForSelector('#ptOk'); await shot(p, 'c2-time'); await p.click('#ptOk');
-await p.waitForSelector('#pcQ'); await p.fill('#pcQ', 'new y'); await p.waitForTimeout(200); await shot(p, 'c3-city'); await p.click('#pcList [data-c]');
+await p.waitForSelector('#pcList [data-cc]'); check(await p.locator('#pcList [data-cc]').count() > 200, 'birth place: every country is listed'); await shot(p, 'c3-country');
+await p.fill('#pcQ', 'united st'); await p.waitForTimeout(200); await p.click('#pcList [data-cc="US"]');
+await p.waitForSelector('#pcList [data-c]'); await p.fill('#pcQ', 'new y'); await p.waitForTimeout(200); await shot(p, 'c3-city'); await p.click('#pcList [data-c="New York, NY"]');
 await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#addTime')?.textContent || ''), tx('Born at')); console.log('birth time added:', (await p.textContent('#addTime')).trim().replace(/\s+/g, ' '));
 step('guest today'); await p.click('#toToday'); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900); await shot(p, 'd1-today'); await shot(p, 'd1-today-full', true);
 console.log('guest today: score', await p.textContent('#daycard .ring b'), '·', (await p.textContent('.day-relationship p')).trim());

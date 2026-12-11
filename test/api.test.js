@@ -361,6 +361,10 @@ test('出生信息：农历、出生城市换算真太阳时、时辰交界', as
   assert.equal(r.data.solar.dstMinutes, 60);
   assert.equal(r.data.solar.time, '08:02');
   assert.equal((await c('POST', '/api/birth/preview', { birth: { date: '1990-01-01', city: '火星' } })).status, 400);
+  // 美国版的全球出生地（public/us/geo）：新城市按经度和时区算真太阳时，老名字照样认
+  r = await c('POST', '/api/birth/preview', { birth: { date: '1990-01-01', time: '12:00', city: 'Kyoto, Japan' } });
+  assert.equal(r.status, 200); assert.equal(r.data.city, 'Kyoto, Japan'); assert.equal(r.data.tz, 'Asia/Tokyo');
+  for (const old of ['London, UK', 'Hong Kong', 'Chicago, IL']) assert.equal((await c('POST', '/api/birth/preview', { birth: { date: '1990-01-01', time: '12:00', city: old } })).status, 200, old);
   assert.equal((await c('GET', '/api/cities?q=广')).data.list[0].name, '广州');
 
   // 保存后：按另一侧时辰排盘，能量卡写明依据

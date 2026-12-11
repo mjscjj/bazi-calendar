@@ -178,5 +178,7 @@
  "Open Flow Day on a day and its painting is yours. Start your own collection.": "哪天打开 Flow Day，那天的画就归你。来开始你的收集吧。",
  "I've collected {n} of the 60 day paintings on Flow Day.": "我在 Flow Day 已经集到 {n}/60 幅日柱画了。",
  "What's your mix?": "你的五行是怎样的？",
- "Share": "分享"
+ "Share": "分享",
+ "Data sources": "数据来源",
+ "Birth place locations and time zones come from GeoNames (geonames.org), licensed under CC BY 4.0.": "出生地的经纬度和时区来自 GeoNames（geonames.org），按 CC BY 4.0 许可使用。"
 }

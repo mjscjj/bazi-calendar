@@ -9,7 +9,8 @@ export const legal = (t) => ({
     [t('Your account'), t('You must be 13 or older. Keep your password private. You can delete your account at any time in Settings.')],
     [t('Fair use'), t('Don\'t misuse the service, try to break it, or scrape it. We may suspend accounts that do.')],
     [t('Flow Day Plus'), t('Paid features, when offered, are billed by Gumroad as the merchant of record. Subscriptions renew automatically until you cancel from your Gumroad receipt. During the beta, everything is free.')],
-    [t('Changes'), t('We may update the service and these terms. If the changes are significant we will tell you in the app.')]]],
+    [t('Changes'), t('We may update the service and these terms. If the changes are significant we will tell you in the app.')],
+    [t('Data sources'), t('Birth place locations and time zones come from GeoNames (geonames.org), licensed under CC BY 4.0.')]]],
   privacy: [t('Privacy Policy'), [
     [null, t('We keep this short and plain.')],
     [t('Without an account'), t('Your birth details stay on your phone. They are sent to our server only to calculate your readings, and we don\'t store them.')],

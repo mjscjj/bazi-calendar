@@ -942,5 +942,14 @@
  "Send a friend your link. Once they add their birthday, you’ll both see the painting you make together, how each other’s day is going, and good days to meet up.": "Envía tu enlace a un amigo. Cuando añada su fecha de nacimiento, ambos verán la pintura que crean juntos, cómo le va el día a cada uno y buenos días para quedar.",
  "Nature portrait": "Retrato de la naturaleza",
  "Day pillar": "Pilar del día",
- "Your friends today": "Tus amigos hoy"
+ "Your friends today": "Tus amigos hoy",
+ "Search a country or region": "Busca un país o región",
+ "No match.": "Sin resultados.",
+ "Common": "Frecuentes",
+ "All countries and regions": "Todos los países y regiones",
+ "Change": "Cambiar",
+ "Loading…": "Cargando…",
+ "Not listed? Pick the nearest big city — it’s close enough for the hour.": "¿No aparece? Elige la ciudad grande más cercana: basta para calcular la hora.",
+ "Data sources": "Fuentes de datos",
+ "Birth place locations and time zones come from GeoNames (geonames.org), licensed under CC BY 4.0.": "Las ubicaciones y zonas horarias de los lugares de nacimiento provienen de GeoNames (geonames.org), con licencia CC BY 4.0."
 }
