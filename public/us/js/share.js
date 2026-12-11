@@ -141,6 +141,6 @@ export async function shareImage(make, filename, kind, share = {}) {
   $$('.sharerow [data-to]').forEach((a) => a.addEventListener('click', () => track('us_share', { sign: kind, slug: share.slug, step: a.dataset.to })));
   $('#doLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast(t('Link copied')); } catch { prompt(t('Copy this link'), link); } track('us_share', { sign: kind, slug: share.slug, step: 'link' }); });
 }
-export const shareSign = (p) => shareImage(() => drawCard({ art: art(p), el: elOf(p), kicker: t('My nature portrait'), title: signName(p), sub: familyName(p), meta: fullName(p), body: p.intro }), `flowday-${p.slug}.jpg`, 'sign', { link: shareLink(`s/${p.slug}`, 'sign'), slug: p.slug, text: t("I'm {sign}. Which of the 60 are you?", { sign: zh ? signName(p) : aSign(p) }) });
+export const shareSign = (p) => shareImage(() => drawCard({ art: art(p), el: elOf(p), kicker: t('My nature portrait'), title: signName(p), sub: familyName(p), meta: p.cn, body: p.intro }), `flowday-${p.slug}.jpg`, 'sign', { link: shareLink(`s/${p.slug}`, 'sign'), slug: p.slug, text: t("I'm {sign}. Which of the 60 are you?", { sign: zh ? signName(p) : aSign(p) }) });
 export const sharePair = (o, share) => shareImage(() => drawCard(o), `flowday-pair.jpg`, share?.kind || 'pair', share);
 export const drawCardPublic = drawCard;

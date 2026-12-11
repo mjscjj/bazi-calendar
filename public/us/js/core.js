@@ -80,9 +80,10 @@ export const elOf = (p) => stemOf(p).element;
 export const signName = (p) => p.name;
 export const aSign = (p) => (lang === 'en' ? `${/^[AEIOU]/.test(signName(p)) ? 'an' : 'a'} ${signName(p)}` : signName(p));
 // "Yang Wood Rat"; in Spanish "Rata de Madera Yang"
-const triple = (pol, el, animal) => (es ? `${t(animal)} de ${t(el)} ${pol}` : `${pol} ${el} ${animal}`);
-export const fullName = (p) => (zh ? `${p.cn} · ${t(stemOf(p).polarity)}${t(elOf(p))}${t(p.animal)}` : triple(stemOf(p).polarity, elOf(p), p.animal));
-export const gzName = (gz) => { const g = GAN.indexOf(gz[0]), z = ZHI.indexOf(gz[1]); return zh ? gz : triple(g % 2 ? 'Yin' : 'Yang', EL[g >> 1], ANIMAL[z]); };
+// yin/yang and element only: the zodiac animal is left out on purpose (one less idea to learn)
+const pair = (pol, el) => (zh ? `${t(pol)}${t(el)}` : es ? `${t(el)} ${pol}` : `${pol} ${el}`);
+export const fullName = (p) => `${p.cn} · ${pair(stemOf(p).polarity, elOf(p))}`;
+export const gzName = (gz) => { const g = GAN.indexOf(gz[0]); return zh ? gz : pair(g % 2 ? 'Yin' : 'Yang', EL[g >> 1]); };
 export const art = (p) => p.natureArt;
 export const artOf = (gz) => art(byGz(gz));
 export const elStyle = (el) => `--el:${S.C.elements[el].color};--el-tint:${S.C.elements[el].tint}`;

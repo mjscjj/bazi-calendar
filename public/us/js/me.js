@@ -47,7 +47,8 @@ export async function pageMe() {
     if (!$('#pillars')) return;
     S.today = td;
     const ch = td.chart, card = td.card, names = ['Year', 'Month', 'Day', 'Hour'];
-    const cell = (gz, i) => { const g = GAN.indexOf(gz[0]), z = ZHI.indexOf(gz[1]); return `<button class="pillar${i === 2 ? ' day' : ''}" data-gz="${gz}"><p class="label">${i === 2 ? t('Day · you') : t(names[i])}</p><b>${t(EL[g >> 1])}${zh ? '' : ' '}${t(ANIMAL[z])}</b><span>${t(g % 2 ? 'Yin' : 'Yang')}</span><div class="cjk">${gz}</div></button>`; };
+    // each pillar: yin/yang and element, with the stem-branch small underneath (no zodiac animals or portrait names: fewer ideas to learn)
+    const cell = (gz, i) => { const pp = byGz(gz); return `<button class="pillar${i === 2 ? ' day' : ''}" data-gz="${gz}"><p class="label">${i === 2 ? t('Day · you') : t(names[i])}</p><b>${polEl(stemOf(pp))}</b><div class="cjk">${gz}</div></button>`; };
     $('#pillars').innerHTML = `<div class="pillars">${ch.pillars.map(cell).join('')}${ch.pillars.length < 4 ? `<button class="pillar" data-add="time"><p class="label">${t('Hour')}</p><b>?</b><span>${t('Add time')}</span></button>` : ''}</div>
       <p class="hint">${t('Year, month, day and hour of your birth each have a sign. Your day sign is you; the others color it.')}${card.basis?.solar ? (zh ? '' : ' ') + t('Calculated at local solar time, {time}.', { time: esc(card.basis.time) }) : ''}</p>`;
     $$('#pillars [data-gz]').forEach((x) => x.addEventListener('click', () => { location.hash = `#/sign/${byGz(x.dataset.gz).slug}`; }));
