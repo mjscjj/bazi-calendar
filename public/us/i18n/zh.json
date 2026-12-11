@@ -873,5 +873,15 @@
  "{date} on Flow Day: {level} · {score}. How does it look for you?": "{date} 在 Flow Day 是「{level}」· {score} 分。你那天怎么样？",
  "Your {name} is with you": "{name}陪着你",
  "Your {name} is here for the day": "{name}今天陪着你",
- "It’s on your shelf. You can hang it again today.": "已经放到收纳架，今天还能再挂上。"
+ "It’s on your shelf. You can hang it again today.": "已经放到收纳架，今天还能再挂上。",
+ "Continue with Google": "用 Google 继续",
+ "or with email": "或用邮箱",
+ "By continuing you agree to the {terms} and {privacy}.": "继续即表示你同意{terms}和{privacy}。",
+ "Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.": "{app} 里没法用 Google 登录。请在 Safari 或 Chrome 里打开这个页面，或者用邮箱。",
+ "this app": "这个 App",
+ "Signed in": "已登录",
+ "No Flow Day account with that Google account yet. Find your sign first, then save it with Google.": "这个 Google 账号还没有 Flow Day 账号。先测一下你的日柱，再用 Google 保存。",
+ "This account has been turned off. Contact us if this is a mistake.": "这个账号已停用，如有疑问请联系我们。",
+ "Google sign-in didn't go through. Please try again.": "Google 登录没成功，请再试一次。",
+ "Type your email to confirm": "输入你的邮箱确认"
 }

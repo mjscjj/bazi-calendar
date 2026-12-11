@@ -117,11 +117,12 @@ function feedbackSheet() {
 function deleteSheet() {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Delete your account')}</h2>
     <p class="muted" style="margin:0 0 12px">${t("This permanently deletes your account, birth details, collection, friends and history. It can't be undone.")}</p>
-    <form id="delForm"><label class="field"><span class="label">${t('Type your password to confirm')}</span><input class="input" name="pw" type="password" autocomplete="current-password" required></label>
+    <form id="delForm">${S.me.user.hasPassword ? `<label class="field"><span class="label">${t('Type your password to confirm')}</span><input class="input" name="pw" type="password" autocomplete="current-password" required></label>`
+      : `<label class="field"><span class="label">${t('Type your email to confirm')}</span><input class="input" name="email" type="email" autocomplete="off" required placeholder="${esc(S.me.user.username)}"></label>`}
     <p class="err"></p><button class="btn block danger-btn" type="submit" style="margin-top:10px">${t('Delete everything')}</button></form>`);
   $('#delForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try { await api('POST', 'me/delete', { password: e.target.pw.value }); closeSheet(); S.me = null; toast(t('Your account has been deleted')); location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); }
+    try { await api('POST', 'me/delete', e.target.pw ? { password: e.target.pw.value } : { email: e.target.email.value }); closeSheet(); S.me = null; toast(t('Your account has been deleted')); location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); }
     catch (x) { e.target.querySelector('.err').textContent = x.message; }
   });
 }

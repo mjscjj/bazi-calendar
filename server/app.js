@@ -2,6 +2,7 @@
 import http from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { registerUsSite, ageOf } from './us-site.js';
+import { registerGoogleAuth } from './google-auth.js';
 import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -113,7 +114,7 @@ const str = (v, max, name) => {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 
 // ---------- 应用 ----------
-export function createApp({ db, alipay, gumroad = null, env = process.env, log = console, content, ai }) {
+export function createApp({ db, alipay, gumroad = null, env = process.env, log = console, content, ai, fetch: fetchImpl = globalThis.fetch }) {
   const settings = makeSettings(db);
   const C = content || makeContent(loadContent());
   const M = makeMeihua(C.ask);
@@ -334,7 +335,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       cal: u.birth_cal || 'solar', lunar: solarToLunar(u.birth_date), city: u.birth_city || null, zhi: u.birth_zhi || null,
     } : null,
     lang: u.lang || null, proMode: !!u.pro_mode, xiOverride: u.xi_override ? JSON.parse(u.xi_override) : null, inviteCode: u.invite_code || null,
-    createdAt: u.created_at,
+    createdAt: u.created_at, hasPassword: !!u.pass_hash,
   });
   const unreadCount = (u) => db.get("SELECT COUNT(*) n FROM feedback WHERE user_id = ? AND user_seen = 0", u.id).n;
   const priceInfo = () => ({ priceCents: settings.int('price_cents'), memberDays: settings.int('member_days'), inviteDays: settings.int('invite_days') });
@@ -589,18 +590,24 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const b = body.birth ? validBirth(body.birth) : null;
     if (env.US_EDITION === '1' && b && ageOf(b.date) < 13) throw bad('Flow Day accounts are for ages 13 and up.');
     const nickname = str(body.nickname, 12, '称呼');
-    const r = db.run('INSERT INTO users(username, pass_hash, nickname, birth_date, birth_time, gender, birth_cal, birth_city, birth_lng, birth_tz, birth_zhi, invite_code, created_at, last_seen_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-      username, hashPassword(password), nickname, ...(b ? birthCols(b) : [null, null, null, 'solar', null, null, null, null]), newInviteCode(), nowIso(), nowIso());
-    const uid = Number(r.lastInsertRowid);
-    if (['en', 'zh'].includes(body.lang)) db.run('UPDATE users SET lang = ? WHERE id = ?', body.lang, uid);
+    const uid = createUser({ username, passHash: hashPassword(password), nickname, birth: b, lang: body.lang, invite: body.invite, anonId: body.anonId });
     newSession(res, 'user', uid);
-    linkInvite(uid, body.invite, body.anonId);
     return { ok: true };
   });
+  // 建账号：邮箱注册和 Google 登录共用。passHash 为空＝没设密码（用 Google 建的号）
+  function createUser({ username, passHash, nickname = '', birth, lang, invite, anonId }) {
+    const r = db.run('INSERT INTO users(username, pass_hash, nickname, birth_date, birth_time, gender, birth_cal, birth_city, birth_lng, birth_tz, birth_zhi, invite_code, created_at, last_seen_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      username, passHash, nickname, ...(birth ? birthCols(birth) : [null, null, null, 'solar', null, null, null, null]), newInviteCode(), nowIso(), nowIso());
+    const uid = Number(r.lastInsertRowid);
+    if (['en', 'zh'].includes(lang)) db.run('UPDATE users SET lang = ? WHERE id = ?', lang, uid);
+    linkInvite(uid, invite, anonId);
+    return uid;
+  }
   route('POST', '/api/auth/login', async ({ res, body, ip }) => {
     if (!limit('login:' + ip, 50, 15 * 60000)) throw new HttpError(429, '尝试太频繁，请稍后再试');
     const u = db.get('SELECT * FROM users WHERE username = ?', String(body.username || '').trim());
     if (!u) throw bad('用户名或密码不对');
+    if (!u.pass_hash) throw bad('这个账号是用 Google 注册的，请点「用 Google 继续」');
     if (u.locked_until && u.locked_until > nowIso()) {
       const mins = Math.ceil((new Date(u.locked_until) - Date.now()) / 60000);
       throw bad(`密码错误次数太多，请 ${mins} 分钟后再试`);
@@ -669,10 +676,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 我
   route('GET', '/api/me', async ({ req }) => {
     const u = currentUser(req);
-    if (!u) return { user: null, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    if (!u) return { user: null, google: google.on, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);
-    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), google: google.on, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
   });
   route('PUT', '/api/me/profile', async ({ req, body }) => {
     const u = requireUser(req);
@@ -1610,9 +1617,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 注销账号：删掉这个人的全部数据；订单只留金额、时间和支付宝交易号用于对账
   route('POST', '/api/me/delete', async ({ req, res, body }) => {
     const u = requireUser(req);
-    if (!checkPassword(String(body.password || ''), u.pass_hash)) throw bad('密码不对');
+    if (u.pass_hash ? !checkPassword(String(body.password || ''), u.pass_hash) : String(body.email || '').trim().toLowerCase() !== u.username.toLowerCase()) throw bad(u.pass_hash ? '密码不对' : '邮箱不对');
     db.tx(() => {
-      for (const t of ['sessions', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, u.id);
+      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, u.id);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', u.id, u.id);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', u.id, u.id);
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', u.id);
@@ -1988,6 +1995,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   }
 
   // 美国版：分享链接预览页、邮件重设密码
+  const google = registerGoogleAuth({ route, db, env, log, limit, HttpError, publicBase, home: `${BASE}${US_ROOT ? '/' : '/us/'}`, cookies: parseCookies, setCookie, signIn: (res, uid) => newSession(res, 'user', uid), createUser, validBirth, ageOf, nowIso, fetch: fetchImpl });
   const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair: C.pair, homePath: US_ROOT ? '/' : '/us/' }) : null;
 
   // ---------- 静态文件 ----------
@@ -2068,6 +2076,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
           }
         }
         const out = await r.handler({ req, res, q: url.searchParams, params, body, rawBody, ip });
+        if (out && out.__redirect) { res.writeHead(302, { Location: out.__redirect, 'Cache-Control': 'no-store' }); res.end(); return; }
         if (out && out.__text) { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(out.__text); return; }
         if (out && out.__raw != null) { res.writeHead(200, { 'Content-Type': out.__type, ...out.__headers }); res.end(req.method === 'HEAD' ? undefined : out.__raw); return; }
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });

@@ -44,6 +44,15 @@ CREATE TABLE IF NOT EXISTS password_resets (
   expires_at TEXT NOT NULL,
   used_at TEXT
 );
+-- 第三方登录（目前只有 Google）：哪个平台的哪个人对应哪个账号
+CREATE TABLE IF NOT EXISTS oauth_links (
+  provider TEXT NOT NULL,
+  sub TEXT NOT NULL,
+  user_id INTEGER NOT NULL,
+  email TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (provider, sub)
+);
 -- 美国版会自己换的锁屏：每人一个独立的图片凭证（和日历订阅分开，可以单独重置）
 CREATE TABLE IF NOT EXISTS wall_tokens (
   user_id INTEGER PRIMARY KEY,

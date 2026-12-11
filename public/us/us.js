@@ -1,7 +1,7 @@
 // Flow Day — entry and routing. Same backend and features as the Chinese edition (流日历), in English.
 // Tabs: Today / Calendar / Oracle / Friends; You and Settings open from the avatar. Without an account the app still
 // works on a birthday kept on this phone; saving things asks for a free account.
-import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc } from './js/core.js';
+import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast } from './js/core.js';
 import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth } from './js/onboard.js';
 import { pageToday } from './js/today.js';
 import { pageCalendar } from './js/calendar.js';
@@ -30,6 +30,7 @@ async function loadMe() {
   S.today = null; S.noBirth = false; S.guest = null;
   try {
     const m = await api('GET', 'me');
+    S.google = !!m.google;
     const date = m.user?.birth?.date;
     if (m.user && !date) { S.me = null; S.noBirth = true; return; }
     S.me = date ? { ...m, p: pillarOf(date) } : null;
@@ -106,6 +107,19 @@ addEventListener('visibilitychange', () => { if (document.hidden || new Date().t
 // signing in or out, or changing birth details: reload who is looking, then redraw
 addEventListener('sixty:auth', async () => { if (await loadMe() !== 'reload') render(); });
 
+// back from Google (see onboard.js): /?auth=ok|new|noaccount|young|disabled|fail|cancel
+function googleReturn() {
+  const sp = new URLSearchParams(location.search), a = sp.get('auth');
+  if (!a) return;
+  sp.delete('auth'); const rest = sp.toString();
+  try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch {}
+  if (a === 'ok' || a === 'new') { store.del('guest'); store.del('reveal'); S.guest = null; track(a === 'new' ? 'us_signup' : 'us_signin', { via: 'google' }); setTimeout(() => toast(a === 'new' ? t('Welcome to Flow Day') : t('Signed in')), 300); return; }
+  const say = { noaccount: t('No Flow Day account with that Google account yet. Find your sign first, then save it with Google.'), young: t('Flow Day accounts are for ages 13 and up.'),
+    disabled: t('This account has been turned off. Contact us if this is a mistake.'), fail: t("Google sign-in didn't go through. Please try again.") }[a];
+  track('us_google_back', { result: a });
+  if (say) setTimeout(() => toast(say), 300);
+}
+
 Promise.all([fetch(zh ? 'content.zh.json' : 'content.json').then((r) => r.json()), loadLang()])
-  .then(async ([c]) => { S.C = c; if (await loadMe() !== 'reload') render(); })
+  .then(async ([c]) => { S.C = c; if (await loadMe() !== 'reload') { googleReturn(); render(); } })
   .catch((e) => { console.error(e); delete view.dataset.ssr; view.innerHTML = `<div class="page"><p class="intro">${t('Flow Day could not load. Please refresh.')}</p></div>`; });
