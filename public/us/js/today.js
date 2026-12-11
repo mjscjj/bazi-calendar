@@ -375,7 +375,7 @@ async function extras() {
   if (list.length) {
     const strong = list.filter((f) => f.today.them.k >= 4), both = list.filter((f) => f.today.them.k >= 4 && f.today.me.k >= 4);
     const line = both.length ? t('A strong day for you and {name} — do something together.', { name: esc(name(both[0])) }) : strong.length ? t('{name} is having a strong day — lean on them.', { name: esc(name(strong[0])) }) : t('A quiet day all round. Check in on someone.');
-    people = `<a class="card people" href="#/friends"><div class="sec-h" style="margin:0"><h3 class="h3">${t('Your people today')}</h3><span class="go">›</span></div>
+    people = `<a class="card people" href="#/friends"><div class="sec-h" style="margin:0"><h3 class="h3">${t('Your friends today')}</h3><span class="go">›</span></div>
       <div class="faces">${list.slice(0, 6).map((f) => `<span class="face lv${f.today.them.k}"><img src="../${f.pair.art}" alt=""><i></i><em>${esc(name(f).slice(0, 8))}</em></span>`).join('')}</div><p class="small" style="margin:8px 0 0">${line}</p></a>`;
   }
   const days = new Set(store.get('days') || []); days.add(localDay()); store.set('days', [...days].slice(-30));

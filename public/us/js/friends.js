@@ -48,8 +48,8 @@ export async function pageFriends() {
   const p = you();
   view().innerHTML = `<div class="page split" style="${elStyle(elOf(p))}">
     <div class="cols"><div>
-      <div class="phead"><p class="eyebrow">${t('Friends')}</p><h1 class="h1">${t('Your people')}</h1>
-      <p class="sub">${t('Every pair of signs makes its own painting. Send your link — when a friend opens it, you both see yours.')}</p></div>
+      <div class="phead"><p class="eyebrow">${t('Friends')}</p><h1 class="h1">${t('You and your friends')}</h1>
+      <p class="sub">${t('Send a friend your link. Once they add their birthday, you’ll both see the painting you make together, how each other’s day is going, and good days to meet up.')}</p></div>
       <button class="btn block" id="invite">${t('Invite a friend')}</button>
       <div id="reach"></div>
     </div>

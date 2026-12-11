@@ -52,7 +52,7 @@ function theater(birth, card, p) {
     const s = sky(birth.date), idx = p.no - 1, C = S.C, born = card.born || {};
     const lines = [
       [t('Julian Day'), s.jd.toFixed(1)],
-      [t('Day in the 60-day cycle'), `${t('No. {n}', { n: p.no })} · ${p.cn}`],
+      [t('Day pillar'), p.cn],
       [t('Sun'), t('{deg}° ecliptic · {sign}', { deg: s.lam.toFixed(1), sign: t(s.west) })],
       [t('Solar term'), born.term ? t(born.days === 1 ? '{term} + {n} day' : '{term} + {n} days', { term: C.seasons[born.term] || born.term, n: born.days }) : '—'],
       [t('Moon'), C.moons[born.moon] || '—'],
@@ -79,7 +79,7 @@ function theater(birth, card, p) {
     requestAnimationFrame(() => el.classList.add('go'));
     countUp($('#thNum', el), Math.floor(s.jd), 1300);
     const at = (ms, fn) => setTimeout(() => !over && fn(), ms);
-    at(1400, () => { buzz(10); $('#thNum', el).textContent = t('No. {n}', { n: p.no }); $('#thSub', el).textContent = p.cn + ' · ' + signName(p); });
+    at(1400, () => { buzz(10); $('#thNum', el).textContent = p.cn; $('#thSub', el).textContent = signName(p); });
     at(1700, () => { $('#thCap', el).textContent = t('Reading the sky on the day you were born'); });
     lines.forEach(([k, v], i) => at(1800 + i * 170, () => { $('#thLines', el).insertAdjacentHTML('beforeend', `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`); buzz(4); }));
     at(3000, () => { $('#thCap', el).textContent = t('Balancing your five elements'); el.classList.add('five'); });

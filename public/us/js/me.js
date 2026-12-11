@@ -142,9 +142,9 @@ export function pageSign(slug, reveal) {
   const mine = you()?.slug === slug, s = stemOf(p), today = pillarOf(localDay()), has = !!you();
   view().innerHTML = `<div class="page wide sign${reveal ? ' reveal' : ''}" style="${elStyle(elOf(p))}">
     <div class="left"><div class="art"><img src="${art(p)}" alt="${esc(p.name)}" width="720" height="720"></div></div>
-    <div class="right after"><div class="sign-name" style="margin-top:16px"><p class="label">${mine ? t('Your nature portrait') : today.slug === slug ? t('Today’s nature portrait') : t('Portrait {n} of 60', { n: p.no })}</p>
+    <div class="right after"><div class="sign-name" style="margin-top:16px"><p class="label">${mine ? t('Your nature portrait') : today.slug === slug ? t('Today’s nature portrait') : t('Nature portrait')}</p>
         <h1 class="display">${esc(p.name)}</h1><p class="poetic">${esc(p.focus)}</p>
-        <div class="chips">${chipEl(elOf(p), polEl(s))}<span class="chip">${t('No. {n} of 60', { n: p.no })}</span></div></div>
+        <div class="chips">${chipEl(elOf(p), polEl(s))}</div></div>
       ${portraitIdentity(p)}<p class="intro">${esc(p.intro)}</p>
       <div class="chips" style="margin-top:14px">${s.traits.map((x) => `<span class="chip">${x}</span>`).join('')}</div>
 
