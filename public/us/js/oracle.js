@@ -165,7 +165,7 @@ const blessing = (no) => `<div class="bless"><img src="${lotArt(no)}" alt="" wid
 const starsHtml = (n) => `<b class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></b>`;
 function aboutLot(d) {
   const en = lotEn(d.no), main = mainTopic(d), tt = O().topics[main?.key], adv = tt?.advice[String(main?.stars)];
-  return `<details class="aboutlot"><summary><span><b>${t('About this lot')}</b><small>${lotNo(d.no)} · ${esc(en.title)}</small></span></summary>
+  return `<details class="aboutlot" open><summary><span><b>${t('About this lot')}</b><small>${lotNo(d.no)} · ${esc(en.title)}</small></span></summary>
     <span class="chip grade g${gcls(d.grade)}">${O().grades[d.grade] || d.grade}</span>
     <div class="verse">${en.verse.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
     <div class="answer2"><p>${esc(en.reading)}</p>
@@ -181,13 +181,14 @@ function bindLot(root, d) {
   });
   root.querySelector('.aboutlot').addEventListener('toggle', (e) => { if (e.target.open) track('us_oracle_about', { no: d.no }); });
   const btns = [...root.querySelectorAll('.tgrid button')];
-  btns.forEach((b) => b.addEventListener('click', () => {
-    const open = b.getAttribute('aria-expanded') !== 'true';
-    btns.forEach((x) => x.setAttribute('aria-expanded', String(x === b && open)));
+  // one topic is always open: the first by default, tap another to switch
+  const pick = (b) => {
+    btns.forEach((x) => x.setAttribute('aria-expanded', String(x === b)));
     const tp = topicsOf(d).find((x) => x.key === b.dataset.k), a = O().topics[tp.key]?.advice[String(tp.stars)];
-    root.querySelector('.tdetails').innerHTML = open && a ? `<div class="tdetail"><p><b>${O().topics[tp.key].name}${zh ? '：' : ':'}</b>${zh ? '' : ' '}${esc(a.say)}</p><ul>${a.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
-    buzz(4);
-  }));
+    root.querySelector('.tdetails').innerHTML = a ? `<div class="tdetail"><p><b>${O().topics[tp.key].name}${zh ? '：' : ':'}</b>${zh ? '' : ' '}${esc(a.say)}</p><ul>${a.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  };
+  btns.forEach((b) => b.addEventListener('click', () => { if (b.getAttribute('aria-expanded') !== 'true') { pick(b); buzz(4); } }));
+  if (btns[0]) pick(btns[0]);
 }
 function readingView(d, fresh) {
   $('#orc').innerHTML = `

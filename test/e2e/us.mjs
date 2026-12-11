@@ -113,7 +113,11 @@ await p.waitForFunction(() => !document.querySelector('#ritual'), null, { timeou
 if (await p.$('.reading')) {
   const say = (await p.textContent('#orc .bless .say')).trim(); console.log('oracle line:', say); check(say.length > 5, 'the result is one kind line');
   check(!(await p.textContent('#orc')).includes('Should I take the new job?'), 'the question is not shown back on the result');
-  check(await p.$eval('#orc .aboutlot', (x) => !x.open), 'the old verse is folded away'); await p.click('#orc .aboutlot summary'); await p.waitForSelector('#orc .aboutlot[open] .tgrid button'); await p.click('#orc .tgrid button'); await p.waitForSelector('#orc .tdetail'); await shot(p, 'o4b-about', true); await p.click('#orc .aboutlot summary');
+  check(await p.$eval('#orc .aboutlot', (x) => x.open), 'the verse and reading show without a tap');
+  check(await p.$eval('#orc .tgrid button', (x) => x.getAttribute('aria-expanded') === 'true') && !!(await p.$('#orc .tdetail')), 'the first topic is open by default');
+  await shot(p, 'o4b-about', true);
+  { const bs = await p.$$('#orc .tgrid button'); if (bs[1]) { await bs[1].click(); check(await bs[1].getAttribute('aria-expanded') === 'true' && await bs[0].getAttribute('aria-expanded') === 'false' && (await p.$$('#orc .tdetail')).length === 1, 'tapping another topic switches to it'); } }
+  await shot(p, 'o4b2-about-switched', true);
   check((await p.textContent('#orc .share-lot')).trim() === tx('Share'), 'the button says Share'); await p.click('#orc .share-lot'); await p.waitForSelector('#sheet .shot', { timeout: 15000 }); await p.waitForTimeout(400); await shot(p, 'o4c-share'); await p.click('#sheet .x'); await p.waitForTimeout(300);
   await p.waitForSelector('#lotRow .slip'); check(rx('Today').test(await p.textContent('#lotRow .slip .sd')), 'today\'s lot is first in My lots'); await shot(p, 'o5-mylots', true); await p.click('#lotRow .slip'); await p.waitForSelector('#sheet .lotpanel .say'); await p.waitForTimeout(500); check((await p.textContent('#sheet .lotpanel .say')).trim() === say, 'a lot in My lots opens to read again'); await shot(p, 'o5b-lot'); await p.click('#sheet .x');
   // 烧签：本地给了数据库时，把今天这支签换成下签，走一遍签文卡上的 Burn it
