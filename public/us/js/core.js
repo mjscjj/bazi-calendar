@@ -169,7 +169,7 @@ export const store = {
   del(k) { try { localStorage.removeItem('sixty.' + k); } catch {} },
 };
 // The server speaks Chinese in its error messages; the common ones get an English line here.
-const ERR = [[/Google、Apple 或 Facebook/, 'This account was made with Google, Apple or Facebook. Use that button, or tap “Forgot your password?” to set one.'], [/邮箱不对/, "That email doesn't match this account."], [/用户名或密码/, 'Wrong email or password.'], [/已经被用了/, 'That email already has an account. Try signing in.'], [/密码至少/, 'Use at least 8 characters for your password.'],
+const ERR = [[/Google、Apple 或 Facebook/, 'This account was made with Google, Apple or Facebook. Use that button, or tap “Forgot your password?” to set one.'], [/邮箱不对/, "That email doesn't match this account."], [/用户名或密码/, 'Wrong email or password.'], [/已经被用了/, 'That email already has an account. Try signing in.'], [/锁定|分钟后再试/, 'Too many wrong passwords. Your account is locked for up to 15 minutes.'], [/密码不对/, "That password isn't right."], [/已被停用/, 'This account has been turned off. Contact us if this is a mistake.'], [/密码至少/, 'Use at least 8 characters for your password.'],
   [/用户名需/, 'Please enter a valid email.'], [/出生日期/, 'Please enter a valid birthday.'], [/城市/, 'Pick a birth place from the list.'], [/太频繁|稍后/, 'Too many tries. Please wait a moment.'],
   [/登录/, 'Please sign in again.'], [/邀请链接已失效|链接已失效/, 'This link has expired.'], [/称呼/, 'Please use a shorter name (12 characters or fewer).'],
   [/连得有点多|提交得有点多|今天.*多了/, "That's a lot for one day — please try again tomorrow."], [/先摇一支签/, 'Draw a lot first.'], [/日期不对/, 'That date is out of range.']];

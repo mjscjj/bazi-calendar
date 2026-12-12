@@ -913,6 +913,8 @@
  "It’s on your shelf. You can hang it again today.": "Está en tu estante. Puedes volver a colgarlo hoy.",
  "That email doesn't match this account.": "Ese correo no corresponde a esta cuenta.",
  "Wrong email or password.": "Correo o contraseña incorrectos.",
+ "Too many wrong passwords. Your account is locked for up to 15 minutes.": "Demasiadas contraseñas incorrectas. Tu cuenta queda bloqueada hasta 15 minutos.",
+ "That password isn't right.": "Esa contraseña no es correcta.",
  "That email already has an account. Try signing in.": "Ese correo ya tiene una cuenta. Intenta iniciar sesión.",
  "Use at least 8 characters for your password.": "Usa al menos 8 caracteres en tu contraseña.",
  "Please enter a valid email.": "Ingresa un correo válido.",
