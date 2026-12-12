@@ -80,6 +80,7 @@ function browser() {
     const u = new URL(url), code = 'f' + Math.random();
     assert.equal(u.origin + u.pathname, 'https://www.facebook.com/dialog/oauth');
     assert.equal(u.searchParams.get('scope'), 'email,public_profile');
+    assert.equal(u.searchParams.get('auth_type'), 'rerequest'); // 上次没给邮箱的人会被重新问
     fbs.set(code, who);
     const r = await req('GET', `/api/auth/facebook/callback?code=${code}&state=${u.searchParams.get('state')}`);
     assert.equal(r.status, 302);

@@ -491,6 +491,8 @@
  "Link copied": "Enlace copiado",
  "Make a new link? The old one stops working, so you will need to update your Shortcut.": "¿Crear un enlace nuevo? El anterior dejará de funcionar y tendrás que actualizar tu atajo.",
  "New link ready — copy it into your Shortcut": "Tu nuevo enlace está listo: cópialo en tu atajo",
+ "Signing in with Google, Apple or Facebook": "Iniciar sesión con Google, Apple o Facebook",
+ "If you sign in with one of them, we get only your account ID there and your email address — never your password, contacts or posts. Apple lets you hide your email; then we get a private address that forwards to you. Deleting your Flow Day account removes these links too, and you can also remove Flow Day in your Google, Apple or Facebook settings.": "Si inicias sesión con alguno de ellos, solo recibimos tu ID de cuenta en ese servicio y tu correo electrónico; nunca tu contraseña, tus contactos ni tus publicaciones. Apple te permite ocultar tu correo; en ese caso recibimos una dirección privada que te reenvía los mensajes. Al eliminar tu cuenta de Flow Day también se eliminan estos vínculos, y puedes quitar Flow Day desde la configuración de Google, Apple o Facebook.",
  "Visit logs": "Registros de visitas",
  "Like most websites, we log the IP address and browser type of each visit, to keep Flow Day secure and to count real visitors. These logs are kept for 90 days.": "Como la mayoría de los sitios web, registramos la dirección IP y el tipo de navegador de cada visita para proteger Flow Day y contar visitantes reales. Guardamos estos registros durante 90 días.",
  "I collected all 60 day paintings on Flow Day.": "Reuní las 60 pinturas del día en Flow Day.",

@@ -1,7 +1,7 @@
 // Terms of Use and Privacy Policy: the one copy of the text. The app shows it at #/terms and #/privacy (me.js),
 // the server also serves it as plain pages at /terms and /privacy (us-seo.js) for app reviewers and search.
 // t is the translator: the app passes its t(); the server passes the identity, so those pages are in English.
-export const LEGAL_UPDATED = '2026-11-26';
+export const LEGAL_UPDATED = '2026-12-12';
 export const legal = (t) => ({
   terms: [t('Terms of Use'), [
     [null, t('Flow Day is a daily calendar and reflection app based on the traditional Chinese sexagenary calendar. By creating an account you agree to these terms.')],
@@ -15,6 +15,7 @@ export const legal = (t) => ({
     [null, t('We keep this short and plain.')],
     [t('Without an account'), t('Your birth details stay on your phone. They are sent to our server only to calculate your readings, and we don\'t store them.')],
     [t('With an account'), t('Your email and password (stored hashed), your birth date and optionally birth time, birth place and sex at birth, the first name you choose, and what you do in the app (like which days you open it). We also record anonymous usage events to understand which features help.')],
+    [t('Signing in with Google, Apple or Facebook'), t('If you sign in with one of them, we get only your account ID there and your email address — never your password, contacts or posts. Apple lets you hide your email; then we get a private address that forwards to you. Deleting your Flow Day account removes these links too, and you can also remove Flow Day in your Google, Apple or Facebook settings.')],
     [t('Visit logs'), t('Like most websites, we log the IP address and browser type of each visit, to keep Flow Day secure and to count real visitors. These logs are kept for 90 days.')],
     [t('Why'), t('Only to calculate your readings, remember your collection and friends, and improve Flow Day. We don\'t sell your data or use it for advertising.')],
     [t('Friends'), t('When you connect with a friend, each of you sees your sign and the painting you make together — never each other\'s birthday.')],

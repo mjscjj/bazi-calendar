@@ -39,8 +39,8 @@ function providers(env) {
   }
   if (env.FACEBOOK_APP_ID && env.FACEBOOK_APP_SECRET) list.facebook = {
     method: 'GET', clientId: env.FACEBOOK_APP_ID, unverifiedEmail: true,
-    // 不带版本号：用应用后台设的默认 Graph 版本，省得版本过期
-    authUrl: (q) => 'https://www.facebook.com/dialog/oauth?' + new URLSearchParams({ ...q, response_type: 'code', scope: 'email,public_profile' }),
+    // 不带版本号：用应用后台设的默认 Graph 版本，省得版本过期。rerequest：上次没给邮箱的人再点时，Facebook 会重新问一次邮箱权限
+    authUrl: (q) => 'https://www.facebook.com/dialog/oauth?' + new URLSearchParams({ ...q, response_type: 'code', scope: 'email,public_profile', auth_type: 'rerequest' }),
     // Facebook 网页登录不给 id_token：授权码换访问令牌（HTTPS、带密钥），再用它查本人的 id 和邮箱
     identity: async (get, code, redirectUri) => {
       const tk = await get('https://graph.facebook.com/oauth/access_token?' + new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET, redirect_uri: redirectUri, code }), { signal: AbortSignal.timeout(10000) });
