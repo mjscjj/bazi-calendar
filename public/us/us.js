@@ -109,15 +109,19 @@ addEventListener('visibilitychange', () => { if (document.hidden || new Date().t
 // signing in or out, or changing birth details: reload who is looking, then redraw
 addEventListener('sixty:auth', async () => { if (await loadMe() !== 'reload') render(); });
 
-// back from Google or Apple (see onboard.js): /?auth=ok|new|noaccount|young|disabled|fail|cancel
+// back from Google, Apple or Facebook (see onboard.js): /?auth=ok|new|noaccount|young|disabled|fail|cancel|exists|noemail
 function googleReturn() {
   const sp = new URLSearchParams(location.search), a = sp.get('auth'), via = sp.get('via') || '';
   if (!a) return;
   sp.delete('auth'); sp.delete('via'); const rest = sp.toString();
   try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch {}
   if (a === 'ok' || a === 'new') { store.del('guest'); store.del('reveal'); S.guest = null; track(a === 'new' ? 'us_signup' : 'us_signin', { via }); setTimeout(() => toast(a === 'new' ? t('Welcome to Flow Day') : t('Signed in')), 300); return; }
-  const say = { noaccount: via === 'apple' ? t('No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.') : t('No Flow Day account with that Google account yet. Find your sign first, then save it with Google.'), young: t('Flow Day accounts are for ages 13 and up.'),
-    disabled: t('This account has been turned off. Contact us if this is a mistake.'), fail: via === 'apple' ? t("Apple sign-in didn't go through. Please try again.") : t("Google sign-in didn't go through. Please try again.") }[a];
+  const by = (m) => t(m[via] || m.google);
+  const say = { noaccount: by({ google: 'No Flow Day account with that Google account yet. Find your sign first, then save it with Google.', apple: 'No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.', facebook: 'No Flow Day account with that Facebook account yet. Find your sign first, then save it with Facebook.' }),
+    young: t('Flow Day accounts are for ages 13 and up.'), disabled: t('This account has been turned off. Contact us if this is a mistake.'),
+    fail: by({ google: "Google sign-in didn't go through. Please try again.", apple: "Apple sign-in didn't go through. Please try again.", facebook: "Facebook sign-in didn't go through. Please try again." }),
+    exists: t('There is already a Flow Day account with this email. Sign in the way you did before.'),
+    noemail: t("Facebook didn't share an email address, so we can't make an account with it. Please sign up another way.") }[a];
   track('us_oauth_back', { result: a, via });
   if (say) setTimeout(() => toast(say), 300);
 }

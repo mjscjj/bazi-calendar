@@ -90,5 +90,10 @@
  "Google sign-in didn't go through. Please try again.": "Google 登录没成功，请再试一次。",
  "Continue with Apple": "用 Apple 继续",
  "Apple sign-in didn't go through. Please try again.": "Apple 登录没成功，请再试一次。",
- "No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.": "这个 Apple ID 还没有 Flow Day 账号。先测一下你的日柱，再用 Apple 保存。"
+ "No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.": "这个 Apple ID 还没有 Flow Day 账号。先测一下你的日柱，再用 Apple 保存。",
+ "Continue with Facebook": "用 Facebook 继续",
+ "No Flow Day account with that Facebook account yet. Find your sign first, then save it with Facebook.": "这个 Facebook 账号还没有 Flow Day 账号。先测一下你的日柱，再用 Facebook 保存。",
+ "Facebook sign-in didn't go through. Please try again.": "Facebook 登录没成功，请再试一次。",
+ "There is already a Flow Day account with this email. Sign in the way you did before.": "这个邮箱已经有 Flow Day 账号了，请用你之前的方式登录。",
+ "Facebook didn't share an email address, so we can't make an account with it. Please sign up another way.": "Facebook 没有提供邮箱，没法用它建账号。请换一种方式注册。"
 }

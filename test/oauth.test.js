@@ -1,4 +1,4 @@
-// 用 Google / Apple 登录：新用户带着测过的生日建号、老邮箱账号直接进、没账号也没生日时回首页、取消和伪造的回跳不登录。
+// 用 Google / Apple / Facebook 登录：新用户带着测过的生日建号、老邮箱账号直接进、没账号也没生日时回首页、取消和伪造的回跳不登录。
 // Google 的换身份接口用假的 fetch 代替。
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -9,10 +9,24 @@ import { createServer } from '../server/app.js';
 const CLIENT = 'test-client.apps.googleusercontent.com';
 const people = new Map(); // 授权码 → Google 账号
 const apples = new Map(); // 授权码 → Apple 账号
+const fbs = new Map(); // 授权码 → Facebook 账号（Facebook 先换访问令牌，再用令牌查本人）
+const FB = { FACEBOOK_APP_ID: '1234567890', FACEBOOK_APP_SECRET: 'fb-secret' };
 const appleKey = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const APPLE = { APPLE_SERVICES_ID: 'zone.example.web', APPLE_TEAM_ID: 'TEAM123456', APPLE_KEY_ID: 'KEY1234567', APPLE_PRIVATE_KEY: appleKey.privateKey.export({ type: 'pkcs8', format: 'pem' }).replace(/\n/g, '\\n') };
 const idToken = (c) => ['x', Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: CLIENT, exp: Date.now() / 1000 + 600, email_verified: true, ...c })).toString('base64url'), 'sig'].join('.');
 const fakeFetch = async (url, opts) => {
+  const u = new URL(String(url));
+  if (u.origin === 'https://graph.facebook.com') {
+    const q = u.searchParams, json = (o, ok = true) => new Response(JSON.stringify(o), { status: ok ? 200 : 400 });
+    if (u.pathname === '/oauth/access_token') {
+      const good = q.get('client_id') === FB.FACEBOOK_APP_ID && q.get('client_secret') === FB.FACEBOOK_APP_SECRET && fbs.has(q.get('code'));
+      return good ? json({ access_token: 'tok-' + q.get('code') }) : json({ error: { message: 'bad code' } }, false);
+    }
+    // /me must come with the app secret proof for that token
+    const tok = q.get('access_token') || '', who = fbs.get(tok.slice(4));
+    const proof = crypto.createHmac('sha256', FB.FACEBOOK_APP_SECRET).update(tok).digest('hex');
+    return who && q.get('appsecret_proof') === proof ? json(who) : json({ error: { message: 'bad token' } }, false);
+  }
   if (String(url) === 'https://appleid.apple.com/auth/token') {
     // the client secret must be a JWT signed with our Apple key, for our team and Services ID
     const f = new URLSearchParams(opts.body), [h, b, sig] = f.get('client_secret').split('.'), cl = JSON.parse(Buffer.from(b, 'base64url'));
@@ -28,7 +42,7 @@ const fakeFetch = async (url, opts) => {
 };
 const db = openDb(':memory:');
 const server = createServer({ db, alipay: null, fetch: fakeFetch, log: { info() {}, error() {} },
-  env: { BASE_PATH: '/', US_EDITION: '1', PUBLIC_URL: 'https://flowday.mindflow.zone', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1', GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: 's', ...APPLE } });
+  env: { BASE_PATH: '/', US_EDITION: '1', PUBLIC_URL: 'https://flowday.mindflow.zone', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1', GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: 's', ...APPLE, ...FB } });
 let base, ipSeq = 0;
 before(async () => { await new Promise((r) => server.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${server.address().port}`; });
 after(async () => { await new Promise((r) => server.close(r)); db.close(); });
@@ -61,14 +75,24 @@ function browser() {
     assert.equal(r.status, 302);
     return r.headers.get('location');
   };
+  const facebook = async (who, start = {}) => {
+    const { url } = await (await req('POST', '/api/auth/facebook/start', start)).json();
+    const u = new URL(url), code = 'f' + Math.random();
+    assert.equal(u.origin + u.pathname, 'https://www.facebook.com/dialog/oauth');
+    assert.equal(u.searchParams.get('scope'), 'email,public_profile');
+    fbs.set(code, who);
+    const r = await req('GET', `/api/auth/facebook/callback?code=${code}&state=${u.searchParams.get('state')}`);
+    assert.equal(r.status, 302);
+    return r.headers.get('location');
+  };
   const me = async () => (await (await req('GET', '/api/me')).json());
-  return { req, google, apple, me };
+  return { req, google, apple, facebook, me };
 }
 const birth = { date: '1994-06-02', cal: 'solar' };
 
 test('the button shows only when Google is set up, and a new Google user gets an account with the birthday they found', async () => {
   const b = browser();
-  assert.deepEqual((await b.me()).oauth, ['google', 'apple']);
+  assert.deepEqual((await b.me()).oauth, ['google', 'apple', 'facebook']);
   assert.equal(await b.google({ sub: 'g1', email: 'New@Gmail.com' }, { birth, agree: true, lang: 'zh', next: '#/friends' }), '/?auth=new&via=google#/friends');
   const m = await b.me();
   assert.equal(m.user.username, 'new@gmail.com');
@@ -150,4 +174,35 @@ test('Apple: a new Apple ID (even a hidden relay email) gets an account; the sam
   // cancelled on Apple's page
   const r = await fetch(base + '/api/auth/apple/callback', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'error=user_cancelled_authorize&state=zzz' });
   assert.equal(r.headers.get('location'), '/?auth=cancel&via=apple#/signin');
+});
+
+test('Facebook: a new user gets an account; the same Facebook account signs back in', async () => {
+  const b = browser();
+  assert.equal(await b.facebook({ id: '9001', email: 'Fan@Example.com' }, { birth, agree: true }), '/?auth=new&via=facebook#/today');
+  assert.equal((await b.me()).user.username, 'fan@example.com');
+  const b2 = browser();
+  assert.equal(await b2.facebook({ id: '9001', email: 'fan@example.com' }), '/?auth=ok&via=facebook#/today');
+  assert.equal((await b2.me()).user.username, 'fan@example.com');
+});
+
+test('Facebook does not vouch for emails: it never signs into an existing account of the same email, and no email means no account', async () => {
+  const owner = browser();
+  assert.equal((await owner.req('POST', '/api/auth/register', { username: 'mine@example.com', password: 'password123', agree: true, birth })).status, 200);
+  const other = browser();
+  assert.equal(await other.facebook({ id: '9002', email: 'mine@example.com' }, { birth, agree: true }), '/?auth=exists&via=facebook#/signin');
+  assert.equal((await other.me()).user, null);
+  assert.equal((await owner.me()).user.hasPassword, true); // the owner keeps everything
+  assert.equal(await browser().facebook({ id: '9003' }, { birth, agree: true }), '/?auth=noemail&via=facebook#/signin');
+  assert.equal(db.get("SELECT COUNT(*) n FROM oauth_links WHERE provider = 'facebook' AND sub IN ('9002','9003')").n, 0);
+});
+
+test('an account someone made with Facebook and another person\'s email goes to the real owner on their first Google sign-in', async () => {
+  const attacker = browser(), owner = browser();
+  assert.equal(await attacker.facebook({ id: '9004', email: 'taken@gmail.com' }, { birth, agree: true }), '/?auth=new&via=facebook#/today');
+  assert.equal(await owner.google({ sub: 'g9', email: 'taken@gmail.com' }), '/?auth=ok&via=google#/today');
+  assert.equal((await owner.me()).user.username, 'taken@gmail.com');
+  assert.equal((await attacker.me()).user, null); // signed out
+  // and the Facebook link is gone, so that Facebook account can't get back in
+  assert.equal(await browser().facebook({ id: '9004', email: 'taken@gmail.com' }), '/?auth=exists&via=facebook#/signin');
+  assert.equal(db.get("SELECT COUNT(*) n FROM oauth_links WHERE provider = 'facebook' AND sub = '9004'").n, 0);
 });

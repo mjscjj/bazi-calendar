@@ -1,6 +1,8 @@
-// 用 Google / Apple 登录（OAuth 授权码流程）。哪家配齐了环境变量就开哪家，前端只显示开着的按钮（/api/me 的 oauth）。
+// 用 Google / Apple / Facebook 登录（OAuth 授权码流程）。哪家配齐了环境变量就开哪家，前端只显示开着的按钮（/api/me 的 oauth）。
 //   Google：GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET
 //   Apple：APPLE_SERVICES_ID（Services ID，就是 client_id）、APPLE_TEAM_ID、APPLE_KEY_ID、APPLE_PRIVATE_KEY（.p8 原文，换行可写成 \n）
+//   Facebook：FACEBOOK_APP_ID、FACEBOOK_APP_SECRET
+// Google 和 Apple 的邮箱是验证过的，能认领同邮箱的老账号；Facebook 不保证邮箱验证过，只用来建新号，同邮箱已有账号时请他用原来的方式登录
 // 1. 前端 POST /api/auth/<家>/start，带上访客的生日、邀请码等（新用户靠它建号），拿到授权地址跳过去
 // 2. 跳回 /api/auth/<家>/callback（Google 是 GET；Apple 是表单 POST），用授权码换身份，
 //    按「绑过的这个账号 → 同邮箱的老账号 → 新建」登录
@@ -10,6 +12,8 @@ import { LANG_CODES } from './us-site.js';
 
 const TTL = 10 * 60000;
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+// 邮箱验证过的几家：账号第一次被它们认领时，清掉之前可能是别人抢注留下的密码和 Facebook 绑定
+const VERIFIED = ['google', 'apple'];
 const claims = (jwt) => JSON.parse(Buffer.from(String(jwt).split('.')[1] || '', 'base64url').toString('utf8'));
 
 function providers(env) {
@@ -33,6 +37,22 @@ function providers(env) {
       },
     };
   }
+  if (env.FACEBOOK_APP_ID && env.FACEBOOK_APP_SECRET) list.facebook = {
+    method: 'GET', clientId: env.FACEBOOK_APP_ID, unverifiedEmail: true,
+    // 不带版本号：用应用后台设的默认 Graph 版本，省得版本过期
+    authUrl: (q) => 'https://www.facebook.com/dialog/oauth?' + new URLSearchParams({ ...q, response_type: 'code', scope: 'email,public_profile' }),
+    // Facebook 网页登录不给 id_token：授权码换访问令牌（HTTPS、带密钥），再用它查本人的 id 和邮箱
+    identity: async (get, code, redirectUri) => {
+      const tk = await get('https://graph.facebook.com/oauth/access_token?' + new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET, redirect_uri: redirectUri, code }), { signal: AbortSignal.timeout(10000) });
+      const t = await tk.json().catch(() => ({}));
+      if (!tk.ok || !t.access_token) throw new Error(`换令牌失败 ${tk.status} ${t.error?.message || ''}`);
+      const proof = crypto.createHmac('sha256', env.FACEBOOK_APP_SECRET).update(t.access_token).digest('hex');
+      const r = await get('https://graph.facebook.com/me?' + new URLSearchParams({ fields: 'id,email', access_token: t.access_token, appsecret_proof: proof }), { signal: AbortSignal.timeout(10000) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.id) throw new Error(`查身份失败 ${r.status} ${d.error?.message || ''}`);
+      return { sub: String(d.id), email: d.email };
+    },
+  };
   return list;
 }
 
@@ -41,7 +61,7 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
   const pending = new Map(); // state → 发起时带来的资料，10 分钟内用一次
   const callbackUrl = (req, name) => `${publicBase(req)}/api/auth/${name}/callback`;
   const token = () => crypto.randomBytes(24).toString('base64url');
-  const cookieOf = (name) => `lrl_${name[0]}`; // lrl_g / lrl_a
+  const cookieOf = (name) => `lrl_${name[0]}`; // lrl_g / lrl_a / lrl_f
   // Apple 是从 appleid.apple.com 表单 POST 回来的，跨站 POST 只带 SameSite=None 的 cookie
   const sameSite = (p) => (p.method === 'POST' ? 'None' : 'Lax');
 
@@ -63,6 +83,7 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
   // 授权码直接向对方换 id_token（HTTPS、带密钥），按 OpenID 规范不用再验签，只核对签给谁、谁签的、过没过期
   async function identity(p, code, redirectUri) {
     if (!code) throw new Error('没有授权码');
+    if (p.identity) return p.identity(get, code, redirectUri);
     const r = await get(p.tokenUrl, {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
       body: new URLSearchParams({ code, client_id: p.clientId, client_secret: p.secret(), redirect_uri: redirectUri, grant_type: 'authorization_code' }).toString(),
@@ -87,23 +108,28 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     if (!st || Date.now() - st.at > TTL || !sameBrowser) return go('fail');
     let c;
     try { c = await identity(p, q.get('code'), callbackUrl(req, name)); } catch (e) { log.error(`[oauth:${name}] ${e.message}`); return go('fail'); }
-    const email = c.email_verified === true || c.email_verified === 'true' ? String(c.email || '').trim().toLowerCase() : '';
+    const verified = c.email_verified === true || c.email_verified === 'true';
+    const email = verified || p.unverifiedEmail ? String(c.email || '').trim().toLowerCase() : '';
     let uid = db.get('SELECT user_id FROM oauth_links WHERE provider = ? AND sub = ?', name, c.sub)?.user_id, isNew = false;
     if (!uid && email) {
-      // 用这个邮箱注册过：进那个账号。邮箱注册不验证邮箱，可能是别人抢先用这个邮箱注册的；所以这个账号第一次靠已验证邮箱
-      // 被认领时（还没绑过任何第三方账号），清掉它的密码、让别处的登录全部失效，只认能证明邮箱归属的人。原主人可以用「忘记密码」再设
-      const old = db.get('SELECT id, pass_hash FROM users WHERE username = ?', email);
+      const old = db.get('SELECT id FROM users WHERE username = ?', email);
+      // 邮箱没验证过（Facebook）：不认领同邮箱的老账号，请他用原来的方式登录
+      if (old && !verified) return go('exists');
       if (old) {
+        // 用这个邮箱注册过：进那个账号。邮箱注册不验证邮箱、Facebook 也不保证，可能是别人抢先用这个邮箱建的；所以这个账号
+        // 第一次被已验证邮箱认领时（还没绑过 Google / Apple），清掉密码和 Facebook 绑定、让别处的登录全部失效，只认能证明邮箱归属的人。
+        // 原主人可以用「忘记密码」再设密码
         uid = old.id;
-        if (old.pass_hash && !db.get('SELECT 1 x FROM oauth_links WHERE user_id = ?', uid)) {
+        if (!db.get(`SELECT 1 x FROM oauth_links WHERE user_id = ? AND provider IN (${VERIFIED.map(() => '?').join(',')})`, uid, ...VERIFIED)) {
           db.run("UPDATE users SET pass_hash = '' WHERE id = ?", uid);
           db.run("DELETE FROM sessions WHERE kind = 'user' AND user_id = ?", uid);
           db.run('DELETE FROM password_resets WHERE user_id = ?', uid);
+          db.run('DELETE FROM oauth_links WHERE user_id = ?', uid);
         }
       }
     }
     if (!uid) {
-      if (!email) return go('fail');
+      if (!email) return go(p.unverifiedEmail ? 'noemail' : 'fail'); // Facebook 用手机号注册、或不肯给邮箱：建不了号
       if (!st.birth) return go('noaccount', '#/'); // 没有账号、也还没测过生日：先去首页测
       if (env.US_EDITION === '1' && ageOf(st.birth.date) < 13) return go('young', '#/');
       uid = createUser({ username: email, passHash: '', birth: st.birth, lang: st.lang, invite: st.invite, anonId: st.anonId }); // 没有密码；想要可以用「忘记密码」设一个

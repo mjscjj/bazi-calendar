@@ -608,7 +608,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!limit('login:' + ip, 50, 15 * 60000)) throw new HttpError(429, '尝试太频繁，请稍后再试');
     const u = db.get('SELECT * FROM users WHERE username = ?', String(body.username || '').trim());
     if (!u) throw bad('用户名或密码不对');
-    if (!u.pass_hash) throw bad('这个账号是用 Google 或 Apple 注册的，请点对应的按钮登录，或者用「忘记密码」设一个密码');
+    if (!u.pass_hash) throw bad('这个账号是用 Google、Apple 或 Facebook 注册的，请点对应的按钮登录，或者用「忘记密码」设一个密码');
     if (u.locked_until && u.locked_until > nowIso()) {
       const mins = Math.ceil((new Date(u.locked_until) - Date.now()) / 60000);
       throw bad(`密码错误次数太多，请 ${mins} 分钟后再试`);

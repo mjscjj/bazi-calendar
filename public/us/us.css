@@ -104,6 +104,7 @@ a.card, button.card { display: block; width: 100%; text-align: left; text-decora
 .btn.oauth { font-weight: 600; }
 .btn.oauth + .btn.oauth { margin-top: 10px; }
 .btn.oauth.apple { background: #000; border-color: #000; color: #fff; }
+.btn.oauth.facebook { background: #1877F2; border-color: #1877F2; color: #fff; }
 .or { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; font-size: 13px; color: var(--ink-3); }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .btn[disabled] { opacity: .45; cursor: default; }
