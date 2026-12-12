@@ -5,20 +5,22 @@ import { openDb } from '../server/db.js';
 import { createServer } from '../server/app.js';
 
 const env = { BASE_PATH: '/', US_EDITION: '1', PUBLIC_URL: 'https://flowday.mindflow.zone', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1', MEMBER_FOR_ALL: '1' };
-// 假的 OpenAI：第一轮调 look_day，第二轮边写边说，最后一行是建议
+// 假的 OpenAI（Responses API）：第一轮调 look_day，第二轮边写边说，最后一行是建议
 const calls = [];
-const sse = (objs) => new Response(new ReadableStream({ start(c) { for (const o of objs) c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(o)}\n\n`)); c.enqueue(new TextEncoder().encode('data: [DONE]\n\n')); c.close(); } }), { status: 200 });
+const sse = (objs) => new Response(new ReadableStream({ start(c) { for (const o of objs) c.enqueue(new TextEncoder().encode(`event: ${o.type}\ndata: ${JSON.stringify(o)}\n\n`)); c.close(); } }), { status: 200 });
 const fakeOpenAi = async (url, init) => {
-  if (!String(url).endsWith('/chat/completions')) return globalThis.fetch(url, init);
+  if (!String(url).endsWith('/responses')) return globalThis.fetch(url, init);
   const body = JSON.parse(init.body); calls.push(body);
-  if (!body.messages.some((m) => m.role === 'tool')) {
-    return sse([{ choices: [{ delta: { tool_calls: [{ index: 0, id: 'c1', function: { name: 'look_day', arguments: '{"da' } }] } }] },
-      { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: 'te":"' + body.messages[0].content.match(/\d{4}-\d{2}-\d{2}/)[0] + '"}' } }] } }] },
-      { choices: [], usage: { prompt_tokens: 1000, completion_tokens: 20, prompt_tokens_details: { cached_tokens: 800 } } }]);
+  if (!body.previous_response_id) {
+    const date = body.instructions.match(/\d{4}-\d{2}-\d{2}/)[0];
+    return sse([{ type: 'response.output_item.added', item: { type: 'function_call', call_id: 'c1', name: 'look_day', arguments: '' } },
+      { type: 'response.function_call_arguments.delta', delta: '{"date":"' },
+      { type: 'response.output_item.done', item: { type: 'function_call', call_id: 'c1', name: 'look_day', arguments: `{"date":"${date}"}` } },
+      { type: 'response.completed', response: { id: 'resp_1', usage: { input_tokens: 1000, input_tokens_details: { cached_tokens: 800 }, output_tokens: 20 } } }]);
   }
   // the suggestions mark split across two chunks, on the same line as the text
-  return sse([{ choices: [{ delta: { content: 'Today is gentle. ' } }] }, { choices: [{ delta: { content: 'Start small. %' } }] }, { choices: [{ delta: { content: '% Pick a day | My hours | Toss the blocks' } }] },
-    { choices: [], usage: { prompt_tokens: 1200, completion_tokens: 30 } }]);
+  return sse([{ type: 'response.output_text.delta', delta: 'Today is gentle. ' }, { type: 'response.output_text.delta', delta: 'Start small. %' }, { type: 'response.output_text.delta', delta: '% Pick a day | My hours | Toss the blocks' },
+    { type: 'response.completed', response: { id: 'resp_2', usage: { input_tokens: 1200, output_tokens: 30 } } }]);
 };
 
 const servers = [];
@@ -85,20 +87,25 @@ test('each skill answers with its card; suggestions come at the end; 10 a day', 
   assert.equal(r.data.error, 'chat_limit');
 });
 
-test('OpenAI: streamed skill call, then streamed text; the suggestions line is held back', async () => {
+test('OpenAI Responses: streamed skill call, then streamed text; the suggestions line is held back', async () => {
   const { c, db } = await boot({ CHAT_AI: 'openai', OPENAI_API_KEY: 'sk-test' }, fakeOpenAi);
   const r = await c('POST', '/api/chat', { text: '今天怎么样', from: 'day' }, 'zh');
   assert.equal(r.status, 200);
   assert.equal(r.events.find((e) => e.t === 'card').card.kind, 'day');
   assert.equal(r.events.filter((e) => e.t === 'text').map((e) => e.d).join('').trim(), 'Today is gentle. Start small.');
   assert.deepEqual(r.events.find((e) => e.t === 'done').chips, ['Pick a day', 'My hours', 'Toss the blocks']);
-  assert.equal(calls[0].model, 'gpt-6.1-terra');
-  assert.equal(calls[0].reasoning_effort, 'none');
-  assert.match(calls[0].messages[0].content, /Simplified Chinese/);
+  assert.equal(calls[0].model, 'gpt-6.2-sol');
+  assert.equal(calls[0].reasoning.effort, 'high');
+  assert.match(calls[0].instructions, /Simplified Chinese/);
+  assert.equal(calls[0].input.at(-1).content, '今天怎么样');
   assert.equal(calls[0].tools.length, 8);
+  // the second round goes on from the first and only sends the skill's result
+  assert.equal(calls[1].previous_response_id, 'resp_1');
+  assert.equal(calls[1].input[0].call_id, 'c1');
+  assert.match(calls[1].instructions, /Simplified Chinese/, 'the rules go with every round');
   // the model got the day's facts back in Chinese words from the app
-  const tool = calls[1].messages.find((m) => m.role === 'tool');
-  assert.match(tool.content, /"level":"[顺稳平低留慎小]/u);
+  const tool = calls[1].input[0];
+  assert.match(tool.output, /"level":"[顺稳平低留慎小]/u);
   const row = db.get("SELECT * FROM chat_msgs WHERE role = 'assistant'");
   assert.equal(row.tok_in, 2200);
   assert.equal(row.tok_cached, 800);

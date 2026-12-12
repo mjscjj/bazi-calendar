@@ -1,8 +1,8 @@
 // AI 追问（美国版 Ask Flow Day）：一天一段对话，接着签、接着今天问。
 // 数字全由排盘规则算（挑日子、某一天、时辰、两个人、这一年、掷筊、记计划），AI 只负责挑技能、用大白话说；
 // 每个技能的结果在页面上是一张卡片。回答边写边推给页面（text/event-stream），最后给 3 个接着问的建议。
-// CHAT_AI=openai 时调 OpenAI（CHAT_MODEL 默认 gpt-6.1-terra，CHAT_EFFORT 默认 none），fake 时用固定回答（测试、走查），不填就关闭。
-// 每个账号每天 CHAT_DAILY 条（默认 10）；全站 24 小时内最多 CHAT_GLOBAL_DAILY 条（默认 2000，约 6 美元），防有人批量注册刷。
+// CHAT_AI=openai 时调 OpenAI Responses API（CHAT_MODEL 默认 gpt-6.2-sol，CHAT_EFFORT 默认 high；12-12 用户定：先求效果），fake 时用固定回答（测试、走查），不填就关闭。
+// 每个账号每天 CHAT_DAILY 条（默认 10）；全站 24 小时内最多 CHAT_GLOBAL_DAILY 条（默认 2000；Sol 每条约 1 美分，最多约 25 美元），防有人批量注册刷。
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,8 +43,8 @@ export function makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, li
   const mode = env.CHAT_AI === 'openai' && env.OPENAI_API_KEY ? 'openai' : env.CHAT_AI === 'fake' ? 'fake' : null;
   const DAILY = parseInt(env.CHAT_DAILY || '10', 10) || 10;
   const GLOBAL = parseInt(env.CHAT_GLOBAL_DAILY || '2000', 10) || 2000;
-  const MODEL = env.CHAT_MODEL || 'gpt-6.1-terra';
-  const EFFORT = env.CHAT_EFFORT || 'none';
+  const MODEL = env.CHAT_MODEL || 'gpt-6.2-sol';
+  const EFFORT = env.CHAT_EFFORT || 'high';
   const BASE = (env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
   const busy = new Set(); // 一个人同时只答一条
 
@@ -164,7 +164,7 @@ export function makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, li
   // 给 AI 的技能说明（OpenAI tools）
   function toolDefs(L) {
     const types = C.pick.types.map((x) => `${x.name} (${L.pickTypes[x.name] || x.name})`).join(', ');
-    const fn = (name, description, properties, required = []) => ({ type: 'function', function: { name, description, parameters: { type: 'object', properties, required, additionalProperties: false } } });
+    const fn = (name, description, properties, required = []) => ({ type: 'function', name, description, parameters: { type: 'object', properties, required, additionalProperties: false } });
     return [
       fn('pick_days', `Find the 3 best upcoming days for one kind of event, from tomorrow. type must be one of these keys (use the key, the part before the brackets): ${types}. Pick the closest one.`, { type: { type: 'string' }, range: { type: 'string', enum: ['2w', '1m', '3m'], description: 'how far ahead: 2 weeks, 1 month (default), 3 months' } }, ['type']),
       fn('look_day', 'How one day is for the user: level, score, focus, what to make room for and go gently with, best and easy hours. Use for today, tomorrow or any date.', { date: { type: 'string', description: 'YYYY-MM-DD' } }, ['date']),
@@ -202,7 +202,7 @@ export function makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, li
 Reply in ${LANG_NAME[lang] || 'English'}, always, even if the user mixes languages.
 
 How to answer:
-- Warm, plain, specific to them, like a wise friend. Short: 2–4 sentences (in Chinese up to about 120 characters). No headings, no bullet lists unless asked, no emoji.
+- Warm, plain, specific to them, like a wise friend who also knows their chart. Simple questions: 2–4 sentences. When they bring a real situation (work, love, family, a decision), go deeper: up to 3 short paragraphs, see what is really going on, give one concrete next step, and if it helps, words they could actually say. You may end with one question back. You may bold the one key line with **…**. No headings, no bullet lists unless asked, no emoji.
 - Use their name at most once in the whole conversation; don't start replies with it.
 - Every number, date, hour, level and score comes from the facts below or from a skill. Never make one up. If you need one you don't have, call a skill. Write hours exactly as the facts write them (e.g. "7–9 PM").
 - Use skills freely: each one shows the user a card right above your words. Don't describe the card ("the card shows…") — pick the one thing that matters and say what it means for them, then a concrete next step.
@@ -221,14 +221,22 @@ Facts (JSON):
 ${JSON.stringify(ctx)}`;
   }
 
-  // ---------- 调模型：流式读 OpenAI Chat Completions，返回 { text, calls, usage } ----------
-  async function openaiRound(messages, tools, onText, final) {
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), parseInt(env.CHAT_TIMEOUT_MS || '60000', 10));
+  // ---------- 调模型：流式读 OpenAI Responses API，返回 { text, calls, usage } ----------
+  // 第一轮发整段对话；调完技能后只发技能结果，靠 previous_response_id 接上（推理内容留在 OpenAI 那边）
+  async function openaiRound(st, tools, onText, final) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), parseInt(env.CHAT_TIMEOUT_MS || '90000', 10));
     try {
-      const r = await fetchImpl(BASE + '/chat/completions', {
+      const first = !st.prevId;
+      const r = await fetchImpl(BASE + '/responses', {
         method: 'POST', signal: ctl.signal,
         headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: MODEL, reasoning_effort: EFFORT, messages, tools, ...(final ? { tool_choice: 'none' } : {}), max_completion_tokens: 900, stream: true, stream_options: { include_usage: true } }),
+        body: JSON.stringify({
+          model: MODEL, reasoning: { effort: EFFORT }, max_output_tokens: 6000, stream: true,
+          tools, tool_choice: final ? 'none' : 'auto',
+          // instructions 不会跟着 previous_response_id 带过去，每轮都要发
+          instructions: st.messages[0].content,
+          ...(first ? { input: st.messages.slice(1) } : { previous_response_id: st.prevId, input: st.pending }),
+        }),
       });
       if (!r.ok) throw new Error(`openai ${r.status}: ${(await r.text()).slice(0, 300)}`);
       let text = '', buf = '', usage = null;
@@ -240,27 +248,22 @@ ${JSON.stringify(ctx)}`;
         while ((nl = buf.indexOf('\n')) >= 0) {
           const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
           if (!line.startsWith('data:')) continue;
-          const data = line.slice(5).trim();
-          if (data === '[DONE]') continue;
-          let j; try { j = JSON.parse(data); } catch { continue; }
-          if (j.usage) usage = j.usage;
-          const d = j.choices?.[0]?.delta;
-          if (!d) continue;
-          if (d.content) { text += d.content; onText(d.content); }
-          for (const tc of d.tool_calls || []) {
-            const x = (calls[tc.index] ||= { id: '', name: '', args: '' });
-            if (tc.id) x.id = tc.id;
-            if (tc.function?.name) x.name += tc.function.name;
-            if (tc.function?.arguments) x.args += tc.function.arguments;
-          }
+          let j; try { j = JSON.parse(line.slice(5).trim()); } catch { continue; }
+          if (j.type === 'response.output_text.delta') { text += j.delta; onText(j.delta); }
+          else if (j.type === 'response.output_item.done' && j.item?.type === 'function_call') calls.push({ id: j.item.call_id, name: j.item.name, args: j.item.arguments });
+          else if (j.type === 'response.completed' || j.type === 'response.incomplete') {
+            st.prevId = j.response.id;
+            const u = j.response.usage || {};
+            usage = { prompt_tokens: u.input_tokens, prompt_tokens_details: u.input_tokens_details, completion_tokens: u.output_tokens };
+          } else if (j.type === 'response.failed' || j.type === 'error') throw new Error('openai ' + JSON.stringify(j.response?.error || j.error || j).slice(0, 300));
         }
       }
-      return { text, calls: calls.filter(Boolean), usage };
+      return { text, calls, usage };
     } finally { clearTimeout(timer); }
   }
   // 测试、走查用：按关键词调一个技能，再说一句固定的话
-  async function fakeRound(messages, tools, onText, final) {
-    const last = messages[messages.length - 1];
+  async function fakeRound(st, tools, onText, final) {
+    const messages = st.messages, last = messages[messages.length - 1];
     if (last.role === 'user' && !final) {
       const q = String(last.content).toLowerCase(), today = /\d{4}-\d{2}-\d{2}/.exec(messages[0].content)?.[0];
       const call = (name, args) => ({ text: '', calls: [{ id: 'call_' + name, name, args: JSON.stringify(args) }], usage: null });
@@ -309,24 +312,26 @@ ${JSON.stringify(ctx)}`;
       if (m.role === 'user') messages.push({ role: 'user', content: m.text });
       else {
         messages.push({ role: 'assistant', content: m.text || '(cards only)' });
-        if (m.facts) messages.push({ role: 'system', content: `Skill results shown as cards with that reply: ${m.facts}` });
+        if (m.facts) messages.push({ role: 'developer', content: `Skill results shown as cards with that reply: ${m.facts}` });
       }
     }
     messages.push({ role: 'user', content: text });
     const round = mode === 'fake' ? fakeRound : openaiRound;
+    const st = { messages, prevId: null, pending: [] };
     const cards = [], facts = [];
     const usage = { in: 0, cached: 0, out: 0 };
     let gate = textGate(send), said = '';
     for (let k = 0; k < 4; k++) {
-      const last = k === 3; // 最后一轮不再给技能，逼它说话
-      const r = await round(messages, tools, (d) => gate.push(d), last);
+      const last = k === 3; // 最后一轮不让调技能，逼它说话
+      const r = await round(st, tools, (d) => gate.push(d), last);
       if (r.usage) { usage.in += r.usage.prompt_tokens || 0; usage.cached += r.usage.prompt_tokens_details?.cached_tokens || 0; usage.out += r.usage.completion_tokens || 0; }
       gate.flush();
       if (!r.calls.length) break;
       // 这一轮在调技能之前说的话留着（页面上已经显示了），接着往下写
       said += gate.result().body ? gate.result().body + '\n' : '';
       gate = textGate(send);
-      messages.push({ role: 'assistant', content: r.text || null, tool_calls: r.calls.map((x) => ({ id: x.id, type: 'function', function: { name: x.name, arguments: x.args || '{}' } })) });
+      messages.push({ role: 'assistant', content: r.text || '', calls: r.calls }); // 假模型看这个
+      st.pending = [];
       for (const call of r.calls) {
         let out;
         try {
@@ -336,7 +341,7 @@ ${JSON.stringify(ctx)}`;
           send({ t: 'card', card: res.card });
           out = res.facts;
         } catch (e) { out = { error: e.message }; }
-        messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(out) });
+        st.pending.push({ type: 'function_call_output', call_id: call.id, output: JSON.stringify(out) });
       }
     }
     const { body, chips } = gate.result();
