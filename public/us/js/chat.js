@@ -42,7 +42,7 @@ const SKILLS = () => [
 export function askBoxHtml(kind) {
   const lot = kind === 'lot';
   const starters = lot ? [t('What does this lot mean for me?'), t('What should I do first?'), t('Toss the blocks for me')]
-    : [t('Why is today like this?'), t('When is my best time today?'), t('Find me a good day')];
+    : [t('Why is today like this?'), t('When is my best time today?'), t('How is tomorrow for me?')];
   return `<form class="askbox" data-from="${lot ? 'lot' : 'day'}">
     <p class="askbox-h">${ICON.spark}<b>${lot ? t('Ask about this lot') : t('Ask about your day')}</b><span class="ai-tag">AI</span></p>
     <div class="askbox-row"><input class="input" name="q" maxlength="300" autocomplete="off" placeholder="${lot ? t('Ask anything about it…') : t('Ask anything about today…')}" aria-label="${lot ? t('Ask about this lot') : t('Ask about your day')}"><button class="askbox-go" aria-label="${t('Ask')}">${ICON.send}</button></div>
