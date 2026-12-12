@@ -8,6 +8,7 @@ import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, coun
   level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
 import { pouchName, timeLeft } from './luck.js';
+import { askBoxHtml, bindAskBox } from './chat.js';
 
 const view = () => $('#view');
 let strip = null, sel = null;
@@ -225,6 +226,7 @@ function renderBelow(x) {
   const tm = td?.tomorrow, tmP = tm ? pillarOf(ymd(tm)) : null;
   $('#below').innerHTML = `
     ${isToday && hung() ? hungHtml(hung(), x) : ''}
+    ${isToday && (!S.me || td?.chat?.on) ? `<div class="askwrap">${askBoxHtml('day')}</div>` : ''}
     ${isToday ? checkinHtml(td, night) : ''}
     <div id="peopleSlot"></div><div id="promoSlot"></div>
     <div class="ahead">
@@ -232,7 +234,7 @@ function renderBelow(x) {
         : `<button class="card" id="backToday"><p class="label">${t('Back to')}</p><h3 class="h3">${t('Today')}</h3><p>${fmt(today, 'md')}</p></button>`}
       <a class="card" href="#/calendar"><p class="label">${t('Plan something')}</p><h3 class="h3">${t('Find your best day')}</h3><p>${t('Interview, date, launch…')}</p></a>
     </div>`;
-  if (isToday) { wireTonight(); wireCheckin(td); }
+  if (isToday) { wireTonight(); wireCheckin(td); bindAskBox($('#below')); }
   $('#pzDown')?.addEventListener('click', () => takeDown(hung()));
   $('#tmr')?.addEventListener('click', () => { go(addDays(today, 1), 1); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#backToday')?.addEventListener('click', () => { go(today, -1); scrollTo({ top: 0, behavior: 'smooth' }); });

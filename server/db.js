@@ -251,6 +251,20 @@ CREATE TABLE IF NOT EXISTS pouch_grants (
   created_at TEXT NOT NULL,
   UNIQUE(user_id, week)
 );
+CREATE TABLE IF NOT EXISTS chat_msgs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  day TEXT NOT NULL,
+  role TEXT NOT NULL,
+  text TEXT NOT NULL DEFAULT '',
+  cards TEXT NOT NULL DEFAULT '[]',
+  chips TEXT NOT NULL DEFAULT '[]',
+  facts TEXT NOT NULL DEFAULT '',
+  model TEXT,
+  tok_in INTEGER, tok_cached INTEGER, tok_out INTEGER, ms INTEGER,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS chat_user_day ON chat_msgs(user_id, day);
 CREATE TABLE IF NOT EXISTS admin_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   action TEXT NOT NULL,

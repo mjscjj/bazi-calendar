@@ -8,11 +8,14 @@ import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, lo
 import { needAccount } from './onboard.js';
 import { shareImage } from './share.js';
 import { growHtml, bindGrow, loadLuck, pouchReady, openPouch } from './luck.js';
+import { askBoxHtml, bindAskBox } from './chat.js';
 
 const TUBE = 'art/luck/oracle-tube.webp', BLOCKS = 'art/luck/moon-blocks.webp';
 // the moon blocks as they land: one up one down (yes), both flat up (ask again), both round up (not yet); held together before a toss
 const LANDED = { sheng: BLOCKS, xiao: 'art/luck/jiao-both-flat.webp', yin: 'art/luck/jiao-both-round.webp' }, HELD = 'art/luck/jiao-held.webp';
 const view = () => $('#view');
+// Ask Flow Day (AI) is shown when the server has it on; a guest sees it too and is asked to make an account
+const chatOn = () => !S.me || !!S.today?.chat?.on;
 const O = () => S.C.oracle;
 const lotEn = (no) => O().lots[String(no)];
 let drawDay = null; // the day today's lot was drawn (a toss right after midnight still belongs to it)
@@ -194,12 +197,14 @@ function readingView(d, fresh) {
   $('#orc').innerHTML = `
     <div class="reading reading3${fresh ? ' fresh' : ''}">
       ${blessing(d.no)}
+      ${chatOn() ? askBoxHtml('lot') : ''}
       ${aboutLot(d)}
       ${d.grade === LOWER ? `<div class="burnrow"><div><b>${t('Want to let this one go?')}</b><small>${t('An old temple custom: burn the lot and leave it behind.')}</small></div><button class="btn sm" id="burnToday">${t('Let it go')}</button></div>` : ''}
       <p class="hint" style="text-align:center">${t('Saved to My lots. One lot a day, come back tomorrow for a new one.')}</p>
     </div>`;
   if (fresh) { buzz([10, 40, 10]); setTimeout(() => sfx('chime'), 400); track('us_oracle_read', { no: d.no, grade: d.grade }); if (S.me) loadLots(); }
   bindLot($('#orc'), d);
+  bindAskBox($('#orc'));
   $('#burnToday')?.addEventListener('click', () => burn(drawDay || localDay()));
 }
 function closedView(d) {

@@ -18,6 +18,7 @@ import { adminStats } from './stats.js';
 import { visitorStats, testIps, purgeVisitLogs } from './visitors.js';
 import { makeMeihua, momentOf } from './meihua.js';
 import { makeAi, checkReading, checkFollow } from './ai.js';
+import { makeChat } from './chat.js';
 import { THEME, bestHours, hhShort } from '../public/js/data.js';
 
 const PUBLIC_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public');
@@ -123,6 +124,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   const US_ROOT = !BASE && env.US_EDITION === '1';
   const COOKIE_SECURE = env.COOKIE_SECURE !== '0';
   const limit = rateLimiter();
+  const chatOn = env.CHAT_AI === 'fake' || (env.CHAT_AI === 'openai' && !!env.OPENAI_API_KEY);
 
   // ----- 会话 -----
   function setCookie(res, name, value, maxAgeSec, sameSite = 'Lax') {
@@ -836,6 +838,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     t.luck = { unused: deedsHave(u), per: C.luck.deeds.per_amulet, energy: energyHave(u), energyPer: C.luck.energy.per_amulet_minutes, hanging: hangHoliday(u) };
     withMoods(u, t.strip);
     t.news = newsFor(u);
+    t.chat = { on: chatOn };
     return t;
   });
   // 今天页滑到别的周：那一周 7 天的数据
@@ -1526,7 +1529,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     return { name: inv.nickname || '你的朋友', pair: C.pair(me.dm, you.dm), best: pairBest(me, you) };
   });
   // 朋友的画：通过链接连上的人——你邀请的、邀请你的、已经注册后点链接互相配的。双方只看到对方的日干形象和这张画
-  function friendsOf(u, brief = false) {
+  // withDm：AI 追问看两个人时要对方的日干（不发给页面）
+  function friendsOf(u, brief = false, withDm = false) {
     const rows = db.all(`SELECT invitee_id id, created_at, 'invited' src FROM invites WHERE inviter_id = ?
       UNION ALL SELECT inviter_id, created_at, 'inviter' FROM invites WHERE invitee_id = ?
       UNION ALL SELECT CASE WHEN a = ? THEN b ELSE a END, created_at, 'link' FROM friend_links WHERE a = ? OR b = ?`, u.id, u.id, u.id, u.id, u.id);
@@ -1541,7 +1545,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       const fc = mine && f.birth_date ? chartOf(f) : null;
       // 两个人今天各自的档位（美国版「朋友的今天」）：只给 1–5 档，不给精确分数和日柱，免得被拼出生日
       const today = fc && usToday ? { me: { k: usToday.me }, them: { k: dayOut(fc, usToday.y, usToday.m, usToday.d, false).level.k } } : undefined;
-      return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...C.pair(mine.dm, fc.dm), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null };
+      return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...C.pair(mine.dm, fc.dm), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(withDm && fc ? { dm: fc.dm } : {}) };
     }).filter(Boolean);
   }
   // 打开了我的链接、还没注册的朋友：只有两人的画和打开的日子
@@ -1579,6 +1583,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       })),
     };
   });
+
+  // AI 追问（美国版）：一天一段对话，技能由规则算，见 server/chat.js
+  makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo })(route);
 
   // 订阅到手机日历：订阅链接里只有一个随机令牌，可以重置
   const publicBase = (req) => env.PUBLIC_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers['x-forwarded-host'] || req.headers.host}${BASE}`;
@@ -1620,7 +1627,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     if (u.pass_hash ? !checkPassword(String(body.password || ''), u.pass_hash) : String(body.email || '').trim().toLowerCase() !== u.username.toLowerCase()) throw bad(u.pass_hash ? '密码不对' : '邮箱不对');
     db.tx(() => {
-      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, u.id);
+      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, u.id);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', u.id, u.id);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', u.id, u.id);
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', u.id);
@@ -2077,6 +2084,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
           }
         }
         const out = await r.handler({ req, res, q: url.searchParams, params, body, rawBody, ip });
+        if (out && out.__streamed) return; // 接口自己边写边发（AI 追问）
         if (out && out.__redirect) { res.writeHead(302, { Location: out.__redirect, 'Cache-Control': 'no-store' }); res.end(); return; }
         if (out && out.__text) { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(out.__text); return; }
         if (out && out.__raw != null) { res.writeHead(200, { 'Content-Type': out.__type, ...out.__headers }); res.end(req.method === 'HEAD' ? undefined : out.__raw); return; }
