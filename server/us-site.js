@@ -120,7 +120,8 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const [ty, tm, td] = today.split('-').map(Number), t0 = Date.UTC(ty, tm - 1, td);
     if (expired) allDay(`expired-${userId}@mindflow.zone`, t0, say(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期', 'Flow Day Plus terminó'), `${say(lang, 'Renew to bring your daily readings back.', '续费后每天的解读会回来。', 'Renueva para recuperar tus lecturas diarias.')}\n${url}`);
     else {
-      for (let k = 0; k < days; k++) {
+      // 日历软件不带时区，today 按 DAY_TZ 算；从前一天起给，西边时区的人晚上刷新时当天的还在
+      for (let k = -1; k < days; k++) {
         const t = t0 + k * DAY, d = new Date(t), x = dayOut(c, d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), true);
         const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = CC.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length], best = bestHours(x).top.map((h) => (zh ? hourZh(h.i) : hourLabel(h.i)));
         if (zh) allDay(`day-${dv(t)}-${userId}@mindflow.zone`, t, hz(lang, `${CC.levels[x.level.k].word} · ${th.title} · 好时段 ${best[0]}`),
@@ -133,7 +134,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
       for (const p of plans) {
         if (!p.date) continue;
         const [y, m, d] = p.date.split('-').map(Number), t = Date.UTC(y, m - 1, d);
-        if (t < t0) continue;
+        if (t < t0 - DAY) continue;
         if (p.hour == null) { allDay(`plan-${p.id}@mindflow.zone`, t, '📌 ' + p.name, p.reason || ''); continue; }
         // 第 i 个时辰从 (2i+23)%24 点开始，子时从前一天 23 点开始；不带时区，手机按自己的本地时间显示
         const st = t + ((p.hour * 2 + 23) % 24) * 3600000 - (p.hour === 0 ? DAY : 0);

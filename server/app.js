@@ -233,6 +233,16 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     db.run('INSERT OR IGNORE INTO invites(inviter_id, invitee_id, anon_id, status, created_at) VALUES(?,?,?,?,?)', inviter.id, uid, anon, sameDevice ? 'blocked' : 'pending', nowIso());
     if (anon) db.run('DELETE FROM invite_views WHERE inviter_id = ? AND anon_id = ?', inviter.id, anon); // 注册了，就是真正的朋友
   }
+  // 已有账号的人从朋友的邀请链接进来（登录着打开，或者打开后再登录）：两人连成朋友（不算邀请奖励），
+  // 这台设备之前以访客身份打开留下的「有朋友打开了你的链接」也删掉。返回邀请人，链接无效或是自己的返回 null
+  function connectFriend(uid, code, anonId) {
+    const f = db.get("SELECT * FROM users WHERE invite_code = ? AND status = 'active'", String(code || '').trim().toUpperCase());
+    if (!f || f.id === uid) return null;
+    db.run('INSERT OR IGNORE INTO friend_links(a, b, created_at) VALUES(?,?,?)', Math.min(uid, f.id), Math.max(uid, f.id), nowIso());
+    const anon = String(anonId || '').slice(0, 64);
+    if (anon) db.run('DELETE FROM invite_views WHERE inviter_id = ? AND anon_id = ?', f.id, anon);
+    return f;
+  }
   // 被邀请人测完能量卡、并在第二天再次打开：双方各加天数；邀请人每月封顶，超过的只给被邀请人
   function activateInvite(u) {
     const inv = db.get("SELECT * FROM invites WHERE invitee_id = ? AND status = 'pending'", u.id);
@@ -626,6 +636,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     }
     if (u.status !== 'active') throw bad('这个账号已被停用，如有疑问请联系我们');
     db.run('UPDATE users SET failed_logins = 0, locked_until = NULL, last_seen_at = ? WHERE id = ?', nowIso(), u.id);
+    if (body.invite) connectFriend(u.id, body.invite, body.anonId); // 从朋友的邀请链接进来、登录已有账号：连上
     newSession(res, 'user', u.id);
     return { ok: true };
   });
@@ -955,7 +966,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   });
   const planFields = (body, partial) => {
     const f = {};
-    if (!partial || 'name' in body) f.name = str(body.name, 20, '计划名称') || (C.pickType(body.type) ? body.type : '');
+    if (!partial || 'name' in body) f.name = str(body.name, 60, '计划名称') || (C.pickType(body.type) ? body.type : '');
     if (!partial || 'type' in body) { if (!C.pickType(body.type)) throw bad('计划类型不对'); f.type = body.type; }
     if (!partial || 'date' in body) { f.date = body.date == null ? null : planDate(body.date); if (body.date != null && !f.date) throw bad('日期格式不对'); }
     if (!partial || 'hour' in body) { const h = body.hour == null ? null : parseInt(body.hour, 10); if (h != null && !(h >= 0 && h <= 11)) throw bad('时段不对'); f.hour = h; }
@@ -966,7 +977,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     const f = planFields(body, false);
     if (!f.name) throw bad('写一下要做什么事');
-    if (db.get('SELECT COUNT(*) n FROM plans WHERE user_id = ?', u.id).n >= 50) throw bad('计划太多了，先删掉一些吧');
+    // 只算还没过的（和没定日子的）：过去的计划页面上不显示、也删不了，不能占名额
+    const today = planUtc(bjDay());
+    if (db.all('SELECT date FROM plans WHERE user_id = ?', u.id).filter((p) => !p.date || planUtc(p.date) >= today).length >= 50) throw bad('计划太多了，先删掉一些吧');
     const r = db.run('INSERT INTO plans(user_id, name, type, date, hour, reason, created_at) VALUES(?,?,?,?,?,?,?)', u.id, f.name, f.type, f.date, f.hour, f.reason, nowIso());
     return { plan: db.get('SELECT id, name, type, date, hour, reason FROM plans WHERE id = ?', Number(r.lastInsertRowid)) };
   });
@@ -1560,9 +1573,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     // 限次数：免得有人试邀请码，把自己挂到陌生人的朋友里
     if (!limit('link:' + u.id, 20, DAY_MS)) throw new HttpError(429, '今天连得有点多了，明天再来吧');
-    const f = db.get("SELECT * FROM users WHERE invite_code = ? AND status = 'active'", String(body.code || '').toUpperCase());
-    if (!f || f.id === u.id) throw new HttpError(404, '链接已失效');
-    db.run('INSERT OR IGNORE INTO friend_links(a, b, created_at) VALUES(?,?,?)', Math.min(u.id, f.id), Math.max(u.id, f.id), nowIso());
+    if (u.invite_code && u.invite_code === String(body.code || '').trim().toUpperCase()) throw bad('这是你自己的邀请链接，发给朋友吧');
+    const f = connectFriend(u.id, body.code, body.anonId);
+    if (!f) throw new HttpError(404, '链接已失效');
     const me = u.birth_date ? chartOf(u) : null, fc = f.birth_date ? chartOf(f) : null;
     return { name: shownName(f), pair: me && fc ? C.pair(me.dm, fc.dm) : null, best: me && fc ? pairBest(me, fc) : null };
   });
@@ -2003,7 +2016,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   }
 
   // 美国版：分享链接预览页、邮件重设密码
-  const oauth = registerOAuth({ route, db, env, log, limit, HttpError, publicBase, home: `${BASE}${US_ROOT ? '/' : '/us/'}`, cookies: parseCookies, setCookie, signIn: (res, uid) => newSession(res, 'user', uid), createUser, validBirth, ageOf, nowIso, fetch: fetchImpl });
+  const oauth = registerOAuth({ route, db, env, log, limit, HttpError, publicBase, home: `${BASE}${US_ROOT ? '/' : '/us/'}`, cookies: parseCookies, setCookie, signIn: (res, uid) => newSession(res, 'user', uid), createUser, connectFriend, validBirth, ageOf, nowIso, fetch: fetchImpl });
   const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair: C.pair, homePath: US_ROOT ? '/' : '/us/' }) : null;
 
   // ---------- 静态文件 ----------

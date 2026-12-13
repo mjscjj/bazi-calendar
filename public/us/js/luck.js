@@ -342,7 +342,9 @@ export function openPouch() {
   const by = L.pouch.ready; if (!by) return;
   let taps = 0, res = null, err = null, p = null;
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Mystery pouch · {how}', { how: howEn(by) })}</p><h2 class="h2 lk-h pz-center">${t('Tap to shake it open')}</h2>
-    <div class="pz-stage"><button type="button" class="pz-mys pz-shakeme" id="pzM" aria-label="${t('Shake the pouch')}"><img src="${MYSTERY}" alt=""><b>?</b></button></div><div class="pz-taps">${'<i></i>'.repeat(3)}</div>`, 'lkpanel pz-panel');
+    <div class="pz-stage"><button type="button" class="pz-mys pz-shakeme" id="pzM" aria-label="${t('Shake the pouch')}"><img src="${MYSTERY}" alt=""><b>?</b></button></div><div class="pz-taps">${'<i></i>'.repeat(3)}</div>`, 'lkpanel pz-panel',
+  // closed after the first shake: the pouch was already opened on the server, so it's on the shelf; show that instead of a stale "ready" banner
+  () => { if (p && taps < 3) p.then(() => { refresh(); if (res) toast(t('Your new pouch is on your shelf.')); }); });
   $('#pzM').addEventListener('click', async () => {
     if (taps >= 3) return;
     // ask the server at the first shake, so the reveal is ready by the third

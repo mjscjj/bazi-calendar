@@ -56,7 +56,7 @@ function providers(env) {
   return list;
 }
 
-export function registerOAuth({ route, db, env, log, limit, HttpError, publicBase, home, cookies, setCookie, signIn, createUser, validBirth, ageOf, nowIso, fetch: get = globalThis.fetch }) {
+export function registerOAuth({ route, db, env, log, limit, HttpError, publicBase, home, cookies, setCookie, signIn, createUser, connectFriend, validBirth, ageOf, nowIso, fetch: get = globalThis.fetch }) {
   const P = providers(env);
   const pending = new Map(); // state → 发起时带来的资料，10 分钟内用一次
   const callbackUrl = (req, name) => `${publicBase(req)}/api/auth/${name}/callback`;
@@ -141,6 +141,7 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     if (u.status !== 'active') return go('disabled');
     db.run('INSERT OR IGNORE INTO oauth_links(provider, sub, user_id, email, created_at) VALUES(?,?,?,?,?)', name, c.sub, uid, email, nowIso());
     db.run('UPDATE users SET failed_logins = 0, locked_until = NULL, last_seen_at = ? WHERE id = ?', nowIso(), uid);
+    if (!isNew && st.invite) connectFriend(uid, st.invite, st.anonId); // 老账号从朋友的邀请链接进来：连上（新账号建号时已经连了）
     signIn(res, uid);
     return go(isNew ? 'new' : 'ok', st.next);
   }

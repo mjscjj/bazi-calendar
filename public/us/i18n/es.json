@@ -310,6 +310,7 @@
  "Saved ✿": "Guardado ✿",
  "The rarest pouch of all. Big luck is turning your way.": "La bolsita de la suerte más difícil de encontrar. Una gran suerte viene hacia ti.",
  "A new color for your shelf.": "Un nuevo color para tu repisa.",
+ "Your new pouch is on your shelf.": "Tu nueva bolsita ya está en tu repisa.",
  "You have {n} of these now.": "Ya tienes {n} de estas.",
  "This week's pouch": "Bolsita de la suerte de la semana",
  "Put it on the shelf": "Ponerla en la repisa",
@@ -787,7 +788,7 @@
  "Saved": "Guardado",
  "Friends see it next to the painting you make together.": "Tus amigos lo ven junto a la pintura que hacen juntos.",
  "Save": "Guardar",
- "Create a free account to send feedback — so we can write back.": "Crea una cuenta gratis para enviarnos comentarios y poder recibir respuesta.",
+ "Create a free account to send feedback.": "Crea una cuenta gratis para enviar comentarios.",
  "We read every note. Thank you for helping shape Flow Day.": "Leemos cada mensaje. Gracias por ayudarnos a mejorar Flow Day.",
  "What should we know?": "¿Qué quieres contarnos?",
  "Send": "Enviar",
@@ -915,6 +916,9 @@
  "Wrong email or password.": "Correo o contraseña incorrectos.",
  "Too many wrong passwords. Your account is locked for up to 15 minutes.": "Demasiadas contraseñas incorrectas. Tu cuenta queda bloqueada hasta 15 minutos.",
  "That password isn't right.": "Esa contraseña no es correcta.",
+ "This is your own invite link. Send it to a friend!": "Este es tu propio enlace de invitación. ¡Envíaselo a un amigo!",
+ "You have a lot of upcoming plans. Delete a few first.": "Tienes muchos planes próximos. Elimina algunos primero.",
+ "Ask a different question: write a new one.": "Haz otra pregunta: escribe una nueva.",
  "That email already has an account. Try signing in.": "Ese correo ya tiene una cuenta. Intenta iniciar sesión.",
  "Use at least 8 characters for your password.": "Usa al menos 8 caracteres en tu contraseña.",
  "Please enter a valid email.": "Ingresa un correo válido.",
@@ -1019,5 +1023,6 @@
  "Your hours · {date}": "Tus horas · {date}",
  "Your hours today": "Tus horas de hoy",
  "Your year and decade": "Tu año y tu década",
- "Still answering your last question. One moment, please.": "Todavía estoy respondiendo tu pregunta anterior. Un momento, por favor."
+ "Still answering your last question. One moment, please.": "Todavía estoy respondiendo tu pregunta anterior. Un momento, por favor.",
+ "Not yet": "Aún no"
 }

@@ -175,7 +175,7 @@ const ORDER = [3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2];
 function bandHtml(hours, isToday) {
   const by = Object.fromEntries(hours.map((h) => [h.i, h]));
   const n = new Date(), frac = ((n.getHours() + n.getMinutes() / 60 - 5 + 24) % 24) / 24;
-  const nowH = isToday ? by[hourNow()] : null;
+  const nowH = isToday ? nowHour({ hours }) : null; // same "now" as the card below (after 11 PM it's tomorrow's first slot)
   return `<button class="band" aria-label="${t('Your hours — open the dial')}"><div class="bhead"><span>${t('Your hours')}</span><span>${nowH ? t('Now: {level}', { level: `<b>${level(nowH.level.k).word.toLowerCase()}</b>` }) : t('Tap to explore')}</span></div>
     <div class="segs">${ORDER.map((i) => `<i class="lv${by[i].level.k}${by[i].night ? ' night' : ''}"></i>`).join('')}${isToday ? `<span class="now" style="left:${(frac * 100).toFixed(2)}%"></span>` : ''}</div>
     <div class="ticks"><span>${t('5 AM')}</span><span>${t('11 AM')}</span><span>${t('5 PM')}</span><span>${t('11 PM')}</span></div></button>`;

@@ -182,5 +182,6 @@
  "What's your mix?": "你的五行是怎样的？",
  "Share": "分享",
  "Data sources": "数据来源",
- "Birth place locations and time zones come from GeoNames (geonames.org), licensed under CC BY 4.0.": "出生地的经纬度和时区来自 GeoNames（geonames.org），按 CC BY 4.0 许可使用。"
+ "Birth place locations and time zones come from GeoNames (geonames.org), licensed under CC BY 4.0.": "出生地的经纬度和时区来自 GeoNames（geonames.org），按 CC BY 4.0 许可使用。",
+ "Not yet": "未收集"
 }

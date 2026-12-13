@@ -141,7 +141,7 @@ export function makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, li
         const d = okDate(date);
         if (d < today) throw new Error('date is in the past');
         const tp = C.pickType(type);
-        const nm = String(name || (tp ? L.pickTypes[tp.name] : '') || '').trim().slice(0, 20);
+        const nm = String(name || (tp ? L.pickTypes[tp.name] : '') || '').trim().slice(0, 60);
         if (!nm) throw new Error('name is required');
         const h = hour == null || hour === '' ? null : parseInt(hour, 10);
         if (h != null && !(h >= 0 && h <= 11)) throw new Error('hour must be a block 0–11 or null');

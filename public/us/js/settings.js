@@ -97,7 +97,7 @@ function nameSheet() {
   });
 }
 function feedbackSheet() {
-  if (needAccount(t('Create a free account to send feedback — so we can write back.'))) return;
+  if (needAccount(t('Create a free account to send feedback.'))) return;
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Send feedback')}</h2><p class="muted" style="margin:0 0 12px">${t('We read every note. Thank you for helping shape Flow Day.')}</p>
     <form id="fbForm"><textarea class="input" name="t" rows="5" maxlength="500" required placeholder="${t('What should we know?')}"></textarea>
 <p class="err"></p><button class="btn block" type="submit" style="margin-top:10px">${t('Send')}</button></form>`);

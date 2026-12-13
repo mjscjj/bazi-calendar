@@ -117,12 +117,12 @@ function shakeStep(q) {
       drawDay = localDay();
       const r = await api('POST', 'draws/today', { date: drawDay, question: q || undefined });
       track('us_oracle_draw', { q: !!q });
+      S.today.draw = r.draw; // keep it even if the ritual is closed while the tube shakes: the lot is waiting when they come back
       await wait(reduced() ? 0 : 900);
       if (!$('#ritual')) return;
       $('#rtTube').classList.remove('shake');
       const st = $('#rtStick'); st.textContent = lotNo(r.draw.no); st.classList.add('out'); sfx('clack'); buzz([20, 40, 20]);
       $('#rtHint').textContent = t('Lot No. {n} jumped out. Now ask the moon blocks if it is yours.', { n: r.draw.no });
-      S.today.draw = r.draw;
       await wait(reduced() ? 0 : 1400);
       if ($('#ritual')) tossStep(r.draw);
     } catch (e) { $('#rtTube')?.classList.remove('shake'); toast(e.message); return false; } // false: the hold button resets

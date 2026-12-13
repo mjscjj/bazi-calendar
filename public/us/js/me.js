@@ -133,7 +133,7 @@ export async function pageCollection() {
       'flowday-collection.jpg', 'collection', { link: shareLink(`s/${today.slug}`, 'collection'), slug: today.slug, text: t("I've collected {n} of the 60 day paintings on Flow Day.", { n: j.n }) }));
     $('#poster')?.addEventListener('click', () => shareImage(posterOf, 'flowday-full-cycle.jpg', 'poster', { link: shareLink(`s/${you().slug}`, 'poster'), text: t('I collected all 60 day paintings on Flow Day.') }));
     $('#wall').innerHTML = S.C.pillars.map((x, i) => { const has = got.has(x.cn); return `<a href="#/sign/${x.slug}" class="${has ? 'has' : 'empty'}${x.slug === today.slug ? ' now' : ''}" style="--i:${i}">
-      ${has ? `<img src="${art(x)}" alt="" loading="lazy" width="180" height="180">` : `<span class="ph">${x.no}</span>`}<div class="nm">${signName(x)}</div><div class="sub">${has ? fmt(got.get(x.cn), 'md') : x.slug === today.slug ? t('Today') : zh ? '未收集' : 'Not yet'}</div></a>`; }).join('');
+      ${has ? `<img src="${art(x)}" alt="" loading="lazy" width="180" height="180">` : `<span class="ph">${x.no}</span>`}<div class="nm">${signName(x)}</div><div class="sub">${has ? fmt(got.get(x.cn), 'md') : x.slug === today.slug ? t('Today') : t('Not yet')}</div></a>`; }).join('');
   } catch (e) { $('#wall').innerHTML = failed(e.message); }
 }
 

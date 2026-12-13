@@ -229,3 +229,14 @@ test('a turned-off account is not claimed by Google: it says disabled and keeps 
   assert.notEqual(db.get("SELECT pass_hash FROM users WHERE username = 'off@gmail.com'").pass_hash, '');
   assert.equal(db.get("SELECT COUNT(*) n FROM oauth_links WHERE sub = 'g-off'").n, 0);
 });
+
+test('an existing account that signs in with Google from a friend\'s invite link becomes their friend', async () => {
+  const alice = browser();
+  assert.equal((await alice.req('POST', '/api/auth/register', { username: 'inviter@example.com', password: 'password123', agree: true, nickname: 'Ali', birth })).status, 200);
+  const code = (await (await alice.req('GET', '/api/me/invite')).json()).code;
+  assert.equal(await browser().google({ sub: 'g-friend', email: 'friend@gmail.com' }, { birth, agree: true }), '/?auth=new&via=google#/today'); // has an account already
+  const bob = browser();
+  assert.equal(await bob.google({ sub: 'g-friend', email: 'friend@gmail.com' }, { invite: code, anonId: 'bob-phone' }), '/?auth=ok&via=google#/today');
+  const names = (await (await alice.req('GET', '/api/friends')).json()).list.map((x) => x.name);
+  assert.equal(names.length, 1);
+});

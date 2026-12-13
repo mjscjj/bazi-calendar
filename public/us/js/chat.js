@@ -233,7 +233,7 @@ function bindCards(root, live) {
     $$('.pk-save', el).forEach((b) => b.addEventListener('click', async () => {
       const type = el.dataset.type, h = b.dataset.hour === '' ? null : +b.dataset.hour;
       b.disabled = true;
-      try { await api('POST', 'plans', { name: (S.C.pickTypes[type] || type).slice(0, 20), type, date: b.dataset.date, hour: h }); b.textContent = t('Saved ✓'); buzz(10); track('us_chat_save'); toast(t('Saved · {what}', { what: `${S.C.pickTypes[type] || type} · ${fmt(b.dataset.date, 'md')}` })); }
+      try { await api('POST', 'plans', { name: (S.C.pickTypes[type] || type).slice(0, 60), type, date: b.dataset.date, hour: h }); b.textContent = t('Saved ✓'); buzz(10); track('us_chat_save'); toast(t('Saved · {what}', { what: `${S.C.pickTypes[type] || type} · ${fmt(b.dataset.date, 'md')}` })); }
       catch (e) { b.disabled = false; toast(e.message); }
     }));
     el.querySelector('.pl-undo')?.addEventListener('click', async (e) => {

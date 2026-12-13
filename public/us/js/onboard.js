@@ -199,7 +199,8 @@ export function pageSignin() {
   $('#signin').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, err = f.querySelector('.err');
-    try { await api('POST', 'auth/login', { username: f.email.value.trim(), password: f.pw.value }); track('us_signin'); store.del('guest'); S.guest = null; location.hash = '#/today'; window.dispatchEvent(new Event('sixty:auth')); }
+    const g = store.get('guest'); // came from a friend's invite link: signing in connects the two of you
+    try { await api('POST', 'auth/login', { username: f.email.value.trim(), password: f.pw.value, invite: g?.invite || undefined, anonId: anonId() }); track('us_signin'); store.del('guest'); S.guest = null; location.hash = '#/today'; window.dispatchEvent(new Event('sixty:auth')); }
     catch (x) { err.textContent = x.message; }
   });
   $('#forgot').addEventListener('click', () => {
@@ -236,7 +237,7 @@ export async function pageInvite(code) {
   const them = inv.card?.pillar ? byGz(inv.card.pillar.gz) : null, who = inv.name && (zh || !/[一-鿿]/.test(inv.name)) ? inv.name : t('Your friend');
   if (S.me) {
     // already signed in: connect, then show the painting
-    try { const r = await api('POST', 'friends/link', { code }); store.set('pairPreview', { code, who: r.name && (zh || !/[一-鿿]/.test(r.name)) ? r.name : who, pair: r.pair, best: r.best, them: them?.cn }); track('us_pair', { from: 'link' }); location.hash = `#/pair/${encodeURIComponent(code)}?r=1`; return; } catch (x) { toast(x.message); location.hash = '#/friends'; return; }
+    try { const r = await api('POST', 'friends/link', { code, anonId: anonId() }); store.set('pairPreview', { code, who: r.name && (zh || !/[一-鿿]/.test(r.name)) ? r.name : who, pair: r.pair, best: r.best, them: them?.cn }); track('us_pair', { from: 'link' }); location.hash = `#/pair/${encodeURIComponent(code)}?r=1`; return; } catch (x) { toast(x.message); location.hash = '#/friends'; return; }
   }
   track('us_invite_open', { sign: them?.slug });
   const known = S.guest?.birth?.date || '';

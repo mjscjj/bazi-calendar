@@ -1014,7 +1014,9 @@ test('两个人的画：被邀请的朋友测完就能看；邀请人在邀请�
   assert.equal((await a('GET', '/api/friends')).data.list.length, 2, '邀请人那边多了一位朋友');
   assert.equal((await a('GET', '/api/me/invite')).data.stats.invited, 1, '点链接连上的不算邀请');
   const selfCode = (await g('GET', '/api/me/invite')).data.code;
-  assert.equal((await g('POST', '/api/friends/link', { code: selfCode })).status, 404, '不能和自己连');
+  const own = await g('POST', '/api/friends/link', { code: selfCode });
+  assert.equal(own.status, 400, '不能和自己连');
+  assert.match(own.data.message, /自己的邀请链接/); // 说清楚是自己的链接，不说「已失效」
 });
 
 test('收画和会员无关：免费体验用完也照样收下今天的画', async () => {
