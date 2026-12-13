@@ -207,3 +207,25 @@ test('an account someone made with Facebook and another person\'s email goes to 
   assert.equal(await browser().facebook({ id: '9004', email: 'taken@gmail.com' }), '/?auth=exists&via=facebook#/signin');
   assert.equal(db.get("SELECT COUNT(*) n FROM oauth_links WHERE provider = 'facebook' AND sub = '9004'").n, 0);
 });
+
+test('resetting the password by email proves the address, so a Facebook link someone made with it stops working', async () => {
+  const attacker = browser();
+  assert.equal(await attacker.facebook({ id: '9005', email: 'reset@gmail.com' }, { birth, agree: true }), '/?auth=new&via=facebook#/today');
+  // the real owner gets the reset email and sets a password (the token is what the email link carries)
+  const uid = db.get("SELECT id FROM users WHERE username = 'reset@gmail.com'").id, token = 'tok' + Math.random();
+  db.run('INSERT INTO password_resets(token_hash, user_id, created_at, expires_at) VALUES(?,?,?,?)', crypto.createHash('sha256').update(token).digest('hex'), uid, new Date().toISOString(), new Date(Date.now() + 3600000).toISOString());
+  const owner = browser();
+  assert.equal((await owner.req('POST', '/api/auth/reset', { token, password: 'owner-pass1' })).status, 200);
+  assert.equal((await attacker.me()).user, null);
+  assert.equal(await browser().facebook({ id: '9005', email: 'reset@gmail.com' }), '/?auth=exists&via=facebook#/signin');
+  assert.equal((await owner.req('POST', '/api/auth/login', { username: 'reset@gmail.com', password: 'owner-pass1' })).status, 200);
+});
+
+test('a turned-off account is not claimed by Google: it says disabled and keeps its password', async () => {
+  const b = browser();
+  assert.equal((await b.req('POST', '/api/auth/register', { username: 'off@gmail.com', password: 'password123', agree: true, birth })).status, 200);
+  db.run("UPDATE users SET status = 'disabled' WHERE username = 'off@gmail.com'");
+  assert.equal(await browser().google({ sub: 'g-off', email: 'off@gmail.com' }), '/?auth=disabled&via=google#/signin');
+  assert.notEqual(db.get("SELECT pass_hash FROM users WHERE username = 'off@gmail.com'").pass_hash, '');
+  assert.equal(db.get("SELECT COUNT(*) n FROM oauth_links WHERE sub = 'g-off'").n, 0);
+});

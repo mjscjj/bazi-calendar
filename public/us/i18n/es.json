@@ -959,7 +959,7 @@
  "Continue with Facebook": "Continuar con Facebook",
  "No Flow Day account with that Facebook account yet. Find your sign first, then save it with Facebook.": "Todavía no hay una cuenta de Flow Day con esa cuenta de Facebook. Primero descubre tu signo y luego guárdalo con Facebook.",
  "Facebook sign-in didn't go through. Please try again.": "No se pudo iniciar sesión con Facebook. Inténtalo de nuevo.",
- "There is already a Flow Day account with this email. Sign in the way you did before.": "Ya hay una cuenta de Flow Day con este correo. Inicia sesión como lo hiciste antes.",
+ "This email already has a Flow Day account. Sign in with Google or Apple, or with your email and password (tap “Forgot your password?” if you don't have one).": "Este correo ya tiene una cuenta de Flow Day. Inicia sesión con Google o Apple, o con tu correo y contraseña (toca “¿Olvidaste tu contraseña?” si no tienes una).",
  "Facebook didn't share an email address, so we can't make an account with it. Please sign up another way.": "Facebook no compartió un correo, así que no podemos crear una cuenta con él. Regístrate de otra forma.",
  "A good day together": "Un buen día juntos",
  "AI-generated, for reflection, not prediction.": "Generado por IA, para reflexionar, no para predecir.",

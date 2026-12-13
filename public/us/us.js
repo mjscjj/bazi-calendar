@@ -120,7 +120,7 @@ function googleReturn() {
   const say = { noaccount: by({ google: 'No Flow Day account with that Google account yet. Find your sign first, then save it with Google.', apple: 'No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.', facebook: 'No Flow Day account with that Facebook account yet. Find your sign first, then save it with Facebook.' }),
     young: t('Flow Day accounts are for ages 13 and up.'), disabled: t('This account has been turned off. Contact us if this is a mistake.'),
     fail: by({ google: "Google sign-in didn't go through. Please try again.", apple: "Apple sign-in didn't go through. Please try again.", facebook: "Facebook sign-in didn't go through. Please try again." }),
-    exists: t('There is already a Flow Day account with this email. Sign in the way you did before.'),
+    exists: t("This email already has a Flow Day account. Sign in with Google or Apple, or with your email and password (tap “Forgot your password?” if you don't have one)."),
     noemail: t("Facebook didn't share an email address, so we can't make an account with it. Please sign up another way.") }[a];
   track('us_oauth_back', { result: a, via });
   if (say) setTimeout(() => toast(say), 300);

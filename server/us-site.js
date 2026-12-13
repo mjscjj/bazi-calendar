@@ -85,6 +85,8 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
       db.run('UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL', new Date().toISOString(), r.user_id); // 这个人其他没用的链接也作废
       db.run('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = ?', r.user_id);
       db.run("DELETE FROM sessions WHERE kind = 'user' AND user_id = ?", r.user_id); // 其他设备上的登录一并退出
+      // 能收到这封信就证明了邮箱归属，和 Google / Apple 认领一样：Facebook 不保证邮箱验证过，可能是别人冒用这个邮箱绑的，解除
+      db.run("DELETE FROM oauth_links WHERE user_id = ? AND provider = 'facebook'", r.user_id);
     });
     return { ok: true };
   });

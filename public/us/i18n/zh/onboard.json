@@ -94,6 +94,6 @@
  "Continue with Facebook": "用 Facebook 继续",
  "No Flow Day account with that Facebook account yet. Find your sign first, then save it with Facebook.": "这个 Facebook 账号还没有 Flow Day 账号。先测一下你的日柱，再用 Facebook 保存。",
  "Facebook sign-in didn't go through. Please try again.": "Facebook 登录没成功，请再试一次。",
- "There is already a Flow Day account with this email. Sign in the way you did before.": "这个邮箱已经有 Flow Day 账号了，请用你之前的方式登录。",
+ "This email already has a Flow Day account. Sign in with Google or Apple, or with your email and password (tap “Forgot your password?” if you don't have one).": "这个邮箱已有 Flow Day 账号。请用 Google 或 Apple 登录，或者用邮箱和密码登录（没有密码可以点“忘记密码”设一个）。",
  "Facebook didn't share an email address, so we can't make an account with it. Please sign up another way.": "Facebook 没有提供邮箱，没法用它建账号。请换一种方式注册。"
 }

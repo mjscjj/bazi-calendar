@@ -112,9 +112,10 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     const email = verified || p.unverifiedEmail ? String(c.email || '').trim().toLowerCase() : '';
     let uid = db.get('SELECT user_id FROM oauth_links WHERE provider = ? AND sub = ?', name, c.sub)?.user_id, isNew = false;
     if (!uid && email) {
-      const old = db.get('SELECT id FROM users WHERE username = ?', email);
+      const old = db.get('SELECT id, status FROM users WHERE username = ?', email);
       // 邮箱没验证过（Facebook）：不认领同邮箱的老账号，请他用原来的方式登录
       if (old && !verified) return go('exists');
+      if (old && old.status !== 'active') return go('disabled'); // 停用的账号不认领，也不动它的密码和绑定
       if (old) {
         // 用这个邮箱注册过：进那个账号。邮箱注册不验证邮箱、Facebook 也不保证，可能是别人抢先用这个邮箱建的；所以这个账号
         // 第一次被已验证邮箱认领时（还没绑过 Google / Apple），清掉密码和 Facebook 绑定、让别处的登录全部失效，只认能证明邮箱归属的人。
