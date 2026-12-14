@@ -2,7 +2,7 @@
 // Tabs: Today / Calendar / Oracle / Friends; You and Settings open from the avatar. Without an account the app still
 // works on a birthday kept on this phone; saving things asks for a free account.
 import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords } from './js/core.js';
-import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth } from './js/onboard.js';
+import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth, pageMail, authResult } from './js/onboard.js';
 import { pageToday } from './js/today.js';
 import { pageCalendar } from './js/calendar.js';
 import { pageMe, pageCollection, pageSign, pageSixty, applyTheme, pageLegal, pageHow, pageRecap, pageLockscreen } from './js/me.js';
@@ -31,7 +31,7 @@ async function loadMe() {
   S.today = null; S.noBirth = false; S.guest = null;
   try {
     const m = await api('GET', 'me');
-    S.oauth = m.oauth || [];
+    S.oauth = m.oauth || []; S.emailLink = !!m.emailLink;
     const date = m.user?.birth?.date;
     if (m.user && !date) { S.me = null; S.noBirth = true; return; }
     S.me = date ? { ...m, p: pillarOf(date) } : null;
@@ -44,7 +44,7 @@ async function loadMe() {
 
 const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'me', 'settings']; // a birthday is enough
 const ACCOUNT = ['collection', 'recap', 'lockscreen']; // these keep things, so they need an account
-const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'needbirth'];
+const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'mail', 'needbirth'];
 const WITH_FOOT = ['home', 'terms', 'privacy', 'sign', 'sixty', 'how'];
 let lastPath = '', firstRender = false;
 function render() {
@@ -76,6 +76,7 @@ function render() {
   else if (page === 'reveal') pageReveal();
   else if (page === 'signin') pageSignin();
   else if (page === 'reset' && parts[1]) pageReset(parts[1]);
+  else if (page === 'mail' && parts[1]) pageMail(parts[1]);
   else if (page === 'terms' || page === 'privacy') pageLegal(page);
   else if (page === 'how') pageHow();
   else if (page === 'i' && parts[1]) pageInvite(parts[1]);
@@ -115,19 +116,7 @@ function googleReturn() {
   if (!a) return;
   sp.delete('auth'); sp.delete('via'); const rest = sp.toString();
   try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch {}
-  if (a === 'ok' || a === 'new') { store.del('guest'); store.del('reveal'); S.guest = null; track(a === 'new' ? 'us_signup' : 'us_signin', { via }); setTimeout(() => toast(a === 'new' ? t('Welcome to Flow Day') : t('Signed in')), 300); return; }
-  const by = (m) => t(m[via] || m.google);
-  const on = (S.oauth || []).filter((k) => k === 'google' || k === 'apple');
-  const ways = on.length === 2 ? t('Google or Apple') : on.length ? { google: 'Google', apple: 'Apple' }[on[0]] : '';
-  const say = { noaccount: by({ google: 'No Flow Day account with that Google account yet. Find your sign first, then save it with Google.', apple: 'No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.', facebook: 'No Flow Day account with that Facebook account yet. Find your sign first, then save it with Facebook.' }),
-    young: t('Flow Day accounts are for ages 13 and up.'), disabled: t('This account has been turned off. Contact us if this is a mistake.'),
-    fail: by({ google: "Google sign-in didn't go through. Please try again.", apple: "Apple sign-in didn't go through. Please try again.", facebook: "Facebook sign-in didn't go through. Please try again." }),
-    // name only the sign-in buttons this site actually shows (Facebook can't vouch for an email, so it isn't one of them)
-    exists: ways ? t("This email already has a Flow Day account. Sign in with {ways}, or with your email and password (tap “Forgot your password?” if you don't have one).", { ways })
-      : t("This email already has a Flow Day account. Sign in with your email and password (tap “Forgot your password?” if you don't have one)."),
-    noemail: t("Facebook didn't share an email address, so we can't make an account with it. Please sign up another way.") }[a];
-  track('us_oauth_back', { result: a, via });
-  if (say) setTimeout(() => toast(say), 300);
+  authResult(a, via);
 }
 
 Promise.all([fetch(lang === 'en' ? 'content.json' : `content.${lang}.json`).then((r) => r.json()), loadLang()])

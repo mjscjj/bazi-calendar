@@ -94,6 +94,7 @@ const birth = { date: '1994-06-02', cal: 'solar' };
 test('the button shows only when Google is set up, and a new Google user gets an account with the birthday they found', async () => {
   const b = browser();
   assert.deepEqual((await b.me()).oauth, ['google', 'apple', 'facebook']);
+  assert.equal((await b.me()).emailLink, false); // this server has no way to send email, so no email-link button
   assert.equal(await b.google({ sub: 'g1', email: 'New@Gmail.com' }, { birth, agree: true, lang: 'zh', next: '#/friends' }), '/?auth=new&via=google#/friends');
   const m = await b.me();
   assert.equal(m.user.username, 'new@gmail.com');
@@ -102,7 +103,7 @@ test('the button shows only when Google is set up, and a new Google user gets an
   assert.equal(m.user.hasPassword, false);
   // no password: email sign-in explains, and deleting the account asks for the email instead
   const pw = await (await b.req('POST', '/api/auth/login', { username: 'new@gmail.com', password: 'whatever1' })).json();
-  assert.match(pw.message, /Google/);
+  assert.match(pw.message, /没有设密码/);
   assert.equal((await b.req('POST', '/api/me/delete', { email: 'other@gmail.com' })).status, 400);
   // the second time, the same Google account signs straight in
   const b2 = browser();

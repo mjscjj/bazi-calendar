@@ -44,7 +44,16 @@ CREATE TABLE IF NOT EXISTS password_resets (
   expires_at TEXT NOT NULL,
   used_at TEXT
 );
--- 第三方登录（目前只有 Google）：哪个平台的哪个人对应哪个账号
+-- 美国版的邮件登录链接：token 只存哈希，30 分钟有效、用一次作废；data 是发起时带来的生日、邀请等（没账号时点链接就用它建号）
+CREATE TABLE IF NOT EXISTS email_logins (
+  token_hash TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  data TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  used_at TEXT
+);
+-- 第三方登录（Google / Apple / Facebook）和邮件登录链接（provider = 'email'）：哪个平台的哪个人对应哪个账号
 CREATE TABLE IF NOT EXISTS oauth_links (
   provider TEXT NOT NULL,
   sub TEXT NOT NULL,

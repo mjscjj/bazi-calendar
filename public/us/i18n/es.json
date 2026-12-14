@@ -935,7 +935,7 @@
  "Continue with Apple": "Continuar con Apple",
  "Apple sign-in didn't go through. Please try again.": "No se pudo iniciar sesión con Apple. Inténtalo de nuevo.",
  "No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.": "Todavía no hay una cuenta de Flow Day con ese Apple ID. Primero descubre tu signo y luego guárdalo con Apple.",
- "This account was made with Google, Apple or Facebook. Use that button, or tap “Forgot your password?” to set one.": "Esta cuenta se creó con Google, Apple o Facebook. Usa ese botón o toca “¿Olvidaste tu contraseña?” para crear una.",
+ "This account has no password. Sign in with the button you used before or with an email link, or tap “Forgot your password?” to set one.": "Esta cuenta no tiene contraseña. Entra con el botón que usaste antes o con un enlace por correo, o toca “¿Olvidaste tu contraseña?” para crear una.",
  "That password is too long.": "Esa contraseña es demasiado larga.",
  "This link has expired. Please ask for a new one.": "Este enlace caducó. Pide uno nuevo.",
  "That date is out of range.": "Esa fecha está fuera de rango.",
@@ -1026,5 +1026,16 @@
  "Your hours today": "Tus horas de hoy",
  "Your year and decade": "Tu año y tu década",
  "Still answering your last question. One moment, please.": "Todavía estoy respondiendo tu pregunta anterior. Un momento, por favor.",
- "Not yet": "Aún no"
+ "Not yet": "Aún no",
+ "Email me a sign-in link": "Envíame un enlace para entrar",
+ "Sign in with an email link": "Entra con un enlace por correo",
+ "We'll email you a link. Tap it to sign in — no password needed.": "Te enviaremos un enlace por correo. Tócalo para entrar, sin contraseña.",
+ "Check your email": "Revisa tu correo",
+ "We sent a sign-in link to {email}. It works once, for 30 minutes.": "Enviamos un enlace para entrar a {email}. Funciona una sola vez, durante 30 minutos.",
+ "Don't see it? Check your spam folder, or try again in a minute.": "¿No lo ves? Revisa la carpeta de spam o inténtalo de nuevo en un minuto.",
+ "Signing you in…": "Entrando…",
+ "Signed in. To keep this account safe, its old password was turned off. Tap “Forgot your password?” any time to set a new one.": "Ya entraste. Para proteger esta cuenta, desactivamos su contraseña anterior. Toca “¿Olvidaste tu contraseña?” cuando quieras para crear una nueva.",
+ "No Flow Day account with that email yet. Find your sign first, then save it with your email.": "Todavía no hay una cuenta de Flow Day con ese correo. Primero descubre tu signo y luego guárdalo con tu correo.",
+ "That sign-in link didn't work. Please ask for a new one.": "Ese enlace para entrar no funcionó. Pide uno nuevo.",
+ "This sign-in link has expired or was already used. Please ask for a new one.": "Este enlace para entrar ya caducó o ya se usó. Pide uno nuevo."
 }

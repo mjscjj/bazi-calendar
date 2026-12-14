@@ -1,4 +1,4 @@
-// 用 Google / Apple / Facebook 登录（OAuth 授权码流程）。哪家配齐了环境变量就开哪家，前端只显示开着的按钮（/api/me 的 oauth）。
+// 用 Google / Apple / Facebook 登录（OAuth 授权码流程），以及邮件里的登录链接（us-site.js 发信，账号匹配走这里的 settle）。哪家配齐了环境变量就开哪家，前端只显示开着的按钮（/api/me 的 oauth）。
 //   Google：GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET
 //   Apple：APPLE_SERVICES_ID（Services ID，就是 client_id）、APPLE_TEAM_ID、APPLE_KEY_ID、APPLE_PRIVATE_KEY（.p8 原文，换行可写成 \n）
 //   Facebook：FACEBOOK_APP_ID、FACEBOOK_APP_SECRET
@@ -12,8 +12,9 @@ import { LANG_CODES } from './us-site.js';
 
 const TTL = 10 * 60000;
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-// 邮箱验证过的几家：账号第一次被它们认领时，清掉之前可能是别人抢注留下的密码和 Facebook 绑定
-const VERIFIED = ['google', 'apple'];
+// 能证明邮箱归属的几种：账号第一次被它们认领时，清掉之前可能是别人抢注留下的密码和 Facebook 绑定。
+// email＝点了发到这个邮箱的登录链接、或用重设密码邮件设过密码（us-site.js）
+const VERIFIED = ['google', 'apple', 'email'];
 const claims = (jwt) => JSON.parse(Buffer.from(String(jwt).split('.')[1] || '', 'base64url').toString('utf8'));
 
 function providers(env) {
@@ -108,20 +109,30 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     if (!st || Date.now() - st.at > TTL || !sameBrowser) return go('fail');
     let c;
     try { c = await identity(p, q.get('code'), callbackUrl(req, name)); } catch (e) { log.error(`[oauth:${name}] ${e.message}`); return go('fail'); }
+    const r = settle(name, st, c, res);
+    return go(r.auth, r.next);
+  }
+
+  // 第三方或邮件链接证明了身份 c（sub、email、email_verified）之后：按「绑过的这个账号 → 同邮箱的老账号 → 新建」登录。
+  // st 是发起时带来的资料（birth、next、invite、anonId、lang）。返回 auth（ok / new / noaccount / young / disabled / exists / noemail / fail）、
+  // 跳去哪（next），cleared＝这次认领清掉了账号原来的密码
+  function settle(name, st, c, res) {
+    const p = P[name] || {}, out = (auth, next = '#/signin', cleared = false) => ({ auth, next, cleared });
     const verified = c.email_verified === true || c.email_verified === 'true';
     const email = verified || p.unverifiedEmail ? String(c.email || '').trim().toLowerCase() : '';
-    let uid = db.get('SELECT user_id FROM oauth_links WHERE provider = ? AND sub = ?', name, c.sub)?.user_id, isNew = false;
+    let uid = db.get('SELECT user_id FROM oauth_links WHERE provider = ? AND sub = ?', name, c.sub)?.user_id, isNew = false, cleared = false;
     if (!uid && email) {
       const old = db.get('SELECT id, status FROM users WHERE username = ?', email);
       // 邮箱没验证过（Facebook）：不认领同邮箱的老账号，请他用原来的方式登录
-      if (old && !verified) return go('exists');
-      if (old && old.status !== 'active') return go('disabled'); // 停用的账号不认领，也不动它的密码和绑定
+      if (old && !verified) return out('exists');
+      if (old && old.status !== 'active') return out('disabled'); // 停用的账号不认领，也不动它的密码和绑定
       if (old) {
         // 用这个邮箱注册过：进那个账号。邮箱注册不验证邮箱、Facebook 也不保证，可能是别人抢先用这个邮箱建的；所以这个账号
         // 第一次被已验证邮箱认领时（还没绑过 Google / Apple），清掉密码和 Facebook 绑定、让别处的登录全部失效，只认能证明邮箱归属的人。
         // 原主人可以用「忘记密码」再设密码
         uid = old.id;
         if (!db.get(`SELECT 1 x FROM oauth_links WHERE user_id = ? AND provider IN (${VERIFIED.map(() => '?').join(',')})`, uid, ...VERIFIED)) {
+          cleared = !!db.get("SELECT 1 x FROM users WHERE id = ? AND pass_hash != ''", uid);
           db.run("UPDATE users SET pass_hash = '' WHERE id = ?", uid);
           db.run("DELETE FROM sessions WHERE kind = 'user' AND user_id = ?", uid);
           db.run('DELETE FROM password_resets WHERE user_id = ?', uid);
@@ -130,23 +141,23 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
       }
     }
     if (!uid) {
-      if (!email) return go(p.unverifiedEmail ? 'noemail' : 'fail'); // Facebook 用手机号注册、或不肯给邮箱：建不了号
-      if (!st.birth) return go('noaccount', '#/'); // 没有账号、也还没测过生日：先去首页测
-      if (env.US_EDITION === '1' && ageOf(st.birth.date) < 13) return go('young', '#/');
+      if (!email) return out(p.unverifiedEmail ? 'noemail' : 'fail'); // Facebook 用手机号注册、或不肯给邮箱：建不了号
+      if (!st.birth) return out('noaccount', '#/'); // 没有账号、也还没测过生日：先去首页测
+      if (env.US_EDITION === '1' && ageOf(st.birth.date) < 13) return out('young', '#/');
       uid = createUser({ username: email, passHash: '', birth: st.birth, lang: st.lang, invite: st.invite, anonId: st.anonId }); // 没有密码；想要可以用「忘记密码」设一个
       isNew = true;
     }
     const u = db.get('SELECT * FROM users WHERE id = ?', uid);
-    if (!u) return go('fail');
-    if (u.status !== 'active') return go('disabled');
+    if (!u) return out('fail');
+    if (u.status !== 'active') return out('disabled');
     db.run('INSERT OR IGNORE INTO oauth_links(provider, sub, user_id, email, created_at) VALUES(?,?,?,?,?)', name, c.sub, uid, email, nowIso());
     db.run('UPDATE users SET failed_logins = 0, locked_until = NULL, last_seen_at = ? WHERE id = ?', nowIso(), uid);
     if (!isNew && st.invite) connectFriend(uid, st.invite, st.anonId); // 老账号从朋友的邀请链接进来：连上（新账号建号时已经连了）
     signIn(res, uid);
-    return go(isNew ? 'new' : 'ok', st.next);
+    return out(isNew ? 'new' : 'ok', st.next, cleared);
   }
   route('GET', '/api/auth/:provider/callback', async ({ req, res, q, params }) => callback(params.provider, req, res, q));
   route('POST', '/api/auth/:provider/callback', async ({ req, res, rawBody, params }) => callback(params.provider, req, res, new URLSearchParams(rawBody)));
 
-  return { list: Object.keys(P) };
+  return { list: Object.keys(P), settle };
 }

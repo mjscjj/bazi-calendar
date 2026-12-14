@@ -97,5 +97,16 @@
  "This email already has a Flow Day account. Sign in with {ways}, or with your email and password (tap “Forgot your password?” if you don't have one).": "这个邮箱已有 Flow Day 账号。请用 {ways} 登录，或者用邮箱和密码登录（没有密码可以点“忘记密码”设一个）。",
  "This email already has a Flow Day account. Sign in with your email and password (tap “Forgot your password?” if you don't have one).": "这个邮箱已有 Flow Day 账号。请用邮箱和密码登录（没有密码可以点“忘记密码”设一个）。",
  "Google or Apple": "Google 或 Apple",
- "Facebook didn't share an email address, so we can't make an account with it. Please sign up another way.": "Facebook 没有提供邮箱，没法用它建账号。请换一种方式注册。"
+ "Facebook didn't share an email address, so we can't make an account with it. Please sign up another way.": "Facebook 没有提供邮箱，没法用它建账号。请换一种方式注册。",
+ "Email me a sign-in link": "发邮件给我一个登录链接",
+ "Sign in with an email link": "用邮箱链接登录",
+ "We'll email you a link. Tap it to sign in — no password needed.": "我们会给你发一封带链接的邮件，点一下就登录，不用密码。",
+ "Check your email": "去邮箱看看",
+ "We sent a sign-in link to {email}. It works once, for 30 minutes.": "登录链接已发到 {email}，30 分钟内有效，只能用一次。",
+ "Don't see it? Check your spam folder, or try again in a minute.": "没收到？看看垃圾邮件，或者过一分钟再试。",
+ "Signing you in…": "正在登录…",
+ "Signed in. To keep this account safe, its old password was turned off. Tap “Forgot your password?” any time to set a new one.": "已登录。为了账号安全，原来的密码已停用；想用密码的话，随时点“忘记密码”设一个新的。",
+ "No Flow Day account with that email yet. Find your sign first, then save it with your email.": "这个邮箱还没有 Flow Day 账号。先测一下你的日柱，再用邮箱保存。",
+ "That sign-in link didn't work. Please ask for a new one.": "这个登录链接没能用，请重新获取一个。",
+ "This sign-in link has expired or was already used. Please ask for a new one.": "这个登录链接已过期或已经用过了，请重新获取一个。"
 }

@@ -14,7 +14,7 @@ const HOUR = 3600000;
 export const LANG_CODES = ['en', 'es', 'zh', 'zh-Hant'];
 
 // 发信：配了 RESEND_API_KEY 就用 Resend 发；没配时把链接写进日志，由人转发
-function makeMailer(env, log) {
+export function makeMailer(env, log, fetch = globalThis.fetch) {
   const key = (env.RESEND_API_KEY || '').trim(), from = env.MAIL_FROM || 'Flow Day <hello@mindflow.zone>';
   return {
     live: !!key,
@@ -28,7 +28,7 @@ function makeMailer(env, log) {
   };
 }
 
-export function registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair, homePath = '/us/' }) {
+export function registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair, homePath = '/us/', mailer: sharedMailer, settle, validBirth }) {
   const C = JSON.parse(fs.readFileSync(path.join(HERE, '../public/us/content.json'), 'utf8'));
   // 中文：content.zh.json 同结构；请求语言看 X-Lang（前端每个请求都带），用户自己的东西（邮件、日历订阅、锁屏）看账号的 lang
   // 繁体（zh-Hant）的内容由简体转出（scripts/make-langs.mjs）；服务端写死的中文用同一份转换表 _s2t 转
@@ -45,7 +45,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
   const WEEK_ZH = '日一二三四五六';
   const pillar = (gz) => C.pillars.find((p) => p.cn === gz);
   const signName = (p) => p.name;
-  const mailer = makeMailer(env, log);
+  const mailer = sharedMailer || makeMailer(env, log);
   const seo = homePath === '/' && env.PUBLIC_URL ? createUsSeo(C, env.PUBLIC_URL, pair, env.DAY_TZ || 'America/Chicago', env.DEFAULT_LANG) : null;
 
   // ----- 重设密码：先发一封带链接的邮件，链接里的 token 1 小时有效、只能用一次 -----
@@ -60,7 +60,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
       const token = crypto.randomBytes(24).toString('base64url'), now = Date.now();
       db.run('INSERT INTO password_resets(token_hash, user_id, created_at, expires_at) VALUES(?,?,?,?)', sha(token), u.id, new Date(now).toISOString(), new Date(now + HOUR).toISOString());
       const link = `${publicBase(req)}${homePath}#/reset/${token}`;
-      const ml = u.lang || (env.DEFAULT_LANG === 'zh' ? 'zh' : lg);
+      const ml = u.lang || lg; // 账号选过的语言，否则按这个人此刻页面上的语言
       if (isZh(ml)) await mailer.send(email, hz(ml, '重设你的 Flow Day 密码'),
         hz(ml, `<p>有人（希望是你）申请重设 Flow Day 的密码。</p><p><a href="${link}">设置新密码</a>——链接 1 小时内有效。</p><p>如果不是你本人操作，忽略这封邮件就好。</p>`),
         hz(ml, `重设 Flow Day 密码：${link}（1 小时内有效）`)).catch((e) => log.error(`[us-mail] ${e.message}`));
@@ -87,8 +87,51 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
       db.run("DELETE FROM sessions WHERE kind = 'user' AND user_id = ?", r.user_id); // 其他设备上的登录一并退出
       // 能收到这封信就证明了邮箱归属，和 Google / Apple 认领一样：Facebook 不保证邮箱验证过，可能是别人冒用这个邮箱绑的，解除
       db.run("DELETE FROM oauth_links WHERE user_id = ? AND provider = 'facebook'", r.user_id);
+      // 记下这个邮箱已经证明过：之后点邮件登录链接或用 Google 登录，不会再当成「第一次认领」清掉这个新密码（见 oauth.js settle）
+      const who = db.get('SELECT username FROM users WHERE id = ?', r.user_id);
+      if (who) db.run('INSERT OR IGNORE INTO oauth_links(provider, sub, user_id, email, created_at) VALUES(?,?,?,?,?)', 'email', who.username, r.user_id, who.username, new Date().toISOString());
     });
     return { ok: true };
+  });
+
+  // ----- 邮件登录链接：填邮箱，收一封信，点信里的链接就登录（没账号、但测过生日的，点了就建号，不用设密码） -----
+  // 信里的链接打开的是网页（#/mail/<token>），由网页再 POST 过来登录：邮箱的安全扫描会先打开信里的链接，
+  // 打开网页不会用掉它。账号怎么匹配和 Google 登录一样（oauth.js settle）：点得开链接＝证明了邮箱归属
+  const LINK_MIN = 30;
+  route('POST', '/api/auth/email-link', async ({ req, body, ip }) => {
+    const lg = reqLang(req);
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) throw bad(say(lg, 'Please enter a valid email.', '请填写有效的邮箱。', 'Escribe un correo válido.'));
+    if (!limit('mlink:' + ip, 10, HOUR) || !limit('mlink:' + email, 5, HOUR)) throw new HttpError(429, say(lg, 'Too many tries. Please wait a moment.', '尝试太频繁，请稍后再试。', 'Demasiados intentos. Espera un momento.'));
+    if (!mailer.live) return { ok: true, mail: false };
+    let birth = null;
+    if (body.birth && body.agree) { try { birth = validBirth(body.birth); } catch { birth = null; } }
+    const next = typeof body.next === 'string' && /^#\/[\w\-/?=&.%]{0,100}$/.test(body.next) ? body.next : '#/today';
+    const data = { birth, next, invite: typeof body.invite === 'string' ? body.invite.slice(0, 40) : undefined, anonId: typeof body.anonId === 'string' ? body.anonId.slice(0, 64) : undefined, lang: LANG_CODES.includes(body.lang) ? body.lang : null };
+    const token = crypto.randomBytes(24).toString('base64url'), now = Date.now();
+    db.run('DELETE FROM email_logins WHERE expires_at < ?', new Date(now - 24 * HOUR).toISOString()); // 顺手清掉一天前的
+    db.run('INSERT INTO email_logins(token_hash, email, data, created_at, expires_at) VALUES(?,?,?,?,?)', sha(token), email, JSON.stringify(data), new Date(now).toISOString(), new Date(now + LINK_MIN * 60000).toISOString());
+    const link = `${publicBase(req)}${homePath}#/mail/${token}`;
+    const u = db.get('SELECT lang FROM users WHERE username = ?', email);
+    const ml = u?.lang || data.lang || lg; // 账号选过的语言，否则就是这个人此刻页面上的语言（网页每个请求都带 X-Lang）
+    const button = (label) => `<p style="margin:22px 0"><a href="${link}" style="background:#1f1d1a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;display:inline-block;font-weight:600">${label}</a></p>`;
+    // 不管这个邮箱有没有账号都发同一封信、回同样的话：不让人试出谁注册过
+    const [subject, html, text] = isZh(ml)
+      ? [hz(ml, '你的 Flow Day 登录链接'), hz(ml, `<p>点下面的按钮登录 Flow Day。</p>${button('登录 Flow Day')}<p>链接 ${LINK_MIN} 分钟内有效，只能用一次。如果不是你本人操作，忽略这封邮件就好。</p>`), hz(ml, `登录 Flow Day：${link}（${LINK_MIN} 分钟内有效，只能用一次）`)]
+      : ml === 'es'
+        ? ['Tu enlace para entrar a Flow Day', `<p>Toca el botón para entrar a Flow Day.</p>${button('Entrar a Flow Day')}<p>Este enlace funciona una sola vez, durante ${LINK_MIN} minutos. Si no lo pediste, puedes ignorar este correo.</p>`, `Entra a Flow Day: ${link} (funciona una vez, durante ${LINK_MIN} minutos)`]
+        : ['Your Flow Day sign-in link', `<p>Tap the button to sign in to Flow Day.</p>${button('Sign in to Flow Day')}<p>This link works once, for ${LINK_MIN} minutes. If you didn't ask for it, you can ignore this email.</p>`, `Sign in to Flow Day: ${link} (works once, for ${LINK_MIN} minutes)`];
+    try { await mailer.send(email, subject, html, text); }
+    catch (e) { log.error(`[us-mail] ${e.message}`); throw new HttpError(502, say(lg, "We couldn't send the email. Please try again.", '邮件没发出去，请再试一次。', 'No pudimos enviar el correo. Inténtalo de nuevo.')); }
+    return { ok: true, mail: true };
+  });
+  route('POST', '/api/auth/email-link/finish', async ({ req, res, body, ip }) => {
+    if (!limit('mlinkf:' + ip, 30, HOUR)) throw new HttpError(429, say(reqLang(req), 'Too many tries. Please wait a moment.', '尝试太频繁，请稍后再试。', 'Demasiados intentos. Espera un momento.'));
+    const r = db.get('SELECT * FROM email_logins WHERE token_hash = ?', sha(String(body.token || '')));
+    if (!r || r.used_at || r.expires_at < new Date().toISOString()) return { auth: 'expired', next: '#/signin' };
+    db.run('UPDATE email_logins SET used_at = ? WHERE email = ? AND used_at IS NULL', new Date().toISOString(), r.email); // 用掉这封，同一邮箱其他没用的链接也作废
+    let data = {}; try { data = JSON.parse(r.data); } catch {}
+    return settle('email', data, { sub: r.email, email: r.email, email_verified: true }, res);
   });
 
   // ----- 分享链接：/s/<日柱> 和 /i/<邀请码>，给社交平台一个带画的预览，再跳进应用 -----

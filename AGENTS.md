@@ -46,7 +46,7 @@
 
 ## 中英文
 
-- 界面支持 English / Español / 简体中文 / 繁體中文（代码 `en` `es` `zh` `zh-Hant`），每页右上角的地球按钮和「设置 → Language」打开同一个语言列表（`public/us/js/langs.js`）。用哪种语言按这个顺序定：链接里的 `?lang=`（用一次就从地址栏去掉）→ 浏览器里存的选择（`localStorage` 的 `fd.lang`）→ 登录后账号上的（`users.lang`，换设备跟着走）→ 这份网站的默认（`DEFAULT_LANG`，新加坡那份是 zh）→ 手机系统语言（zh-TW/HK 算繁体，es-* 算西语）。账号没选过语言时，邮件、日历订阅、锁屏也按这份网站的默认出。
+- 界面支持 English / Español / 简体中文 / 繁體中文（代码 `en` `es` `zh` `zh-Hant`），每页右上角的地球按钮和「设置 → Language」打开同一个语言列表（`public/us/js/langs.js`）。用哪种语言按这个顺序定：链接里的 `?lang=`（用一次就从地址栏去掉）→ 浏览器里存的选择（`localStorage` 的 `fd.lang`）→ 登录后账号上的（`users.lang`，换设备跟着走）→ 这份网站的默认（`DEFAULT_LANG`，新加坡那份是 zh）→ 手机系统语言（zh-TW/HK 算繁体，es-* 算西语）。账号没选过语言时，日历订阅、锁屏按这份网站的默认出；邮件登录链接和重设密码的信按账号语言，没有就按发起时页面的语言。
 - 代码里的界面文字写英文并用 `t('…')` 包起来（`public/us/js/i18n.js`）；中文写在 `public/us/i18n/zh/<文件名>.json`，发布前用 `node scripts/i18n-check.mjs --merge` 检查缺漏并合并成 `public/us/i18n/zh.json`。新增或改了英文文字，记得同时补中文，再补西语、重新生成繁体（见下两条）。
 - 内容（日柱名字、主题、签文等）的译文是 `public/us/content.<语言>.json`，结构和 `content.json` 一样。改了 `content.json` 的文字，用 `node scripts/i18n-content.mjs extract <目录>` 抽出要翻译的条目，翻成 `<目录>/zh-NN.json`、`es-NN.json` 后 `build <目录> zh`、`build <目录> es` 生成。
 - 西语界面文字直接写在 `public/us/i18n/es.json`（英文键 → 西语，没有分片），要覆盖 `zh.json` 的全部键，占位符一致（`test/us-i18n.test.js` 会查）。西语用拉美通用西语、用 tú，元素、生肖等用词和现有 `es.json` 保持一致。

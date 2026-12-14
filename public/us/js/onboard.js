@@ -133,16 +133,20 @@ async function forYou(p) {
 // ---------- accounts ----------
 // "Continue with Google / Apple / Facebook": the server sends us there and back to /?auth=… (handled in us.js). The birthday kept on
 // this phone goes along, so a new Google, Apple or Facebook account becomes a Flow Day account with it. Only the ones the server
-// has set up show (S.oauth, from /api/me).
+// has set up show (S.oauth, from /api/me). "Email me a sign-in link" (S.emailLink: the server can send email) works the same way:
+// the email holds a link to #/mail/TOKEN (pageMail), which signs in, or makes the account with the birthday sent along.
 const G_LOGO = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
 const A_LOGO = '<svg width="16" height="18" viewBox="0 0 17 20" aria-hidden="true" fill="currentColor"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>';
 const F_LOGO = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
-const PROVIDERS = { google: [G_LOGO, 'Continue with Google'], apple: [A_LOGO, 'Continue with Apple'], facebook: [F_LOGO, 'Continue with Facebook'] };
-const oauthHtml = (note) => (S.oauth || []).length ? `${S.oauth.filter((k) => PROVIDERS[k]).map((k) => `<button class="btn ghost block oauth ${k}" type="button" data-oauth="${k}">${PROVIDERS[k][0]}<span>${t(PROVIDERS[k][1])}</span></button>`).join('')}
+const M_LOGO = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>';
+const PROVIDERS = { google: [G_LOGO, 'Continue with Google'], apple: [A_LOGO, 'Continue with Apple'], facebook: [F_LOGO, 'Continue with Facebook'], email: [M_LOGO, 'Email me a sign-in link'] };
+const ways = () => [...(S.oauth || []).filter((k) => PROVIDERS[k]), ...(S.emailLink ? ['email'] : [])];
+const oauthHtml = (note) => ways().length ? `${ways().map((k) => `<button class="btn ghost block oauth ${k}" type="button" data-oauth="${k}">${PROVIDERS[k][0]}<span>${t(PROVIDERS[k][1])}</span></button>`).join('')}
   ${note ? `<p class="hint" style="text-align:center;margin:8px 0 0">${note}</p>` : ''}<div class="or"><span>${t('or with email')}</span></div>` : '';
 function wireOAuth(next) {
   document.querySelectorAll('[data-oauth]').forEach((btn) => btn.addEventListener('click', async () => {
     const via = btn.dataset.oauth;
+    if (via === 'email') { emailLinkSheet(next, $('#signin [name=email]')?.value || $('#signup [name=email]')?.value || ''); return; }
     // Google refuses to sign in inside app browsers (TikTok, Instagram…)
     if (via === 'google' && IN_APP) { toast(t("Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.", { app: IN_APP_NAME || t('this app') })); return; }
     const g = store.get('guest'); btn.disabled = true;
@@ -152,6 +156,59 @@ function wireOAuth(next) {
       location.href = r.url;
     } catch (x) { btn.disabled = false; toast(x.message); }
   }));
+}
+// "Email me a sign-in link": the birthday on this phone goes along like with Google, so a new email gets an account when the link is tapped
+function emailLinkSheet(next, email = '') {
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Sign in with an email link')}</h2>
+    <p class="muted" style="margin:0 0 14px">${t("We'll email you a link. Tap it to sign in — no password needed.")}</p>
+    <form id="mailLink"><input class="input" name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(email)}"><p class="err"></p><button class="btn block" type="submit" style="margin-top:10px">${t('Send the link')}</button></form>`);
+  $('#mailLink').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, err = f.querySelector('.err'), btn = f.querySelector('button'), to = f.email.value.trim(), g = store.get('guest');
+    btn.disabled = true; err.textContent = '';
+    try {
+      const r = await api('POST', 'auth/email-link', { email: to, birth: g?.birth, agree: !!g?.birth, invite: g?.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined, next });
+      track('us_mail_link', { guest: !!g?.birth });
+      if (r.mail === false) { err.textContent = t("We can't send email right now. Please try again later."); btn.disabled = false; return; }
+      openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Check your email')}</h2>
+        <p class="muted" style="margin:0 0 10px">${t('We sent a sign-in link to {email}. It works once, for 30 minutes.', { email: `<b>${esc(to)}</b>` })}</p>
+        <p class="hint">${t("Don't see it? Check your spam folder, or try again in a minute.")}</p>`);
+    } catch (x) { err.textContent = x.message; btn.disabled = false; }
+  });
+}
+// the link in that email: #/mail/TOKEN. Each link is used once, so a second render of this page doesn't send it again.
+const usedLinks = new Set();
+export async function pageMail(token) {
+  view().innerHTML = `<div class="page"><h1 class="h1" style="margin-top:24px">${t('Signing you in…')}</h1></div>`;
+  if (usedLinks.has(token)) return;
+  usedLinks.add(token);
+  let r;
+  try { r = await api('POST', 'auth/email-link/finish', { token }); } catch (x) { toast(x.message); location.replace('#/signin'); return; }
+  authResult(r.auth, 'email', r.cleared);
+  if (r.auth === 'ok' || r.auth === 'new') window.dispatchEvent(new Event('sixty:auth'));
+  location.replace(r.next || '#/signin'); // replace: the used link doesn't stay in the back button
+}
+// what to say after Google / Apple / Facebook (us.js, from /?auth=…) or an email link (pageMail) signed someone in, or didn't
+export function authResult(a, via, cleared = false) {
+  if (a === 'ok' || a === 'new') {
+    store.del('guest'); store.del('reveal'); S.guest = null; track(a === 'new' ? 'us_signup' : 'us_signin', { via });
+    setTimeout(() => toast(cleared ? t("Signed in. To keep this account safe, its old password was turned off. Tap “Forgot your password?” any time to set a new one.")
+      : a === 'new' ? t('Welcome to Flow Day') : t('Signed in')), 300);
+    return;
+  }
+  const by = (m) => t(m[via] || m.google);
+  const on = (S.oauth || []).filter((k) => k === 'google' || k === 'apple');
+  const names = on.length === 2 ? t('Google or Apple') : on.length ? { google: 'Google', apple: 'Apple' }[on[0]] : '';
+  const say = { noaccount: by({ google: 'No Flow Day account with that Google account yet. Find your sign first, then save it with Google.', apple: 'No Flow Day account with that Apple ID yet. Find your sign first, then save it with Apple.', facebook: 'No Flow Day account with that Facebook account yet. Find your sign first, then save it with Facebook.', email: 'No Flow Day account with that email yet. Find your sign first, then save it with your email.' }),
+    young: t('Flow Day accounts are for ages 13 and up.'), disabled: t('This account has been turned off. Contact us if this is a mistake.'),
+    fail: by({ google: "Google sign-in didn't go through. Please try again.", apple: "Apple sign-in didn't go through. Please try again.", facebook: "Facebook sign-in didn't go through. Please try again.", email: "That sign-in link didn't work. Please ask for a new one." }),
+    expired: t('This sign-in link has expired or was already used. Please ask for a new one.'),
+    // name only the sign-in buttons this site actually shows (Facebook can't vouch for an email, so it isn't one of them)
+    exists: names ? t("This email already has a Flow Day account. Sign in with {ways}, or with your email and password (tap “Forgot your password?” if you don't have one).", { ways: names })
+      : t("This email already has a Flow Day account. Sign in with your email and password (tap “Forgot your password?” if you don't have one)."),
+    noemail: t("Facebook didn't share an email address, so we can't make an account with it. Please sign up another way.") }[a];
+  track('us_oauth_back', { result: a, via });
+  if (say) setTimeout(() => toast(say), 300);
 }
 // Anything that needs saving asks for an account first. Returns true when it asked (the caller stops there).
 export function needAccount(why) {

@@ -1,7 +1,7 @@
 // 流日历服务端：账号、资料、日历（服务端排盘）、计划、免费次数、月度会员与支付宝、反馈、管理后台。
 import http from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { registerUsSite, ageOf, LANG_CODES } from './us-site.js';
+import { registerUsSite, ageOf, LANG_CODES, makeMailer } from './us-site.js';
 import { registerOAuth } from './oauth.js';
 import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 import crypto from 'node:crypto';
@@ -620,7 +620,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!limit('login:' + ip, 50, 15 * 60000)) throw new HttpError(429, '尝试太频繁，请稍后再试');
     const u = db.get('SELECT * FROM users WHERE username = ?', String(body.username || '').trim());
     if (!u) throw bad('用户名或密码不对');
-    if (!u.pass_hash) throw bad('这个账号是用 Google、Apple 或 Facebook 注册的，请点对应的按钮登录，或者用「忘记密码」设一个密码');
+    if (!u.pass_hash) throw bad('这个账号没有设密码：请用注册时的按钮或邮箱登录链接登录，或者用「忘记密码」设一个密码');
     if (u.locked_until && u.locked_until > nowIso()) {
       const mins = Math.ceil((new Date(u.locked_until) - Date.now()) / 60000);
       throw bad(`密码错误次数太多，请 ${mins} 分钟后再试`);
@@ -690,10 +690,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 我
   route('GET', '/api/me', async ({ req }) => {
     const u = currentUser(req);
-    if (!u) return { user: null, oauth: oauth.list, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    if (!u) return { user: null, oauth: oauth.list, emailLink: env.US_EDITION === '1' && mailer.live, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);
-    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), oauth: oauth.list, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), oauth: oauth.list, emailLink: env.US_EDITION === '1' && mailer.live, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
   });
   route('PUT', '/api/me/profile', async ({ req, body }) => {
     const u = requireUser(req);
@@ -2016,8 +2016,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   }
 
   // 美国版：分享链接预览页、邮件重设密码
+  const mailer = makeMailer(env, log, fetchImpl); // 发信（重设密码、邮件登录链接），配了 RESEND_API_KEY 才真发
   const oauth = registerOAuth({ route, db, env, log, limit, HttpError, publicBase, home: `${BASE}${US_ROOT ? '/' : '/us/'}`, cookies: parseCookies, setCookie, signIn: (res, uid) => newSession(res, 'user', uid), createUser, connectFriend, validBirth, ageOf, nowIso, fetch: fetchImpl });
-  const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair: C.pair, homePath: US_ROOT ? '/' : '/us/' }) : null;
+  const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair: C.pair, homePath: US_ROOT ? '/' : '/us/', mailer, settle: oauth.settle, validBirth }) : null;
 
   // ---------- 静态文件 ----------
   function serveStatic(req, res, p) {
