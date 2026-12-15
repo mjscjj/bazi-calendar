@@ -87,6 +87,16 @@ test('the Singapore copy offers Alipay too, and its Gumroad orders (SXS) reach i
   assert.ok((await c('GET', '/api/membership')).data.access.memberUntil);
 });
 
+test('the seller\'s own Gumroad test purchase turns membership on but is kept out of paid orders and revenue', async () => {
+  const c = client(usBase);
+  await c('POST', '/api/auth/register', { username: 'seller-test@example.com', password: 'plus-pass1', agree: true, birth });
+  const g = (await c('POST', '/api/pay/gumroad', { plan: 'monthly' })).data;
+  assert.equal(await ping(usBase, { sale_id: 'T1', 'url_params[ref]': g.order.outTradeNo, recurrence: 'monthly', price: '499', subscription_id: 'SUBT', test: 'true' }), 200);
+  assert.equal((await c('GET', `/api/pay/orders/${g.order.outTradeNo}`)).data.order.status, 'test');
+  assert.ok((await c('GET', '/api/membership')).data.access.memberUntil);
+  assert.equal(usDb.get("SELECT COUNT(*) n FROM orders WHERE status = 'paid' AND trade_no = 'T1'").n, 0);
+});
+
 test('with payments switched off the page says so and nothing can be bought', async () => {
   const c = client(offBase);
   await c('POST', '/api/auth/register', { username: 'off@example.com', password: 'plus-pass1', agree: true, birth });

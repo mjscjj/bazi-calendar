@@ -31,14 +31,14 @@ export async function pagePlus() {
     g ? plan('data-g="monthly"', money(g.monthly, 'USD'), t('/ month'), t('Card or PayPal · renews monthly')) : '',
     zh ? '' : aliPlan,
   ].join('');
-  const paid = (m.orders || []).filter((o) => o.status === 'paid' || o.status === 'refunded');
+  const paid = (m.orders || []).filter((o) => o.status === 'paid' || o.status === 'refunded' || o.status === 'test');
   view().innerHTML = `<div class="page plus">
     <div class="phead"><p class="eyebrow">${t('You')}</p><h1 class="h1">Flow Day Plus</h1></div>
     <div class="sec"><div class="card">${status}</div></div>
     ${plans ? `<div class="sec"><div class="sec-h"><h2 class="h3">${a.memberUntil ? t('Add more time') : t('Become a member')}</h2></div><div class="plans">${plans}</div>
       ${g ? `<p class="hint">${t('Card and PayPal payments are handled by Gumroad. To stop renewing, use “Manage membership” in your Gumroad receipt email.')}</p>` : ''}</div>`
       : `<div class="sec"><p class="hint">${t('Payments are not open yet.')}</p></div>`}
-    ${paid.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Payments')}</h2></div><div class="card linklist">${paid.map((o) => `<div class="setrow"><span>${day(o.paidAt || o.createdAt)}</span><small>${money(o.amountCents, o.currency)} · ${o.days >= 365 ? t('1 year') : t('{n} days', { n: o.days })}${o.status === 'refunded' ? ' · ' + t('Refunded') : ''}</small></div>`).join('')}</div></div>` : ''}
+    ${paid.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Payments')}</h2></div><div class="card linklist">${paid.map((o) => `<div class="setrow"><span>${day(o.paidAt || o.createdAt)}</span><small>${money(o.amountCents, o.currency)} · ${o.days >= 365 ? t('1 year') : t('{n} days', { n: o.days })}${o.status === 'refunded' ? ' · ' + t('Refunded') : o.status === 'test' ? ' · ' + t('Test purchase') : ''}</small></div>`).join('')}</div></div>` : ''}
     <div class="sec"><p class="hint">${t('Questions about a payment? {link}', { link: `<a href="#/settings">${t('Send us feedback')}</a>` })}</p></div>
   </div>`;
   view().querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => payGumroad(b.dataset.g)));
@@ -60,7 +60,7 @@ async function check(manual) {
   checking = true;
   try {
     const d = await api('GET', `pay/orders/${current}${manual ? '?force=1' : ''}`);
-    if (d.order.status === 'paid') {
+    if (d.order.status === 'paid' || d.order.status === 'test') { // test: the seller's own test purchase on Gumroad
       stopWatch(); track('us_pay_success', { provider: d.order.provider, days: d.order.days });
       openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Thank you!')}</h2>
         <p class="muted">${d.access?.memberUntil ? t("You're a member until {date}", { date: day(d.access.memberUntil) }) : ''}</p>

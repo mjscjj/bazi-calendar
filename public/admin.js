@@ -135,7 +135,7 @@ function pageUsers() {
 }
 
 // ---------- 订单 ----------
-var OST = { pending: ['待支付', 'info'], paid: ['已支付', 'ok'], closed: ['已关闭', ''], refunded: ['已退款', 'warn'] };
+var OST = { pending: ['待支付', 'info'], paid: ['已支付', 'ok'], closed: ['已关闭', ''], refunded: ['已退款', 'warn'], test: ['测试单（不计收入）', ''] };
 function pageOrders() {
   var st = qparam('status'), q = qparam('q');
   var bar = '<div class="bar2"><h1>订单</h1><select id="ost"><option value="">全部状态</option>' + Object.keys(OST).map(function (k) { return '<option value="' + k + '"' + (k === st ? ' selected' : '') + '>' + OST[k][0] + '</option>'; }).join('') + '</select><form id="oq"><input name="q" placeholder="订单号 / 用户名 / 支付宝交易号" value="' + esc(q) + '"></form></div>';

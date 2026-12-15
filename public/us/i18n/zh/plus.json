@@ -37,5 +37,6 @@
  "Alipay QR code": "支付宝付款二维码",
  "Scan with Alipay on your phone. The code works for 10 minutes.": "用手机支付宝扫码付款，二维码 10 分钟内有效。",
  "Member until {date}": "会员到 {date}",
- "Free during the beta": "公测期间免费"
+ "Free during the beta": "公测期间免费",
+ "Test purchase": "测试单"
 }

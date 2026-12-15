@@ -452,8 +452,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
           'LRG' + crypto.createHash('sha1').update(saleId).digest('hex').slice(0, 20), prev.user_id, cents, days, 'MindFlow 会员续费', t, t);
         o = db.get('SELECT * FROM orders WHERE id = last_insert_rowid()');
       }
-      db.run("UPDATE orders SET status='paid', paid_at=?, trade_no=?, buyer=?, sub_id=?, amount_cents=?, days=?, subject=subject || ?, notify_raw=? WHERE id=?",
-        nowIso(), saleId, p.get('email') || null, subId, cents, days, test ? '（测试）' : '', rawBody.slice(0, 4000), o.id);
+      // 卖家自己的测试购买（test=true）：照样开通，方便测试；状态记 test 而不是 paid，后台的付费人数和收入都不算它
+      db.run("UPDATE orders SET status=?, paid_at=?, trade_no=?, buyer=?, sub_id=?, amount_cents=?, days=?, subject=subject || ?, notify_raw=? WHERE id=?",
+        test ? 'test' : 'paid', nowIso(), saleId, p.get('email') || null, subId, cents, days, test ? '（测试）' : '', rawBody.slice(0, 4000), o.id);
       if (!db.get('SELECT 1 x FROM users WHERE id = ?', o.user_id)) { log.error(`[gumroad] 账号已注销，订单 ${o.out_trade_no} 需人工处理`); return; }
       addMemberDays(o.user_id, days);
       log.info(`[gumroad] 已到账 ${o.out_trade_no} sale=${saleId} user=${o.user_id} ${recurrence} +${days}d${test ? ' 测试单' : ''}`);
