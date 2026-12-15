@@ -886,3 +886,23 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .ymore { margin-top:8px; }
 .ymore summary { cursor:pointer; font-size:13.5px; font-weight:700; color:var(--ink-2); padding:6px 0; }
 .ymore[open] summary { margin-bottom:6px; }
+/* life phases (十二长生) in the full chart */
+.fc-phase { margin-top:8px; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.fc-phase small { font-size:11px; color:var(--ink-2); }
+.pbar { display:flex; gap:2px; align-items:flex-end; height:14px; }
+.pbar i { width:5px; border-radius:2px; background:#ddd5c5; } .pbar i:nth-child(1){height:5px} .pbar i:nth-child(2){height:7px} .pbar i:nth-child(3){height:9px} .pbar i:nth-child(4){height:11px} .pbar i:nth-child(5){height:14px}
+.pbar i.on { background:#59664f; }
+.fullchart { grid-template-columns:64px repeat(4, minmax(0, 1fr)); }
+.fc-extra { display:grid; grid-template-columns:64px repeat(4, minmax(0, 1fr)); gap:6px; margin-top:6px; }
+.fc-extra .fx-l { font-size:11px; color:var(--ink-3); align-self:center; line-height:1.15; }
+.fc-extra > div { margin:0; padding:8px 4px; border-radius:12px; background:var(--soft); justify-content:flex-start; }
+.fc-extra > div.day { background:#e6ecf2; }
+@media (max-width:520px) { .fullchart { grid-template-columns:repeat(4, minmax(0, 1fr)); } .fc-extra { grid-template-columns:repeat(4, minmax(0, 1fr)); } .fc-extra .fx-l { grid-column:1 / -1; margin:6px 2px 0; font-weight:700; } }
+.fc-life { margin-top:14px; }
+.fc-life .fl-h { margin:0; font-size:15px; } .fc-life .fl-sum { margin:2px 0 8px; color:var(--ink-2); }
+.fc-phase .fl-age { font-size:10.5px; color:var(--ink-3); }
+.fc-phase .fl-tier { font-size:13px; line-height:1.2; }
+.fc-phase .fl-season { font-size:10.5px; color:var(--ink-2); line-height:1.2; text-align:center; }
+.fc-phase .fl-season::first-letter { text-transform:uppercase; }
+@media (max-width:520px) { .fl-grid .fx-l { display:none; } }
+.fc-life .fl-term { font-size:12px; color:var(--ink-3); font-weight:400; margin-left:4px; }

@@ -4478,5 +4478,19 @@
         "7": "Guarda tus objetos de valor en otro lugar."
       }
     }
-  }
+  },
+  "phases": [
+    "Brotando",
+    "Explorando",
+    "Preparándote",
+    "Dando el paso",
+    "En la cima",
+    "Aflojando",
+    "Frenando",
+    "En calma",
+    "Guardado",
+    "Reinicio",
+    "Semilla",
+    "Nutrido"
+  ]
 }

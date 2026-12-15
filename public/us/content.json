@@ -4478,5 +4478,19 @@
     "7": "Keep valuables elsewhere."
    }
   }
- }
+ },
+ "phases": [
+  "Sprouting",
+  "Exploring",
+  "Getting ready",
+  "Stepping up",
+  "At peak",
+  "Easing off",
+  "Slowing",
+  "Still",
+  "Stored",
+  "Reset",
+  "Seed",
+  "Nurtured"
+ ]
 }

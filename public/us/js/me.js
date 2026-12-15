@@ -1,4 +1,5 @@
 import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits.js';
+import { phaseOf, PHASE_LEVEL } from './phases.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
 // with what this one means. Also the collection of 60, all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
@@ -54,6 +55,8 @@ const relOf = (a, b) => { const i = ZHI.indexOf(a), j = ZHI.indexOf(b); if (Math
 const gzOfYear = (y) => GAN[((y - 4) % 10 + 10) % 10] + ZHI[((y - 4) % 12 + 12) % 12];
 const zTone = (chart, z) => { const e = ZEL[ZHI.indexOf(z)]; return chart?.xi?.includes(e) ? 'xi' : chart?.ji?.includes(e) ? 'ji' : 'neutral'; };
 const elDot = (e) => `<i class="eld" style="background:${S.C.elements[e].color}"></i>`;
+const SEASONS = ['early years', 'young adulthood', 'midlife', 'later years'];
+const AGES = ['about 0–16', 'about 17–32', 'about 33–48', 'about 49+'];
 function chartTab(box, td) {
   const ch = td.chart, card = td.card, names = ['Year', 'Month', 'Day', 'Hour'], full = store.get('fullChart') === true;
   box.innerHTML = `<div class="me-grid">
@@ -76,9 +79,19 @@ function chartTab(box, td) {
         <div class="fc-hid">${hid.map((h) => `<span>${elDot(STEM(h).element)}${h}<small>${esc(tenName(shishen(ch.dm, h)))}</small></span>`).join('')}</div></div>`;
     }).join('');
     const xi = (ch.xi || []).map((i) => `${elDot(EL[i])}${t(EL[i])}`).join(' '), ji = (ch.ji || []).map((i) => `${elDot(EL[i])}${t(EL[i])}`).join(' ');
-    return `${zh ? '' : `<p class="small sec-lede">${t('The full map behind your sign, for the curious. Colors show each element.')}</p>`}<div class="fullchart"><div class="fc-rows"><span></span><small>${t('Role to you')}</small><small>${t('Heavenly stem')}</small><small>${t('Earthly branch')}</small><small>${t('Hidden stems')}</small></div>${cols}</div>
+    return `${zh ? '' : `<p class="small sec-lede">${t('The full map behind your sign, for the curious. Colors show each element.')}</p>`}<div class="fullchart"><div class="fc-rows"><span></span><small>${t('Role to you')}</small><small>${t('Heavenly stem')}</small><small>${t('Earthly branch')}</small><small>${t('Hidden stems & roles')}</small></div>${cols}</div>
       <div class="fc-xi"><p><b>${t('Fuels you')}</b> ${xi}</p><p><b>${t('Drains you')}</b> ${ji}</p></div>
-      <p class="hint">${t('Each branch hides one to three stems that quietly add to your mix. The role words say how each stem treats your day stem.')}</p>`;
+      <p class="hint">${t('Each branch hides one to three stems that quietly add to your mix. The role words say how each stem treats your day stem.')}</p>
+      ${lifeSeasons(ch)}`;
+  };
+  // 地势 read as four seasons of life: each pillar stands for a stretch of years, the bar for how much push the day stem has there
+  const lifeSeasons = (c) => {
+    const lv = c.pillars.map((gz) => PHASE_LEVEL[phaseOf(c.dm, gz[1])]);
+    const tier = (l) => (l >= 5 ? t('Peak') : l === 4 ? t('Strong') : l === 3 ? t('Steady') : t('Low'));
+    const hi = Math.max(...lv), lo = Math.min(...lv), best = lv.indexOf(hi), low = lv.indexOf(lo);
+    const sum = t('Your strongest season is {season} ({ages}).', { season: t(SEASONS[best]), ages: t(AGES[best]) }) + (lo < hi ? (zh ? '' : ' ') + t('{season} may ask more of you.', { season: t(SEASONS[low]).replace(/^./, (x) => x.toUpperCase()) }) : '');
+    return `<div class="fc-life"><p class="fl-h"><b>${t('Your life in four seasons')}</b>${zh ? ` <small class="fl-term">${t('Twelve growth stages')}</small>` : ''}</p><p class="small fl-sum">${esc(sum)}</p>
+      <div class="fc-extra fl-grid"><small class="fx-l">${t('Age')}</small>${c.pillars.map((gz, i) => { const ph = phaseOf(c.dm, gz[1]); return `<div class="fc-phase${i === 2 ? ' day' : ''}"><small class="fl-age">${t(AGES[i])}</small><span class="pbar">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= lv[i] ? 'on' : ''}"></i>`).join('')}</span><b class="fl-tier">${zh ? esc(S.C.phases[ph]) : tier(lv[i])}</b>${zh ? '' : `<small class="fl-season">${t(SEASONS[i])}</small>`}</div>`; }).join('')}</div><p class="hint">${t('Each pillar also stands for a stretch of your life; the bars show how much push you have in each.')}</p></div>`;
   };
   const draw = () => { $('#pillars').innerHTML = store.get('fullChart') === true ? fullHtml() : simple(); $$('#pillars [data-gz]').forEach((x) => x.addEventListener('click', () => { location.hash = `#/sign/${byGz(x.dataset.gz).slug}`; })); $('#pillars [data-add]')?.addEventListener('click', () => editBirth('time')); };
   draw();
