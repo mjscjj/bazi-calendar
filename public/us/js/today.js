@@ -37,8 +37,7 @@ export async function pageToday(want) {
     if (S.me) {
       accuracyChip(t.rate?.summary);
       const firstDay = new Date(S.me.user.createdAt).toDateString() === new Date().toDateString(); // nothing to tear on the day you joined
-      if (t.jiazi?.fresh && t.prev && !firstDay && store.get('torn') !== t.date && !reduced()) leaf(t);
-      else if (t.jiazi?.fresh) setTimeout(() => flyIn(t.jiazi.n), 500);
+      if (t.fresh && t.prev && !firstDay && store.get('torn') !== t.date && !reduced()) leaf(t);
     } else if (store.get('guestSeen') !== localDay()) { store.set('guestSeen', localDay()); track('us_guest_today'); }
     extras();
   } catch (e) {
@@ -347,27 +346,12 @@ function leaf(td) {
   let y0 = null, dy = 0;
   const tear = () => {
     store.set('torn', td.date); sfx('tear'); buzz(25); el.classList.add('gone'); track('us_tear');
-    setTimeout(() => { $('#leafSlot') && ($('#leafSlot').innerHTML = ''); flyIn(td.jiazi.n); }, 550);
+    setTimeout(() => { $('#leafSlot') && ($('#leafSlot').innerHTML = ''); }, 550);
   };
   el.addEventListener('pointerdown', (e) => { y0 = e.clientY; dy = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
   el.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); el.style.transform = `translateY(${dy * 0.6}px) rotate(${dy / 40}deg)`; });
   el.addEventListener('pointerup', () => { if (y0 == null) return; y0 = null; el.style.transition = ''; if (dy > 50 || dy < 4) tear(); else el.style.transform = ''; });
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') tear(); });
-}
-
-// ---------- collecting: today's painting flies into the ring ----------
-function flyIn(n) {
-  // the progress lives in You → collection; here it only shows up the moment a new painting arrives
-  const from = $('#daycard .dc-hero-art'), to = $('.top .avatar');
-  const g = dayOf(localDay())?.day.gz, dp = g ? byGz(g) : null;
-  toast(`${t('New painting collected')}${dp ? ` · ${dp.name}` : ''} · ${t('{n} of 60', { n })}`);
-  if (!from || !to) return;
-  if (reduced()) return;
-  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), img = from.cloneNode();
-  img.className = 'flyer'; Object.assign(img.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
-  document.body.appendChild(img);
-  requestAnimationFrame(() => { Object.assign(img.style, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${36 / a.width})`, opacity: '.2', borderRadius: '50%' }); });
-  setTimeout(() => { img.remove(); to.classList.remove('pop'); void to.offsetWidth; to.classList.add('pop'); buzz(12); sfx('chime'); if (n % 10 === 0) toast(n === 60 ? t('All 60 collected — the full cycle!') : t('{n} of 60 — a milestone!', { n })); }, 800);
 }
 
 // ---------- trust: how often Flow Day matched your days (after 3 rated evenings) ----------

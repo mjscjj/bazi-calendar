@@ -5,7 +5,7 @@ import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc,
 import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth, pageMail, authResult } from './js/onboard.js';
 import { pageToday } from './js/today.js';
 import { pageCalendar } from './js/calendar.js';
-import { pageMe, pageCollection, pageSign, pageSixty, applyTheme, pageLegal, pageHow, pageRecap, pageLockscreen } from './js/me.js';
+import { pageMe, pageSign, pageSixty, applyTheme, pageLegal, pageHow, pageRecap, pageLockscreen } from './js/me.js';
 import { pageFriends, pagePair } from './js/friends.js';
 import { pageSettings } from './js/settings.js';
 import { pageOracle } from './js/oracle.js';
@@ -72,7 +72,7 @@ function render() {
   else if (page === 'lockscreen') pageLockscreen();
   else if (page === 'me') pageMe(q.get('tab'));
   else if (page === 'settings') pageSettings();
-  else if (page === 'collection') pageCollection();
+  else if (page === 'collection') { location.replace('#/recap'); return; } // the old collection of 60 is gone; the month recap took its place
   else if (page === 'reveal') pageReveal();
   else if (page === 'signin') pageSignin();
   else if (page === 'reset' && parts[1]) pageReset(parts[1]);

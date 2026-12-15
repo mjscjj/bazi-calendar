@@ -42,7 +42,6 @@
  "Today is {sign} day. Best hours for you: {h}": "今天是{sign}日。你的好时段：{h}",
  "Close": "关闭",
  "Save your Flow Day": "保存你的 Flow Day",
- "Free. Keep your readings, collection and friends on any device.": "免费。你的解读、收藏和朋友，换哪台设备都在。",
  "Email": "邮箱",
  "Password": "密码",
  "At least 8 characters": "至少 8 位",
@@ -108,5 +107,6 @@
  "Signed in. To keep this account safe, its old password was turned off. Tap “Forgot your password?” any time to set a new one.": "已登录。为了账号安全，原来的密码已停用；想用密码的话，随时点“忘记密码”设一个新的。",
  "No Flow Day account with that email yet. Find your sign first, then save it with your email.": "这个邮箱还没有 Flow Day 账号。先测一下你的日柱，再用邮箱保存。",
  "That sign-in link didn't work. Please ask for a new one.": "这个登录链接没能用，请重新获取一个。",
- "This sign-in link has expired or was already used. Please ask for a new one.": "这个登录链接已过期或已经用过了，请重新获取一个。"
+ "This sign-in link has expired or was already used. Please ask for a new one.": "这个登录链接已过期或已经用过了，请重新获取一个。",
+ "Free. Keep your readings, plans and friends on any device.": "免费。在任何设备上保留你的运势、计划和朋友。"
 }

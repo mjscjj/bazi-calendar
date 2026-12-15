@@ -917,7 +917,7 @@ test('农历月份表：闰月和每月天数（出生日期滚轮用）', async
   assert.deepEqual(lm.data.months[2], { m: 2, leap: true, days: 29 });
 });
 
-test('一甲子：每天打开收下当天日柱的画，集满 60 张送一枚特别款御守（只送一次）', async () => {
+test('打开记录：今天第一次打开 fresh（撕昨天那页日历），同一天再开不算', async () => {
   const c = client();
   await c('POST', '/api/auth/register', { username: 'jiazi', password: '12345678', agree: true, birth });
   const today = bjDay();
@@ -925,24 +925,11 @@ test('一甲子：每天打开收下当天日柱的画，集满 60 张送一枚�
   assert.equal(r.status, 200);
   assert.ok(r.data.arts && Object.keys(r.data.arts).length === 60, '今天的数据带 60 张画的对照表');
   assert.equal(r.data.arts[r.data.day.gz].art.startsWith('art/pillars/'), true);
-  assert.deepEqual(r.data.jiazi, { n: 1, has: true, fresh: true, reward: false });
+  assert.equal(r.data.fresh, true);
+  assert.equal(r.data.jiazi, undefined, '不再有集画');
   r = await c('GET', '/api/today?date=' + today);
-  assert.equal(r.data.jiazi.fresh, false, '同一天再打开不算新收');
-  // 往前补 59 天的打开记录（收画按每天打开算）：连续 60 天正好是一整轮日柱
-  const uid = db.get("SELECT id FROM users WHERE username='jiazi'").id;
-  const base = Date.parse(today + 'T12:00:00Z');
-  for (let k = 1; k < 60; k++) db.run('INSERT INTO open_days(user_id, day, created_at) VALUES(?,?,?)', uid, new Date(base - k * 86400000).toISOString().slice(0, 10), new Date().toISOString());
-  const credits = db.get('SELECT amulet_credits n FROM users WHERE id = ?', uid).n;
-  r = await c('GET', '/api/today?date=' + today);
-  assert.equal(r.data.jiazi.n, 60);
-  assert.equal(r.data.jiazi.reward, true, '第一次集满送御守');
-  assert.equal(db.get('SELECT amulet_credits n FROM users WHERE id = ?', uid).n, credits + 1);
-  r = await c('GET', '/api/today?date=' + today);
-  assert.equal(r.data.jiazi.reward, false, '只送一次');
-  const j = await c('GET', '/api/jiazi');
-  assert.equal(j.data.list.length, 60);
-  assert.equal(j.data.done, true);
-  assert.ok(j.data.list.every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.day)));
+  assert.equal(r.data.fresh, false, '同一天再打开不算第一次');
+  assert.equal((await c('GET', '/api/jiazi')).status, 404);
   // 能量卡：出生那天的农历、月相、节气
   const card = (await client()('POST', '/api/preview/card', { birth: { date: '1992-06-08', time: '08:30', gender: '男' } })).data.card;
   assert.deepEqual(card.born, { lunar: '五月初八', moon: '上弦月', term: '芒种', days: 3 });
@@ -1019,7 +1006,7 @@ test('两个人的画：被邀请的朋友测完就能看；邀请人在邀请�
   assert.match(own.data.message, /自己的邀请链接/); // 说清楚是自己的链接，不说「已失效」
 });
 
-test('收画和会员无关：免费体验用完也照样收下今天的画', async () => {
+test('打开记录和会员无关：免费体验用完也照样记下今天来过', async () => {
   const c = client();
   await c('POST', '/api/auth/register', { username: 'freegone', password: '12345678', agree: true, birth });
   const uid = db.get("SELECT id FROM users WHERE username='freegone'").id;
@@ -1027,12 +1014,10 @@ test('收画和会员无关：免费体验用完也照样收下今天的画', as
   const r = await c('GET', '/api/today?date=' + bjDay());
   assert.equal(r.status, 402, '体验用完，今天页锁住');
   assert.ok(r.data.art && r.data.art.art.startsWith('art/pillars/'), '锁住的页面也有今天的画');
-  assert.equal(r.data.jiazi.has, true);
-  assert.equal(r.data.jiazi.fresh, true);
-  assert.equal((await c('GET', '/api/jiazi')).data.member, false);
+  assert.equal(r.data.fresh, true, '体验用完也照样记下今天来过');
 });
 
-test('月度回顾：这个月打开了几天、收了哪些画、心情、最顺的一天、最好的签、好事', async () => {
+test('月度回顾：这个月打开了几天、每天的好坏和心情、最顺的一天、最好的签、好事', async () => {
   const c = client();
   await c('POST', '/api/auth/register', { username: 'recap', password: '12345678', agree: true, birth });
   const today = bjDay(), month = today.slice(0, 7);
@@ -1049,7 +1034,14 @@ test('月度回顾：这个月打开了几天、收了哪些画、心情、最�
   assert.equal(r.data.month, month);
   assert.equal(r.data.inProgress, true);
   assert.equal(r.data.opened, today === day1 ? 1 : 2);
-  assert.ok(r.data.arts.length >= 1 && r.data.arts.every((x) => x.art.startsWith('art/pillars/')));
+  assert.equal(r.data.arts, undefined);
+  assert.equal(r.data.days.length, +today.slice(8), '每天一格，到今天为止');
+  assert.equal(r.data.days[0].open, true);
+  assert.ok(r.data.days.every((d) => d.k >= 1 && d.k <= 5));
+  assert.ok(r.data.longest >= 1);
+  assert.equal(r.data.len >= 28, true);
+  assert.deepEqual([r.data.days[0].lot, r.data.days[0].deeds, r.data.days[0].mood], ['上签', 1, 5]);
+  assert.equal(r.data.days[0].you, 20 + 20 + 15 + 20, '打开 20 + 开心 4×5 + 一件好事 15 + 上签 20');
   assert.equal(r.data.lots, 1);
   assert.equal(r.data.bestLot.no, 1);
   assert.equal(r.data.deeds, 1);
@@ -1202,7 +1194,7 @@ test('美国版访客：不注册也能拿今天、本周、月历和挑日子�
     const t = await call('/api/us/guest/today', { birth, date: today });
     assert.equal(t.status, 200);
     assert.equal(t.data.chart.pillars.length, 4); assert.ok(t.data.day.score > 0 && t.data.strip.days.length === 7 && t.data.tomorrow && t.data.moodKit);
-    assert.ok(!t.data.jiazi && !t.data.draw, '访客没有收画和签');
+    assert.ok(!t.data.fresh && !t.data.draw, '访客没有打开记录和签');
     const later = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
     const w = await call('/api/us/guest/week', { birth, date: later });
     assert.equal(w.status, 200); assert.equal(w.data.days.length, 7);

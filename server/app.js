@@ -188,20 +188,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   function recordUse(u) {
     return db.run('INSERT OR IGNORE INTO usage_days(user_id, day, created_at) VALUES(?,?,?)', u.id, bjDay(), nowIso()).changes > 0;
   }
-  // 记下今天打开过（收画用，和会员、免费次数无关）；返回是不是今天第一次
+  // 记下今天打开过（陪伴天数、连续天数、撕日历用，和会员、免费次数无关）；返回是不是今天第一次
   function recordOpen(u) {
     return db.run('INSERT OR IGNORE INTO open_days(user_id, day, created_at) VALUES(?,?,?)', u.id, bjDay(), nowIso()).changes > 0;
-  }
-  // 一甲子：每天打开就收下当天日柱的那张画，60 张一轮。返回 日柱 → 第一次收下的那天
-  function jiaziOf(u) {
-    const got = new Map();
-    for (const r of db.all('SELECT day FROM open_days WHERE user_id = ? ORDER BY day', u.id)) { const gz = dayGz(r.day); if (!got.has(gz)) got.set(gz, r.day); }
-    return got;
-  }
-  // 第一次集满 60 张，送一枚御守（加一次御守次数，转运页「直接买一枚」里免费领；只送一次）
-  function jiaziReward(u, n) {
-    if (n < 60 || u.jiazi_done) return false;
-    return db.run('UPDATE users SET jiazi_done = ?, amulet_credits = amulet_credits + 1 WHERE id = ? AND jiazi_done IS NULL', nowIso(), u.id).changes > 0;
   }
   // 会员顺延：没过期从到期日往后加，过期了从现在加
   function addMemberDays(userId, days) {
@@ -768,7 +757,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const c = chart(validBirth(body.birth));
     return { card: C.energyCard(c), nickname: str(body.nickname, 12, '称呼') };
   });
-  // 月度回顾：这个月打开了几天、收了哪些画、心情、最顺的一天、最好的一支签、做了几件好事。
+  // 月度回顾：这个月打开了几天、每天的好坏、心情、最顺的一天、最好的一支签、做了几件好事。
   // 不传月份时：每月 1–7 号看上个月，之后看这个月（到今天为止）
   route('GET', '/api/recap', async ({ req, q }) => {
     const u = requireUser(req);
@@ -780,16 +769,31 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (month > cur || month < u.created_at.slice(0, 7)) month = cur;
     const like = month + '-%', [yy, mm] = month.split('-').map(Number);
     const opened = db.all('SELECT day FROM open_days WHERE user_id = ? AND day LIKE ? ORDER BY day', u.id, like).map((r) => r.day);
-    // 这个月第一次收下的画
-    const arts = [...jiaziOf(u)].filter(([, day]) => day.startsWith(month)).map(([gz, day]) => ({ gz, day, ...C.arts[gz] }));
     // 心情：每种记了几次
     const MKc = C.moods, mrows = db.all("SELECT mood, extra FROM moods WHERE user_id = ? AND day LIKE ? AND mood != ''", u.id, like);
     const moodN = {};
     for (const r of mrows) for (const k of [r.mood, ...jsonList(r.extra)]) if (k) moodN[k] = (moodN[k] || 0) + 1;
     const moods = MKc.moods.filter((x) => moodN[x.key]).map((x) => { const pc = MKc.colors.find((k) => k.key === x.color) || MKc.colors[0]; return { key: x.key, word: x.word, char: x.char, light: pc.light, dark: pc.dark, n: moodN[x.key] }; }).sort((a, b) => b.n - a.n);
     const notes = db.get('SELECT COUNT(*) n FROM moods WHERE user_id = ? AND day LIKE ?', u.id, like).n;
+    // 这个月的每一天（到今天为止）：系统给的分，和「你的一条线」——按你那天做了什么给分（满分 100）：
+    // 打开 20；记心情 4×心情分（1–5）；每件好事 15（最多 30）；开福袋 15；求签 上签 20 / 中签 10 / 下签 5
+    const c = chartOf(u), openSet = new Set(opened), last = month === cur ? +today.slice(8) : new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+    const moodScore = Object.fromEntries(C.moods.moods.map((x) => [x.key, x.score])), byDay = (rows) => { const o = {}; for (const r of rows) (o[r.day] ||= []).push(r); return o; };
+    const mDay = byDay(db.all("SELECT day, mood FROM moods WHERE user_id = ? AND day LIKE ? AND mood != ''", u.id, like));
+    const dDay = byDay(db.all('SELECT day FROM deeds WHERE user_id = ? AND day LIKE ?', u.id, like));
+    const pDay = byDay(db.all('SELECT created_at FROM amulets WHERE user_id = ? AND created_at >= ? AND created_at < ?', u.id, month + '-01', nextMonthStart(month) + 'T23:59:59Z').map((r) => ({ day: bjDay(new Date(r.created_at)) })));
+    const lDay = byDay(db.all("SELECT day, lot_no FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' AND burned_at IS NULL", u.id, like).map((r) => ({ day: r.day, grade: C.lot(r.lot_no, 0).grade })));
+    const LOT = { 上签: 20, 中签: 10, 下签: 5 };
+    const days = Array.from({ length: last }, (_, i) => {
+      const day = `${month}-${String(i + 1).padStart(2, '0')}`, x = dayOut(c, yy, mm, i + 1, false);
+      const ms = (mDay[day] || []).map((r) => moodScore[r.mood]).filter(Boolean), mood = ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length * 10) / 10 : 0;
+      const did = { open: openSet.has(day), mood, moodKey: mDay[day]?.[0]?.mood || null, deeds: (dDay[day] || []).length, pouches: (pDay[day] || []).length, lot: lDay[day]?.[0]?.grade || null };
+      const you = Math.min(100, (did.open ? 20 : 0) + Math.round(mood * 4) + Math.min(30, did.deeds * 15) + (did.pouches ? 15 : 0) + (LOT[did.lot] || 0));
+      return { day, k: x.level.k, score: x.score, you, ...did };
+    });
+    // 最长连续打开
+    let run = 0, longest = 0; for (const d of days) { run = d.open ? run + 1 : 0; longest = Math.max(longest, run); }
     // 最顺的一天：这个月打开过的日子里，系统给的分最高的那天
-    const c = chartOf(u);
     let best = null;
     for (const day of opened) {
       const [y, m, d] = day.split('-').map(Number), x = dayOut(c, y, m, d, false);
@@ -801,7 +805,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const bestLot = lots.slice().sort((a, b) => (RANK[b.grade] || 0) - (RANK[a.grade] || 0))[0] || null;
     return {
       month, y: yy, m: mm, inProgress: month === cur, name: u.nickname, card: C.energyCard(c),
-      opened: opened.length, arts, moods, notes,
+      opened: opened.length, longest, days, len: new Date(Date.UTC(yy, mm, 0)).getUTCDate(), moods, notes,
       best, lots: lots.length, bestLot: bestLot && { no: bestLot.no, grade: bestLot.grade, title: bestLot.title, keyword: bestLot.keyword, day: bestLot.day },
       deeds: db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ? AND day LIKE ?', u.id, like).n,
       amulets: db.get('SELECT COUNT(*) n FROM amulets WHERE user_id = ? AND created_at >= ? AND created_at < ?', u.id, month + '-01', nextMonthStart(month)).n,
@@ -810,17 +814,6 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     };
   });
   const nextMonthStart = (month) => { const [y, m] = month.split('-').map(Number); return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`; };
-  // 我的一甲子：收下了哪些日柱的画，各是哪天收下的
-  route('GET', '/api/jiazi', async ({ req }) => {
-    const u = requireUser(req);
-    const got = jiaziOf(u);
-    // 陪伴天数和连续天数：「我的」页统计栏用；连续从今天（今天还没开就从昨天）往前数
-    const days = db.all('SELECT day FROM open_days WHERE user_id = ? ORDER BY day DESC', u.id).map((r) => r.day);
-    const prevDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd - 1)).toISOString().slice(0, 10); };
-    let streak = 0, want = days[0] === bjDay() ? bjDay() : prevDay(bjDay());
-    for (const d of days) { if (d !== want) break; streak++; want = prevDay(want); }
-    return { list: [...got].map(([gz, day]) => ({ gz, day })), n: got.size, days: days.length, streak, done: !!u.jiazi_done, member: access(u).mode !== 'blocked', today: dayGz(bjDay()), arts: C.arts };
-  });
   // 我的足迹：在 Flow Day 里做过的事，各自的总数（每一项在别的页面都有明细）
   route('GET', '/api/me/footprint', async ({ req }) => {
     const u = requireUser(req), n = (sql) => db.get(sql, u.id).n || 0;
@@ -848,13 +841,12 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!u.birth_date) throw new HttpError(409, '请先填写出生信息', { error: 'need_birth' });
     const date = validDay(q.get('date'));
     const [y, m, d] = date.split('-').map(Number);
-    // 收画和会员无关：体验用完、会员到期也照样收下今天的画
-    const fresh = recordOpen(u), got = jiaziOf(u), gz = dayGz(date);
-    const jiazi = { n: got.size, has: got.has(gz), fresh: fresh && got.get(gz) === bjDay(), reward: jiaziReward(u, got.size) };
+    // 打开记录和会员无关：体验用完、会员到期也照样记下今天来过；fresh = 今天第一次打开（用来撕昨天那页日历）
+    const fresh = recordOpen(u) && date === bjDay(), gz = dayGz(date);
     // 撕日历：每天第一次打开，先撕掉昨天那一页
     const yd = new Date(Date.UTC(y, m - 1, d - 1)), prev = almanac(yd.getUTCFullYear(), yd.getUTCMonth() + 1, yd.getUTCDate());
     const a = access(u);
-    if (a.mode === 'blocked') throw new HttpError(402, '免费体验已用完', { error: 'paywall', access: a, almanac: almanac(y, m, d), art: { gz, ...C.arts[gz] }, jiazi, prev, term: jieqiOn(date) ? C.termCard(jieqiOn(date), chartOf(u)) : null, ...priceInfo() });
+    if (a.mode === 'blocked') throw new HttpError(402, '免费体验已用完', { error: 'paywall', access: a, almanac: almanac(y, m, d), art: { gz, ...C.arts[gz] }, fresh, prev, term: jieqiOn(date) ? C.termCard(jieqiOn(date), chartOf(u)) : null, ...priceInfo() });
     recordUse(u);
     activateInvite(u);
     const drawn = db.get('SELECT * FROM draws WHERE user_id = ? AND day = ?', u.id, date);
@@ -865,7 +857,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     t.rate = rateInfo(u, t.chart, date);
     t.moods = moodsOn(u, date);
     t.moodKit = moodKit();
-    t.jiazi = jiazi;
+    t.fresh = fresh;
     t.prev = prev;
     t.luck = { unused: deedsHave(u), per: C.luck.deeds.per_amulet, energy: energyHave(u), energyPer: C.luck.energy.per_amulet_minutes, hanging: hangHoliday(u) };
     withMoods(u, t.strip);

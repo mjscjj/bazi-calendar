@@ -220,7 +220,7 @@ export function signupSheet(note) {
   const g = store.get('guest');
   if (!g?.birth) { location.hash = '#/'; return; }
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Save your Flow Day')}</h2>
-    <p class="muted" style="margin:0 0 14px">${esc(note || t('Free. Keep your readings, collection and friends on any device.'))}</p>
+    <p class="muted" style="margin:0 0 14px">${esc(note || t('Free. Keep your readings, plans and friends on any device.'))}</p>
     ${oauthHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
     <form id="signup">
       <label class="field"><span class="label">${t('Email')}</span><input class="input" name="email" type="email" autocomplete="email" required></label>

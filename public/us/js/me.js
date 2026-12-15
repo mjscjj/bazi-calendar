@@ -1,11 +1,11 @@
 import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits.js';
 import { phaseOf, PHASE_LEVEL } from './phases.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
-// with what this one means. Also the collection of 60, all 60 signs, a sign's page, your month, the living lock screen,
+// with what this one means. Also all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
-import { $, $$, esc, S, SITE, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
+import { $, $$, esc, S, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
   WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, hz, LOCALE, MONTHS, shareLink, aSign } from './core.js';
-import { shareSign, sharePair, shareImage, drawCardPublic, CJK } from './share.js';
+import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
@@ -258,26 +258,6 @@ export function pageSixty() {
   draw('all');
 }
 
-// ---------- your collection of 60 ----------
-export async function pageCollection() {
-  view().innerHTML = `<div class="page wide"><p class="label" style="margin-top:6px">${t('Your 60')}</p><h1 class="display" id="colTitle" style="font-size:clamp(36px,9vw,52px)">·</h1>
-    <p class="lede">${t('Every day has one of 60 paintings. Open Flow Day on a day to collect its painting — the whole cycle takes 60 days.')}</p><div id="colBar"></div><div class="grid wall" id="wall">${loading(300)}</div></div>`;
-  try {
-    const j = await api('GET', 'jiazi'), got = new Map(j.list.map((x) => [x.gz, x.day])), today = pillarOf(localDay());
-    $('#colTitle').innerHTML = `<span data-n>0</span> <em>${t('of 60')}</em>`; countUp($('[data-n]'), j.n, 800);
-    $('#colBar').innerHTML = `<div class="card" style="margin-top:14px"><div class="progress"><i style="--w:${Math.round(j.n / 60 * 100)}%"></i></div>
-      ${j.n >= 10 && j.n < 60 ? `<button class="btn ghost block" id="shareCol" style="margin-top:12px">${t('Share')}</button>` : ''}
-      ${j.n >= 60 ? `<button class="btn block" id="poster" style="margin-top:12px">${t('Download your full-cycle poster')}</button>` : `<p class="small" style="margin:8px 0 0">${t('Collect all 60 to unlock your full-cycle poster — {n} to go.', { n: 60 - j.n })}</p>`}</div>`;
-    requestAnimationFrame(() => $('.progress i')?.classList.add('grow'));
-    $('#shareCol')?.addEventListener('click', () => shareImage(() => drawCardPublic({ art: art(today), el: elOf(you()), kicker: t('My collection'), title: t('{n} of 60', { n: j.n }),
-      sub: t('day paintings collected'), meta: t('One painting for every day of the 60-day cycle'), body: t('Open Flow Day on a day and its painting is yours. Start your own collection.') }),
-      'flowday-collection.jpg', 'collection', { link: shareLink(`s/${today.slug}`, 'collection'), slug: today.slug, text: t("I've collected {n} of the 60 day paintings on Flow Day.", { n: j.n }) }));
-    $('#poster')?.addEventListener('click', () => shareImage(posterOf, 'flowday-full-cycle.jpg', 'poster', { link: shareLink(`s/${you().slug}`, 'poster'), text: t('I collected all 60 day paintings on Flow Day.') }));
-    $('#wall').innerHTML = S.C.pillars.map((x, i) => { const has = got.has(x.cn); return `<a href="#/sign/${x.slug}" class="${has ? 'has' : 'empty'}${x.slug === today.slug ? ' now' : ''}" style="--i:${i}">
-      ${has ? `<img src="${art(x)}" alt="" loading="lazy" width="180" height="180">` : `<span class="ph">${x.no}</span>`}<div class="nm">${signName(x)}</div><div class="sub">${has ? fmt(got.get(x.cn), 'md') : x.slug === today.slug ? t('Today') : t('Not yet')}</div></a>`; }).join('');
-  } catch (e) { $('#wall').innerHTML = failed(e.message); }
-}
-
 // ---------- a sign, for anyone: #/sign/slug ----------
 export function pageSign(slug, reveal) {
   const p = bySlug(slug); if (!p) { location.hash = '#/'; return; }
@@ -336,6 +316,45 @@ export function pageLegal(kind) {
   view().innerHTML = `<div class="page legal"><p class="label" style="margin-top:6px">${t('Last updated {date}', { date: fmt(LEGAL_UPDATED, 'long') })}</p><h1 class="display" style="font-size:clamp(36px,9vw,50px)">${title}</h1>${body}</div>`;
 }
 
+// ---------- the month in two lines: how each day read (gold) and what you did with it (green) ----------
+const TW = 340, TH = 170, TL = 26, TR = 8, TT = 10, TB = 22;
+const tx = (i, len) => TL + (len > 1 ? i / (len - 1) : 0.5) * (TW - TL - TR), ty = (v) => TT + (1 - v / 100) * (TH - TT - TB);
+const smooth = (pts) => pts.length < 2 ? '' : pts.map(([x, y], i) => { if (!i) return `M${x},${y}`; const [x0, y0] = pts[i - 1], cx = (x0 + x) / 2; return `C${cx},${y0} ${cx},${y} ${x},${y}`; }).join('');
+function trendChart(r) {
+  const len = r.len, A = r.days.map((d, i) => [tx(i, len), ty(d.score)]), Y = r.days.map((d, i) => [tx(i, len), ty(d.you)]);
+  const grid = [0, 50, 100].map((v) => `<line x1="${TL}" x2="${TW - TR}" y1="${ty(v)}" y2="${ty(v)}" class="g"/><text x="${TL - 6}" y="${ty(v) + 3}" text-anchor="end">${v}</text>`).join('');
+  const ticks = [1, 8, 15, 22, 29].filter((d) => d <= len).map((d) => `<text x="${tx(d - 1, len)}" y="${TH - 6}" text-anchor="middle">${d}</text>`).join('');
+  const area = A.length > 1 ? `${smooth(A)}L${A.at(-1)[0]},${ty(0)}L${A[0][0]},${ty(0)}Z` : '';
+  const dots = r.days.map((d, i) => (d.mood || d.deeds || d.pouches || d.lot) ? `<circle cx="${Y[i][0]}" cy="${Y[i][1]}" r="2.6" class="ev"/>` : '').join('');
+  const hits = r.days.map((d, i) => `<rect x="${tx(i, len) - (TW - TL - TR) / (len - 1) / 2}" y="0" width="${(TW - TL - TR) / (len - 1)}" height="${TH}" data-i="${i}"/>`).join('');
+  return `<svg class="trchart" viewBox="0 0 ${TW} ${TH}" role="img" aria-label="${esc(t('Day reading and your activity, day by day'))}">${grid}${ticks}
+    <path d="${area}" class="a-area"/><path d="${smooth(A)}" class="a-line"/><path d="${smooth(Y)}" class="y-line"/>${dots}
+    <line class="sel" y1="${TT}" y2="${ty(0)}" x1="-9" x2="-9"/><circle class="sel-a" r="4" cx="-9" cy="-9"/><circle class="sel-y" r="4.5" cx="-9" cy="-9"/><g class="hits">${hits}</g></svg>`;
+}
+function trendInsight(r) {
+  const good = r.days.filter((d) => d.k >= 4), rough = r.days.filter((d) => d.k <= 2), avg = (a) => Math.round(a.reduce((s, d) => s + d.you, 0) / a.length);
+  if (good.length < 2 || rough.length < 2) return '';
+  const g = avg(good), b = avg(rough);
+  if (Math.abs(g - b) < 8) return `<p class="small tr-insight">${t('On smooth days you averaged {g}; on rough days {b}. You keep a steady rhythm whatever the day.', { g, b })}</p>`;
+  return `<p class="small tr-insight">${g >= b ? t('On smooth days you averaged {g}; on rough days {b}. You make the most of the good ones.', { g, b }) : t('On smooth days you averaged {g}; on rough days {b}. You show up most when it’s hard.', { g, b })}</p>`;
+}
+function trendWire(r, best) {
+  const svg = $('.trchart'), box = $('#trDay'); if (!svg || !box) return;
+  const G = S.C.oracle?.grades || {};
+  const show = (i) => {
+    const d = r.days[i]; if (!d) return;
+    const x = tx(i, r.len);
+    svg.querySelector('.sel').setAttribute('x1', x); svg.querySelector('.sel').setAttribute('x2', x);
+    svg.querySelector('.sel-a').setAttribute('cx', x); svg.querySelector('.sel-a').setAttribute('cy', ty(d.score));
+    svg.querySelector('.sel-y').setAttribute('cx', x); svg.querySelector('.sel-y').setAttribute('cy', ty(d.you));
+    const did = [d.open && t('Opened Flow Day'), d.moodKey && t('Felt {mood}', { mood: S.C.moods[d.moodKey] || d.moodKey }), d.deeds && (d.deeds === 1 ? t('1 kind act') : t('{n} kind acts', { n: d.deeds })), d.pouches && t('Opened a luck pouch'), d.lot && t('Drew: {grade}', { grade: G[d.lot] || d.lot })].filter(Boolean);
+    box.innerHTML = `<div class="td-h"><b>${esc(fmt(d.day, 'md'))}</b><span class="td-a">${t('Day reading')} ${d.score}</span><span class="td-y">${t('You')} ${d.you}</span><a href="#/today?d=${d.day}">›</a></div>
+      <p class="small">${did.length ? did.map(esc).join(' · ') : t('Nothing logged this day.')}</p>`;
+  };
+  svg.querySelectorAll('.hits rect').forEach((x) => x.addEventListener('click', () => show(+x.dataset.i)));
+  show(best ? r.days.findIndex((d) => d.day === best.day) : r.days.length - 1);
+}
+
 // ---------- your month: #/recap ----------
 export async function pageRecap(month) {
   view().innerHTML = `<div class="page">${loading(420)}</div>`;
@@ -349,32 +368,23 @@ export async function pageRecap(month) {
   view().innerHTML = `<div class="page recap" style="${elStyle(elOf(you()))}">
     <div class="monthbar"><a class="navbtn" href="#/recap?m=${ym(prev)}" aria-label="${t('Previous month')}">‹</a><p class="label">${r.inProgress ? t('So far this month') : t('Your month')}</p>${r.inProgress ? '<span class="navbtn ghostspace"></span>' : `<a class="navbtn" href="#/recap?m=${ym(next)}" aria-label="${t('Next month')}">›</a>`}</div>
     <h1 class="display">${t('Your {month}', { month: name })}</h1>
-    <div class="card stats" style="margin-top:16px"><a><b data-n="${r.opened}">0</b><span>${t('days opened')}</span></a><a><b data-n="${r.arts.length}">0</b><span>${t('paintings')}</span></a><a><b data-n="${r.lots}">0</b><span>${t('oracle lots')}</span></a></div>
-    ${r.arts.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Collected in {month}', { month: name })}</h2></div><div class="miniwall">${r.arts.map((a, i) => `<img src="${art(byGz(a.gz))}" alt="" style="--i:${i}" loading="lazy">`).join('')}</div></div>` : ''}
+    <div class="card stats" style="margin-top:16px"><a><b data-n="${r.opened}">0</b><span>${t('days opened')}</span></a><a><b data-n="${r.longest}">0</b><span>${t('days in a row')}</span></a><a><b data-n="${r.notes}">0</b><span>${t('moods logged')}</span></a></div>
+    <div class="sec"><div class="sec-h"><h2 class="h3">${t('Your {month} in two lines', { month: name })}</h2></div>
+      <p class="small sec-lede">${t('Gold is how each day read for you. Green is what you did with it.')}</p>
+      <div class="card trend">${trendChart(r)}<div class="tr-key"><span class="k-day"><i></i>${t('Day reading')}</span><span class="k-you"><i></i>${t('You')}</span></div>
+        <div class="tr-day" id="trDay"></div>
+        <details class="tr-how"><summary>${t('How your line is scored')}</summary><p class="small">${t('Opening Flow Day 20 · logging a mood up to 20 (brighter moods count more) · each kind act 15, up to 30 · opening a luck pouch 15 · drawing a lot: upper 20, middle 10, lower 5. Most a day can score is 100.')}</p></details>
+        ${trendInsight(r)}</div></div>
     <div class="card linklist" style="margin-top:16px">
       ${best ? `<a href="#/today?d=${best.day}"><span>${t('Strongest day')}</span><small>${fmt(best.day, 'md')} · ${best.score} ›</small></a>` : ''}
-      ${top ? `<div class="setrow"><span>${t('Most-felt mood')}</span><small>${S.C.moods[top[0]] || top[0]} · ${top[1]}×</small></div>` : ''}
+      ${top ? `<div class="setrow moodrow"><span>${t('Moods this month')}</span><div class="moodpills">${Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => { const m = (r.moods || []).find((x) => (x.key || x.mood) === k); return `<span style="--ml:${m?.light || 'var(--soft)'}">${esc(S.C.moods[k] || k)} <b>${n}</b></span>`; }).join('')}</div></div>` : ''}
       ${r.match?.rated >= 3 ? `<div class="setrow"><span>${t('How often Flow Day matched')}</span><small>${t('{pct}% · {matched} of {rated}', { pct: Math.round(r.match.match / r.match.rated * 100), matched: r.match.match, rated: r.match.rated })}</small></div>` : ''}
     </div>
     <button class="btn block" id="recapShare" style="margin-top:18px">${t('Share')}</button></div>`;
   $$('[data-n]').forEach((x) => countUp(x, +x.dataset.n, 800));
-  $('#recapShare').addEventListener('click', () => sharePair({ art: art(best ? pillarOf(best.day) : you()), el: elOf(you()), kicker: t('My {month}', { month: name }), title: t('{days} days · {n} paintings', { days: r.opened, n: r.arts.length }), sub: t('{sign} on Flow Day', { sign: signName(you()) }), meta: best ? t('Strongest day: {day}', { day: fmt(best.day, 'md') }) : 'Flow Day', body: t('Every day has one of 60 paintings. Collect them all — one a day.') }, { kind: 'recap', link: shareLink(`s/${you().slug}`, 'recap'), slug: you().slug, text: t('My month on Flow Day.') }));
+  trendWire(r, best);
+  $('#recapShare').addEventListener('click', () => sharePair({ art: art(best ? pillarOf(best.day) : you()), el: elOf(you()), kicker: t('My {month}', { month: name }), title: t('{days} days with Flow Day', { days: r.opened }), sub: t('{sign} on Flow Day', { sign: signName(you()) }), meta: best ? t('Strongest day: {day}', { day: fmt(best.day, 'md') }) : 'Flow Day', body: r.longest > 1 ? t('{n} days in a row.', { n: r.longest }) : t('Every day reads differently. See how yours go.') }, { kind: 'recap', link: shareLink(`s/${you().slug}`, 'recap'), slug: you().slug, text: t('My month on Flow Day.') }));
   track('us_recap');
-}
-
-// ---------- the full-cycle poster (unlocks at 60 / 60) ----------
-async function posterOf() {
-  const W = 1200, cols = 6, cell = 180, gap = 12, top = 190, cv = document.createElement('canvas');
-  cv.width = W; cv.height = top + 10 * (cell + gap) + 150;
-  const ctx = cv.getContext('2d'); ctx.fillStyle = '#F6F5F1'; ctx.fillRect(0, 0, cv.width, cv.height);
-  await document.fonts.load("400 80px 'Nunito'" + CJK);
-  ctx.fillStyle = '#16151A'; ctx.font = "400 84px 'Nunito'" + CJK; ctx.fillText(t('My 60'), 60, 120);
-  const sx = Math.max(420, 60 + ctx.measureText(t('My 60')).width + 48); // the subtitle starts after the title, however long it runs
-  ctx.font = "400 40px 'Nunito'" + CJK; ctx.fillStyle = '#57545A'; ctx.fillText(t('The full cycle, one painting a day'), sx, 118, W - 60 - sx);
-  const x0 = (W - cols * cell - (cols - 1) * gap) / 2;
-  await Promise.all(S.C.pillars.map((p, i) => new Promise((ok) => { const im = new Image(); im.onload = () => { const x = x0 + (i % cols) * (cell + gap), y = top + Math.floor(i / cols) * (cell + gap); ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, cell, cell, 14); ctx.clip(); ctx.drawImage(im, x, y, cell, cell); ctx.restore(); ok(); }; im.onerror = ok; im.src = art(p); })));
-  ctx.fillStyle = '#16151A'; ctx.font = '600 26px Nunito' + CJK; ctx.fillText(SITE, 60, cv.height - 60);
-  return cv;
 }
 
 // ---------- the living lock screen: #/lockscreen ----------
