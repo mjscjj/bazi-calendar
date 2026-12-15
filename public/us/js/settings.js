@@ -53,7 +53,7 @@ export function pageSettings() {
   $('#stSave')?.addEventListener('click', () => needAccount());
   $('[data-a=name]')?.addEventListener('click', nameSheet);
   $('[data-a=fb]').addEventListener('click', feedbackSheet);
-  $('[data-a=out]')?.addEventListener('click', async () => { await api('POST', 'auth/logout').catch(() => {}); S.me = null; location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); });
+  $('[data-a=out]')?.addEventListener('click', async () => { store.set('signedOut', 1); /* next Google sign-in offers the account picker: signing out is often to switch */ await api('POST', 'auth/logout').catch(() => {}); S.me = null; location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); });
   $('[data-a=del]')?.addEventListener('click', deleteSheet);
   $('[data-a=restart]')?.addEventListener('click', () => { if (!confirm(t('Forget your birthday on this phone and start over?'))) return; store.del('guest'); store.del('reveal'); S.guest = null; location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); });
 }

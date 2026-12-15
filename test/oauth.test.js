@@ -59,6 +59,7 @@ function browser() {
     const { url } = await (await req('POST', '/api/auth/google/start', start)).json();
     const u = new URL(url), code = 'c' + Math.random();
     assert.equal(u.searchParams.get('redirect_uri'), 'https://flowday.mindflow.zone/api/auth/google/callback');
+    assert.equal(u.searchParams.get('prompt'), start.pick ? 'select_account' : null, 'the account picker only after signing out');
     people.set(code, who);
     const r = await req('GET', `/api/auth/google/callback?code=${code}&state=${u.searchParams.get('state')}`);
     assert.equal(r.status, 302);
@@ -111,6 +112,12 @@ test('the button shows only when Google is set up, and a new Google user gets an
   assert.equal((await b2.me()).user.username, 'new@gmail.com');
   assert.equal((await b.req('POST', '/api/me/delete', { email: 'NEW@gmail.com' })).status, 200);
   assert.equal(db.get("SELECT COUNT(*) n FROM oauth_links").n, 0);
+});
+
+test('Google shows its account picker only when this browser signed out before (pick)', async () => {
+  const b = browser();
+  assert.match(await b.google({ sub: 'gp1', email: 'pick@gmail.com' }, { birth, agree: true }), /auth=new/);
+  assert.match(await browser().google({ sub: 'gp1', email: 'pick@gmail.com' }, { pick: true }), /auth=ok/);
 });
 
 test('an email account signs in with Google of the same address, without a second account', async () => {

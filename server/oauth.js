@@ -21,7 +21,10 @@ function providers(env) {
   const list = {};
   if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) list.google = {
     method: 'GET', issuers: ['accounts.google.com', 'https://accounts.google.com'], clientId: env.GOOGLE_CLIENT_ID, tokenUrl: 'https://oauth2.googleapis.com/token',
-    authUrl: (q, lang) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ ...q, response_type: 'code', scope: 'openid email profile', prompt: 'select_account', hl: { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es-419' }[lang] || 'en' }),
+    // no prompt=select_account: someone signed in to one Google account who has said yes before comes straight back,
+    // without an account-picker page; with several accounts Google asks which one anyway. After signing out of Flow Day
+    // in this browser the start asks for the picker once (pick), so switching accounts stays possible
+    authUrl: (q, lang) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ ...q, response_type: 'code', scope: 'openid email profile', hl: { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es-419' }[lang] || 'en' }),
     secret: () => env.GOOGLE_CLIENT_SECRET,
   };
   if (env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY) {
@@ -78,7 +81,9 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     for (const [k, v] of pending) if (now - v.at > TTL) pending.delete(k);
     pending.set(state, { name, nonce, at: now, birth, next, invite: body.invite, anonId: body.anonId, lang });
     setCookie(res, cookieOf(name), nonce, TTL / 1000, sameSite(p)); // 跳回来时核对是同一个浏览器发起的
-    return { url: p.authUrl({ client_id: p.clientId, redirect_uri: callbackUrl(req, name), state }, lang || req.headers['x-lang']) };
+    // pick: this browser signed out before (often to switch accounts): Google shows its account picker this once
+    const pick = name === 'google' && body.pick === true ? { prompt: 'select_account' } : {};
+    return { url: p.authUrl({ client_id: p.clientId, redirect_uri: callbackUrl(req, name), state, ...pick }, lang || req.headers['x-lang']) };
   });
 
   // 授权码直接向对方换 id_token（HTTPS、带密钥），按 OpenID 规范不用再验签，只核对签给谁、谁签的、过没过期

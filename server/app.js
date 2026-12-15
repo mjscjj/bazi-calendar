@@ -2176,9 +2176,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ETag: etag }); res.end(); return true; }
     res.writeHead(200, {
       'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
-      // 插画：文件名带版本号的（-v1）内容不会变，缓存一年；其他插画缓存一天。字体缓存一年。页面和脚本每次协商，保证总是最新。
-      // Flow Day 的文件在 /us/ 下（/art/… 实际读的是 /us/art/…），两种路径都要认
-      'Cache-Control': /^\/(?:us\/)?art\/.*-v\d+\.\w+$/.test(p) ? 'public, max-age=31536000, immutable'
+      // 插画：文件名带版本号的（-v1）缓存 7 天（重画时常沿用原名覆盖，所以不设永久）；其他插画缓存一天。字体缓存一年。
+      // 页面和脚本每次协商，保证总是最新。Flow Day 的文件在 /us/ 下（/art/… 实际读的是 /us/art/…），两种路径都要认
+      'Cache-Control': /^\/(?:us\/)?art\/.*-v\d+\.\w+$/.test(p) ? 'public, max-age=604800'
         : /^\/(?:us\/)?art\//.test(p) ? 'public, max-age=86400' : p.startsWith('/us/fonts/') ? 'public, max-age=31536000, immutable' : 'no-cache', ETag: etag,
     });
     fs.createReadStream(file).pipe(res);

@@ -5,8 +5,9 @@
 //   node scripts/modulepreload.mjs --check  只检查，对不上就退出 1（测试里用）
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const US = path.join(path.dirname(new URL(import.meta.url).pathname), '../public/us');
+const US = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public/us');
 const START = '<!-- modulepreload -->', END = '<!-- /modulepreload -->';
 
 // us.js 静态 import 到的所有模块（相对 public/us），按发现顺序
@@ -23,7 +24,7 @@ export function startupModules() {
 }
 export const preloadBlock = () => `${START}\n${startupModules().map((f) => `<link rel="modulepreload" href="${f}">`).join('\n')}\n${END}`;
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const file = path.join(US, 'index.html'), html = fs.readFileSync(file, 'utf8');
   const at = html.indexOf(START), end = html.indexOf(END);
   const next = at >= 0 && end > at

@@ -156,7 +156,7 @@ function wireOAuth(next) {
     const g = store.get('guest'); btn.disabled = true;
     track('us_oauth_start', { via, guest: !!g?.birth });
     try {
-      const r = await api('POST', `auth/${via}/start`, { birth: g?.birth, agree: !!g?.birth, invite: g?.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined, next });
+      const r = await api('POST', `auth/${via}/start`, { birth: g?.birth, agree: !!g?.birth, invite: g?.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined, next, pick: store.get('signedOut') ? true : undefined });
       location.href = r.url;
     } catch (x) { btn.disabled = false; toast(x.message); }
   }));
@@ -195,7 +195,7 @@ export async function pageMail(token) {
 // what to say after Google / Apple / Facebook (us.js, from /?auth=…) or an email link (pageMail) signed someone in, or didn't
 export function authResult(a, via, cleared = false) {
   if (a === 'ok' || a === 'new') {
-    store.del('guest'); store.del('reveal'); S.guest = null; track(a === 'new' ? 'us_signup' : 'us_signin', { via });
+    store.del('guest'); store.del('reveal'); store.del('signedOut'); S.guest = null; track(a === 'new' ? 'us_signup' : 'us_signin', { via });
     setTimeout(() => toast(cleared ? t("Signed in. To keep this account safe, its old password was turned off. Tap “Forgot your password?” any time to set a new one.")
       : a === 'new' ? t('Welcome to Flow Day') : t('Signed in')), 300);
     return;
