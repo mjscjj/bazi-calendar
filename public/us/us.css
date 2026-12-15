@@ -750,3 +750,13 @@ a.card.act { display: grid; }
 .breath i { width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--el) 55%, var(--card)), color-mix(in srgb, var(--el) 15%, var(--card))); transition: transform 4s ease-in-out; }
 .breath.in i { transform: scale(1.6); }
 .askwrap .askbox { margin: 0; }
+/* Flow Day Plus (#/plus): plan buttons, the Alipay amount and QR code */
+.plus .plans { display: grid; gap: 10px; }
+.plus .plan { display: flex; flex-direction: column; gap: 4px; }
+.plus .plan .pl-p { font: 500 15px/1.2 var(--sans); color: var(--ink-2); }
+.plus .plan .pl-p b { font: 600 22px/1.1 var(--sans); color: var(--ink); }
+.plus .plan small { color: var(--ink-3); font-size: 13px; }
+.plus .plan:hover { border-color: var(--ink-3); }
+.plus-amt { font: 600 34px/1.1 var(--sans); text-align: center; margin: 8px 0 2px; }
+.plus-qr { width: 208px; height: 208px; margin: 14px auto 0; background: #fff; padding: 8px; border-radius: 12px; }
+.plus-qr svg { width: 100%; height: 100%; display: block; }

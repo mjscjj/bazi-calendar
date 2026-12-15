@@ -9,6 +9,7 @@ import { pageMe, pageSign, pageSixty, applyTheme, pageLegal, pageHow, pageRecap,
 import { pageFriends, pagePair } from './js/friends.js';
 import { pageSettings } from './js/settings.js';
 import { pageOracle } from './js/oracle.js';
+import { pagePlus } from './js/plus.js';
 import { t, lang, chosen, loadLang, save as saveLang } from './js/i18n.js';
 import { langSheet, langShort } from './js/langs.js';
 
@@ -72,6 +73,7 @@ function render() {
   else if (page === 'lockscreen') pageLockscreen();
   else if (page === 'me') pageMe(q.get('tab'));
   else if (page === 'settings') pageSettings();
+  else if (page === 'plus') pagePlus();
   else if (page === 'collection') { location.replace('#/recap'); return; } // the old collection of 60 is gone; the month recap took its place
   else if (page === 'reveal') pageReveal();
   else if (page === 'signin') pageSignin();

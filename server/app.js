@@ -166,8 +166,11 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
 
   // ----- 免费次数与会员 -----
   function access(u) {
-    // 美国版测试期：MEMBER_FOR_ALL=1 时人人都是会员
-    if (env.MEMBER_FOR_ALL === '1') return { mode: 'member', memberUntil: null, daysLeft: null, beta: true };
+    // 美国版测试期：MEMBER_FOR_ALL=1 时人人都是会员、功能全开；自己付费开的会员照样记着到期日，会员页显示
+    if (env.MEMBER_FOR_ALL === '1') {
+      const paid = u?.member_until && u.member_until > nowIso() ? u.member_until : null;
+      return { mode: 'member', memberUntil: paid, daysLeft: paid ? Math.ceil((new Date(paid) - Date.now()) / DAY_MS) : null, beta: true };
+    }
     const today = bjDay();
     const until = u.member_until;
     if (until && until > nowIso()) {
@@ -407,12 +410,14 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 首单按 ref 找到订单，续费按 subscription_id 找到用户，每次扣款加一期天数。取消续费不用处理，到期自然停。
   const gumroadDays = (recurrence) => recurrence === 'yearly' ? 365 : settings.int('member_days');
   const gumroadInfo = () => gumroad ? { monthly: gumroad.plans.monthly.cents, yearly: gumroad.plans.yearly.cents } : null;
-  // 同一个 Gumroad 商品也给美国版 Flow Day 收款（订单号 SXT 开头）。不归中文版的 Ping 原样转给 GUMROAD_FORWARD_URL：
-  // ref 是 SXT 开头；或没有 ref 时，续费的订阅、退款/争议的订单在这里查不到
+  // 几份网站共用同一个 Gumroad 商品，而 Gumroad 只有一个 Ping 地址：每份网站的订单号前缀不同（GUMROAD_ORDER_PREFIX，
+  // 美国 SXT、新加坡 SXS），收 Ping 的那份把不归自己的原样转给 GUMROAD_FORWARD_URL：
+  // ref 不是自己的前缀；或没有 ref 时，续费的订阅、退款/争议的订单在这里查不到
   const gumroadForward = (env.GUMROAD_FORWARD_URL || '').trim();
+  const gumroadPrefix = (env.GUMROAD_ORDER_PREFIX || (US_ROOT ? 'SXT' : 'LRG')).trim();
   function notOurs(p) {
     const ref = p.get('url_params[ref]') || '';
-    if (ref) return ref.startsWith('SXT');
+    if (ref) return !ref.startsWith(gumroadPrefix);
     const resource = p.get('resource_name') || 'sale';
     if (resource === 'refund' || resource === 'dispute') return !db.get("SELECT 1 x FROM orders WHERE provider = 'gumroad' AND trade_no = ?", p.get('sale_id'));
     const sub = p.get('subscription_id');
@@ -1741,7 +1746,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('GET', '/api/membership', async ({ req }) => {
     const u = requireUser(req);
     const orders = db.all("SELECT * FROM orders WHERE user_id = ? AND status != 'closed' ORDER BY id DESC LIMIT 50", u.id).map((o) => orderOut(o, false));
-    return { access: access(u), orders, ...priceInfo() };
+    // pay：这份网站能用哪些付款方式（支付宝人民币一次付 30 天；Gumroad 美元按月/按年自动续费）
+    const pay = env.PAY_OFF === '1' ? { alipay: false, gumroad: null } : { alipay: !!alipay, gumroad: gumroadInfo() };
+    return { access: access(u), orders, pay, ...priceInfo() };
   });
   route('POST', '/api/pay/orders', async ({ req, ip, body }) => {
     if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');
@@ -1773,7 +1780,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const plan = body.plan === 'yearly' ? 'yearly' : 'monthly';
     if (!limit('order:' + u.id, 10, 3600000)) throw new HttpError(429, '下单太频繁，请稍后再试');
     const t = nowIso();
-    const outTradeNo = (US_ROOT ? 'SXT' : 'LRG') + t.replace(/\D/g, '').slice(0, 14) + String(u.id).padStart(5, '0') + crypto.randomBytes(2).toString('hex');
+    const outTradeNo = gumroadPrefix + t.replace(/\D/g, '').slice(0, 14) + String(u.id).padStart(5, '0') + crypto.randomBytes(2).toString('hex');
     db.run("INSERT INTO orders(out_trade_no, user_id, amount_cents, days, subject, created_at, expires_at, product, qty, provider, currency) VALUES(?,?,?,?,?,?,?,'member',1,'gumroad','USD')",
       outTradeNo, u.id, gumroad.plans[plan].cents, gumroadDays(plan), plan === 'yearly' ? 'MindFlow 年度会员' : 'MindFlow 月度会员', t, addMs(t, DAY_MS));
     return { order: orderOut(db.get('SELECT * FROM orders WHERE out_trade_no = ?', outTradeNo), false), url: gumroad.checkoutUrl({ ref: outTradeNo, plan }) };

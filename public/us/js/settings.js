@@ -25,7 +25,8 @@ export function pageSettings() {
       </div><p class="hint">${t('Time and place sharpen your hour sign. Sex at birth sets the direction of your ten-year cycles.')}${S.me ? '' : (zh ? '' : ' ') + t('Without an account these stay on this phone.')}</p></div>
     ${S.me ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Account')}</h2></div><div class="card linklist">
         <button data-a="name"><span>${t('First name')}</span><small>${esc(u.nickname || t('Add'))} ›</small></button>
-        <div class="setrow"><span>${t('Email')}</span><small>${esc(u.username)}</small></div></div></div>`
+        <div class="setrow"><span>${t('Email')}</span><small>${esc(u.username)}</small></div>
+        <a href="#/plus"><span>Flow Day Plus</span><small>${S.me.access?.memberUntil ? t('Member until {date}', { date: fmt(S.me.access.memberUntil.slice(0, 10), 'long') }) : t('Free during the beta')} ›</small></a></div></div>`
       : `<div class="sec"><div class="card"><h3 class="h3">${t('Keep your days on any device')}</h3><p class="small" style="margin:4px 0 12px;color:var(--ink-2)">${t('A free account keeps your collection, moods, plans, oracle journal and friends.')}</p><div class="btnrow"><button class="btn sm" id="stSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div></div>`}
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('App')}</h2></div><div class="card linklist">
       <button data-a="lang"><span>${t('Language')}</span><small>${langName()} ›</small></button>
@@ -40,7 +41,7 @@ export function pageSettings() {
       <a href="#/terms"><span>${t('Terms of Use')}</span><small>›</small></a><a href="#/privacy"><span>${t('Privacy Policy')}</span><small>›</small></a></div></div>
     <div class="sec"><div class="card linklist">${S.me ? `<button data-a="out"><span>${t('Sign out')}</span></button><button data-a="del" class="danger"><span>${t('Delete my account')}</span></button>`
       : `<button data-a="restart" class="danger"><span>${t('Start over with a different birthday')}</span></button>`}</div>
-      ${S.me?.access?.beta ? `<p class="hint">${t('Flow Day Plus is free for everyone during the beta.')}</p>` : ''}</div>
+</div>
   </div>`;
   if (b.city && zh) loadCityNames().then(() => { const el = $('#cityVal'); if (el) el.textContent = `${cityLabel(b.city)} ›`; });
   $$('[data-e]').forEach((x) => x.addEventListener('click', () => { if (!x.disabled) editBirth(x.dataset.e); }));

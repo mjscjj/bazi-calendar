@@ -8,7 +8,7 @@ export const legal = (t) => ({
     [t('For reflection and fun'), t('Readings, scores, best days and pairings are generated from calendar rules. They are not predictions and not medical, legal, financial or professional advice. Please make important decisions with your own judgment.')],
     [t('Your account'), t('You must be 13 or older. Keep your password private. You can delete your account at any time in Settings.')],
     [t('Fair use'), t('Don\'t misuse the service, try to break it, or scrape it. We may suspend accounts that do.')],
-    [t('Flow Day Plus'), t('Paid features, when offered, are billed by Gumroad as the merchant of record. Subscriptions renew automatically until you cancel from your Gumroad receipt. During the beta, everything is free.')],
+    [t('Flow Day Plus'), t('During the beta, every feature is free for everyone. You can choose to become a member to support Flow Day; your member time starts when you pay. Card and PayPal payments are billed by Gumroad as the merchant of record and renew automatically until you cancel from your Gumroad receipt. Alipay payments, where offered, cover a set number of days and do not renew. If something goes wrong with a payment, send us feedback in Settings.')],
     [t('Changes'), t('We may update the service and these terms. If the changes are significant we will tell you in the app.')],
     [t('Data sources'), t('Birth place locations and time zones come from GeoNames (geonames.org), licensed under CC BY 4.0.')]]],
   privacy: [t('Privacy Policy'), [

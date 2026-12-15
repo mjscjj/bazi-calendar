@@ -208,7 +208,7 @@ async function trailTab(box) {
   box.innerHTML = `<div class="trail">${f.since ? `<p class="small trail-since">${t('With Flow Day since {date}', { date: fmt(f.since, 'md') })}</p>` : ''}
     <div class="trailgrid">${tiles.map(([k, n, label, href, sub]) => `<a class="ttile" href="${href}" data-k="${k}"><b data-n="${n}">0</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</a>`).join('')}</div>
     <a class="card recap-link" href="#/recap"><span>✦</span><div><b>${t('Your month')}</b><p class="small">${t('Your days, moods and best moments this month')}</p></div><small>›</small></a>
-    <div class="card linklist me-links"><a href="#/lockscreen">${t('Living lock screen')} <small>›</small></a></div></div>`;
+    <div class="card linklist me-links"><a href="#/lockscreen">${t('Living lock screen')} <small>›</small></a><a href="#/plus">Flow Day Plus <small>›</small></a></div></div>`;
   $$('.ttile [data-n]').forEach((b) => countUp(b, +b.dataset.n, 600));
 }
 // the ten-year cycles: a row to scroll, this one in the middle, and a line on what it means
