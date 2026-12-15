@@ -16,6 +16,9 @@ export function pageLanding() {
   // the server already sent this exact page as the first paint; only draw it when it isn't there (or today differs)
   const today = pillarOf(localDay()), v = view();
   if (lang !== 'en' || v.dataset.ssr !== today.slug) v.innerHTML = landingHtml(S.C, today, t); // the server's first paint is English
+  // the strip of 60 paintings carries data-src: the server sends this page as the first paint of every page, and a signed-in
+  // person opening Today would otherwise download a row of full-size paintings that are replaced before they are ever seen
+  v.querySelectorAll('.strip img[data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
   const f = $('#birthForm'), field = $('#bday'), err = f.querySelector('.err');
   const go = async () => {
     if (!field.dataset.v) { field.click(); return; }

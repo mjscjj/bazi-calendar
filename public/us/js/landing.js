@@ -27,7 +27,7 @@ export function landingHtml(C, today, t = (s) => s) {
       <div class="more">
         <div class="sec features">${FEATURES.map(([h, p, ic]) => `<div class="feature"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${ic}</svg></span><h3 class="h3">${t(h)}</h3><p>${t(p)}</p></div>`).join('')}</div>
         <div class="sec"><div class="sec-h"><h2 class="h3">${t('All 60 signs')}</h2><a href="#/sixty">${t('See all ›')}</a></div>
-          <div class="strip"><div class="track">${[...C.pillars, ...C.pillars].map((x, i) => `<a href="#/sign/${x.slug}"${i >= 60 ? ' aria-hidden="true" tabindex="-1"' : ''}><img src="${x.natureArt}" alt="" loading="lazy" width="104" height="104"><span>${x.name}</span></a>`).join('')}</div></div></div>
+          <div class="strip"><div class="track">${[...C.pillars, ...C.pillars].map((x, i) => `<a href="#/sign/${x.slug}"${i >= 60 ? ' aria-hidden="true" tabindex="-1"' : ''}><img data-src="${x.natureArt}" alt="" loading="lazy" width="104" height="104"><span>${x.name}</span></a>`).join('')}</div></div></div>
       </div>
     </div>`;
 }
