@@ -813,7 +813,12 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('GET', '/api/jiazi', async ({ req }) => {
     const u = requireUser(req);
     const got = jiaziOf(u);
-    return { list: [...got].map(([gz, day]) => ({ gz, day })), n: got.size, done: !!u.jiazi_done, member: access(u).mode !== 'blocked', today: dayGz(bjDay()), arts: C.arts };
+    // 陪伴天数和连续天数：「我的」页统计栏用；连续从今天（今天还没开就从昨天）往前数
+    const days = db.all('SELECT day FROM open_days WHERE user_id = ? ORDER BY day DESC', u.id).map((r) => r.day);
+    const prevDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd - 1)).toISOString().slice(0, 10); };
+    let streak = 0, want = days[0] === bjDay() ? bjDay() : prevDay(bjDay());
+    for (const d of days) { if (d !== want) break; streak++; want = prevDay(want); }
+    return { list: [...got].map(([gz, day]) => ({ gz, day })), n: got.size, days: days.length, streak, done: !!u.jiazi_done, member: access(u).mode !== 'blocked', today: dayGz(bjDay()), arts: C.arts };
   });
   route('GET', '/api/me/card', async ({ req }) => {
     const u = requireUser(req);

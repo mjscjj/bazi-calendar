@@ -696,3 +696,22 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 #chList .lk-hdate small { background:#8d78b8; }
 .lk-hrow > .lk-hdate { flex:none; min-width:0; width:44px; line-height:1; }
 .lk-hdate.none { visibility:hidden; height:1px; } .lk-hist .lk-hrow.same { border-top:1px dashed var(--line); padding-top:8px; }
+
+/* today: your plans on this day, above the best hours */
+.today .dc-body .dplans-h { margin:22px 0 10px; }
+.dplans-h span { color:#59664f; }
+.dplans { display:grid; gap:8px; }
+.dplan { display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; padding:11px 14px; border-radius:14px; background:color-mix(in srgb, var(--lv, #59664f) 10%, var(--card, #fff)); border:1px solid color-mix(in srgb, var(--lv, #59664f) 28%, transparent); text-decoration:none; color:inherit; }
+.dplan b { grid-row:span 2; font:800 15px/1.2 var(--sans); font-variant-numeric:tabular-nums; }
+.dplan span { font-weight:700; font-size:15px; }
+.dplan small { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-3); }
+.week button.plan { position:relative; }
+.week button.plan::before { content:''; position:absolute; top:5px; right:5px; width:6px; height:6px; border-radius:50%; background:#59664f; }
+[data-theme=dark] .week button.plan::before { background:#b7c9a3; }
+/* a plan's number pinned on its hour in the band, the same number on its row below */
+.band .segs i.pinned { position:relative; opacity:1; box-shadow:inset 0 0 0 2px #59664f; }
+.pin { display:inline-grid; place-items:center; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:#59664f; color:#fff; font:800 10.5px/1 var(--sans); font-style:normal; box-sizing:border-box; }
+.band .segs i .pin { position:absolute; top:-9px; left:50%; transform:translateX(-50%); box-shadow:0 0 0 2px var(--card, #fff); }
+.dplan .pin { margin-right:6px; vertical-align:2px; }
+[data-theme=dark] .pin { background:#b7c9a3; color:#1d2118; }
+[data-theme=dark] .band .segs i.pinned { box-shadow:inset 0 0 0 2px #b7c9a3; }

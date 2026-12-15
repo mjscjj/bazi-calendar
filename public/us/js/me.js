@@ -19,7 +19,7 @@ export async function pageMe() {
     <div class="cols"><div>
       <div class="card">
         <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
-        ${S.me ? `<div class="div stats"><a href="#/collection"><b id="meCol">·</b><span>${t('of 60 collected')}</span></a><a href="#/friends"><b id="meFr">·</b><span>${t('friends')}</span></a><a href="#/recap"><b>✦</b><span>${t('your month')}</span></a></div>`
+        ${S.me ? `<div class="div stats"><a href="#/recap"><b id="meDays">·</b><span>${t('days together')}</span><small id="meStreak"></small></a><a href="#/friends"><b id="meFr">·</b><span>${t('friends')}</span></a><a href="#/recap"><b>✦</b><span>${t('your month')}</span></a></div>`
           : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
       </div>
       <div class="sec"><div class="sec-h"><h2 class="h3">${t('Your four pillars')}</h2><a href="#/how">${t("What's this?")}</a></div><div id="pillars">${loading(84)}</div></div>
@@ -39,7 +39,7 @@ export async function pageMe() {
     </div></div></div>`;
   $('#meSave')?.addEventListener('click', () => needAccount());
   if (S.me) {
-    api('GET', 'jiazi').then((j) => countUp($('#meCol'), j.n, 600)).catch(() => {});
+    api('GET', 'jiazi').then((j) => { countUp($('#meDays'), j.days, 600); if (j.streak > 1) $('#meStreak').textContent = t('{n} in a row', { n: j.streak }); }).catch(() => {});
     api('GET', 'friends').then((f) => countUp($('#meFr'), f.list.length, 600)).catch(() => {});
   }
   try {

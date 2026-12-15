@@ -1,7 +1,8 @@
 {
  "Your sign": "你的日柱",
  "Settings": "设置",
- "of 60 collected": "已收集（共 60）",
+ "days together": "陪伴天数",
+ "{n} in a row": "连续 {n} 天",
  "friends": "朋友",
  "your month": "月度回顾",
  "You're using Flow Day without an account — your birthday stays on this phone.": "你现在不用注册也在用 Flow Day，生日只保存在这台手机上。",

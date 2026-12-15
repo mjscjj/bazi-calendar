@@ -49,6 +49,20 @@ export async function pageToday(want) {
 
 
 const dayOf = (date) => strip?.days.find((x) => x.date === date);
+// your plans on a day (saved in Calendar), with how that hour treats you; tap one to change it in Calendar
+const plansOn = (date) => (S.today?.plans || []).filter((pl) => pl.date === date).sort((a, b) => (a.hour ?? -1) - (b.hour ?? -1));
+const planName = (pl) => { const v = S.C.pickTypes[pl.type] || pl.name || ''; const s = v.replace(/^(A|An) /, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+// the timed plans' numbers by hour, so the band can pin them
+const pinsOn = (date) => { const pins = {}; let n = 0; for (const pl of plansOn(date)) if (pl.hour != null) (pins[pl.hour] ||= []).push(++n); return pins; };
+function plansHtml(d, best) {
+  const mine = plansOn(sel); if (!mine.length) return '';
+  let n = 0;
+  return `<p class="sec-title dplans-h"><span aria-hidden="true">✎</span> ${t('Your plans this day')}</p><div class="dplans">${mine.map((pl) => {
+    const h = pl.hour != null ? d.hours.find((y) => y.i === pl.hour) : null;
+    const note = !h ? '' : h.i === best.i ? `✦ ${t('Your best hours')}` : t('{level} hour', { level: level(h.level.k).word });
+    return `<a class="dplan${h ? ' lv' + h.level.k : ''}" href="#/calendar"><b>${pl.hour != null ? `<em class="pin">${++n}</em>` : ''}${pl.hour != null ? hourRange(pl.hour) : t('All day')}</b><span>${esc(planName(pl))}</span>${h ? `<small><i class="lvdot"></i>${note}</small>` : ''}</a>`;
+  }).join('')}</div>`;
+}
 // energy as a tea cup: full (good days), half (steady), refill (go gently); copy and art in content.json
 const CUPS = ['full', 'half', 'low'];
 const cup = (c) => S.C.energyCups[c];
@@ -59,7 +73,7 @@ const luckName = (c) => S.C.luckyColors[c.hex.toUpperCase()] || t('Lucky color')
 function renderWeek() {
   if (!$('#week')) return;
   const today = localDay();
-  $('#week').innerHTML = strip.days.map((x) => { const dt = parse(x.date), c = cupOf(x.day.level.k); return `<button data-d="${x.date}" class="lv${x.day.level.k} cup-${c}${x.date === sel ? ' on' : ''}${x.date === today ? ' today' : ''}" style="${luckStyle(x)}" aria-label="${t('{date}: {cup}, {level}, {score} of 100', { date: fmt(x.date), cup: cup(c).name, level: level(x.day.level.k).word, score: x.day.score })}">
+  $('#week').innerHTML = strip.days.map((x) => { const dt = parse(x.date), c = cupOf(x.day.level.k); return `<button data-d="${x.date}" class="lv${x.day.level.k} cup-${c}${x.date === sel ? ' on' : ''}${x.date === today ? ' today' : ''}${plansOn(x.date).length ? ' plan' : ''}" style="${luckStyle(x)}" aria-label="${t('{date}: {cup}, {level}, {score} of 100', { date: fmt(x.date), cup: cup(c).name, level: level(x.day.level.k).word, score: x.day.score })}">
     <span>${WEEK[dt.getDay()].slice(0, 3)}</span><b>${dt.getDate()}</b><img src="${cup(c).art}" alt="" width="34" height="34"><em>${x.day.score}</em></button>`; }).join('');
   $$('#week button').forEach((b) => b.addEventListener('click', () => go(b.dataset.d, b.dataset.d > sel ? 1 : -1)));
 }
@@ -128,8 +142,9 @@ function renderDay(animate, dir = 1) {
         <button data-h="${b.i}" class="best"><span class="label">✦ ${t('Best hours')}</span><b>${hourRange(b.i)}</b></button>
         <button data-h="${w.i}"><span class="label">~ ${t('Go easy')}</span><b>${hourRange(w.i)}</b></button>
       </div>
-      ${bandHtml(d.hours, isToday)}
+      ${bandHtml(d.hours, isToday, pinsOn(sel))}
       ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>${t('Right now for you · {level} hour', { level: level(now.level.k).word.toLowerCase() })}</p>` : ''}
+      ${plansHtml(d, b)}
     </div>`;
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
@@ -172,12 +187,12 @@ addEventListener('keydown', (e) => {
 
 // ---------- the hour band: 12 two-hour blocks from 5 AM, a marker at now ----------
 const ORDER = [3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2];
-function bandHtml(hours, isToday) {
+function bandHtml(hours, isToday, pins = {}) {
   const by = Object.fromEntries(hours.map((h) => [h.i, h]));
   const n = new Date(), frac = ((n.getHours() + n.getMinutes() / 60 - 5 + 24) % 24) / 24;
   const nowH = isToday ? nowHour({ hours }) : null; // same "now" as the card below (after 11 PM it's tomorrow's first slot)
   return `<button class="band" aria-label="${t('Your hours — open the dial')}"><div class="bhead"><span>${t('Your hours')}</span><span>${nowH ? t('Now: {level}', { level: `<b>${level(nowH.level.k).word.toLowerCase()}</b>` }) : t('Tap to explore')}</span></div>
-    <div class="segs">${ORDER.map((i) => `<i class="lv${by[i].level.k}${by[i].night ? ' night' : ''}"></i>`).join('')}${isToday ? `<span class="now" style="left:${(frac * 100).toFixed(2)}%"></span>` : ''}</div>
+    <div class="segs">${ORDER.map((i) => `<i class="lv${by[i].level.k}${by[i].night ? ' night' : ''}${pins[i] ? ' pinned' : ''}">${pins[i] ? `<em class="pin">${pins[i].join('·')}</em>` : ''}</i>`).join('')}${isToday ? `<span class="now" style="left:${(frac * 100).toFixed(2)}%"></span>` : ''}</div>
     <div class="ticks"><span>${t('5 AM')}</span><span>${t('11 AM')}</span><span>${t('5 PM')}</span><span>${t('11 PM')}</span></div></button>`;
 }
 
