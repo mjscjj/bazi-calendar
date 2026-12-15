@@ -1353,7 +1353,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     || db.all("SELECT id, way, created_at FROM amulets WHERE user_id = ? AND way IN ('deed', 'energy') AND id NOT IN (SELECT amulet_id FROM pouch_grants WHERE user_id = ? AND amulet_id IS NOT NULL) ORDER BY id DESC LIMIT 1", u.id, u.id)
       .map((a) => ({ way: a.way, amulet_id: a.id, created_at: a.created_at, old: true })).find((a) => a.created_at && bjDay(new Date(a.created_at)) >= monday()) || null;
   // 进度从哪天算起：上一次（这一周之前）拿到福袋后的那个周一；一直没拿到就一直攒着
-  const countFrom = (u) => { const g = db.get('SELECT MAX(week) w FROM pouch_grants WHERE user_id = ? AND week < ?', u.id, monday()); return g.w ? dayAdd(g.w, 7) : ''; };
+  // 善行和静心每周一清零：只算这一周（周一到周日）记的，上周没攒满的不带过来
+  const countFrom = () => monday();
   // 满了就记下这一周的福袋（烧下签时 way 传 burn）。已经拿到的不再记
   function earnPouch(u, way = null) {
     if (grantOf(u)) return;
@@ -1493,21 +1494,21 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       per: LK.deeds.per_amulet, dailyMax: LK.deeds.daily_max, maxLen: LK.deeds.max_len, examples: LK.deeds.examples,
       unused: deedsHave(u), today: db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ? AND day = ?', u.id, bjDay()).n,
       total: db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ?', u.id).n,
-      list: db.all('SELECT * FROM deeds WHERE user_id = ? ORDER BY id DESC LIMIT 30', u.id).map(deedOut),
+      list: db.all('SELECT * FROM deeds WHERE user_id = ? AND day >= ? ORDER BY id DESC LIMIT 30', u.id, countFrom(u)).map(deedOut), // 卡片上只放这一周的，以前的在历史里
+      weekStart: countFrom(u),
     };
   }
-  // 能量：这一轮练了多少分钟；从没按新规则拿过福袋的，减去老规则里已经换掉的分钟
+  // 能量：这一周练了多少分钟
   function energyHave(u) {
     const from = countFrom(u);
-    if (from) return db.all('SELECT minutes, created_at FROM practices WHERE user_id = ? AND created_at >= ?', u.id, dayAdd(from, -1)).filter((r) => bjDay(new Date(r.created_at)) >= from).reduce((t, r) => t + r.minutes, 0);
-    return db.get('SELECT COALESCE(SUM(minutes), 0) n FROM practices WHERE user_id = ?', u.id).n - db.get("SELECT COALESCE(SUM(minutes), 0) n FROM amulets WHERE user_id = ? AND way = 'energy'", u.id).n;
+    return db.all('SELECT minutes, created_at FROM practices WHERE user_id = ? AND created_at >= ?', u.id, dayAdd(from, -1)).filter((r) => bjDay(new Date(r.created_at)) >= from).reduce((t, r) => t + r.minutes, 0);
   }
   function practiceInfo(u) {
     const since = new Date(Date.now() - 7 * DAY_MS).toISOString();
     const n = (kind, from) => db.get('SELECT COUNT(*) n FROM practices WHERE user_id = ? AND kind = ? AND created_at >= ?', u.id, kind, from).n;
     return {
       week: { meditate: n('meditate', since), release: n('release', since) }, total: { meditate: n('meditate', ''), release: n('release', '') },
-      have: energyHave(u), per: LK.energy.per_amulet_minutes, releaseMinutes: LK.energy.release_minutes,
+      have: energyHave(u), weekStart: countFrom(u), per: LK.energy.per_amulet_minutes, releaseMinutes: LK.energy.release_minutes,
       minutes: db.get('SELECT COALESCE(SUM(minutes), 0) n FROM practices WHERE user_id = ?', u.id).n,
     };
   }

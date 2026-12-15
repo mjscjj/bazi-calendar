@@ -2,6 +2,7 @@
 // Kind acts: note a kind thing you did (up to 3 a day); each one grows a leaf of a four-leaf clover, a full clover makes a pouch.
 // Calm energy: Breathe (3, 5 or 10 minutes) or Let it go (about 3 minutes); 20 calm minutes make a pouch.
 // One mystery pouch a week (Monday to Sunday): a full clover, 20 calm minutes or a burned Lower lot, whichever comes first.
+// Both start over every Monday: the cards show this week only, earlier weeks are in each card's History.
 // After that you can keep logging, it just doesn't bring another one until Monday. Shake it open to see which one it is:
 // an everyday color, this solar term's, or very rarely the Lucky Clover. Holiday pouches hang themselves on Today on the day.
 // Hang one on Today for 24 hours, once; then it turns grey on the shelf. Earned only, never sold. The server decides everything.
@@ -73,20 +74,20 @@ export function bindGrow() {
 function drawGrow() {
   if (!$('#clover')) return;
   const d = L.deeds, p = L.practice, z = L.pouch, full = d.unused >= d.per;
-  $('#kindSub').textContent = t('Each kind act grows a leaf. {n} leaves → 1 lucky pouch', { n: d.per });
-  $('#calmSub').textContent = t('{n} calm minutes → 1 lucky pouch', { n: p.per });
+  $('#kindSub').textContent = t('This week: {n} leaves → 1 lucky pouch', { n: d.per });
+  $('#calmSub').textContent = t('This week: {n} calm minutes → 1 lucky pouch', { n: p.per });
   // the clover: one leaf slot per kind act needed, turned around the little face; lit leaves are the kind acts you have
   const lit = Math.min(d.unused, d.per), was = drawGrow.lit ?? lit; drawGrow.lit = lit;
   $('#clover').innerHTML = `${Array.from({ length: d.per }, (_, i) => `<i class="lk-leaf${i < lit ? ' on' : ''}${i < lit && i >= was ? ' pop' : ''}" style="--r:${(360 / d.per) * i}deg"></i>`).join('')}<span class="lk-face"></span><span class="lk-spark a">✦</span><span class="lk-spark b">✦</span>`;
   $('#clover').classList.toggle('full', full); $('#clover').setAttribute('role', 'img'); $('#clover').setAttribute('aria-label', t('{lit} of {n} clover leaves', { lit, n: d.per }));
   $('#leafDots').innerHTML = Array.from({ length: d.per }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('');
   const left = d.dailyMax - d.today;
-  $('#kindLeft').textContent = full ? t('Clover complete!') : z.earned ? t('{n} logged · {left} left today', { n: d.unused, left: Math.max(0, left) }) : t('{more} more · {left} left today', { more: d.per - d.unused, left: Math.max(0, left) });
+  $('#kindLeft').textContent = full ? (d.unused > d.per ? t('Clover complete · {n} this week', { n: d.unused }) : t('Clover complete!')) : z.earned ? t('{n} logged · {left} left today', { n: d.unused, left: Math.max(0, left) }) : t('{more} more · {left} left today', { more: d.per - d.unused, left: Math.max(0, left) });
   $('#kindList').innerHTML = d.list.length ? d.list.slice(0, 2).map((x) => `<div><img src="${CLOVER}" alt=""><span>${esc(x.text)}</span><span class="small">${x.day === localDay() ? t('today') : fmt(x.day, 'md')}</span></div>`).join('')
-    : `<p class="small empty">${t('Nothing yet. Small things count.')}</p>`;
-  // how many in all, and where to see every one: kind acts (editable) and calm practice (when you did it)
-  const ka = $('#kindAll'); ka.hidden = !d.total; ka.innerHTML = t('{n} in all · See all ›', { n: `<b>${d.total}</b>` });
-  const ca = $('#calmAll'), times = (p.total?.meditate || 0) + (p.total?.release || 0); ca.hidden = !times; ca.innerHTML = t('{n} min in all · History ›', { n: `<b>${p.minutes || 0}</b>` });
+    : `<p class="small empty">${d.total ? t('Nothing this week yet. Small things count.') : t('Nothing yet. Small things count.')}</p>`;
+  // the cards count this week only; everything before is tucked into History (kind acts stay editable there)
+  const ka = $('#kindAll'); ka.hidden = !d.total; ka.textContent = t('History ›');
+  const ca = $('#calmAll'), times = (p.total?.meditate || 0) + (p.total?.release || 0); ca.hidden = !times; ca.textContent = t('History ›');
   const lb = $('#logKind'); lb.disabled = left <= 0; lb.textContent = left <= 0 ? t('Come back tomorrow') : t('＋ Log a kind act');
   $('#ring').style.setProperty('--p', `${Math.min(100, (p.have / p.per) * 100)}%`); 
   // after this week's pouch, practice still counts: the ring shows every minute you keep adding
@@ -116,7 +117,7 @@ function drawShelf() {
   $('#pzHow').innerHTML = `<p class="pz-how-h">${t('How pouches find you')}</p><p class="pz-how-n pz-how-lead">${t('One mystery pouch a week. Do any one of these, whichever comes first:')}</p><ul>
     ${way('deed', '#8fbf73', t('Kind acts'), t('{n} clover leaves', { n: L.deeds.per }))}${way('energy', '#a892d6', t('Calm energy'), t('{n} calm minutes', { n: L.practice.per }))}${way('burn', '#d9733f', t('Let a Lower lot go'), t('burn it after you draw one'))}</ul>
     ${z.ready && z.earned ? `<p class="pz-how-n">${t('Open it above. The next one starts Monday, {date}.', { date: fmt(z.next, 'md') })}</p>` : z.earned ? `<div class="pz-how-done">${z.design ? `<img src="${art(z.design)}" alt="">` : '<b class="pz-tick">✓</b>'}<div><b>${t("You got this week's pouch ✦")}</b><span>${t('The next one starts Monday, {date}. Kind acts and calm minutes still count; they just won’t bring another pouch this week.', { date: fmt(z.next, 'md') })}</span></div></div>`
-      : `<p class="pz-how-n">${t('A new week starts every Monday. What you log carries over until you get one.')}</p>`}
+      : `<p class="pz-how-n">${t('Leaves and calm minutes start over every Monday. Earlier weeks stay in History.')}</p>`}
     <p class="pz-how-n">${t('Holiday pouches hang themselves on Today, on the day.')}</p>
     <p class="pz-how-n pz-bonus">${t('Hang a pouch and that day’s score goes up: +2 for everyday and holiday pouches, +3 for season pouches, +5 for special ones.')}</p>`;
   if (!shelf) return;
@@ -202,7 +203,12 @@ const loc = () => LOCALE;
 // the date leaf shows once per day; more records on the same day line up under it
 const dateLeaf = (iso, first = true) => { if (!first) return '<span class="lk-hdate none"></span>'; const d = new Date(iso); return `<span class="lk-hdate"><small>${d.toLocaleDateString(loc(), { month: 'short' })}</small><b>${d.getDate()}</b></span>`; };
 const stamp = (iso) => `${dayOf(iso) === localDay() ? t('Today') : dayOf(iso) === localDay(-1) ? t('Yesterday') : new Date(iso).toLocaleDateString(loc(), { weekday: 'short' })} ${clockOf(iso)}`;
-const byDay = (list, dayKey, row) => list.map((x, i) => row(x, !i || dayKey(list[i - 1]) !== dayKey(x))).join('');
+// grouped by week (Monday to Sunday, the same weeks pouches go by), newest first, each day's records under one date leaf
+const mondayOf = (day) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayOf(d); };
+const weekHead = (m) => { const now = mondayOf(localDay()), last = mondayOf(localDay(-7)), end = new Date(m + 'T12:00:00'); end.setDate(end.getDate() + 6);
+  return m === now ? t('This week') : m === last ? t('Last week') : `${fmt(m, 'md')} – ${fmt(dayOf(end), 'md')}`; };
+const byDay = (list, dayKey, row) => list.map((x, i) => { const w = mondayOf(dayKey(x)), nw = !i || mondayOf(dayKey(list[i - 1])) !== w;
+  return (nw ? `<p class="lk-hday">${weekHead(w)}</p>` : '') + row(x, nw || dayKey(list[i - 1]) !== dayKey(x)); }).join('');
 async function kindHistory() {
   let list = [], more = false, total = 0, open = null;
   const draw = () => {
