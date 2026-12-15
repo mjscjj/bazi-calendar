@@ -1153,7 +1153,7 @@ test('美国版站点：不满 13 岁不能注册；按浏览器时区切天；�
   try {
     const kid = new Date(); kid.setFullYear(kid.getFullYear() - 10);
     const r1 = await call('POST', '/api/auth/register', { username: 'kid@example.com', password: 'password123', agree: true, birth: { date: kid.toISOString().slice(0, 10) } });
-    assert.equal(r1.status, 400); assert.match(r1.data.message, /13 and up/);
+    assert.equal(r1.status, 400); assert.match(r1.data.message, /13 岁/);
     assert.equal((await call('POST', '/api/auth/register', { username: 'amy@example.com', password: 'password123', agree: true, nickname: 'Amy', birth: { date: '1992-03-14' } })).status, 200);
     // 乱填的时区头不能把缓存撑满、影响别人
     for (let k = 0; k < 410; k++) await call('GET', '/api/health', null, { 'X-TZ': 'Junk/Zone' + k });

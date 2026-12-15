@@ -96,10 +96,10 @@ function render() {
   if (path !== lastPath) { scrollTo(0, 0); lastPath = path; track('us_visit', { page, guest: !S.me && !!S.guest }); }
   if (q.get('r') === '1') { q.delete('r'); const rest = q.toString(); history.replaceState(null, '', `#${path}${rest ? '?' + rest : ''}`); }
 }
-// top right: your avatar (opens You); "Sign in" for anyone without an account
+// top right: your avatar (opens You); "Sign in" for anyone without an account (not on needbirth: they're signed in, the birthday is missing)
 function topRight(page) {
   const p = you(), mine = ['me', 'settings', 'collection', 'recap', 'lockscreen'].includes(page);
-  $('#topRight').innerHTML = `<button class="toplang" id="langBtn" aria-label="${esc(t('Language'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>${langShort()}</span></button>${!S.me && !['signin', 'reveal'].includes(page) ? `<a class="toplink" href="#/signin">${t('Sign in')}</a>` : ''}
+  $('#topRight').innerHTML = `<button class="toplang" id="langBtn" aria-label="${esc(t('Language'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>${langShort()}</span></button>${!S.me && !['signin', 'reveal', 'needbirth'].includes(page) ? `<a class="toplink" href="#/signin">${t('Sign in')}</a>` : ''}
     ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip" href="#/me" aria-label="${esc(t('You · {name} — your energy card', { name: p.name }))}"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>${t('You')}</small>${esc(p.name)}</span></a>` : ''}`;
 }
 $('#topRight').addEventListener('click', (e) => { if (e.target.closest('#langBtn')) langSheet(); });
@@ -112,7 +112,7 @@ addEventListener('visibilitychange', () => { if (document.hidden || new Date().t
 // signing in or out, or changing birth details: reload who is looking, then redraw
 addEventListener('sixty:auth', async () => { if (await loadMe() !== 'reload') render(); });
 
-// back from Google, Apple or Facebook (see onboard.js): /?auth=ok|new|noaccount|young|disabled|fail|cancel|exists|noemail
+// back from Google, Apple or Facebook (see onboard.js): /?auth=ok|new|young|disabled|fail|cancel|exists|noemail
 function googleReturn() {
   const sp = new URLSearchParams(location.search), a = sp.get('auth'), via = sp.get('via') || '';
   if (!a) return;

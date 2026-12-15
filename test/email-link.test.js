@@ -63,11 +63,12 @@ test('the button shows when the site can send email; a new email with a birthday
   assert.equal((await other.me()).user.username, 'new@example.com');
 });
 
-test('no account and no birthday yet: the link sends them to find their sign, and nobody gets an account', async () => {
+test('no account and no birthday yet: the link makes the account, which asks for the birthday next', async () => {
   const b = browser();
-  assert.deepEqual(await b.finish(await b.ask('nobody@example.com')), { auth: 'noaccount', next: '#/', cleared: false });
-  assert.equal(db.get("SELECT COUNT(*) n FROM users WHERE username = 'nobody@example.com'").n, 0);
-  assert.equal((await b.me()).user, null);
+  assert.deepEqual(await b.finish(await b.ask('nobody@example.com')), { auth: 'new', next: '#/today', cleared: false });
+  assert.equal(db.get("SELECT birth_date FROM users WHERE username = 'nobody@example.com'").birth_date, null);
+  const m = await b.me();
+  assert.equal(m.user.username, 'nobody@example.com'); assert.equal(m.user.birth, null);
 });
 
 test('an existing password account: the first link proves the email, turns off the old password and signs out other devices', async () => {

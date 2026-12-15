@@ -6,7 +6,7 @@
 // 1. 前端 POST /api/auth/<家>/start，带上访客的生日、邀请码等（新用户靠它建号），拿到授权地址跳过去
 // 2. 跳回 /api/auth/<家>/callback（Google 是 GET；Apple 是表单 POST），用授权码换身份，
 //    按「绑过的这个账号 → 同邮箱的老账号 → 新建」登录
-// 3. 跳回首页，地址里的 ?auth= 告诉前端结果（ok / new / noaccount / young / disabled / fail / cancel）
+// 3. 跳回首页，地址里的 ?auth= 告诉前端结果（ok / new / young / disabled / fail / cancel / exists / noemail）
 import crypto from 'node:crypto';
 import { LANG_CODES } from './us-site.js';
 
@@ -114,7 +114,7 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
   }
 
   // 第三方或邮件链接证明了身份 c（sub、email、email_verified）之后：按「绑过的这个账号 → 同邮箱的老账号 → 新建」登录。
-  // st 是发起时带来的资料（birth、next、invite、anonId、lang）。返回 auth（ok / new / noaccount / young / disabled / exists / noemail / fail）、
+  // st 是发起时带来的资料（birth、next、invite、anonId、lang）。返回 auth（ok / new / young / disabled / exists / noemail / fail）、
   // 跳去哪（next），cleared＝这次认领清掉了账号原来的密码
   function settle(name, st, c, res) {
     const p = P[name] || {}, out = (auth, next = '#/signin', cleared = false) => ({ auth, next, cleared });
@@ -142,9 +142,9 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     }
     if (!uid) {
       if (!email) return out(p.unverifiedEmail ? 'noemail' : 'fail'); // Facebook 用手机号注册、或不肯给邮箱：建不了号
-      if (!st.birth) return out('noaccount', '#/'); // 没有账号、也还没测过生日：先去首页测
-      if (env.US_EDITION === '1' && ageOf(st.birth.date) < 13) return out('young', '#/');
-      uid = createUser({ username: email, passHash: '', birth: st.birth, lang: st.lang, invite: st.invite, anonId: st.anonId }); // 没有密码；想要可以用「忘记密码」设一个
+      if (st.birth && env.US_EDITION === '1' && ageOf(st.birth.date) < 13) return out('young', '#/');
+      // 没有密码；想要可以用「忘记密码」设一个。还没测过生日（直接点了「登录」）也建号：登录后前端进「补生日」页（needbirth），不让人白走一趟再来一次
+      uid = createUser({ username: email, passHash: '', birth: st.birth, lang: st.lang, invite: st.invite, anonId: st.anonId });
       isNew = true;
     }
     const u = db.get('SELECT * FROM users WHERE id = ?', uid);

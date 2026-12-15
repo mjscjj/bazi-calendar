@@ -138,10 +138,24 @@ test('someone who signed up with another person\'s email loses the account when 
   assert.equal((await owner.me()).user.username, 'victim@gmail.com');
 });
 
-test('no account and no birthday yet: back to the start; under 13: no account', async () => {
-  assert.equal(await browser().google({ sub: 'g3', email: 'nobody@gmail.com' }), '/?auth=noaccount&via=google#/');
+test('no account and no birthday yet: the account is made and asks for the birthday next; under 13: no account', async () => {
+  // tapped "Sign in" before finding their sign: one trip to Google is enough
+  const b = browser();
+  assert.equal(await b.google({ sub: 'g3', email: 'nobody@gmail.com' }), '/?auth=new&via=google#/today');
+  const u = db.get("SELECT * FROM users WHERE username = 'nobody@gmail.com'");
+  assert.ok(u); assert.equal(u.birth_date, null); assert.equal(u.pass_hash, '');
+  const me = await (await b.req('GET', '/api/me')).json();
+  assert.equal(me.user.username, 'nobody@gmail.com'); assert.equal(me.user.birth, null); // the page then asks for it (needbirth)
+  // the birthday they add there: under 13 is turned away, like signing up
+  const put = (date) => b.req('PUT', '/api/me/profile', { nickname: '', bio: '', birth: { date } });
+  const kid = await put('2020-05-05');
+  assert.equal(kid.status, 400); assert.match((await kid.json()).message, /13 岁/);
+  assert.equal((await put('1994-06-02')).status, 200);
+  assert.equal(db.get("SELECT birth_date FROM users WHERE username = 'nobody@gmail.com'").birth_date, '1994-06-02');
+  // next time the same Google account signs straight in
+  assert.equal(await browser().google({ sub: 'g3', email: 'nobody@gmail.com' }), '/?auth=ok&via=google#/today');
   assert.equal(await browser().google({ sub: 'g4', email: 'kid@gmail.com' }, { birth: { date: '2020-05-05' }, agree: true }), '/?auth=young&via=google#/');
-  assert.equal(db.get("SELECT COUNT(*) n FROM users WHERE username IN ('nobody@gmail.com','kid@gmail.com')").n, 0);
+  assert.equal(db.get("SELECT COUNT(*) n FROM users WHERE username = 'kid@gmail.com'").n, 0);
 });
 
 test('cancelling, a reused or foreign state, and an unverified email do not sign in', async () => {

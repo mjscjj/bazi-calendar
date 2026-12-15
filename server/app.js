@@ -597,7 +597,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (db.get('SELECT 1 x FROM users WHERE username = ?', username)) throw bad('这个用户名已经被用了');
     // 访客先看过能量卡的，把当时填的出生信息一起带进来
     const b = body.birth ? validBirth(body.birth) : null;
-    if (env.US_EDITION === '1' && b && ageOf(b.date) < 13) throw bad('Flow Day accounts are for ages 13 and up.');
+    if (env.US_EDITION === '1' && b && ageOf(b.date) < 13) throw bad('Flow Day 账号仅限 13 岁及以上使用。');
     const nickname = str(body.nickname, 12, '称呼');
     const uid = createUser({ username, passHash: hashPassword(password), nickname, birth: b, lang: body.lang, invite: body.invite, anonId: body.anonId });
     newSession(res, 'user', uid);
@@ -696,6 +696,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const nickname = str(body.nickname, 12, '称呼');
     const bio = str(body.bio, 100, '简介');
     const b = validBirth(body.birth);
+    if (env.US_EDITION === '1' && ageOf(b.date) < 13) throw bad('Flow Day 账号仅限 13 岁及以上使用。'); // 用 Google 或邮件链接建号时还没生日，在这里补
     const birthChanged = b.date !== u.birth_date || (b.time || null) !== (u.birth_time || null) || b.city !== (u.birth_city || null) || b.zhi !== (u.birth_zhi || null);
     db.run(`UPDATE users SET nickname=?, bio=?, birth_date=?, birth_time=?, gender=?, birth_cal=?, birth_city=?, birth_lng=?, birth_tz=?, birth_zhi=?${birthChanged ? ', xi_override=NULL' : ''} WHERE id=?`, nickname, bio, ...birthCols(b), u.id);
     return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)) };
