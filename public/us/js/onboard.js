@@ -335,7 +335,11 @@ export function pageNeedBirth() {
   const go = async () => {
     if (!field.dataset.v) { field.click(); return; }
     try { await api('PUT', 'me/profile', { nickname: '', bio: '', birth: { date: field.dataset.v } }); location.hash = '#/today'; window.dispatchEvent(new Event('sixty:auth')); }
-    catch (x) { f.querySelector('.err').textContent = x.message; }
+    catch (x) {
+      // under 13 on an account just made with Google or an email link: the server removed it and signed them out
+      if (x.code === 'young') { toast(t('Flow Day accounts are for ages 13 and up.')); location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); return; }
+      f.querySelector('.err').textContent = x.message;
+    }
   };
   wireDateField(field);
   f.addEventListener('submit', (e) => { e.preventDefault(); go(); });

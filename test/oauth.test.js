@@ -146,14 +146,23 @@ test('no account and no birthday yet: the account is made and asks for the birth
   assert.ok(u); assert.equal(u.birth_date, null); assert.equal(u.pass_hash, '');
   const me = await (await b.req('GET', '/api/me')).json();
   assert.equal(me.user.username, 'nobody@gmail.com'); assert.equal(me.user.birth, null); // the page then asks for it (needbirth)
-  // the birthday they add there: under 13 is turned away, like signing up
-  const put = (date) => b.req('PUT', '/api/me/profile', { nickname: '', bio: '', birth: { date } });
-  const kid = await put('2020-05-05');
-  assert.equal(kid.status, 400); assert.match((await kid.json()).message, /13 岁/);
-  assert.equal((await put('1994-06-02')).status, 200);
+  const put = (who, date) => who.req('PUT', '/api/me/profile', { nickname: '', bio: '', birth: { date } });
+  assert.equal((await put(b, '1994-06-02')).status, 200);
+  assert.equal(db.get("SELECT birth_date FROM users WHERE username = 'nobody@gmail.com'").birth_date, '1994-06-02');
+  // an account that has its birthday can't change it to under 13 (and stays)
+  const older = await put(b, '2020-05-05');
+  assert.equal(older.status, 400); assert.match((await older.json()).message, /13 岁/);
   assert.equal(db.get("SELECT birth_date FROM users WHERE username = 'nobody@gmail.com'").birth_date, '1994-06-02');
   // next time the same Google account signs straight in
   assert.equal(await browser().google({ sub: 'g3', email: 'nobody@gmail.com' }), '/?auth=ok&via=google#/today');
+  // a new account whose first birthday says under 13: like signing up, it isn't kept — removed and signed out
+  const k = browser();
+  assert.equal(await k.google({ sub: 'g5', email: 'young@gmail.com' }), '/?auth=new&via=google#/today');
+  const kid = await put(k, '2020-05-05');
+  assert.equal(kid.status, 400); assert.equal((await kid.json()).error, 'young');
+  assert.equal(db.get("SELECT COUNT(*) n FROM users WHERE username = 'young@gmail.com'").n, 0);
+  assert.equal(db.get("SELECT COUNT(*) n FROM oauth_links WHERE sub = 'g5'").n, 0);
+  assert.equal((await (await k.req('GET', '/api/me')).json()).user, null);
   assert.equal(await browser().google({ sub: 'g4', email: 'kid@gmail.com' }, { birth: { date: '2020-05-05' }, agree: true }), '/?auth=young&via=google#/');
   assert.equal(db.get("SELECT COUNT(*) n FROM users WHERE username = 'kid@gmail.com'").n, 0);
 });

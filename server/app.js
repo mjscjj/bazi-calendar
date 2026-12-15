@@ -612,6 +612,18 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     linkInvite(uid, invite, anonId);
     return uid;
   }
+  // 删掉一个账号和它的全部数据（订单只解除关联，留作账目）：注销，以及刚建的号补生日时发现不满 13 岁
+  function removeUser(uid) {
+    db.tx(() => {
+      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
+      db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', uid, uid);
+      db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', uid, uid);
+      db.run('DELETE FROM invite_views WHERE inviter_id = ?', uid);
+      db.run("UPDATE orders SET status = 'closed', closed_at = ? WHERE user_id = ? AND status = 'pending'", nowIso(), uid);
+      db.run('UPDATE orders SET user_id = 0, buyer = NULL, notify_raw = NULL, qr_code = NULL WHERE user_id = ?', uid);
+      db.run('DELETE FROM users WHERE id = ?', uid);
+    });
+  }
   route('POST', '/api/auth/login', async ({ res, body, ip }) => {
     if (!limit('login:' + ip, 50, 15 * 60000)) throw new HttpError(429, '尝试太频繁，请稍后再试');
     const u = db.get('SELECT * FROM users WHERE username = ?', String(body.username || '').trim());
@@ -691,12 +703,16 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     inviteCodeOf(u);
     return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), oauth: oauth.list, emailLink: env.US_EDITION === '1' && mailer.live, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
   });
-  route('PUT', '/api/me/profile', async ({ req, body }) => {
+  route('PUT', '/api/me/profile', async ({ req, res, body }) => {
     const u = requireUser(req);
     const nickname = str(body.nickname, 12, '称呼');
     const bio = str(body.bio, 100, '简介');
     const b = validBirth(body.birth);
-    if (env.US_EDITION === '1' && ageOf(b.date) < 13) throw bad('Flow Day 账号仅限 13 岁及以上使用。'); // 用 Google 或邮件链接建号时还没生日，在这里补
+    if (env.US_EDITION === '1' && ageOf(b.date) < 13) {
+      // 用 Google 或邮件链接直接建的号还没有生日，在这里补；补的是不满 13 岁，就不留这个账号（和注册时一样，不收 13 岁以下的资料）
+      if (!u.birth_date) { removeUser(u.id); adminLog('未满 13 岁，删除刚建的账号', '#' + u.id, '', ''); setCookie(res, 'lrl_sid', '', 0); throw new HttpError(400, 'Flow Day 账号仅限 13 岁及以上使用。', { error: 'young' }); }
+      throw bad('Flow Day 账号仅限 13 岁及以上使用。');
+    }
     const birthChanged = b.date !== u.birth_date || (b.time || null) !== (u.birth_time || null) || b.city !== (u.birth_city || null) || b.zhi !== (u.birth_zhi || null);
     db.run(`UPDATE users SET nickname=?, bio=?, birth_date=?, birth_time=?, gender=?, birth_cal=?, birth_city=?, birth_lng=?, birth_tz=?, birth_zhi=?${birthChanged ? ', xi_override=NULL' : ''} WHERE id=?`, nickname, bio, ...birthCols(b), u.id);
     return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)) };
@@ -1757,15 +1773,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('POST', '/api/me/delete', async ({ req, res, body }) => {
     const u = requireUser(req);
     if (u.pass_hash ? !checkPassword(String(body.password || ''), u.pass_hash) : String(body.email || '').trim().toLowerCase() !== u.username.toLowerCase()) throw bad(u.pass_hash ? '密码不对' : '邮箱不对');
-    db.tx(() => {
-      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, u.id);
-      db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', u.id, u.id);
-      db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', u.id, u.id);
-      db.run('DELETE FROM invite_views WHERE inviter_id = ?', u.id);
-      db.run("UPDATE orders SET status = 'closed', closed_at = ? WHERE user_id = ? AND status = 'pending'", nowIso(), u.id);
-      db.run('UPDATE orders SET user_id = 0, buyer = NULL, notify_raw = NULL, qr_code = NULL WHERE user_id = ?', u.id);
-      db.run('DELETE FROM users WHERE id = ?', u.id);
-    });
+    removeUser(u.id);
     adminLog('用户注销', '#' + u.id, '', '');
     setCookie(res, 'lrl_sid', '', 0);
     return { ok: true };
