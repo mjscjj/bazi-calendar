@@ -4335,5 +4335,148 @@
    "snow": "Deep snow falls, and the world goes quiet.",
    "solstice": "The longest night. After this, the light comes back."
   }
+ },
+ "life": {
+  "foods": {
+   "Wood": "Leafy greens, sprouts, a little sour (lemon, vinegar), green tea.",
+   "Fire": "Warm cooked meals; red foods like tomatoes, red dates and berries; a little bitter, like dark greens.",
+   "Earth": "Simple, steady meals: grains, root vegetables, pumpkin, sweet potato. Eat on time.",
+   "Metal": "Pears, white radish, rice, gentle spices like ginger and scallion; clear soups.",
+   "Water": "Soups and broths, beans, seaweed, black sesame, walnuts, and enough water."
+  },
+  "easy": {
+   "Wood": "Go easy on greasy late-night food.",
+   "Fire": "Go easy on spicy, fried food and extra coffee.",
+   "Earth": "Go easy on sweets and heavy, rich food.",
+   "Metal": "Go easy on very spicy food and dry, roasted snacks.",
+   "Water": "Go easy on icy drinks and very salty food."
+  },
+  "body": {
+   "Wood": "Wood looks after flexibility and your eyes: stretch, look into the distance, sleep before 11 PM.",
+   "Fire": "Fire looks after your heart and mood: daylight, laughter, steady sleep.",
+   "Earth": "Earth looks after digestion: regular meals, chew slowly, a short walk after eating.",
+   "Metal": "Metal looks after breathing and skin: fresh air, deep breaths, a humidifier in dry weather.",
+   "Water": "Water looks after rest and reserves: early nights, warm feet, no overworking."
+  },
+  "move": {
+   "Wood": "Stretching, yoga, walks among trees.",
+   "Fire": "Cardio, dancing, sports in the sun.",
+   "Earth": "Walking, gardening, steady strength training.",
+   "Metal": "Breathing practice, runs in fresh air.",
+   "Water": "Swimming, tai chi, slow flowing movement."
+  },
+  "stars": {
+   "1": [
+    "Career and new connections",
+    "Good for a desk, a study corner or a small water feature."
+   ],
+   "2": [
+    "Low energy, small ailments",
+    "Keep it quiet and tidy; avoid sleeping here if you can."
+   ],
+   "3": [
+    "Arguments and friction",
+    "Keep it calm; warm light softens it; skip heated talks here."
+   ],
+   "4": [
+    "Study and creativity",
+    "Great for books, desks and plants."
+   ],
+   "5": [
+    "Mishaps and setbacks",
+    "Keep it still this year: no renovating or drilling; metal decor helps."
+   ],
+   "6": [
+    "Leadership and support",
+    "A good spot for your office or main chair."
+   ],
+   "7": [
+    "Loss and gossip",
+    "Keep valuables elsewhere; still water or blue tones calm it."
+   ],
+   "8": [
+    "Steady wealth",
+    "Keep it bright and lived-in, a great spot for the living room."
+   ],
+   "9": [
+    "Joy and celebrations",
+    "Good for gatherings, photos and warm light."
+   ]
+  },
+  "disclaimer": "For wellness and fun, based on traditional Chinese ideas. Not medical advice.",
+  "years": {
+   "正官": [
+    "A year of structure",
+    "Roles, rules and commitments take shape. Play by the rules and they work for you."
+   ],
+   "七杀": [
+    "A year of pressure that builds strength",
+    "Bigger challenges and faster growth. Find allies and pace your energy."
+   ],
+   "正印": [
+    "A year of support",
+    "Mentors, learning and home give you a base. Good for study and recovery."
+   ],
+   "偏印": [
+    "A year of insight",
+    "Ideas, research and time alone. Trust your intuition, but finish what you start."
+   ],
+   "比肩": [
+    "A year of allies",
+    "Friends and peers matter. Team up, but keep your own direction."
+   ],
+   "劫财": [
+    "A year of competition",
+    "More rivals and shared money. Watch spending and lending."
+   ],
+   "食神": [
+    "A year of ease",
+    "Enjoyment, creativity and good food. Make things for the joy of it."
+   ],
+   "伤官": [
+    "A year of expression",
+    "Your voice gets louder. Create and speak up, but mind your words."
+   ],
+   "正财": [
+    "A year of steady earning",
+    "Hard work pays in a steady way. Good for budgets and saving."
+   ],
+   "偏财": [
+    "A year of opportunity",
+    "Side gigs, deals and new people. Say yes to chances, but don't overreach."
+   ]
+  },
+  "home": {
+   "items": {
+    "bed": [
+     "Bed",
+     "Sleep where this year's energy is calm and on your side."
+    ],
+    "desk": [
+     "Desk",
+     "Work and study where focus and new chances gather."
+    ],
+    "sofa": [
+     "Sofa & gatherings",
+     "Spend time together where joy and steady wealth sit."
+    ],
+    "safe": [
+     "Savings & papers",
+     "Keep money and important documents where wealth stays put."
+    ]
+   },
+   "avoid": {
+    "2": "Don't put a bed here. Keep it tidy and add something metal, like a brass bowl.",
+    "3": "Not the place for serious talks. A warm lamp or a red accent calms it.",
+    "5": "Don't renovate, drill or move heavy furniture here this year. Keep it quiet; metal decor helps.",
+    "7": "Don't keep cash or valuables here. Still water or blue tones calm it."
+   },
+   "short": {
+    "2": "No bed here; add something metal.",
+    "3": "Skip serious talks here.",
+    "5": "No renovating or drilling this year.",
+    "7": "Keep valuables elsewhere."
+   }
+  }
  }
 }

@@ -1,4 +1,5 @@
 // 启动入口。配置全部来自环境变量（线上由 systemd 的 EnvironmentFile 提供）。
+import path from 'node:path';
 import { openDb } from './db.js';
 import { createServer } from './app.js';
 import { makeAlipay } from './alipay.js';
@@ -6,7 +7,9 @@ import { makeGumroad } from './gumroad.js';
 import { loadContent, makeContent } from './content.js';
 
 const env = process.env;
-const db = openDb(env.DB_PATH || new URL('../data/app.db', import.meta.url).pathname);
+const dbPath = env.DB_PATH || new URL('../data/app.db', import.meta.url).pathname;
+const db = openDb(dbPath);
+if (!env.EXTCAL_KEY && !env.EXTCAL_KEY_FILE) env.EXTCAL_KEY_FILE = path.join(path.dirname(dbPath), 'extcal.key');
 
 // 本地开发用 ALIPAY_FAKE=1：不连支付宝，订单由 /api/dev/pay/:no 标记为已付
 function fakeAlipay() {

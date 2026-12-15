@@ -2,7 +2,7 @@
 // with its score; tapping a day opens its full reading on Today. Below: the month's shine days and
 // cozy days side by side, then Plan — pick what you're planning, the best-day finder offers three days, save one.
 import { shareImage, drawCardPublic } from './share.js';
-import { $, $$, esc, S, api, data, track, toast, buzz, reduced, localDay, fmt, parse, ymd, WEEK, WEEK_MIN, monthTitle, pillarOf,
+import { $, $$, esc, S, api, data, track, toast, buzz, reduced, localDay, fmt, parse, ymd, WEEK, WEEK_MIN, monthTitle, pillarOf, store,
   level, theme, toneOf, hourRange, loading, failed, elStyle, elOf, you, bestHour, openSheet, closeSheet, t, zh, shareLink, art } from './core.js';
 import { needAccount } from './onboard.js';
 
@@ -27,14 +27,17 @@ export function pageCalendar(want) {
   month = month || today.slice(0, 7);
   view().innerHTML = `<div class="page split calpage" style="${elStyle(elOf(you()))}">
     <div class="cols"><div class="sticky">
-      <div class="calhead"><div><p class="eyebrow">${t('Calendar')}</p></div><button class="btn sm" id="planBtn">＋ ${t('Plan')}</button></div>
+      <div class="calhead"><div><p class="eyebrow">${t('Calendar')}</p></div><div class="calbtns"><button class="btn sm ghost" id="extBtn">${CAL_ICON} ${t('Other calendars')}</button><button class="btn sm" id="planBtn">＋ ${t('Plan')}</button></div></div>
       <div class="monthbar"><button class="navbtn" aria-label="${t('Previous month')}" data-mv="-1">‹</button><h1 class="h1" id="mTitle"></h1><button class="navbtn" aria-label="${t('Next month')}" data-mv="1">›</button></div>
       <div class="cal" id="cal"></div>
+      <div id="extLegend"></div>
+      <div id="agenda"></div>
       <div class="cal-cups" aria-label="${t('What the colors mean')}">${CUPS.map((c) => `<span class="k-${c}"><img src="${cup(c).art}" alt="" width="26" height="26">${esc(cup(c).note)}</span>`).join('')}</div>
     </div>
     <div class="stack"><div id="duo"></div><div id="planCta"></div><div id="plans"></div><p class="small cal-note">${t('Colors show how each day treats you, not lucky colors.')}</p></div></div>
   </div>`;
   $('#planBtn').addEventListener('click', () => planSheet());
+  $('#extBtn').addEventListener('click', () => extSheet());
   $$('[data-mv]').forEach((b) => b.addEventListener('click', () => { const [y, m] = month.split('-').map(Number), nd = new Date(y, m - 1 + +b.dataset.mv, 1); month = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, '0')}`; selDay = null; buzz(5); loadMonth(); }));
   ctaBox();
   loadMonth().then(() => { if (want && S.C.pickTypes[want]) planSheet(null, want); });
@@ -58,18 +61,126 @@ async function loadMonth() {
     const mood = cal.moods?.filter((mm) => mm.d === x.d).pop();
     if (mood) { const c = cal.moodKit?.colors.find((cc) => cc.key === mood.color); b.insertAdjacentHTML('beforeend', `<em class="md" style="background:${document.documentElement.dataset.theme === 'dark' ? c?.dark : c?.light}"></em>`); }
     b.setAttribute('aria-label', t('{date}: {cup}, {level}, {score}', { date: fmt(d), cup: cup(cupOf(x.level.k)).name, level: level(x.level.k).word, score: x.score }));
-    b.addEventListener('click', () => { selDay = d; markSel(); buzz(4); location.hash = `#/today?d=${d}`; });
+    b.addEventListener('click', () => { selDay = d; markSel(); buzz(4); });
   }
-  markPlans();
+  markPlans(); markExt();
   if (!reduced()) $('#cal').classList.add('paint');
   if (!selDay || !selDay.startsWith(month)) selDay = today.startsWith(month) ? today : `${month}-01`;
   markSel(); duoBox(); plansBox();
 }
 const dayData = (d) => cal?.days.find((x) => ymd(x) === d);
-function markPlans() { const days = new Set((cal?.plans || []).map((p) => p.date)); $$('#cal button').forEach((b) => b.classList.toggle('plan', days.has(b.dataset.d))); }
+function markPlans() { const days = new Set(showMine() ? (cal?.plans || []).map((p) => p.date) : []); $$('#cal button').forEach((b) => b.classList.toggle('plan', days.has(b.dataset.d))); }
+// which calendar the month shows: all of them together (in Flow Day's own green, each event tagged with its calendar),
+// only your Flow Day plans, or one connected calendar in its own color
+const FD = '#59664f';
+let calView = store.get('calView') ?? 'all';
+const viewOf = () => (calView === 'all' || calView === 'mine' || (cal?.extCals || []).some((c) => c.id === calView) ? calView : 'all');
+const showMine = () => ['all', 'mine'].includes(viewOf());
 
-// the selected day is only outlined; tapping a day opens it on Today
-function markSel() { $$('#cal button').forEach((b) => b.classList.toggle('sel', b.dataset.d === selDay)); }
+// ---------- your other calendars (read-only): events on a day, in your own time zone ----------
+const CAL_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-2px"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
+const dayMs = (d) => parse(d).getTime();
+function extOn(d) {
+  const a = dayMs(d), b = dayMs(addDay(d));
+  return (cal?.ext || []).filter((e) => (e.a ? e.s <= d && e.e > d : (() => { const s = Date.parse(e.s), f = Date.parse(e.e); return s < b && (f > a || (f === s && s >= a)); })()))
+    .sort((x, y) => (y.a - x.a) || x.s.localeCompare(y.s));
+}
+const addDay = (d) => { const x = parse(d); x.setDate(x.getDate() + 1); return iso3({ y: x.getFullYear(), m: x.getMonth() + 1, d: x.getDate() }); };
+const extColor = (id) => (cal?.extCals || []).find((c) => c.id === id)?.color || '#6b84a3';
+// one dot per event in its calendar's color (up to 3), and a legend of which color is which calendar
+const extShown = (d) => { const v = viewOf(); return v === 'all' ? extOn(d) : v === 'mine' ? [] : extOn(d).filter((e) => e.c === v); };
+const dotColor = (id) => (viewOf() === 'all' ? FD : extColor(id));
+function markExt() {
+  $$('#cal button').forEach((b) => { b.querySelector('.xd')?.remove(); const ev = extShown(b.dataset.d); if (ev.length) b.insertAdjacentHTML('beforeend', `<i class="xd">${ev.slice(0, 3).map((e) => `<i style="background:${dotColor(e.c)}"></i>`).join('')}</i>`); });
+  const lg = $('#extLegend'); if (!lg) return;
+  const cals = cal?.extCals || [], v = viewOf();
+  const chip = (key, color, label) => `<button class="calchip" data-view="${key}" style="--cc:${color}" aria-pressed="${String(v) === String(key)}"><i></i>${label}</button>`;
+  lg.innerHTML = cals.length ? `<div class="calsw" aria-label="${t('Which calendar to show')}">${chip('all', FD, t('All'))}${chip('mine', FD, 'Flow Day')}${cals.map((c) => chip(c.id, c.color, esc(c.name))).join('')}<button class="linkbtn" id="lgEdit">${t('Edit')}</button></div>` : '';
+  $$('[data-view]', lg).forEach((b) => b.addEventListener('click', () => { const k = b.dataset.view; calView = k === 'all' || k === 'mine' ? k : +k; store.set('calView', calView); buzz(4); track('us_cal_view', { view: typeof calView === 'number' ? 'ext' : calView }); markPlans(); markExt(); agendaBox(); }));
+  $('#lgEdit')?.addEventListener('click', () => extSheet());
+}
+const clock = (ms) => new Date(ms).toLocaleTimeString(zh ? 'zh-CN' : 'en-US', { hour: 'numeric', minute: '2-digit', hour12: !zh });
+const slotOf = (ms) => Math.floor(((new Date(ms).getHours() + 1) % 24) / 2);
+const hoursCache = new Map();
+async function hoursOf(d) {
+  if (!hoursCache.has(d)) { const w = await data.week(d); for (const x of w.days) hoursCache.set(x.date, x.day.hours); }
+  return hoursCache.get(d) || [];
+}
+// the selected day: your plans and your other calendars together, each with how its hour treats you
+async function agendaBox() {
+  const box = $('#agenda'); if (!box || !cal || !selDay) return;
+  const d = selDay, x = dayData(d), plans = showMine() ? (cal.plans || []).filter((p) => p.date === d) : [], ext = extShown(d), all = viewOf() === 'all';
+  const names = Object.fromEntries((cal.extCals || []).map((c) => [c.id, c.name]));
+  const rows = (hours) => {
+    const lv = (i) => hours.find((h) => h.i === i)?.level, best = hours.length ? bestHour({ hours }).i : null;
+    const note = (i) => { const l = lv(i); if (!l) return ''; return `<i class="lvdot lv${l.k}"></i>${i === best ? `✦ ${t('Your best hours')}` : t('{level} hour', { level: level(l.k).word })}`; };
+    const items = [
+      ...plans.map((p) => ({ key: p.hour == null ? -1 : p.hour * 100, html: `<div class="ag-row mine${p.hour != null && lv(p.hour) ? ' lv' + lv(p.hour).k : ''}"><span class="ag-t">${p.hour != null ? hourRange(p.hour) : t('All day')}</span><span class="ag-w"><b>${esc(short(S.C.pickTypes[p.type] || p.name))}</b><small><em class="ag-src">${all ? `<i style="background:${FD}"></i>` : ''}${t('Plan')}</em>${p.hour != null ? note(p.hour) : ''}</small></span></div>` })),
+      ...ext.map((e) => { const s = Date.parse(e.s), i = e.a ? null : slotOf(s); return { key: e.a ? -1 : new Date(s).getHours() * 100 + new Date(s).getMinutes() / 0.6 - 100, html: `<div class="ag-row ext${all ? ' tagged' : ''}" style="--xc:${dotColor(e.c)}"><span class="ag-t">${e.a ? t('All day') : `${clock(s)}<br><small>${clock(Date.parse(e.e))}</small>`}</span><span class="ag-w"><b>${esc(e.t || t('Busy'))}</b><small><em class="ag-src">${all ? `<i style="background:${extColor(e.c)}"></i>` : ''}${esc(names[e.c] || t('Calendar'))}</em>${i != null ? note(i) : ''}</small></span></div>` }; }),
+    ].sort((a, b) => a.key - b.key);
+    return items.length ? items.map((r) => r.html).join('') : `<p class="muted ag-empty">${t('Nothing on this day.')}</p>`;
+  };
+  const head = `<div class="ag-h"><div><p class="label">${esc(fmt(d, 'full'))}</p>${x ? `<b><img src="${cup(cupOf(x.level.k)).art}" alt="" width="22" height="22">${esc(level(x.level.k).word)} · ${x.score}</b>` : ''}</div><a class="ag-go" href="#/today?d=${d}">${t('Open this day')} ›</a></div>`;
+  const foot = `<div class="ag-foot"><button class="linkbtn" id="agPlan">＋ ${t('Plan on this day')}</button>${(cal.extCals || []).length ? '' : `<button class="linkbtn" id="agExt">${CAL_ICON} ${t('Show your other calendars here')}</button>`}</div>`;
+  box.innerHTML = `<div class="agenda">${head}<div class="ag-list">${rows([])}</div>${foot}</div>`;
+  $('#agPlan', box).addEventListener('click', () => planSheet(d));
+  $('#agExt', box)?.addEventListener('click', () => extSheet());
+  if (!S.me && !S.guest) return;
+  try { const h = await hoursOf(d); if (selDay === d && $('#agenda .ag-list')) $('#agenda .ag-list').innerHTML = rows(h); } catch { /* the list still shows without hour colors */ }
+}
+
+// ---------- connect a calendar: paste its private iCal link, or upload an .ics file ----------
+const ago = (iso) => { if (!iso) return ''; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? t('just now') : m < 60 ? t('{n} min ago', { n: m }) : m < 1440 ? t('{n} h ago', { n: Math.round(m / 60) }) : fmt(new Date(iso).toISOString().slice(0, 10), 'md'); };
+async function extSheet() {
+  if (needAccount(t('Create a free account to see your other calendars here.'))) return;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Calendar')}</p>
+    <h2 class="h1">${t('Your other calendars')}</h2>
+    <p class="muted plan-note">${t('See your meetings and trips next to how each day and hour treats you. Read-only: Flow Day never changes them. Disconnect any time and they are deleted here.')}</p>
+    <div id="extList">${loading(60)}</div>
+    <p class="label plan-group">${t('Paste a calendar link')}</p>
+    <div class="ext-add"><input id="extUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://… .ics ${t('or')} webcal://…"><button class="btn sm" id="extGo">${t('Connect')}</button></div>
+    <details class="ext-how"><summary>${t('Where do I find the link?')}</summary>
+      <p><b>Google</b> · ${t('Google Calendar on a computer → Settings → pick the calendar → "Secret address in iCal format" → copy.')}</p>
+      <p><b>Apple / iCloud</b> · ${t('Calendar app → tap ⓘ next to the calendar → turn on Public Calendar → Share Link.')}</p>
+      <p><b>Outlook</b> · ${t('Outlook on the web → Settings → Calendar → Shared calendars → Publish a calendar → copy the ICS link.')}</p>
+      <p class="small">${t('It updates every few hours. Keep the link private: anyone who has it can see that calendar.')}</p></details>
+    <p class="label plan-group">${t('Or upload a file')}</p>
+    <label class="btn sm ghost ext-file">${t('Choose an .ics file')}<input id="extFile" type="file" accept=".ics,text/calendar" hidden></label>
+    <p class="small muted">${t('A file is a one-time copy. Upload it again to update.')}</p>`, 'plansheet extsheet');
+  const list = async () => {
+    const box = $('#extList'); if (!box) return;
+    let r; try { r = await api('GET', 'extcals'); } catch (e) { box.innerHTML = failed(e.message); return; }
+    if (cal) cal.extCals = r.list;
+    box.innerHTML = r.list.length ? `<div class="ext-cals">${r.list.map((c) => `<div class="ext-cal" data-id="${c.id}" style="--xc:${c.color}"><button class="ext-sw" data-sw aria-label="${t('Change color')}"></button><div><b>${esc(c.name)}</b><small>${c.error ? `<em class="err">${t("Couldn't update")}</em> · ` : ''}${t('{n} events', { n: c.n })} · ${c.kind === 'url' ? t('updated {when}', { when: ago(c.syncedAt) }) : t('file')}</small></div>
+      ${c.kind === 'url' ? `<button class="iconbtn" data-sync aria-label="${t('Refresh')}">↻</button>` : ''}<button class="iconbtn" data-del aria-label="${t('Disconnect {name}', { name: esc(c.name) })}">×</button></div>`).join('')}</div>` : `<p class="small muted">${t('No calendars connected yet.')}</p>`;
+    $$('[data-sw]', box).forEach((b) => b.addEventListener('click', () => {
+      const row = b.closest('.ext-cal'), open = row.nextElementSibling?.classList.contains('ext-pal');
+      $$('.ext-pal', box).forEach((x) => x.remove()); if (open) return;
+      row.insertAdjacentHTML('afterend', `<div class="ext-pal">${r.colors.map((c) => `<button style="background:${c}" data-c="${c}" aria-label="${c}"${c === getComputedStyle(row).getPropertyValue('--xc').trim() ? ' aria-pressed="true"' : ''}></button>`).join('')}</div>`);
+      $$('.ext-pal [data-c]', box).forEach((x) => x.addEventListener('click', async () => { try { await api('PUT', `extcals/${row.dataset.id}`, { color: x.dataset.c }); buzz(5); await reload(); } catch (e) { toast(e.message); } }));
+    }));
+    $$('[data-sync]', box).forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { await api('POST', `extcals/${b.closest('.ext-cal').dataset.id}/refresh`); await reload(); } catch (e) { toast(e.message); } b.disabled = false; }));
+    $$('[data-del]', box).forEach((b) => b.addEventListener('click', async () => { if (!confirm(t('Disconnect this calendar? Its events are deleted from Flow Day.'))) return; try { await api('DELETE', `extcals/${b.closest('.ext-cal').dataset.id}`); track('us_ext_del'); await reload(); } catch (e) { toast(e.message); } }));
+  };
+  const reload = async () => { await list(); hoursCache.clear(); await loadMonth(); };
+  $('#extGo').addEventListener('click', async () => {
+    const url = $('#extUrl').value.trim(); if (!url) { $('#extUrl').focus(); return; }
+    const b = $('#extGo'); b.disabled = true; b.textContent = t('Connecting…');
+    try { const r = await api('POST', 'extcals', { url, tz }); track('us_ext_add', { kind: 'url' }); toast(t('Connected · {name}', { name: r.cal.name })); $('#extUrl').value = ''; await reload(); } catch (e) { toast(e.message); }
+    if ($('#extGo')) { b.disabled = false; b.textContent = t('Connect'); }
+  });
+  $('#extFile').addEventListener('change', async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    if (f.size > 4e6) { toast(t('That file is too big.')); return; }
+    try { const r = await api('POST', 'extcals/file', { ics: await f.text(), name: f.name.replace(/\.ics$/i, '').slice(0, 40), tz }); track('us_ext_add', { kind: 'file' }); toast(t('Added · {name}', { name: r.cal.name })); await reload(); } catch (e) { toast(e.message); }
+    ev.target.value = '';
+  });
+  list();
+}
+
+// the selected day is outlined, and its plans and events show under the month
+function markSel() { $$('#cal button').forEach((b) => b.classList.toggle('sel', b.dataset.d === selDay)); agendaBox(); }
 
 // ---------- shine days and cozy days, side by side ----------
 function duoBox() {

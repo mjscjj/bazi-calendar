@@ -4335,5 +4335,148 @@
       "snow": "Cae mucha nieve y el mundo queda en silencio.",
       "solstice": "La noche más larga. A partir de aquí, vuelve la luz."
     }
+  },
+  "life": {
+    "foods": {
+      "Wood": "Verduras de hoja, brotes, un toque ácido (limón, vinagre), té verde.",
+      "Fire": "Comidas calientes y cocinadas; alimentos rojos como tomate, dátiles rojos y frutos rojos; un poco de amargo, como verduras oscuras.",
+      "Earth": "Comidas sencillas y regulares: cereales, raíces, calabaza, camote. Come a tus horas.",
+      "Metal": "Peras, rábano blanco, arroz, especias suaves como jengibre y cebollín; caldos claros.",
+      "Water": "Sopas y caldos, legumbres, algas, sésamo negro, nueces y suficiente agua."
+    },
+    "easy": {
+      "Wood": "Modera la comida grasosa de noche.",
+      "Fire": "Modera el picante, los fritos y el café de más.",
+      "Earth": "Modera los dulces y la comida pesada.",
+      "Metal": "Modera el picante fuerte y los snacks secos y tostados.",
+      "Water": "Modera las bebidas heladas y lo muy salado."
+    },
+    "body": {
+      "Wood": "La Madera cuida tu flexibilidad y tus ojos: estírate, mira a lo lejos, duerme antes de las 11 p. m.",
+      "Fire": "El Fuego cuida tu corazón y tu ánimo: luz del día, risas, sueño regular.",
+      "Earth": "La Tierra cuida la digestión: comidas a sus horas, mastica despacio, camina un poco después de comer.",
+      "Metal": "El Metal cuida la respiración y la piel: aire fresco, respiraciones profundas, humidificador si el aire está seco.",
+      "Water": "El Agua cuida el descanso y la reserva: acuéstate temprano, pies calientes, no te sobreexijas."
+    },
+    "move": {
+      "Wood": "Estiramientos, yoga, paseos entre árboles.",
+      "Fire": "Cardio, baile, deporte al sol.",
+      "Earth": "Caminar, jardinería, fuerza constante.",
+      "Metal": "Ejercicios de respiración, correr al aire libre.",
+      "Water": "Natación, tai chi, movimiento lento y fluido."
+    },
+    "stars": {
+      "1": [
+        "Carrera y nuevos contactos",
+        "Bueno para un escritorio, un rincón de estudio o una pequeña fuente."
+      ],
+      "2": [
+        "Poca energía, pequeñas molestias",
+        "Mantenlo tranquilo y ordenado; evita dormir aquí si puedes."
+      ],
+      "3": [
+        "Discusiones y roces",
+        "Mantenlo en calma; la luz cálida lo suaviza; evita conversaciones tensas aquí."
+      ],
+      "4": [
+        "Estudio y creatividad",
+        "Ideal para libros, escritorios y plantas."
+      ],
+      "5": [
+        "Contratiempos",
+        "Déjalo quieto este año: sin remodelar ni taladrar; los adornos de metal ayudan."
+      ],
+      "6": [
+        "Liderazgo y apoyo",
+        "Buen lugar para tu oficina o tu silla principal."
+      ],
+      "7": [
+        "Pérdidas y chismes",
+        "Guarda tus objetos de valor en otro sitio; agua quieta o tonos azules lo calman."
+      ],
+      "8": [
+        "Riqueza estable",
+        "Mantenlo luminoso y con vida: ideal para la sala."
+      ],
+      "9": [
+        "Alegría y celebraciones",
+        "Bueno para reuniones, fotos y luz cálida."
+      ]
+    },
+    "disclaimer": "Bienestar y diversión, basado en ideas tradicionales chinas. No es consejo médico.",
+    "years": {
+      "正官": [
+        "Un año de estructura",
+        "Cargos, reglas y compromisos toman forma. Si sigues las reglas, te ayudan."
+      ],
+      "七杀": [
+        "Un año de presión que fortalece",
+        "Retos más grandes y crecimiento rápido. Busca aliados y dosifica tu energía."
+      ],
+      "正印": [
+        "Un año de apoyo",
+        "Mentores, aprendizaje y hogar te sostienen. Bueno para estudiar y recuperarte."
+      ],
+      "偏印": [
+        "Un año de intuición",
+        "Ideas, investigación y tiempo a solas. Confía en tu intuición, pero termina lo que empiezas."
+      ],
+      "比肩": [
+        "Un año de aliados",
+        "Amigos y colegas importan. Únete a otros sin perder tu rumbo."
+      ],
+      "劫财": [
+        "Un año de competencia",
+        "Más rivales y dinero compartido. Cuida tus gastos y préstamos."
+      ],
+      "食神": [
+        "Un año de disfrute",
+        "Placer, creatividad y buena comida. Crea por el gusto de crear."
+      ],
+      "伤官": [
+        "Un año de expresión",
+        "Tu voz se oye más. Crea y habla, pero cuida tus palabras."
+      ],
+      "正财": [
+        "Un año de ingresos estables",
+        "El trabajo rinde de forma constante. Bueno para presupuestar y ahorrar."
+      ],
+      "偏财": [
+        "Un año de oportunidades",
+        "Proyectos extra, tratos y gente nueva. Di que sí, sin abarcar de más."
+      ]
+    },
+    "home": {
+      "items": {
+        "bed": [
+          "Cama",
+          "Duerme donde la energía de este año está en calma y a tu favor."
+        ],
+        "desk": [
+          "Escritorio",
+          "Trabaja y estudia donde se juntan el enfoque y las oportunidades."
+        ],
+        "sofa": [
+          "Sofá y reuniones",
+          "Pasen tiempo juntos donde están la alegría y la riqueza estable."
+        ],
+        "safe": [
+          "Ahorros y papeles",
+          "Guarda el dinero y los documentos donde la riqueza se queda."
+        ]
+      },
+      "avoid": {
+        "2": "No pongas una cama aquí. Mantenlo ordenado y añade algo de metal, como un cuenco de latón.",
+        "3": "No es lugar para charlas serias. Una lámpara cálida o un toque rojo lo calma.",
+        "5": "No remodeles, taladres ni muevas muebles pesados aquí este año. Mantenlo tranquilo; el metal ayuda.",
+        "7": "No guardes efectivo ni objetos de valor aquí. Agua quieta o tonos azules lo calman."
+      },
+      "short": {
+        "2": "Sin cama aquí; añade algo de metal.",
+        "3": "Evita charlas serias aquí.",
+        "5": "Nada de remodelar ni taladrar este año.",
+        "7": "Guarda tus objetos de valor en otro lugar."
+      }
+    }
   }
 }

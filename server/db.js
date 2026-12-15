@@ -68,6 +68,31 @@ CREATE TABLE IF NOT EXISTS wall_tokens (
   token TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL
 );
+-- 外部日历（只读）：订阅链接（kind = url，定时重取）或上传的 .ics 文件（kind = file）。断开就连日程一起删
+CREATE TABLE IF NOT EXISTS ext_cals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  name TEXT NOT NULL DEFAULT '',
+  url TEXT,
+  host TEXT,
+  tz TEXT,
+  color TEXT,
+  synced_at TEXT,
+  error TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ext_cals_user ON ext_cals(user_id);
+-- 外部日历里的日程：全天的 start / end 是日期（end 不含），带时间的是 UTC 时间
+CREATE TABLE IF NOT EXISTS ext_events (
+  cal_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  all_day INTEGER NOT NULL DEFAULT 0,
+  start TEXT NOT NULL,
+  end TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ext_events_user ON ext_events(user_id, start);
 -- 朋友：已经注册的人点开对方的链接互相配（a < b，邀请关系在 invites 里）
 CREATE TABLE IF NOT EXISTS friend_links (
   a INTEGER NOT NULL,

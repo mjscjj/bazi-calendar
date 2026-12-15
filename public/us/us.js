@@ -70,7 +70,7 @@ function render() {
   else if (page === 'oracle' || page === 'luck') { page = 'oracle'; pageOracle(q.get('tab')); }
   else if (page === 'recap') pageRecap(q.get('m'));
   else if (page === 'lockscreen') pageLockscreen();
-  else if (page === 'me') pageMe();
+  else if (page === 'me') pageMe(q.get('tab'));
   else if (page === 'settings') pageSettings();
   else if (page === 'collection') pageCollection();
   else if (page === 'reveal') pageReveal();

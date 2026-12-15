@@ -3,7 +3,7 @@ import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits
 // with what this one means. Also the collection of 60, all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
 import { $, $$, esc, S, SITE, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
-  WX, EL, GAN, ZHI, ANIMAL, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, hz, LOCALE, MONTHS, shareLink, aSign } from './core.js';
+  WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, hz, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic, CJK } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
@@ -13,46 +13,77 @@ const view = () => $('#view');
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
 
 // ---------- You ----------
-export async function pageMe() {
+export async function pageMe(want) {
   const p = you(), u = S.me?.user;
-  view().innerHTML = `<div class="page split" style="${elStyle(elOf(p))}">
-    <div class="cols"><div>
-      <div class="card">
-        <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
-        ${S.me ? `<div class="div stats"><a href="#/recap"><b id="meDays">·</b><span>${t('days together')}</span><small id="meStreak"></small></a><a href="#/friends"><b id="meFr">·</b><span>${t('friends')}</span></a><a href="#/recap"><b>✦</b><span>${t('your month')}</span></a></div>`
-          : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
-      </div>
-      <div class="sec"><div class="sec-h"><h2 class="h3">${t('Your four pillars')}</h2><a href="#/how">${t("What's this?")}</a></div><div id="pillars">${loading(84)}</div></div>
-      <div class="sec" id="decadesSec"></div>
+  tab = ['chart', 'life', 'trail'].includes(want) ? want : ['chart', 'life', 'trail'].includes(store.get('meTab')) ? store.get('meTab') : 'chart';
+  if (tab === 'trail' && !S.me) tab = 'chart';
+  view().innerHTML = `<div class="page me2" style="${elStyle(elOf(p))}">
+    <div class="card me-top">
+      <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
+      ${S.me ? '' : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
     </div>
-    <div>
-      <div class="sec-h"><h2 class="h3">${t('Your elements')}</h2></div>
-      <div class="card" id="elemsCard">${loading(220)}</div>
-      <div class="card linklist" style="margin-top:12px">
-        <a href="#/sign/${p.slug}">${t('Your nature portrait')} <small>›</small></a>
-        ${S.me ? `<a href="#/collection">${t('Your 60 paintings')} <small>›</small></a>` : ''}
-        <a href="#/sixty">${t('All 60 portraits')} <small>›</small></a>
-        ${S.me ? `<a href="#/lockscreen">${t('Living lock screen')} <small>›</small></a>` : ''}
-        <a href="#/how">${t('How Flow Day works')} <small>›</small></a>
-        <a href="#/settings">${t('Settings')} <small>›</small></a>
-      </div>
-    </div></div></div>`;
+    <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')], ['trail', t('Footprints')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
+    <div id="meBody"></div>
+    </div>`;
   $('#meSave')?.addEventListener('click', () => needAccount());
-  if (S.me) {
-    api('GET', 'jiazi').then((j) => { countUp($('#meDays'), j.days, 600); if (j.streak > 1) $('#meStreak').textContent = t('{n} in a row', { n: j.streak }); }).catch(() => {});
-    api('GET', 'friends').then((f) => countUp($('#meFr'), f.list.length, 600)).catch(() => {});
-  }
-  try {
-    const td = S.today && S.today.date === localDay() ? S.today : await data.today(localDay());
-    if (!$('#pillars')) return;
-    S.today = td;
-    const ch = td.chart, card = td.card, names = ['Year', 'Month', 'Day', 'Hour'];
-    // each pillar: yin/yang and element, with the stem-branch small underneath (no zodiac animals or portrait names: fewer ideas to learn)
-    const cell = (gz, i) => { const pp = byGz(gz); return `<button class="pillar${i === 2 ? ' day' : ''}" data-gz="${gz}"><p class="label">${i === 2 ? t('Day · you') : t(names[i])}</p><b>${polEl(stemOf(pp))}</b><div class="cjk">${gz}</div></button>`; };
-    $('#pillars').innerHTML = `<div class="pillars">${ch.pillars.map(cell).join('')}${ch.pillars.length < 4 ? `<button class="pillar" data-add="time"><p class="label">${t('Hour')}</p><b>?</b><span>${t('Add time')}</span></button>` : ''}</div>
-      <p class="hint">${t('Year, month, day and hour of your birth each have a sign. Your day sign is you; the others color it.')}${card.basis?.solar ? (zh ? '' : ' ') + t('Calculated at local solar time, {time}.', { time: esc(card.basis.time) }) : ''}</p>`;
-    $$('#pillars [data-gz]').forEach((x) => x.addEventListener('click', () => { location.hash = `#/sign/${byGz(x.dataset.gz).slug}`; }));
-    $('#pillars [data-add]')?.addEventListener('click', () => editBirth('time'));
+  $$('.me-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.tab === 'trail' && needAccount(t('Create a free account to keep your footprints.'))) return;
+    tab = b.dataset.tab; store.set('meTab', tab); $$('.me-tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); track('us_me_tab', { tab }); drawTab();
+  }));
+  drawTab();
+}
+let tab = 'chart', yearSel = null;
+async function drawTab() {
+  const box = $('#meBody'); if (!box) return;
+  if (tab === 'trail') return trailTab(box);
+  box.innerHTML = loading(300);
+  let td;
+  try { td = S.today && S.today.date === localDay() ? S.today : await data.today(localDay()); } catch (e) { box.innerHTML = failed(e.message); return; }
+  if (!$('#meBody')) return;
+  S.today = td;
+  if (tab === 'life') return lifeTab(box, td.chart, td.card);
+  chartTab(box, td);
+}
+
+// ---------- your chart: four pillars (simple, or the full chart), elements, ten-year cycles, years and months ----------
+const STEM = (c) => Object.values(S.C.stems).find((s) => s.cn === c);
+const ZEL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4]; // each branch's element (index into EL)
+const HIDDEN = { 子: '癸', 丑: '己癸辛', 寅: '甲丙戊', 卯: '乙', 辰: '戊乙癸', 巳: '丙庚戊', 午: '丁己', 未: '己丁乙', 申: '庚壬戊', 酉: '辛', 戌: '戊辛丁', 亥: '壬甲' };
+const LIUHE = ['子丑', '寅亥', '卯戌', '辰酉', '巳申', '午未'];
+const relOf = (a, b) => { const i = ZHI.indexOf(a), j = ZHI.indexOf(b); if (Math.abs(i - j) === 6) return 'clash'; if (LIUHE.some((x) => x.includes(a) && x.includes(b) && a !== b)) return 'bond'; return null; };
+const gzOfYear = (y) => GAN[((y - 4) % 10 + 10) % 10] + ZHI[((y - 4) % 12 + 12) % 12];
+const zTone = (chart, z) => { const e = ZEL[ZHI.indexOf(z)]; return chart?.xi?.includes(e) ? 'xi' : chart?.ji?.includes(e) ? 'ji' : 'neutral'; };
+const elDot = (e) => `<i class="eld" style="background:${S.C.elements[e].color}"></i>`;
+function chartTab(box, td) {
+  const ch = td.chart, card = td.card, names = ['Year', 'Month', 'Day', 'Hour'], full = store.get('fullChart') === true;
+  box.innerHTML = `<div class="me-grid">
+    <div><div class="sec"><div class="sec-h"><h2 class="h3">${t('Your four pillars')}</h2><button class="linkbtn" id="fullBtn" aria-expanded="${full}">${full ? t('Simple view') : t('Full chart')} ${full ? '▴' : '▾'}</button></div><div id="pillars"></div></div>
+      <div class="sec" id="decadesSec"></div>
+      <div class="sec" id="yearsSec"></div></div>
+    <div><div class="sec-h"><h2 class="h3">${t('Your elements')}</h2></div><div class="card" id="elemsCard"></div>
+      <div class="card linklist me-links"><a href="#/sign/${you().slug}">${t('Your nature portrait')} <small>›</small></a><a href="#/sixty">${t('All 60 portraits')} <small>›</small></a><a href="#/how">${t('How Flow Day works')} <small>›</small></a></div></div></div>`;
+  const cell = (gz, i) => { const pp = byGz(gz); return `<button class="pillar${i === 2 ? ' day' : ''}" data-gz="${gz}"><p class="label">${i === 2 ? t('Day · you') : t(names[i])}</p><b>${polEl(stemOf(pp))}</b><div class="cjk">${gz}</div></button>`; };
+  const simple = () => `<div class="pillars">${ch.pillars.map(cell).join('')}${ch.pillars.length < 4 ? `<button class="pillar" data-add="time"><p class="label">${t('Hour')}</p><b>?</b><span>${t('Add time')}</span></button>` : ''}</div>
+    <p class="hint">${t('Year, month, day and hour of your birth each have a sign. Your day sign is you; the others color it.')}${card.basis?.solar ? (zh ? '' : ' ') + t('Calculated at local solar time, {time}.', { time: esc(card.basis.time) }) : ''}</p>`;
+  // the full chart: for each pillar the stem with its role to you, the branch, and the stems hidden in the branch
+  const fullHtml = () => {
+    const cols = ch.pillars.map((gz, i) => {
+      const s = STEM(gz[0]), z = gz[1], hid = [...HIDDEN[z]];
+      return `<div class="fc-col${i === 2 ? ' day' : ''}"><p class="label">${i === 2 ? t('Day · you') : t(names[i])}</p>
+        <small class="fc-role">${i === 2 ? t('You') : esc(tenName(shishen(ch.dm, gz[0])))}</small>
+        <div class="fc-stem">${elDot(s.element)}<b>${gz[0]}</b><span>${polEl(s)}</span></div>
+        <div class="fc-branch">${elDot(EL[ZEL[ZHI.indexOf(z)]])}<b>${z}</b><span>${t(EL[ZEL[ZHI.indexOf(z)]])}</span></div>
+        <div class="fc-hid">${hid.map((h) => `<span>${elDot(STEM(h).element)}${h}<small>${esc(tenName(shishen(ch.dm, h)))}</small></span>`).join('')}</div></div>`;
+    }).join('');
+    const xi = (ch.xi || []).map((i) => `${elDot(EL[i])}${t(EL[i])}`).join(' '), ji = (ch.ji || []).map((i) => `${elDot(EL[i])}${t(EL[i])}`).join(' ');
+    return `${zh ? '' : `<p class="small sec-lede">${t('The full map behind your sign, for the curious. Colors show each element.')}</p>`}<div class="fullchart"><div class="fc-rows"><span></span><small>${t('Role to you')}</small><small>${t('Heavenly stem')}</small><small>${t('Earthly branch')}</small><small>${t('Hidden stems')}</small></div>${cols}</div>
+      <div class="fc-xi"><p><b>${t('Fuels you')}</b> ${xi}</p><p><b>${t('Drains you')}</b> ${ji}</p></div>
+      <p class="hint">${t('Each branch hides one to three stems that quietly add to your mix. The role words say how each stem treats your day stem.')}</p>`;
+  };
+  const draw = () => { $('#pillars').innerHTML = store.get('fullChart') === true ? fullHtml() : simple(); $$('#pillars [data-gz]').forEach((x) => x.addEventListener('click', () => { location.hash = `#/sign/${byGz(x.dataset.gz).slug}`; })); $('#pillars [data-add]')?.addEventListener('click', () => editBirth('time')); };
+  draw();
+  $('#fullBtn').addEventListener('click', (e) => { const on = store.get('fullChart') !== true; store.set('fullChart', on); e.currentTarget.setAttribute('aria-expanded', String(on)); e.currentTarget.textContent = `${on ? t('Simple view') : t('Full chart')} ${on ? '▴' : '▾'}`; track('us_full_chart', { on }); draw(); });
+  const p = you();
     const force = card.force || [];
     $('#elemsCard').innerHTML = `<div class="elems"><div class="penta-wrap">${pentagon(force)}</div>
       <div><h3 class="h3">${card.strong ? t('You run strong') : t('You run gentle')}</h3><p class="small" style="margin:4px 0 12px;color:var(--ink-2)">${esc((card.strong ? S.C.strength.strong : S.C.strength.weak).replace(/^You run (strong|gentle): (.)/, (m, w, c) => c.toUpperCase()).replace(zh ? /^[^：，。]{1,12}：/ : /^$/, ''))}</p>
@@ -68,7 +99,104 @@ export async function pageMe() {
     if (!reduced()) requestAnimationFrame(() => $('#elemsCard .penta-wrap')?.classList.add('go'));
     else $('#elemsCard .penta-wrap')?.classList.add('go');
     decades(ch);
-  } catch (e) { $('#pillars') && ($('#pillars').innerHTML = failed(e.message)); }
+    years(ch);
+}
+// years: a row of ten years around now (each a sign with its role to you), the chosen year's theme and how it meets your chart, then its twelve months
+function years(ch) {
+  const box = $('#yearsSec'); if (!box) return;
+  const now = new Date().getFullYear(); yearSel = yearSel || now;
+  const list = Array.from({ length: 10 }, (_, i) => now - 2 + i);
+  const PIL = [t('Year'), t('Month'), t('Day'), t('Hour')], AREA = [t('family and roots'), t('work and the outside world'), t('you and your partner'), t('plans and the next generation')];
+  const draw = () => {
+    const y = yearSel, gz = gzOfYear(y), ten = shishen(ch.dm, gz[0]), tone = toneOf(ch, gz), th = theme(ten, tone, `${y}-07-01`);
+    const rels = ch.natalZhi.map((z, i) => ({ i, r: relOf(gz[1], z) })).filter((x) => x.r);
+    const ys = GAN.indexOf(gz[0]) % 5, first = (ys * 2 + 2) % 10; // the Tiger month's stem follows the year's stem
+    const months = Array.from({ length: 12 }, (_, k) => { const mg = GAN[(first + k) % 10] + ZHI[(2 + k) % 12]; return { k, mg, tone: toneOf(ch, mg), ten: shishen(ch.dm, mg[0]) }; });
+    box.innerHTML = `<div class="sec-h"><h2 class="h3">${t('Year by year')}</h2></div>${zh ? '' : `<p class="small sec-lede">${t('How each year treats you. Green years carry you; rose years ask you to pace yourself.')}</p>`}
+      <div class="yrow" id="yrow">${list.map((yy) => { const g = gzOfYear(yy), tn = toneOf(ch, g); return `<button class="ychip tone-${tn}${yy === y ? ' on' : ''}${yy === now ? ' now' : ''}" data-y="${yy}"><small>${yy}</small>${zh ? `<b>${g}</b>` : `<b class="lat">${polEl(STEM(g[0]))}</b><em>${g}</em>`}<span>${esc(tenName(shishen(ch.dm, g[0])))}</span></button>`; }).join('')}</div>
+      <div class="card ydetail"><p class="label">${y} · ${zh ? `${gz} · ` : ''}${polEl(STEM(gz[0]))}${y === now ? ` · ${t('this year')}` : ''}</p>
+        <h3 class="h3">${esc(S.C.life.years[ten][0])}</h3><p class="small yline">${esc(S.C.life.years[ten][1])}</p>
+        ${zh ? '' : rels.length ? `<p class="small ytone tone-${rels[0].r === 'clash' ? 'ji' : 'xi'}"><i></i>${rels[0].r === 'clash' ? t('Expect change around {area}.', { area: AREA[rels[0].i] }) : t('Extra support around {area}.', { area: AREA[rels[0].i] })}</p>` : ''}
+        ${zh ? '' : `<details class="ymore"><summary>${t('More about {year}', { year: y })}</summary>`}
+        <p class="small ytone tone-${tone}"><i></i>${esc(tenName(ten))} · ${tone === 'xi' ? t('a tailwind for you.') : tone === 'ji' ? t('a year to pace yourself.') : t('a steady year.')}</p>
+        <div class="dodont"><div><p class="label">✓ ${t('Make room for')}</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div><div class="no"><p class="label">~ ${t('Go gently with')}</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
+        ${rels.length ? `<div class="yrels">${rels.map((x) => `<p class="${x.r}"><b>${x.r === 'clash' ? t('Clashes with your {p} pillar', { p: PIL[x.i] }) : t('Bonds with your {p} pillar', { p: PIL[x.i] })}</b> · ${x.r === 'clash' ? t('expect change around {area}.', { area: AREA[x.i] }) : t('support around {area}.', { area: AREA[x.i] })}</p>`).join('')}</div>` : ''}
+        <p class="label" style="margin-top:14px">${t('Month by month')}</p>
+        <div class="mrow">${months.map((m) => `<span class="mchip tone-${m.tone}"><small>${new Date(2000, (m.k + 1) % 12, 1).toLocaleString(LOCALE, { month: 'short' })}</small>${zh ? `<b>${m.mg}</b>` : `<i></i>`}</span>`).join('')}</div>
+        <p class="hint">${t('Each month starts around the solar term near the 4th–8th. Green fuels you, rose asks you to pace yourself.')}</p>${zh ? '' : '</details>'}</div>`;
+    $$('#yrow [data-y]').forEach((b) => b.addEventListener('click', () => { yearSel = +b.dataset.y; draw(); }));
+    const on = $('#yrow .on'); if (on) $('#yrow').scrollLeft = on.offsetLeft - ($('#yrow').clientWidth - on.clientWidth) / 2;
+  };
+  draw();
+}
+
+// ---------- living guide: food, body and movement from your elements; this year's home map ----------
+function lifeTab(box, ch, card) {
+  const L = S.C.life, xi = (ch.xi || []).map((i) => EL[i]), ji = (ch.ji || []).map((i) => EL[i]);
+  const ji1 = [...ji].sort((a, b) => (card.force?.find((f) => WX[f.el] === b)?.pct || 0) - (card.force?.find((f) => WX[f.el] === a)?.pct || 0))[0];
+  const now = new Date(), fy = now.getMonth() === 0 || (now.getMonth() === 1 && now.getDate() < 4) ? now.getFullYear() - 1 : now.getFullYear(); // the home map turns at the start of spring
+  const center = ((1 - (fy - 2026)) % 9 + 9) % 9 || 9, PATH = ['C', 'NW', 'W', 'NE', 'S', 'N', 'SW', 'E', 'SE'];
+  const star = Object.fromEntries(PATH.map((d, i) => [d, ((center - 1 + i) % 9) + 1]));
+  const GOOD = [1, 4, 6, 8, 9], DIRS = { NW: t('Northwest'), N: t('North'), NE: t('Northeast'), W: t('West'), C: t('Center'), E: t('East'), SW: t('Southwest'), S: t('South'), SE: t('Southeast') };
+  const colors = xi.flatMap((e) => S.C.elements[e].lucky.slice(0, 1).map(([n, hex]) => `<span class="swc"><i style="background:${hex}"></i>${esc(n)}</span>`)).join('');
+  box.innerHTML = `<div class="me-grid">
+    <div class="card life">
+      <p class="label">${t('Eat')}</p><h3 class="h3">${t('Foods that fuel you')}</h3>
+      ${xi.map((e) => `<div class="lrow">${elDot(e)}<div><b>${t(e)}</b><p>${esc(L.foods[e])}</p></div></div>`).join('')}
+      ${ji1 ? `<div class="lrow easy">${elDot(ji1)}<div><b>${t('Less of')}</b><p>${esc(L.easy[ji1])}</p></div></div>` : ''}
+    </div>
+    <div class="card life">
+      <p class="label">${t('Body')}</p><h3 class="h3">${t('Care and movement')}</h3>
+      ${xi.map((e) => `<div class="lrow">${elDot(e)}<div><p>${esc(L.body[e])}</p><p class="small"><b>${t('Move')}</b> · ${esc(L.move[e])}</p></div></div>`).join('')}
+      <p class="hint">${esc(L.disclaimer)}</p>
+    </div>
+    <div class="card life homecard" id="homeCard"></div></div>`;
+  homeCard(star, GOOD, DIRS, fy, xi, colors);
+}
+// this year's home: where to put the bed, desk, sofa and savings (the year's map, then your own elements to break ties), and what to avoid where
+const SECTOR_EL = { N: 'Water', S: 'Fire', E: 'Wood', W: 'Metal', NE: 'Earth', NW: 'Metal', SE: 'Wood', SW: 'Earth', C: 'Earth' };
+const WANT = { bed: [1, 6, 8, 4, 9], desk: [4, 1, 6], sofa: [9, 8, 1], safe: [8, 6] };
+function homeCard(star, GOOD, DIRS, fy, xi, colors) {
+  const box = $('#homeCard'); if (!box) return;
+  const H = S.C.life.home, used = new Set(), place = {};
+  for (const [item, want] of Object.entries(WANT)) {
+    const score = (d) => { const i = want.indexOf(star[d]); return i < 0 ? -1 : (want.length - i) * 2 + (xi.includes(SECTOR_EL[d]) ? 1 : 0) - (used.has(d) ? 3 : 0) - (d === 'C' ? 2 : 0); };
+    const best = Object.keys(star).sort((x, y) => score(y) - score(x))[0];
+    if (score(best) >= 0) { place[item] = best; used.add(best); }
+  }
+  const at = (d) => Object.keys(place).filter((k) => place[k] === d);
+  const avoid = Object.keys(star).filter((d) => !GOOD.includes(star[d]) && H.avoid[star[d]]);
+  box.innerHTML = `<p class="label">${t('Home · {year}', { year: fy })}</p><h3 class="h3">${zh ? t('Where things go this year') : t('Feng shui for {year}: where things go', { year: fy })}</h3>
+    <p class="small" style="color:var(--ink-2);margin:4px 0 12px">${t('Directions are from the middle of your home. Use your phone compass to find north.')}</p>
+    <div class="ninegrid">${['NW', 'N', 'NE', 'W', 'C', 'E', 'SW', 'S', 'SE'].map((d) => `<button class="nine ${GOOD.includes(star[d]) ? 'good' : 'easy'}" data-d="${d}"><small>${DIRS[d]}</small>${at(d).map((k) => `<b>${esc(H.items[k][0])}</b>`).join('')}${avoid.includes(d) ? `<em>${t('Take care')}</em>` : ''}</button>`).join('')}</div>
+    <div class="homeplan"><p class="label">${t('Put here')}</p>${Object.entries(place).map(([k, d]) => `<div class="hrow ok"><b>${esc(H.items[k][0])}</b><div><p><strong>${DIRS[d]}</strong> · ${esc(S.C.life.stars[star[d]][0])}</p><p class="small">${zh ? esc(H.items[k][1]) + (xi.includes(SECTOR_EL[d]) ? ` ${t('{dir} carries {el}, an element that fuels you.', { dir: DIRS[d], el: t(SECTOR_EL[d]) })}` : '') : xi.includes(SECTOR_EL[d]) ? `✦ ${t('{el} here fuels you', { el: t(SECTOR_EL[d]) })}` : ''}</p></div></div>`).join('')}
+      <p class="label" style="margin-top:12px">${t('Take care here')}</p>${avoid.map((d) => `<div class="hrow no"><b>${DIRS[d]}</b><div><p>${esc(S.C.life.stars[star[d]][0])}</p><p class="small">${esc(zh ? H.avoid[star[d]] : H.short[star[d]])}</p></div></div>`).join('')}
+      <p class="small" style="margin:12px 0 6px"><b>${t('Your colors at home')}</b></p><div class="swcs">${colors}</div>
+      <button class="btn ghost block" disabled style="margin-top:14px">${t('Upload your floor plan · coming soon')}</button></div>`;
+  $$('.nine', box).forEach((b) => b.addEventListener('click', () => { const d = b.dataset.d, row = [...$$('.hrow', box)].find((r) => r.textContent.includes(DIRS[d])); $$('.nine', box).forEach((x) => x.classList.toggle('on', x === b)); $$('.hrow', box).forEach((r) => r.classList.toggle('on', r === row)); row?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
+}
+
+// ---------- your footprints: what you've done in Flow Day, each opening its history ----------
+async function trailTab(box) {
+  box.innerHTML = loading(240);
+  let f; try { f = await api('GET', 'me/footprint'); } catch (e) { box.innerHTML = failed(e.message); return; }
+  if (!$('#meBody') || tab !== 'trail') return;
+  const tiles = [
+    ['days', f.days, t('days together'), '#/recap', f.streak > 1 ? t('{n} in a row', { n: f.streak }) : ''],
+    ['friends', f.friends, t('friends'), '#/friends'],
+    ['lots', f.lots, t('oracle lots drawn'), '#/oracle'],
+    ['asks', f.asks, t('questions asked'), '#/oracle'],
+    ['pouches', f.pouches, t('luck pouches'), '#/oracle?tab=grow'],
+    ['deeds', f.deeds, t('kind acts'), '#/oracle?tab=grow'],
+    ['calm', f.calm, t('calm minutes'), '#/oracle?tab=grow'],
+    ['moods', f.moods, t('moods logged'), '#/recap'],
+    ['ratings', f.ratings, t('days rated'), '#/recap'],
+  ];
+  box.innerHTML = `<div class="trail">${f.since ? `<p class="small trail-since">${t('With Flow Day since {date}', { date: fmt(f.since, 'md') })}</p>` : ''}
+    <div class="trailgrid">${tiles.map(([k, n, label, href, sub]) => `<a class="ttile" href="${href}" data-k="${k}"><b data-n="${n}">0</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</a>`).join('')}</div>
+    <a class="card recap-link" href="#/recap"><span>✦</span><div><b>${t('Your month')}</b><p class="small">${t('Your days, moods and best moments this month')}</p></div><small>›</small></a>
+    <div class="card linklist me-links"><a href="#/lockscreen">${t('Living lock screen')} <small>›</small></a></div></div>`;
+  $$('.ttile [data-n]').forEach((b) => countUp(b, +b.dataset.n, 600));
 }
 // the ten-year cycles: a row to scroll, this one in the middle, and a line on what it means
 function decades(ch) {

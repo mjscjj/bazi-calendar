@@ -19,6 +19,7 @@ import { visitorStats, testIps, purgeVisitLogs } from './visitors.js';
 import { makeMeihua, momentOf } from './meihua.js';
 import { makeAi, checkReading, checkFollow } from './ai.js';
 import { makeChat } from './chat.js';
+import { parseIcs, fetchIcs, normalizeUrl, makeUrlBox } from './extcal.js';
 import { THEME, bestHours, hhShort } from '../public/js/data.js';
 
 const PUBLIC_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public');
@@ -734,7 +735,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const ym = `${cal.y}-${String(cal.m).padStart(2, '0')}`;
     const ratings = db.all('SELECT day, score, note FROM ratings WHERE user_id = ? AND day LIKE ?', u.id, ym + '-%').map((r) => ({ d: +r.day.slice(8), score: r.score, note: r.note }));
     const moods = db.all('SELECT * FROM moods WHERE user_id = ? AND day LIKE ? ORDER BY id', u.id, ym + '-%').map((r) => ({ ...moodOut(r), d: +r.day.slice(8) }));
-    return { ...cal, access: a, plans: plansOf(u, cal.chart), name: u.nickname, ratings, moods, moodKit: moodKit() };
+    return { ...cal, access: a, plans: plansOf(u, cal.chart), name: u.nickname, ratings, moods, moodKit: moodKit(), ext: extEventsOf(u, ym), extCals: db.all('SELECT id, name, color FROM ext_cals WHERE user_id = ? ORDER BY id', u.id) };
   });
   route('GET', '/api/demo/calendar', async ({ q }) => {
     return { ...calendarFor(DEMO_BIRTH, null, q), plans: [], name: DEMO_NAME, demo: true };
@@ -819,6 +820,21 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     let streak = 0, want = days[0] === bjDay() ? bjDay() : prevDay(bjDay());
     for (const d of days) { if (d !== want) break; streak++; want = prevDay(want); }
     return { list: [...got].map(([gz, day]) => ({ gz, day })), n: got.size, days: days.length, streak, done: !!u.jiazi_done, member: access(u).mode !== 'blocked', today: dayGz(bjDay()), arts: C.arts };
+  });
+  // 我的足迹：在 Flow Day 里做过的事，各自的总数（每一项在别的页面都有明细）
+  route('GET', '/api/me/footprint', async ({ req }) => {
+    const u = requireUser(req), n = (sql) => db.get(sql, u.id).n || 0;
+    const days = db.all('SELECT day FROM open_days WHERE user_id = ? ORDER BY day DESC', u.id).map((r) => r.day);
+    const prevDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd - 1)).toISOString().slice(0, 10); };
+    let streak = 0, want = days[0] === bjDay() ? bjDay() : prevDay(bjDay());
+    for (const d of days) { if (d !== want) break; streak++; want = prevDay(want); }
+    return {
+      days: days.length, streak, since: days.length ? days[days.length - 1] : null,
+      lots: n('SELECT COUNT(*) n FROM draws WHERE user_id = ?'), asks: n('SELECT COUNT(*) n FROM asks WHERE user_id = ?'),
+      pouches: n('SELECT COUNT(*) n FROM amulets WHERE user_id = ?'), deeds: n('SELECT COUNT(*) n FROM deeds WHERE user_id = ?'),
+      calm: n('SELECT COALESCE(SUM(minutes), 0) n FROM practices WHERE user_id = ?'), moods: n('SELECT COUNT(*) n FROM moods WHERE user_id = ?'),
+      ratings: n('SELECT COUNT(*) n FROM ratings WHERE user_id = ?'), friends: friendsOf(u, true).length,
+    };
   });
   route('GET', '/api/me/card', async ({ req }) => {
     const u = requireUser(req);
@@ -995,6 +1011,77 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!keys.length) return { ok: true };
     const r = db.run(`UPDATE plans SET ${keys.map((k) => k + ' = ?').join(', ')} WHERE id = ? AND user_id = ?`, ...keys.map((k) => f[k]), Number(params.id), u.id);
     if (!r.changes) throw new HttpError(404, '计划不存在');
+    return { ok: true };
+  });
+  // ----- 外部日历（只读）：订阅链接或 .ics 文件，取前一个月到后三个月；订阅链接 6 小时内看月历时顺手重取 -----
+  const EXT_MAX = 5, EXT_STALE = 6 * 3600000;
+  // 每个日历一种颜色（避开计划的绿色和杯子的黄、粉），新连的取第一个没人用的
+  const urlBox = makeUrlBox({ key: env.EXTCAL_KEY, keyFile: env.EXTCAL_KEY_FILE });
+  const EXT_COLORS = ['#5b7fb5', '#8a6bb0', '#3f8f8a', '#d07a3a', '#b0517a', '#6b7280'];
+  const extWindow = () => { const t = Date.now(); return { from: new Date(t - 31 * DAY_MS).toISOString().slice(0, 10), to: new Date(t + 92 * DAY_MS).toISOString().slice(0, 10) }; };
+  const extTz = (body, req) => String(body.tz || req.headers['x-tz'] || '').slice(0, 64) || null;
+  function extStore(cal, parsed) {
+    db.tx(() => {
+      db.run('DELETE FROM ext_events WHERE cal_id = ?', cal.id);
+      for (const e of parsed.events) db.run('INSERT INTO ext_events(cal_id, user_id, title, all_day, start, end) VALUES(?,?,?,?,?,?)', cal.id, cal.user_id, e.title, e.allDay ? 1 : 0, e.start, e.end);
+      db.run('UPDATE ext_cals SET synced_at = ?, error = NULL WHERE id = ?', nowIso(), cal.id);
+    });
+  }
+  async function extSync(cal) {
+    try { extStore(cal, parseIcs(await fetchIcs(urlBox.open(cal.url)), { ...extWindow(), tz: cal.tz })); return true; }
+    catch (e) { db.run('UPDATE ext_cals SET error = ?, synced_at = ? WHERE id = ?', String(e.message).slice(0, 60), nowIso(), cal.id); return false; }
+  }
+  const extSyncing = new Set();
+  function extEventsOf(u, ym) {
+    const cals = db.all('SELECT * FROM ext_cals WHERE user_id = ?', u.id);
+    for (const c of cals) if (c.kind === 'url' && !extSyncing.has(c.id) && (!c.synced_at || Date.now() - Date.parse(c.synced_at) > EXT_STALE)) { extSyncing.add(c.id); extSync(c).finally(() => extSyncing.delete(c.id)); }
+    if (!cals.length) return [];
+    const [y, m] = ym.split('-').map(Number), a = new Date(Date.UTC(y, m - 1, 0)).toISOString().slice(0, 10), b = new Date(Date.UTC(y, m, 2)).toISOString().slice(0, 10);
+    return db.all('SELECT cal_id c, title t, all_day a, start s, end e FROM ext_events WHERE user_id = ? AND start < ? AND end > ? ORDER BY start LIMIT 1500', u.id, b, a);
+  }
+  const extOut = (c) => ({ id: c.id, kind: c.kind, name: c.name, color: c.color || EXT_COLORS[0], host: c.host || '', syncedAt: c.synced_at, error: c.error, n: db.get('SELECT COUNT(*) n FROM ext_events WHERE cal_id = ?', c.id).n });
+  route('GET', '/api/extcals', async ({ req }) => { const u = requireUser(req); return { list: db.all('SELECT * FROM ext_cals WHERE user_id = ? ORDER BY id', u.id).map(extOut), colors: EXT_COLORS }; });
+  async function extAdd(u, kind, { url = null, name, tz, text }) {
+    if (db.get('SELECT COUNT(*) n FROM ext_cals WHERE user_id = ?', u.id).n >= EXT_MAX) throw bad(`最多连接 ${EXT_MAX} 个日历`);
+    let parsed;
+    try { parsed = parseIcs(text ?? await fetchIcs(url), { ...extWindow(), tz }); } catch (e) { throw bad(kind === 'url' ? '这个链接打不开，或者不是日历订阅地址' : '这个文件不是日历文件（.ics）'); }
+    const label = parsed.name || str(name, 40, '名称') || (url ? new URL(url).hostname : '日历');
+    const used = new Set(db.all('SELECT color FROM ext_cals WHERE user_id = ?', u.id).map((r) => r.color));
+    const color = EXT_COLORS.find((c) => !used.has(c)) || EXT_COLORS[0];
+    const id = Number(db.run('INSERT INTO ext_cals(user_id, kind, name, url, host, tz, color, created_at) VALUES(?,?,?,?,?,?,?,?)', u.id, kind, label, urlBox.seal(url), url ? new URL(url).hostname : null, tz, color, nowIso()).lastInsertRowid);
+    const cal = db.get('SELECT * FROM ext_cals WHERE id = ?', id);
+    extStore(cal, parsed);
+    return { cal: extOut(db.get('SELECT * FROM ext_cals WHERE id = ?', id)) };
+  }
+  route('POST', '/api/extcals', async ({ req, body }) => {
+    const u = requireUser(req);
+    if (!limit('extcal:' + u.id, 30, DAY_MS)) throw new HttpError(429, '今天连得有点多了，明天再来吧');
+    const url = normalizeUrl(body.url);
+    if (!url || url.length > 1000) throw bad('请贴一个以 https:// 或 webcal:// 开头的日历链接');
+    return extAdd(u, 'url', { url, name: body.name, tz: extTz(body, req) });
+  });
+  route('POST', '/api/extcals/file', async ({ req, body }) => {
+    const u = requireUser(req);
+    if (!limit('extcal:' + u.id, 30, DAY_MS)) throw new HttpError(429, '今天连得有点多了，明天再来吧');
+    return extAdd(u, 'file', { name: body.name, tz: extTz(body, req), text: String(body.ics || '') });
+  });
+  route('POST', '/api/extcals/:id/refresh', async ({ req, params }) => {
+    const u = requireUser(req), c = db.get("SELECT * FROM ext_cals WHERE id = ? AND user_id = ? AND kind = 'url'", Number(params.id), u.id);
+    if (!c) throw new HttpError(404, '没有这个日历');
+    if (!limit('extsync:' + u.id, 60, DAY_MS)) throw new HttpError(429, '刷新太频繁了，稍后再试');
+    await extSync(c);
+    return { cal: extOut(db.get('SELECT * FROM ext_cals WHERE id = ?', c.id)) };
+  });
+  route('PUT', '/api/extcals/:id', async ({ req, params, body }) => {
+    const u = requireUser(req), c = db.get('SELECT * FROM ext_cals WHERE id = ? AND user_id = ?', Number(params.id), u.id);
+    if (!c) throw new HttpError(404, '没有这个日历');
+    if (body.color != null) { if (!EXT_COLORS.includes(body.color)) throw bad('颜色不对'); db.run('UPDATE ext_cals SET color = ? WHERE id = ?', body.color, c.id); }
+    if (body.name != null) { const n = str(body.name, 40, '名称'); if (n) db.run('UPDATE ext_cals SET name = ? WHERE id = ?', n, c.id); }
+    return { cal: extOut(db.get('SELECT * FROM ext_cals WHERE id = ?', c.id)), colors: EXT_COLORS };
+  });
+  route('DELETE', '/api/extcals/:id', async ({ req, params }) => {
+    const u = requireUser(req), id = Number(params.id);
+    db.tx(() => { if (db.run('DELETE FROM ext_cals WHERE id = ? AND user_id = ?', id, u.id).changes) db.run('DELETE FROM ext_events WHERE cal_id = ?', id); });
     return { ok: true };
   });
   route('DELETE', '/api/plans/:id', async ({ req, params }) => {
@@ -1645,7 +1732,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     if (u.pass_hash ? !checkPassword(String(body.password || ''), u.pass_hash) : String(body.email || '').trim().toLowerCase() !== u.username.toLowerCase()) throw bad(u.pass_hash ? '密码不对' : '邮箱不对');
     db.tx(() => {
-      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, u.id);
+      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, u.id);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', u.id, u.id);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', u.id, u.id);
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', u.id);
@@ -2094,7 +2181,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
         const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
         let body = {}, rawBody = '';
         if (req.method !== 'GET' && req.method !== 'HEAD') {
-          rawBody = await readBody(req);
+          rawBody = await readBody(req, p === '/api/extcals/file' ? 4 * 1024 * 1024 : undefined);
           const ct = String(req.headers['content-type'] || '');
           if (p === '/api/pay/notify' || p === '/api/pay/gumroad/ping' || /^\/api\/auth\/\w+\/callback$/.test(p)) { /* 支付宝、Gumroad 的表单通知；Apple 登录表单 POST 回来 */ } else {
             if (!ct.includes('application/json')) throw new HttpError(415, '请求格式不对');

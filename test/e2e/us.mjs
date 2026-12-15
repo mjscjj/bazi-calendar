@@ -52,7 +52,8 @@ await p.click('.moodrow button, #backToday').catch(() => {}); await p.goto(base 
 check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest mood asks for an account'); await shot(p, 'd5-gate'); await p.click('#sheet .x');
 step('guest calendar'); await p.click('.tabs a[data-tab=calendar]'); await p.waitForSelector('#cal button.lv1, #cal button.lv2, #cal button.lv3, #cal button.lv4, #cal button.lv5'); await p.waitForTimeout(1000); await shot(p, 'e1-cal', true);
 check(!(await p.$('.dayp')) && !(await p.$('#calSel')), 'the month does not repeat the Today card');
-await p.click('#cal button[data-d$="-20"]'); await p.waitForFunction(() => location.hash.startsWith('#/today?d=') && location.hash.endsWith('-20')); check(true, 'tapping a day opens it on Today'); await p.goto(base + '#/calendar'); await p.waitForSelector('.duo');
+await p.click('#cal button[data-d$="-20"]'); await p.waitForSelector('#agenda .ag-go'); check((await p.getAttribute('#agenda .ag-go', 'href')).endsWith('-20'), 'tapping a day shows its agenda');
+await p.click('#agenda .ag-go'); await p.waitForFunction(() => location.hash.startsWith('#/today?d=') && location.hash.endsWith('-20')); check(true, 'the agenda opens the day on Today'); await p.goto(base + '#/calendar'); await p.waitForSelector('.duo');
 check((await p.$$('.duo [data-shine], .duo [data-cozy]')).length > 0, 'shine and cozy days listed');
 await p.click('[data-q="面试"]'); await p.waitForSelector('#planOpts .planopt'); await p.waitForTimeout(600); await shot(p, 'e2-pick'); await p.click('#sheet .x');
 const picksOf = async () => { await p.click('[data-q="面试"]'); await p.waitForSelector('#planOpts .planopt'); const v = await p.$$eval('#planOpts .planopt b', (xs) => xs.map((x) => x.textContent).join('|')); await p.click('#sheet .x'); return v; };
@@ -172,7 +173,9 @@ await p.clock.resume(); await p.waitForTimeout(300); await shot(p, 'l6-grow', tr
 step('lockscreen'); await p.goto(base + '#/lockscreen'); await p.waitForFunction(() => document.querySelector('.phone img')?.naturalWidth > 0, null, { timeout: 20000 }); await shot(p, 'f5-lockscreen', true); console.log('lock screen preview loaded');
 step('recap'); await p.goto(base + '#/recap'); await p.waitForSelector('.recap h1'); await p.waitForTimeout(900); await shot(p, 'f3-recap', true);
 await p.goto(base + '#/collection'); await p.waitForSelector('.wall a'); await p.waitForTimeout(800); await shot(p, 'f2-collection');
-await p.goto(base + '#/me'); await p.waitForSelector('.stats'); await p.waitForTimeout(1000); await shot(p, 'f1-me', true);
+await p.goto(base + '#/me'); await p.waitForSelector('.me-tabs'); await p.click('.me-tabs [data-tab=chart]'); await p.waitForSelector('#meBody .ychip'); await p.waitForTimeout(1000); await shot(p, 'f1-me', true);
+await p.click('.me-tabs [data-tab=life]'); await p.waitForSelector('#meBody .ninegrid'); await shot(p, 'f1-me-life', true);
+await p.click('.me-tabs [data-tab=trail]'); await p.waitForSelector('#meBody .ttile'); await shot(p, 'f1-me-trail', true); check(true, 'Me tabs show chart, living guide and footprints');
 step('invite'); const code = await p.evaluate(async () => (await (await fetch('../api/me/invite')).json()).code);
 const q = await mk(); await q.goto(base + `#/i/${code}`); await q.waitForSelector('#pairForm'); await q.waitForTimeout(400); await shot(q, 'g1-invite');
 await q.click('#pday'); await wheelTo(q, 1990, 7, 4); await q.waitForSelector('.mergebox'); await q.waitForTimeout(400); await shot(q, 'g2-merge'); await q.waitForTimeout(1600); await shot(q, 'g3-pair');
