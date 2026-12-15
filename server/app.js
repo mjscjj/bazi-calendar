@@ -788,13 +788,13 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const dDay = byDay(db.all('SELECT day FROM deeds WHERE user_id = ? AND day LIKE ?', u.id, like));
     const pDay = byDay(db.all('SELECT created_at FROM amulets WHERE user_id = ? AND created_at >= ? AND created_at < ?', u.id, month + '-01', nextMonthStart(month) + 'T23:59:59Z').map((r) => ({ day: bjDay(new Date(r.created_at)) })));
     const lDay = byDay(db.all("SELECT day, lot_no FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' AND burned_at IS NULL", u.id, like).map((r) => ({ day: r.day, grade: C.lot(r.lot_no, 0).grade })));
-    const LOT = { 上签: 20, 中签: 10, 下签: 5 };
+    const LOT = { 上签: 20, 中签: 10, 下签: 5 }, joined = bjDay(new Date(u.created_at)); // 注册之前的日子没有「你的线」
     const days = Array.from({ length: last }, (_, i) => {
       const day = `${month}-${String(i + 1).padStart(2, '0')}`, x = dayOut(c, yy, mm, i + 1, false);
       const ms = (mDay[day] || []).map((r) => moodScore[r.mood]).filter(Boolean), mood = ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length * 10) / 10 : 0;
       const did = { open: openSet.has(day), mood, moodKey: mDay[day]?.[0]?.mood || null, deeds: (dDay[day] || []).length, pouches: (pDay[day] || []).length, lot: lDay[day]?.[0]?.grade || null };
       const you = Math.min(100, (did.open ? 20 : 0) + Math.round(mood * 4) + Math.min(30, did.deeds * 15) + (did.pouches ? 15 : 0) + (LOT[did.lot] || 0));
-      return { day, k: x.level.k, score: x.score, you, ...did };
+      return { day, k: x.level.k, score: x.score, you, ...did, ...(day < joined ? { before: true } : {}) };
     });
     // 最长连续打开
     let run = 0, longest = 0; for (const d of days) { run = d.open ? run + 1 : 0; longest = Math.max(longest, run); }

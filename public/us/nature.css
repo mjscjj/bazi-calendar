@@ -936,3 +936,4 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .moodpills span { padding:4px 10px; border-radius:99px; background:var(--ml); font-size:13px; color:var(--ink); }
 .moodpills b { font-weight:800; margin-left:2px; }
 .recap .moodrow > span:first-child { white-space:nowrap; }
+.trchart .y-dot { fill:#59664f; }

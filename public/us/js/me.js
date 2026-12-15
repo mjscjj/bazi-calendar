@@ -321,18 +321,19 @@ const TW = 340, TH = 170, TL = 26, TR = 8, TT = 10, TB = 22;
 const tx = (i, len) => TL + (len > 1 ? i / (len - 1) : 0.5) * (TW - TL - TR), ty = (v) => TT + (1 - v / 100) * (TH - TT - TB);
 const smooth = (pts) => pts.length < 2 ? '' : pts.map(([x, y], i) => { if (!i) return `M${x},${y}`; const [x0, y0] = pts[i - 1], cx = (x0 + x) / 2; return `C${cx},${y0} ${cx},${y} ${x},${y}`; }).join('');
 function trendChart(r) {
-  const len = r.len, A = r.days.map((d, i) => [tx(i, len), ty(d.score)]), Y = r.days.map((d, i) => [tx(i, len), ty(d.you)]);
+  const len = r.len, A = r.days.map((d, i) => [tx(i, len), ty(d.score)]), Y = r.days.map((d, i) => [tx(i, len), ty(d.you)]), from = Math.max(0, r.days.findIndex((d) => !d.before)), Ys = Y.slice(from);
   const grid = [0, 50, 100].map((v) => `<line x1="${TL}" x2="${TW - TR}" y1="${ty(v)}" y2="${ty(v)}" class="g"/><text x="${TL - 6}" y="${ty(v) + 3}" text-anchor="end">${v}</text>`).join('');
   const ticks = [1, 8, 15, 22, 29].filter((d) => d <= len).map((d) => `<text x="${tx(d - 1, len)}" y="${TH - 6}" text-anchor="middle">${d}</text>`).join('');
   const area = A.length > 1 ? `${smooth(A)}L${A.at(-1)[0]},${ty(0)}L${A[0][0]},${ty(0)}Z` : '';
-  const dots = r.days.map((d, i) => (d.mood || d.deeds || d.pouches || d.lot) ? `<circle cx="${Y[i][0]}" cy="${Y[i][1]}" r="2.6" class="ev"/>` : '').join('');
+  const dots = r.days.map((d, i) => !d.before && (d.mood || d.deeds || d.pouches || d.lot) ? `<circle cx="${Y[i][0]}" cy="${Y[i][1]}" r="2.6" class="ev"/>` : '').join('');
   const hits = r.days.map((d, i) => `<rect x="${tx(i, len) - (TW - TL - TR) / (len - 1) / 2}" y="0" width="${(TW - TL - TR) / (len - 1)}" height="${TH}" data-i="${i}"/>`).join('');
   return `<svg class="trchart" viewBox="0 0 ${TW} ${TH}" role="img" aria-label="${esc(t('Day reading and your activity, day by day'))}">${grid}${ticks}
-    <path d="${area}" class="a-area"/><path d="${smooth(A)}" class="a-line"/><path d="${smooth(Y)}" class="y-line"/>${dots}
+    <path d="${area}" class="a-area"/><path d="${smooth(A)}" class="a-line"/><path d="${Ys.length > 1 ? smooth(Ys) : ''}" class="y-line"/>${Ys.length === 1 ? `<circle cx="${Ys[0][0]}" cy="${Ys[0][1]}" r="3" class="y-dot"/>` : ''}${dots}
     <line class="sel" y1="${TT}" y2="${ty(0)}" x1="-9" x2="-9"/><circle class="sel-a" r="4" cx="-9" cy="-9"/><circle class="sel-y" r="4.5" cx="-9" cy="-9"/><g class="hits">${hits}</g></svg>`;
 }
 function trendInsight(r) {
-  const good = r.days.filter((d) => d.k >= 4), rough = r.days.filter((d) => d.k <= 2), avg = (a) => Math.round(a.reduce((s, d) => s + d.you, 0) / a.length);
+  const mine = r.days.filter((d) => !d.before); if (mine.filter((d) => d.open).length < 7) return '';
+  const good = mine.filter((d) => d.k >= 4), rough = mine.filter((d) => d.k <= 2), avg = (a) => Math.round(a.reduce((s, d) => s + d.you, 0) / a.length);
   if (good.length < 2 || rough.length < 2) return '';
   const g = avg(good), b = avg(rough);
   if (Math.abs(g - b) < 8) return `<p class="small tr-insight">${t('On smooth days you averaged {g}; on rough days {b}. You keep a steady rhythm whatever the day.', { g, b })}</p>`;
@@ -343,13 +344,14 @@ function trendWire(r, best) {
   const G = S.C.oracle?.grades || {};
   const show = (i) => {
     const d = r.days[i]; if (!d) return;
+    if (d.before) { svg.querySelector('.sel-y').setAttribute('cy', -9); }
     const x = tx(i, r.len);
     svg.querySelector('.sel').setAttribute('x1', x); svg.querySelector('.sel').setAttribute('x2', x);
     svg.querySelector('.sel-a').setAttribute('cx', x); svg.querySelector('.sel-a').setAttribute('cy', ty(d.score));
-    svg.querySelector('.sel-y').setAttribute('cx', x); svg.querySelector('.sel-y').setAttribute('cy', ty(d.you));
+    svg.querySelector('.sel-y').setAttribute('cx', x); if (!d.before) svg.querySelector('.sel-y').setAttribute('cy', ty(d.you));
     const did = [d.open && t('Opened Flow Day'), d.moodKey && t('Felt {mood}', { mood: S.C.moods[d.moodKey] || d.moodKey }), d.deeds && (d.deeds === 1 ? t('1 kind act') : t('{n} kind acts', { n: d.deeds })), d.pouches && t('Opened a luck pouch'), d.lot && t('Drew: {grade}', { grade: G[d.lot] || d.lot })].filter(Boolean);
-    box.innerHTML = `<div class="td-h"><b>${esc(fmt(d.day, 'md'))}</b><span class="td-a">${t('Day reading')} ${d.score}</span><span class="td-y">${t('You')} ${d.you}</span><a href="#/today?d=${d.day}">›</a></div>
-      <p class="small">${did.length ? did.map(esc).join(' · ') : t('Nothing logged this day.')}</p>`;
+    box.innerHTML = `<div class="td-h"><b>${esc(fmt(d.day, 'md'))}</b><span class="td-a">${t('Day reading')} ${d.score}</span>${d.before ? '' : `<span class="td-y">${t('You')} ${d.you}</span>`}<a href="#/today?d=${d.day}">›</a></div>
+      <p class="small">${d.before ? t('Before you joined Flow Day.') : did.length ? did.map(esc).join(' · ') : t('Nothing logged this day.')}</p>`;
   };
   svg.querySelectorAll('.hits rect').forEach((x) => x.addEventListener('click', () => show(+x.dataset.i)));
   show(best ? r.days.findIndex((d) => d.day === best.day) : r.days.length - 1);

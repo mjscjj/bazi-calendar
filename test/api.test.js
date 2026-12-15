@@ -1040,6 +1040,7 @@ test('月度回顾：这个月打开了几天、每天的好坏和心情、最�
   assert.ok(r.data.days.every((d) => d.k >= 1 && d.k <= 5));
   assert.ok(r.data.longest >= 1);
   assert.equal(r.data.len >= 28, true);
+  assert.ok(!r.data.days[0].before, '注册当天起才有你的线');
   assert.deepEqual([r.data.days[0].lot, r.data.days[0].deeds, r.data.days[0].mood], ['上签', 1, 5]);
   assert.equal(r.data.days[0].you, 20 + 20 + 15 + 20, '打开 20 + 开心 4×5 + 一件好事 15 + 上签 20');
   assert.equal(r.data.lots, 1);
@@ -1047,6 +1048,12 @@ test('月度回顾：这个月打开了几天、每天的好坏和心情、最�
   assert.equal(r.data.deeds, 1);
   assert.ok(r.data.best && r.data.best.theme);
   assert.equal(r.data.moods[0].key, 'happy');
+  if (today !== day1) {
+    db.run('UPDATE users SET created_at = ? WHERE id = ?', new Date().toISOString(), uid);
+    const r2 = await c('GET', '/api/recap?month=' + month);
+    assert.equal(r2.data.days[0].before, true, '注册之前的日子标出来，不画你的线');
+    db.run('UPDATE users SET created_at = ? WHERE id = ?', month + '-01T00:00:00.000Z', uid);
+  }
   // 注册之前的月份、以后的月份都回到这个月
   assert.equal((await c('GET', '/api/recap?month=2000-01')).data.month, month);
   assert.equal((await c('GET', '/api/recap?month=2999-01')).data.month, month);
