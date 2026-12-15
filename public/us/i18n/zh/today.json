@@ -110,5 +110,9 @@
  "Your {name} is here for the day": "{name}今天陪着你",
  "It’s on your shelf. You can hang it again today.": "已经放到收纳架，今天还能再挂上。",
  "Base {base}, plus your pouch": "原本 {base} 分，加上福袋",
- "Pouch +{n}": "福袋 +{n}"
+ "Pouch +{n}": "福袋 +{n}",
+ "To-do · {n}": "待办 · {n} 件",
+ "Today suits: {what}": "今天适合办：{what}",
+ "Do it today": "今天办",
+ "On today · {h}": "已排到今天 · {h}"
 }

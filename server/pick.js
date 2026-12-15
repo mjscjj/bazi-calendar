@@ -6,6 +6,15 @@ import { bestHours } from '../public/js/data.js';
 const DAY_MS = 86400000;
 const RANGE_DAYS = { '2w': 14, '1m': 30, '3m': 90 };
 
+// 这一天适不适合办这类事（给没定日子的待办提个醒）：先过挑日子同样的排除，再要十神对路或黄历宜、且分数够高
+export function fitsDay(c, type, allJi, y, m, d) {
+  const x = dayOut(c, y, m, d, false), ji = new Set([...type.ji, ...allJi]);
+  if (x.lunar.ji.some((w) => ji.has(w)) || isChong(x.gz[1], x.mgz[1]) || isChong(x.gz[1], x.ygz[1]) || x.chongDay) return false;
+  if (type.avoid.includes(x.ssG)) return false;
+  const fit = type.ss.includes(x.ssG), tag = type.tag && x.tags.includes(type.tag), yi = x.lunar.yi.some((w) => type.yi.includes(w));
+  return (fit || tag || yi) && x.score + (fit ? 15 : 0) + (tag ? 8 : 0) + (yi ? 6 : 0) >= 80;
+}
+
 export function pickDays(c, type, allJi, today, range) {
   const [ty, tm, td] = today.split('-').map(Number);
   // 从明天开始挑：今天的好时段多半已经过去，挑日子是给接下来的事做安排

@@ -12,7 +12,7 @@ import { chart, calendar, dayOut, levelFor, almanac, lunarToSolar, solarToLunar,
 import { makeSettings } from './settings.js';
 import { loadContent, makeContent } from './content.js';
 import { searchCities, cityByName, resolveBirth } from './solar.js';
-import { pickDays } from './pick.js';
+import { pickDays, fitsDay } from './pick.js';
 import { buildIcs, dayEvent } from './ics.js';
 import { adminStats } from './stats.js';
 import { visitorStats, testIps, purgeVisitLogs } from './visitors.js';
@@ -271,7 +271,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // ----- 计划 -----
   // 带上那天对你是什么日子（按当前的出生信息现算）
   function plansOf(u, c) {
-    return db.all('SELECT id, name, type, date, hour, reason, created_at FROM plans WHERE user_id = ? ORDER BY id', u.id).map((p) => {
+    return db.all('SELECT id, name, type, date, hour, reason, custom, done_at, created_at FROM plans WHERE user_id = ? ORDER BY id', u.id).map((r) => {
+      const p = { ...r, custom: !!r.custom, done: !!r.done_at };
       if (!p.date || !c) return p;
       const [y, m, d] = p.date.split('-').map(Number);
       const x = dayOut(c, y, m, d, false);
@@ -877,6 +878,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const drawn = db.get('SELECT * FROM draws WHERE user_id = ? AND day = ?', u.id, date);
     const t = todayFor(birthOf(u), xiOf(u), date, { access: access(db.get('SELECT * FROM users WHERE id = ?', u.id)), name: u.nickname });
     t.plans = plansOf(u, t.chart);
+    // 待办：还没做完、没定日子的；分了类的里面，今天正适合办的挑一件提出来
+    const todo = t.plans.filter((p) => !p.date && !p.done);
+    const fit = todo.find((p) => C.pickType(p.type) && fitsDay(chartOf(u), C.pickType(p.type), C.pick.all_ji, y, m, d));
+    t.todo = { open: todo.length, fit: fit ? { id: fit.id, name: fit.name, type: fit.type, custom: fit.custom } : null };
     const pb = bonusDays(u, t.strip.days[0].date, t.strip.days.at(-1).date);
     addBonus(t.chart, t.day, pb[date]); for (const w of t.strip.days) addBonus(t.chart, w.day, pb[w.date]);
     t.draw = drawOut(drawn, t.day.level.k);
@@ -1009,10 +1014,16 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   const planFields = (body, partial) => {
     const f = {};
     if (!partial || 'name' in body) f.name = str(body.name, 60, '计划名称') || (C.pickType(body.type) ? body.type : '');
-    if (!partial || 'type' in body) { if (!C.pickType(body.type)) throw bad('计划类型不对'); f.type = body.type; }
+    // 自己写的事：名字照用户写的显示，type 是它最像的那类事（挑日子用）
+    if (!partial || 'custom' in body) f.custom = body.custom ? 1 : 0;
+    if (f.custom && 'name' in f && f.name.length < 2) throw bad('写一下要做什么事');
+    // 自己写的事可以不分类（只是一条待办，不帮它挑日子）
+    if (!partial || 'type' in body) { if (body.custom && !body.type) f.type = ''; else if (!C.pickType(body.type)) throw bad('计划类型不对'); else f.type = body.type; }
+    if ('done' in body) f.done_at = body.done ? nowIso() : null;
     if (!partial || 'date' in body) { f.date = body.date == null ? null : planDate(body.date); if (body.date != null && !f.date) throw bad('日期格式不对'); }
     if (!partial || 'hour' in body) { const h = body.hour == null ? null : parseInt(body.hour, 10); if (h != null && !(h >= 0 && h <= 11)) throw bad('时段不对'); f.hour = h; }
     if (!partial || 'reason' in body) f.reason = str(body.reason, 120, '理由');
+    if (!partial && !f.type && !(f.custom && f.date == null)) throw bad('计划类型不对'); // 不分类的只能是没定日子的待办
     return f;
   };
   route('POST', '/api/plans', async ({ req, body }) => {
@@ -1021,9 +1032,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!f.name) throw bad('写一下要做什么事');
     // 只算还没过的（和没定日子的）：过去的计划页面上不显示、也删不了，不能占名额
     const today = planUtc(bjDay());
-    if (db.all('SELECT date FROM plans WHERE user_id = ?', u.id).filter((p) => !p.date || planUtc(p.date) >= today).length >= 50) throw bad('计划太多了，先删掉一些吧');
-    const r = db.run('INSERT INTO plans(user_id, name, type, date, hour, reason, created_at) VALUES(?,?,?,?,?,?,?)', u.id, f.name, f.type, f.date, f.hour, f.reason, nowIso());
-    return { plan: db.get('SELECT id, name, type, date, hour, reason FROM plans WHERE id = ?', Number(r.lastInsertRowid)) };
+    if (db.all('SELECT date FROM plans WHERE user_id = ? AND done_at IS NULL', u.id).filter((p) => !p.date || planUtc(p.date) >= today).length >= 50) throw bad('计划太多了，先删掉一些吧');
+    const r = db.run('INSERT INTO plans(user_id, name, type, date, hour, reason, custom, created_at) VALUES(?,?,?,?,?,?,?,?)', u.id, f.name, f.type, f.date, f.hour, f.reason, f.custom, nowIso());
+    const pl = db.get('SELECT id, name, type, date, hour, reason, custom FROM plans WHERE id = ?', Number(r.lastInsertRowid));
+    return { plan: { ...pl, custom: !!pl.custom } };
   });
   route('PUT', '/api/plans/:id', async ({ req, body, params }) => {
     const u = requireUser(req);

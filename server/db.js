@@ -340,6 +340,8 @@ const COLUMNS = [
   ['orders', 'product', "TEXT NOT NULL DEFAULT 'member'"],
   ['orders', 'qty', 'INTEGER NOT NULL DEFAULT 1'],
   ['plans', 'reason', "TEXT NOT NULL DEFAULT ''"],
+  ['plans', 'custom', 'INTEGER NOT NULL DEFAULT 0'],
+  ['plans', 'done_at', 'TEXT'], // 待办（没定日子的计划）做完的时刻 // 1：名字是用户自己写的（type 只是挑日子时参照的那类事）
   ['asks', 'outcome', 'TEXT'],
   ['asks', 'outcome_note', "TEXT NOT NULL DEFAULT ''"],
   ['asks', 'reviewed_at', 'TEXT'],

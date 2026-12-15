@@ -213,7 +213,7 @@ function cardHtml(c) {
         <div class="jo-stage"><img src="${BLOCKS[c.toss]}" alt=""></div><p class="jo-res"><b>${esc(J.name)}</b></p></div>`;
     }
     if (c.kind === 'plan') {
-      return `<div class="skc sk-plan" data-id="${c.id}">${head('plan', t('Saved to your plans'))}<p class="pl-what"><b>${esc((c.type && S.C.pickTypes[c.type]) || c.name)}</b></p>
+      return `<div class="skc sk-plan" data-id="${c.id}">${head('plan', t('Saved to your plans'))}<p class="pl-what"><b>${esc((!c.custom && c.type && S.C.pickTypes[c.type]) || c.name)}</b></p>
         <p class="sd-hours"><span>${fmt(c.date)} · ${c.hour != null ? hourRange(c.hour) : t('All day')}</span>${c.k ? lvChip(c.k) : ''}</p>
         <div class="pl-btns"><a href="#/calendar">${t('Open Calendar')}</a><button type="button" class="pl-undo">${t('Undo')}</button></div></div>`;
     }

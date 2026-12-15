@@ -127,6 +127,30 @@ test('计划与设置', async () => {
   assert.equal((await c('PUT', `/api/plans/${p.data.plan.id}`, { date: '2026-11-25' })).status, 200);
   const cal = await c('GET', month);
   assert.equal(cal.data.plans[0].date, '2026-11-25');
+  assert.equal(cal.data.plans[0].custom, false);
+  // 自己写的事：名字照写，type 是挑日子参照的那类；写得太短不行
+  assert.equal((await c('POST', '/api/plans', { name: 'x', type: '聚会', custom: true })).status, 400);
+  const own = await c('POST', '/api/plans', { name: '看外婆', type: '聚会', custom: true, date: '2026-11-28', hour: 4 });
+  assert.deepEqual([own.status, own.data.plan.name, own.data.plan.custom], [200, '看外婆', true]);
+  assert.equal((await c('POST', '/api/plans', { name: '看外婆', type: '不存在', custom: true })).status, 400, '还是得挑一类事');
+  const mine = (await c('GET', month)).data.plans.find((x) => x.id === own.data.plan.id);
+  assert.deepEqual([mine.name, mine.type, mine.custom], ['看外婆', '聚会', true]);
+  // 待办：不定日子，可以不分类；做完打勾，做完的不占 50 条名额；今天页带上待办数
+  const todo = await c('POST', '/api/plans', { name: '修自行车', custom: true });
+  assert.deepEqual([todo.status, todo.data.plan.type, todo.data.plan.date], [200, '', null]);
+  assert.equal((await c('POST', '/api/plans', { name: '修自行车', custom: true, date: '2026-11-28' })).status, 400, '定了日子就得分类');
+  assert.equal((await c('POST', '/api/plans', { name: '季度汇报' })).status, 400, '不是自己写的也得分类');
+  const typed = await c('POST', '/api/plans', { name: '请老同学吃饭', type: '聚会', custom: true });
+  let td = (await c('GET', '/api/today?date=' + bjDay())).data.todo;
+  assert.equal(td.open, 2);
+  assert.ok(td.fit === null || td.fit.id === typed.data.plan.id, '只会提分了类的');
+  assert.equal((await c('PUT', `/api/plans/${todo.data.plan.id}`, { done: true })).status, 200);
+  const done = (await c('GET', month)).data.plans.find((x) => x.id === todo.data.plan.id);
+  assert.equal(done.done, true);
+  td = (await c('GET', '/api/today?date=' + bjDay())).data.todo;
+  assert.equal(td.open, 1);
+  assert.equal((await c('PUT', `/api/plans/${todo.data.plan.id}`, { done: false })).status, 200);
+  assert.equal((await c('PUT', `/api/plans/${typed.data.plan.id}`, { date: '2026-11-29', hour: 5 })).status, 200, '待办定个日子就成了计划');
   assert.equal(cal.data.chart.pillars.length, 3, '时辰不详只排三柱');
   const s = await c('PUT', '/api/me/settings', { proMode: true, xiOverride: { xi: [0, 1], ji: [3] } });
   assert.equal(s.data.user.proMode, true);

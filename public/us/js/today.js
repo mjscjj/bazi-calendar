@@ -51,7 +51,7 @@ export async function pageToday(want) {
 const dayOf = (date) => strip?.days.find((x) => x.date === date);
 // your plans on a day (saved in Calendar), with how that hour treats you; tap one to change it in Calendar
 const plansOn = (date) => (S.today?.plans || []).filter((pl) => pl.date === date).sort((a, b) => (a.hour ?? -1) - (b.hour ?? -1));
-const planName = (pl) => { const v = S.C.pickTypes[pl.type] || pl.name || ''; const s = v.replace(/^(A|An) /, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+const planName = (pl) => { if (pl.custom) return pl.name; const v = S.C.pickTypes[pl.type] || pl.name || ''; const s = v.replace(/^(A|An) /, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
 // the timed plans' numbers by hour, so the band can pin them
 const pinsOn = (date) => { const pins = {}; let n = 0; for (const pl of plansOn(date)) if (pl.hour != null) (pins[pl.hour] ||= []).push(++n); return pins; };
 function plansHtml(d, best) {
@@ -62,6 +62,18 @@ function plansHtml(d, best) {
     const note = !h ? '' : h.i === best.i ? `✦ ${t('Your best hours')}` : t('{level} hour', { level: level(h.level.k).word });
     return `<a class="dplan${h ? ' lv' + h.level.k : ''}" href="#/calendar"><b>${pl.hour != null ? `<em class="pin">${++n}</em>` : ''}${pl.hour != null ? hourRange(pl.hour) : t('All day')}</b><span>${esc(planName(pl))}</span>${h ? `<small><i class="lvdot"></i>${note}</small>` : ''}</a>`;
   }).join('')}</div>`;
+}
+// to-dos (no day yet): how many are open, and the one today suits, with a tap to do it today in your best hours
+function todoHtml(best) {
+  const td = S.today?.todo; if (!td?.open) return '';
+  const fit = td.fit;
+  return `<div class="dtodo"><a href="#/calendar?t=todo"><span aria-hidden="true">☐</span> ${t('To-do · {n}', { n: td.open })} <i>›</i></a>
+    ${fit ? `<div class="dtodo-fit"><span>✦ ${t('Today suits: {what}', { what: `<b>${esc(planName(fit))}</b>` })}</span><button class="btn sm" id="todoToday" data-id="${fit.id}" data-hour="${best.i}">${t('Do it today')}</button></div>` : ''}</div>`;
+}
+async function todoToday(b) {
+  try { await api('PUT', `plans/${b.dataset.id}`, { date: localDay(), hour: +b.dataset.hour }); }
+  catch (e) { toast(e.message); return; }
+  buzz(10); track('us_todo_today'); toast(t('On today · {h}', { h: hourRange(+b.dataset.hour) })); pageToday(null);
 }
 // energy as a tea cup: full (good days), half (steady), refill (go gently); copy and art in content.json
 const CUPS = ['full', 'half', 'low'];
@@ -145,7 +157,9 @@ function renderDay(animate, dir = 1) {
       ${bandHtml(d.hours, isToday, pinsOn(sel))}
       ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>${t('Right now for you · {level} hour', { level: level(now.level.k).word.toLowerCase() })}</p>` : ''}
       ${plansHtml(d, b)}
+      ${isToday ? todoHtml(b) : ''}
     </div>`;
+  $('#todoToday', card)?.addEventListener('click', (e) => todoToday(e.currentTarget));
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
   bindRoleMap(card, S.today.chart, d);
