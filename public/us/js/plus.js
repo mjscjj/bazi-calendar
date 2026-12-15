@@ -56,12 +56,16 @@ function watch(no) {
 }
 let checking = false;
 async function check(manual) {
-  if (!current || checking) return;
+  if (!current) return;
+  if (checking) { if (manual) toast(t("We haven't received the payment yet. If you just paid, give it a few seconds.")); return; }
   checking = true;
+  const no = current; // the answer only counts for the order still being waited on (the sheet may have moved on to another)
   try {
-    const d = await api('GET', `pay/orders/${current}${manual ? '?force=1' : ''}`);
+    const d = await api('GET', `pay/orders/${no}${manual ? '?force=1' : ''}`);
+    if (current !== no) return;
     if (d.order.status === 'paid' || d.order.status === 'test') { // test: the seller's own test purchase on Gumroad
       stopWatch(); track('us_pay_success', { provider: d.order.provider, days: d.order.days });
+      if (S.me && d.access) S.me.access = d.access; // Settings shows the new member date without a reload
       openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Thank you!')}</h2>
         <p class="muted">${d.access?.memberUntil ? t("You're a member until {date}", { date: day(d.access.memberUntil) }) : ''}</p>
         <button class="btn block" style="margin-top:14px" id="plusDone">${t('Done')}</button>`);
@@ -71,8 +75,7 @@ async function check(manual) {
       stopWatch();
       openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('This payment timed out')}</h2><p class="muted">${t('Nothing was charged. You can start again.')}</p>`);
     } else if (manual) toast(t("We haven't received the payment yet. If you just paid, give it a few seconds."));
-  } catch (x) { if (manual) toast(x.message); }
-  checking = false;
+  } catch (x) { if (manual && current === no) toast(x.message); } finally { checking = false; }
 }
 const waitingSheet = (title, body) => {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${title}</h2>${body}

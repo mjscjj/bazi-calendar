@@ -431,7 +431,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const resource = p.get('resource_name') || 'sale';
     const found = db.get("SELECT * FROM orders WHERE provider = 'gumroad' AND trade_no = ?", saleId);
     if (resource === 'refund' || resource === 'dispute') {
-      if (found && found.status === 'paid') { refundOrder(found); log.info(`[gumroad] ${resource} ${saleId} 已扣回 ${found.days} 天`); }
+      if (found && (found.status === 'paid' || found.status === 'test')) { refundOrder(found); log.info(`[gumroad] ${resource} ${saleId} 已扣回 ${found.days} 天`); }
       else log.error(`[gumroad] ${resource} ${saleId} 没有对应的已付订单`);
       return;
     }
@@ -1817,9 +1817,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!gumroad) throw new HttpError(404, '接口不存在');
     if (!gumroad.verify(rawBody, req.headers['x-gumroad-signature'])) { log.error('[gumroad] Ping 验签失败'); throw new HttpError(400, 'bad signature'); }
     const p = new URLSearchParams(rawBody);
-    if (gumroadForward && p.get('product_id') === gumroad.productId && notOurs(p)) {
+    // 转过来的 Ping 不再往外转：两份网站都配了转发时，谁都不认的 Ping 不会在两边来回转
+    if (gumroadForward && !req.headers['x-flowday-forwarded'] && p.get('product_id') === gumroad.productId && notOurs(p)) {
       // 美国版的单：原样转发（同一个签名头，对方用同一个密钥验签），失败只记日志
-      fetch(gumroadForward, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Gumroad-Signature': String(req.headers['x-gumroad-signature'] || '') }, body: rawBody, signal: AbortSignal.timeout(10000) })
+      fetch(gumroadForward, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Gumroad-Signature': String(req.headers['x-gumroad-signature'] || ''), 'X-Flowday-Forwarded': '1' }, body: rawBody, signal: AbortSignal.timeout(10000) })
         .then((r) => { if (!r.ok) log.error(`[gumroad] 转发 ${p.get('sale_id')} 失败 ${r.status}`); else log.info(`[gumroad] 已转发 ${p.get('resource_name') || 'sale'} ${p.get('sale_id')}`); })
         .catch((e) => log.error(`[gumroad] 转发 ${p.get('sale_id')} 出错 ${e.message}`));
       return { __text: 'ok' };
@@ -2064,7 +2065,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!reason) throw bad('请填写退款原因');
     const o = db.get('SELECT * FROM orders WHERE out_trade_no = ?', params.no);
     if (!o) throw new HttpError(404, '订单不存在');
-    if (o.status !== 'paid') throw bad('只有已支付的订单可以登记退款');
+    if (o.status !== 'paid' && o.status !== 'test') throw bad('只有已支付的订单（含测试单）可以登记退款');
     refundOrder(o);
     adminLog('登记退款', o.out_trade_no, CREDIT_COL[o.product] ? `扣回 ${PRODUCT_NAME[o.product]} ${o.qty} 次` : `扣回 ${o.days} 天`, reason);
     return { ok: true };
