@@ -1,4 +1,5 @@
 // Share images: a 1080 × 1920 story card for a sign or a pair painting.
+import { full } from './artsize.js';
 import { $, $$, S, SITE, track, toast, openSheet, signName, fullName, elOf, shareLink, shareBase, art, t, zh, lang, IN_APP, IN_APP_NAME, aSign } from './core.js';
 import { familyName } from './portraits.js';
 
@@ -22,7 +23,7 @@ function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, 
 async function drawCard(o) {
   await Promise.all(["800 64px 'Nunito'", "400 120px 'Nunito'", "400 64px 'Nunito'", '600 28px Nunito', '500 28px Nunito'].map((f) => document.fonts.load(f + CJK)));
   const W = 1080, H = 1920, X = 90, IW = 900, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d'), img = await loadImg(o.art), E = S.C.elements[o.el];
+  const ctx = cv.getContext('2d'), img = await loadImg(full(o.art)), E = S.C.elements[o.el]; // the original: a share image is 1080 wide
   ctx.fillStyle = '#F6F5F1'; ctx.fillRect(0, 0, W, H);
   ctx.save(); rrect(ctx, X, 100, 64, 64, 16); ctx.clip(); ctx.drawImage(await loadImg('logo-96.png'), X, 100, 64, 64); ctx.restore();
   ctx.fillStyle = '#16151A'; ctx.font = "800 66px 'Nunito'"; ctx.fillText('flow day', X + 84, 154);
@@ -65,7 +66,7 @@ async function drawCard(o) {
 export async function drawBlessing(o) {
   await Promise.all(["800 80px 'Nunito'", '700 44px Nunito', '600 28px Nunito'].map((f) => document.fonts.load(f + CJK)));
   const W = 1080, H = 1920, X = 90, IW = 900, BG = '#FEF0DE', cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d'), img = await loadImg(o.art);
+  const ctx = cv.getContext('2d'), img = await loadImg(full(o.art));
   ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
   // the painting melts into the paper on all four sides
   const P = 1040, pc = document.createElement('canvas'); pc.width = pc.height = P;

@@ -1,5 +1,6 @@
 // Shared pieces for Flow Day (US). The backend is the same as the Chinese edition; this file turns its
 // structured answers (stems, ten gods, levels, hours) into English using content.json.
+import { mid } from './artsize.js';
 import { cycleIndex } from './landing.js';
 import { t, zh, lang, es, hz } from './i18n.js';
 export { t, zh, lang, es, hz };
@@ -84,7 +85,7 @@ export const aSign = (p) => (lang === 'en' ? `${/^[AEIOU]/.test(signName(p)) ? '
 const pair = (pol, el) => (zh ? `${t(pol)}${t(el)}` : es ? `${t(el)} ${pol}` : `${pol} ${el}`);
 export const fullName = (p) => `${p.cn} · ${pair(stemOf(p).polarity, elOf(p))}`;
 export const gzName = (gz) => { const g = GAN.indexOf(gz[0]); return zh ? gz : pair(g % 2 ? 'Yin' : 'Yang', EL[g >> 1]); };
-export const art = (p) => p.natureArt;
+export const art = (p) => mid(p.natureArt); // the 1024-wide copy (artsize.js); share images use full()
 export const artOf = (gz) => art(byGz(gz));
 export const elStyle = (el) => `--el:${S.C.elements[el].color};--el-tint:${S.C.elements[el].tint}`;
 export const level = (k) => S.C.levels[k];

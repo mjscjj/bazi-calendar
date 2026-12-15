@@ -1,5 +1,6 @@
 // Friends: your people, how each of you is doing today, and who to reach; the painting each pair makes;
 // inviting; and the pair page after opening a friend's link.
+import { mid } from './artsize.js';
 import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen } from './core.js';
 import { sharePair } from './share.js';
 import { needAccount } from './onboard.js';
@@ -24,7 +25,7 @@ export function pairEn(pr, mine, name) {
   const why = [`${rel}${zh ? '，' : ', '}${A.polarity === B.polarity ? t('and both are {p}.', { p: t(A.polarity) }) : t('and yin meets yang.')}`,
     ten === back ? t('In BaZi, that makes you two {a}.', { a: both }) : put(t('In BaZi, that makes {n} your {a}, and you {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' })),
     pr.kind === '合' ? t('You are also one of BaZi’s five natural matches: being together feels easy.') : ''].filter(Boolean).join(zh ? '' : ' ');
-  return { name: c.name || '', friend: name, art: `art/nature-pairs/${file}`, me, them, meLeft: c.left === me, mutual: ten === back, role: ten === back ? both : R[ten].role, backRole: R[back].role, why,
+  return { name: c.name || '', friend: name, art: mid(`art/nature-pairs/${file}`), me, them, meLeft: c.left === me, mutual: ten === back, role: ten === back ? both : R[ten].role, backRole: R[back].role, why,
     title: put(R[ten].title), toYou: put(R[ten].toYou), toThem: put(R[back].toThem || ''), tryIt: put(R[ten].try),
     share: R[ten].share, sub: `${A.image} + ${B.image}`, shareBody: ten === back ? t('We are {a}.', { a: both }) : putName(t('{n} is my {a}. I’m {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' }), name || (zh ? '' : lang === 'en' ? 'my friend' : t('my friend'))).replace(/^my/, 'My') };
 }
@@ -88,7 +89,7 @@ function openedHtml(opened, p, after) {
 function emptyHtml() {
   const p = you(), pair = Object.values(S.C.pairs)[7];
   return `<div class="card empty"><h2 class="h2">${t('See what you make together')}</h2>
-    <div class="sample"><img src="${art(p)}" alt=""><img src="art/nature-pairs/${pair.art}" alt=""><img src="${art(S.C.pillars[(p.no + 22) % 60])}" alt=""></div>
+    <div class="sample"><img src="${art(p)}" alt=""><img src="${mid(`art/nature-pairs/${pair.art}`)}" alt=""><img src="${art(S.C.pillars[(p.no + 22) % 60])}" alt=""></div>
     <ul class="perks"><li>${t('The painting the two of you make, and what it says about you')}</li><li>${t("Each friend's day next to yours — who to reach today")}</li><li>${t('The best day in the next two weeks to do something together')}</li></ul>
     <p class="hint">${t('Friends see your sign and your painting — never your birthday.')}</p></div>`;
 }

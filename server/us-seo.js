@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { cycleIndex, landingHtml } from '../public/us/js/landing.js';
+import { mid } from '../public/us/js/artsize.js';
 import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 import { ANIMALS, DAY_MASTERS, YEAR } from './us-seo-guides.js';
 
@@ -210,7 +211,7 @@ ${questions.map(([q, a]) => `<section class="public-section"><h2 class="h2">${es
 <div><h1 class="display">${esc(label)}</h1><p class="h2 public-portrait-name">${esc(name)}</p>
 <p class="lede">${esc(sign.cn)} (${esc(sign.py)}) is day sign No. ${sign.no} in the 60-day cycle. It combines the <a href="${masterPath(sign.stemKey)}">${esc(stem.polarity)} ${esc(stem.element)} Day Master</a> with the ${esc(sign.animal)} branch. See also <a href="${animalPath(animalOf(sign))}">the ${esc(sign.animal)} in ${YEAR.year}</a>.</p>
 <div class="public-action">${cta}</div></div>
-<figure class="art"><img src="/${esc(sign.natureArt)}" alt="${esc(name)} nature portrait" width="720" height="720"></figure>
+<figure class="art"><img src="/${esc(mid(sign.natureArt))}" alt="${esc(name)} nature portrait" width="720" height="720"></figure>
 </div>
 <section class="public-section"><h2 class="h2">Personality and strengths</h2>
 <p>${esc(intro)}</p><p>In Flow Day, the ${esc(stem.image)} is the image for this Day Master. The portrait draws on three qualities of that stem:</p>
