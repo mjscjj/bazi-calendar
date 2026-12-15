@@ -303,7 +303,6 @@
  "very rare": "muy poco común",
  "not found yet": "aún no te toca",
  "One pouch hangs at a time. This one waits until the {name} comes down.": "Solo puedes colgar una bolsita de la suerte a la vez. Esta espera hasta que baje {name}.",
- "Hang it on Today": "Colgarla en Hoy",
  "It stays for 24 hours, then goes back to the shelf.": "Se queda 24 horas y luego vuelve a la repisa.",
  "Your {name} is up for 24 hours ✦": "Tu {name} ya está colgada por 24 horas ✦",
  "Saved ✿": "Guardado ✿",
@@ -1204,5 +1203,15 @@
  "Member until {date}": "Miembro hasta el {date}",
  "Free during the beta": "Gratis durante la beta",
  "Before you joined Flow Day.": "Antes de que te unieras a Flow Day.",
- "Test purchase": "Compra de prueba"
+ "Test purchase": "Compra de prueba",
+ "Hang it on Today · +{n}": "Cuélgala hoy · +{n}",
+ "Adds +{n} to the day you hang it.": "Suma +{n} al día en que la cuelgues.",
+ "Base {base}, plus your pouch": "Base {base}, más tu bolsa",
+ "Pouch +{n}": "Bolsa +{n}",
+ "Hang a pouch and that day’s score goes up: +2 for everyday and holiday pouches, +3 for season pouches, +5 for special ones.": "Cuelga una bolsa y la puntuación de ese día sube: +2 las de diario y de fiesta, +3 las de temporada, +5 las especiales.",
+ "Take it down": "Quitarla",
+ "Within 5 minutes of hanging": "Puedes quitarla en los primeros 5 minutos",
+ "It’s back on your shelf, unused.": "Volvió a tu repisa, sin usar.",
+ "It’s been hanging over 5 minutes, so it stays.": "Lleva más de 5 minutos colgada, así que se queda.",
+ "Changed your mind? Take it down within 5 minutes.": "¿Cambiaste de idea? Puedes quitarla en los primeros 5 minutos."
 }

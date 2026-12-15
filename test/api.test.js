@@ -872,7 +872,12 @@ test('挂福袋：挂 24 小时、只能用一次、一次一个，过期算用�
   const h = await c('POST', `/api/amulets/${a}/hang`);
   assert.equal(h.data.hanging.id, a);
   assert.ok(Math.abs(Date.parse(h.data.hanging.expiresAt) - Date.now() - 24 * 3600000) < 5000);
-  assert.equal((await c('GET', '/api/today?date=' + bjDay())).data.luck.hanging.id, a);
+  let td = (await c('GET', '/api/today?date=' + bjDay())).data;
+  assert.equal(td.luck.hanging.id, a);
+  // 挂上的那天加分：旧款按普通款 +2，分数和档位一起变，周条里的今天也一样
+  assert.deepEqual([td.day.bonus.n, td.day.bonus.design, td.day.score - td.day.base], [Math.min(2, 98 - td.day.base), 'gold', Math.min(2, 98 - td.day.base)]);
+  assert.equal(td.strip.days.find((x) => x.date === bjDay()).day.score, td.day.score);
+  assert.equal(h.data.hanging.bonus, 2);
   assert.equal((await c('POST', `/api/amulets/${b}/hang`)).data.error, 'busy');
   db.run('UPDATE amulets SET expires_at = ? WHERE id = ?', new Date(Date.now() - 1000).toISOString(), a);
   assert.equal((await c('GET', '/api/today?date=' + bjDay())).data.luck.hanging, null);
@@ -898,11 +903,25 @@ test('挂福袋：挂 24 小时、只能用一次、一次一个，过期算用�
   assert.deepEqual([(await today()).id, (await today()).kind], [x1, 'holiday']);
   assert.equal((await X('POST', `/api/amulets/${x1}/down`)).data.hanging, null);
   assert.equal((await X('GET', '/api/amulets')).data.list[0].status, 'ready');
+  const bon = async () => (await X('GET', '/api/today?date=' + bjDay())).data.day.bonus?.n;
+  assert.equal(await bon(), undefined, '收回去的福袋不加分');
   const again = await X('POST', `/api/amulets/${x1}/hang`);
+  assert.ok((await bon()) > 0, '再挂上又加回来');
   assert.equal(again.data.hanging.expiresAt, end, '再挂上还是到当天结束');
   const own = Number(db.run("INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, design, created_at) VALUES(?, '2026-12', '平安', 'deed', 0, 'deed', '{}', 'cloud', '2026-11-01T00:00:00.000Z')", sid).lastInsertRowid);
   assert.equal((await X('POST', `/api/amulets/${own}/hang`)).data.hanging.id, own, '节日福袋不挡自己挂');
-  assert.equal((await X('POST', `/api/amulets/${own}/down`)).status, 404, '只有节日福袋能提前收');
+  // 自己挂的：5 分钟内能取下，算没挂过、加分也去掉、能再挂；过了 5 分钟就不能取了
+  const mine = async () => (await X('GET', '/api/amulets')).data.list.find((v) => v.id === own);
+  assert.ok((await mine()).undoUntil, '刚挂上能取下');
+  const dn = await X('POST', `/api/amulets/${own}/down`);
+  assert.equal(dn.status, 200); assert.equal(dn.data.hanging.id, x1, '取下后露出节日福袋');
+  assert.deepEqual([(await mine()).status, (await mine()).hungDay, (await mine()).undoUntil], ['ready', null, null]);
+  assert.equal((await X('POST', `/api/amulets/${own}/hang`)).data.hanging.id, own, '取下后还能再挂');
+  db.run('UPDATE amulets SET hung_at = ? WHERE id = ?', new Date(Date.now() - 6 * 60000).toISOString(), own);
+  assert.equal((await mine()).undoUntil, null);
+  const late = await X('POST', `/api/amulets/${own}/down`);
+  assert.deepEqual([late.status, late.data.error], [409, 'too_late']);
+  assert.equal((await mine()).status, 'on');
   db.run('UPDATE amulets SET expires_at = ? WHERE id IN (?, ?)', new Date(Date.now() - 1000).toISOString(), own, x1);
   assert.equal(await today(), null);
   assert.equal((await X('GET', '/api/amulets')).data.list.find((v) => v.id === x1).status, 'used');
@@ -1221,4 +1240,24 @@ test('美国版访客：不注册也能拿今天、本周、月历和挑日子�
     const r = await fetch(`http://127.0.0.1:${cn.address().port}/bazi/api/us/guest/today`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     assert.equal(r.status, 404);
   } finally { cn.close(); }
+});
+
+test('福袋加分：普通 2、节气 3、节日 2、特别款 5，只加在挂上的那一天，同一天取最高的', async () => {
+  const c = client();
+  await c('POST', '/api/auth/register', { username: 'bonus', password: '12345678', agree: true, birth: { date: '1990-05-20', time: '09:00', gender: '女' } });
+  const uid = db.get("SELECT id FROM users WHERE username = 'bonus'").id, today = bjDay(), now = new Date().toISOString();
+  const hung = (design, at = now) => db.run("INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, design, hung_at, expires_at, created_at) VALUES(?, '2026-12', '', 'box', 0, 'deed', '{}', ?, ?, ?, ?)", uid, design, at, new Date(Date.parse(at) + 86400000).toISOString(), at);
+  const base = (await c('GET', '/api/today?date=' + today)).data.day.score;
+  hung('plum');
+  let d = (await c('GET', '/api/today?date=' + today)).data.day;
+  assert.equal(d.score, Math.min(98, base + 2));
+  hung('lichun');
+  assert.equal((await c('GET', '/api/today?date=' + today)).data.day.score, Math.min(98, base + 3), '节气款 3，同一天取最高');
+  hung('clover');
+  d = (await c('GET', '/api/today?date=' + today)).data.day;
+  assert.equal(d.score, Math.min(98, base + 5), '特别款 5');
+  assert.equal(d.bonus.kind, 'lucky');
+  const yesterday = new Date(Date.parse(today + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  const y = (await c('GET', '/api/today?date=' + yesterday)).data.day;
+  assert.equal(y.bonus, undefined, '别的日子不加');
 });

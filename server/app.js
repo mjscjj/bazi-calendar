@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import qrcode from 'qrcode-generator';
-import { chart, calendar, dayOut, almanac, lunarToSolar, solarToLunar, lunarMonths, termOf, termSpan, jieqiOn, ZHI, WX, dayGz } from './engine.js';
+import { chart, calendar, dayOut, levelFor, almanac, lunarToSolar, solarToLunar, lunarMonths, termOf, termSpan, jieqiOn, ZHI, WX, dayGz } from './engine.js';
 import { makeSettings } from './settings.js';
 import { loadContent, makeContent } from './content.js';
 import { searchCities, cityByName, resolveBirth } from './solar.js';
@@ -727,7 +727,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (a.mode === 'blocked') throw new HttpError(402, '免费体验已用完', { error: 'paywall', access: a, ...priceInfo() });
     recordUse(u);
     const cal = calendarFor(birthOf(u), xiOf(u), q);
-    const ym = `${cal.y}-${String(cal.m).padStart(2, '0')}`;
+    const ym = `${cal.y}-${String(cal.m).padStart(2, '0')}`, ymdOf = (x) => `${x.y}-${String(x.m).padStart(2, '0')}-${String(x.d).padStart(2, '0')}`;
+    const pb = bonusDays(u, ym + '-01', ymdOf(cal.week.at(-1) || cal.days.at(-1)) > ymdOf(cal.days.at(-1)) ? ymdOf(cal.week.at(-1)) : ymdOf(cal.days.at(-1)));
+    for (const x of [...cal.days, ...cal.week]) addBonus(cal.chart, x, pb[ymdOf(x)]);
     const ratings = db.all('SELECT day, score, note FROM ratings WHERE user_id = ? AND day LIKE ?', u.id, ym + '-%').map((r) => ({ d: +r.day.slice(8), score: r.score, note: r.note }));
     const moods = db.all('SELECT * FROM moods WHERE user_id = ? AND day LIKE ? ORDER BY id', u.id, ym + '-%').map((r) => ({ ...moodOut(r), d: +r.day.slice(8) }));
     return { ...cal, access: a, plans: plansOf(u, cal.chart), name: u.nickname, ratings, moods, moodKit: moodKit(), ext: extEventsOf(u, ym), extCals: db.all('SELECT id, name, color FROM ext_cals WHERE user_id = ? ORDER BY id', u.id) };
@@ -789,9 +791,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const dDay = byDay(db.all('SELECT day FROM deeds WHERE user_id = ? AND day LIKE ?', u.id, like));
     const pDay = byDay(db.all('SELECT created_at FROM amulets WHERE user_id = ? AND created_at >= ? AND created_at < ?', u.id, month + '-01', nextMonthStart(month) + 'T23:59:59Z').map((r) => ({ day: bjDay(new Date(r.created_at)) })));
     const lDay = byDay(db.all("SELECT day, lot_no FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' AND burned_at IS NULL", u.id, like).map((r) => ({ day: r.day, grade: C.lot(r.lot_no, 0).grade })));
-    const LOT = { 上签: 20, 中签: 10, 下签: 5 }, joined = bjDay(new Date(u.created_at)); // 注册之前的日子没有「你的线」
+    const LOT = { 上签: 20, 中签: 10, 下签: 5 }, joined = bjDay(new Date(u.created_at)), pb = bonusDays(u, month + '-01', `${month}-${String(last).padStart(2, '0')}`); // 注册之前的日子没有「你的线」
     const days = Array.from({ length: last }, (_, i) => {
-      const day = `${month}-${String(i + 1).padStart(2, '0')}`, x = dayOut(c, yy, mm, i + 1, false);
+      const day = `${month}-${String(i + 1).padStart(2, '0')}`, x = addBonus(c, dayOut(c, yy, mm, i + 1, false), pb[day]);
       const ms = (mDay[day] || []).map((r) => moodScore[r.mood]).filter(Boolean), mood = ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length * 10) / 10 : 0;
       const did = { open: openSet.has(day), mood, moodKey: mDay[day]?.[0]?.mood || null, deeds: (dDay[day] || []).length, pouches: (pDay[day] || []).length, lot: lDay[day]?.[0]?.grade || null };
       const you = Math.min(100, (did.open ? 20 : 0) + Math.round(mood * 4) + Math.min(30, did.deeds * 15) + (did.pouches ? 15 : 0) + (LOT[did.lot] || 0));
@@ -802,7 +804,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     // 最顺的一天：这个月打开过的日子里，系统给的分最高的那天
     let best = null;
     for (const day of opened) {
-      const [y, m, d] = day.split('-').map(Number), x = dayOut(c, y, m, d, false);
+      const [y, m, d] = day.split('-').map(Number), x = addBonus(c, dayOut(c, y, m, d, false), pb[day]);
       if (!best || x.score > best.score) best = { day, m, d, score: x.score, theme: THEME[x.ssG][0], level: x.level.p };
     }
     // 最好的一支签：上签 > 中签 > 下签，同档取最近的
@@ -858,6 +860,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const drawn = db.get('SELECT * FROM draws WHERE user_id = ? AND day = ?', u.id, date);
     const t = todayFor(birthOf(u), xiOf(u), date, { access: access(db.get('SELECT * FROM users WHERE id = ?', u.id)), name: u.nickname });
     t.plans = plansOf(u, t.chart);
+    const pb = bonusDays(u, t.strip.days[0].date, t.strip.days.at(-1).date);
+    addBonus(t.chart, t.day, pb[date]); for (const w of t.strip.days) addBonus(t.chart, w.day, pb[w.date]);
     t.draw = drawOut(drawn, t.day.level.k);
     t.jiao = jiaoText();
     t.rate = rateInfo(u, t.chart, date);
@@ -877,7 +881,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!u.birth_date) throw new HttpError(409, '请先填写出生信息', { error: 'need_birth' });
     const a = access(u);
     if (a.mode === 'blocked') throw new HttpError(402, '免费体验已用完', { error: 'paywall', access: a, ...priceInfo() });
-    return withMoods(u, weekStrip(chart(birthOf(u), xiOf(u), engineVer()), stripDay(q)));
+    const c = chart(birthOf(u), xiOf(u), engineVer()), w = weekStrip(c, stripDay(q)), pb = bonusDays(u, w.days[0].date, w.days.at(-1).date);
+    for (const x of w.days) addBonus(c, x.day, pb[x.date]);
+    return withMoods(u, w);
   });
   route('GET', '/api/demo/week', async ({ q }) => weekStrip(chart(DEMO_BIRTH, null, engineVer()), stripDay(q)));
   route('GET', '/api/demo/today', async ({ q }) => {
@@ -1363,8 +1369,26 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 以前换的福袋没有款式，算成姻缘款
   const designOf = (a) => a.design || PZ.everyday['姻缘'];
   const statusOf = (a) => (!a.hung_at ? 'ready' : a.expires_at <= nowIso() ? 'used' : a.down_at ? 'ready' : 'on');
-  const amuletOut = (a) => ({ id: a.id, month: a.month, wish: a.wish, way: a.way, minutes: a.minutes, style: a.style, look: JSON.parse(a.look), design: designOf(a), kind: KIND[designOf(a)] || 'everyday',
-    status: statusOf(a), hungDay: a.hung_at ? bjDay(new Date(a.hung_at)) : null, expiresAt: a.expires_at || null, createdAt: a.created_at });
+  // 挂错了可以反悔：挂上 undo_minutes 分钟内取下，算没用过；节日福袋另有一天内随时收回
+  const undoUntil = (a) => { if (statusOf(a) !== 'on' || a.box === 'holiday') return null; const t = new Date(Date.parse(a.hung_at) + PZ.undo_minutes * 60000).toISOString(); return t > nowIso() ? t : null; };
+  const amuletOut = (a) => ({ id: a.id, month: a.month, wish: a.wish, way: a.way, minutes: a.minutes, style: a.style, look: JSON.parse(a.look), design: designOf(a), kind: KIND[designOf(a)] || 'everyday', bonus: PZ.bonus[KIND[designOf(a)] || 'everyday'] ?? PZ.bonus.everyday,
+    status: statusOf(a), undoUntil: undoUntil(a), hungDay: a.hung_at ? bjDay(new Date(a.hung_at)) : null, expiresAt: a.expires_at || null, createdAt: a.created_at });
+  // 福袋给当天运势加分：挂上的那一天（按挂上时间算），这一天挂过的福袋里取最高的一个；普通 2、节气 3、节日 2、特别款 5（content/amulets.json bonus）
+  // 今天页、周条、月历、月度回顾都用它，所以同一天在哪儿看都是同一个分。返回 { 'YYYY-MM-DD': { n, design, kind } }
+  function bonusDays(u, from, to) {
+    const out = {};
+    for (const a of db.all('SELECT design, hung_at FROM amulets WHERE user_id = ? AND hung_at IS NOT NULL AND down_at IS NULL AND hung_at >= ? AND hung_at < ?', u.id, dayAdd(from, -1), dayAdd(to, 2))) {
+      const day = bjDay(new Date(a.hung_at)); if (day < from || day > to) continue;
+      const kind = KIND[designOf(a)] || 'everyday', n = PZ.bonus[kind] ?? PZ.bonus.everyday;
+      if (!out[day] || n > out[day].n) out[day] = { n, design: designOf(a), kind };
+    }
+    return out;
+  }
+  function addBonus(c, day, b) {
+    if (!b || day.bonus) return day;
+    const score = Math.min(98, day.score + b.n);
+    return Object.assign(day, { base: day.score, score, level: levelFor(c, score), bonus: { ...b, n: score - day.score } });
+  }
   // 今天挂着的：自己挂的排在节日福袋前面（盖住它，到期后节日福袋再露出来）
   const hangingOf = (u) => { const a = db.get("SELECT * FROM amulets WHERE user_id = ? AND expires_at > ? AND down_at IS NULL ORDER BY COALESCE(box, '') = 'holiday', id LIMIT 1", u.id, nowIso()); return a ? amuletOut(a) : null; };
   // 用户当地今天结束的时刻
@@ -1424,12 +1448,14 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     else db.run('UPDATE amulets SET hung_at = ?, expires_at = ? WHERE id = ? AND hung_at IS NULL', nowIso(), new Date(Date.now() + PZ.hang_hours * 3600000).toISOString(), a.id);
     return { hanging: hangingOf(u) };
   });
-  // 把自动挂上的节日福袋收回收纳架
+  // 取下：节日福袋当天随时收回收纳架；其他福袋只在挂上 undo_minutes 分钟内，取下后算没挂过
   route('POST', '/api/amulets/:id/down', async ({ req, params }) => {
     const u = requireUser(req);
-    const a = db.get("SELECT * FROM amulets WHERE id = ? AND user_id = ? AND box = 'holiday'", Number(params.id), u.id);
+    const a = db.get('SELECT * FROM amulets WHERE id = ? AND user_id = ?', Number(params.id), u.id);
     if (!a || statusOf(a) !== 'on') throw new HttpError(404, 'Pouch not found');
-    db.run('UPDATE amulets SET down_at = ? WHERE id = ?', nowIso(), a.id);
+    if (a.box === 'holiday') db.run('UPDATE amulets SET down_at = ? WHERE id = ?', nowIso(), a.id);
+    else if (undoUntil(a)) db.run('UPDATE amulets SET hung_at = NULL, expires_at = NULL WHERE id = ?', a.id);
+    else throw new HttpError(409, '挂上超过 5 分钟，不能取下了', { error: 'too_late' });
     return { hanging: hangingOf(u) };
   });
   const luckGate = (u) => {

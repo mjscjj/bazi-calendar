@@ -124,7 +124,7 @@ function renderDay(animate, dir = 1) {
       </section>
       <section class="dc-step day-relationship scoreline lv${k}">${h ? hangHtml(h) : ''}
         <div class="focus-top">${ring(d.score, 76, 7)}
-          <div><p class="label">${isToday ? t('Today’s focus') : t('Focus for this day')}</p><h2 class="h1">${esc(summary.title)}</h2></div></div>
+          <div><p class="label">${isToday ? t('Today’s focus') : t('Focus for this day')}</p><h2 class="h1">${esc(summary.title)}</h2>${d.bonus ? `<p class="pz-plus" title="${esc(t('Base {base}, plus your pouch', { base: d.base }))} · ${esc(pouchName(d.bonus.design))}"><img src="art/luck/pouches/${d.bonus.design}.webp" alt="">${t('Pouch +{n}', { n: d.bonus.n })}</p>` : ''}</div></div>
         <p class="focus-line">${esc(focusLine)}</p>
         <div class="dodont"><div><p class="label">✓ ${t('Make room for')}</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
           <div class="no"><p class="label">~ ${t('Go gently with')}</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
@@ -255,20 +255,22 @@ function renderBelow(x) {
   if (extrasHtml != null) { $('#peopleSlot').innerHTML = extrasHtml.people; $('#promoSlot').innerHTML = extrasHtml.promo; wireExtras(); }
 }
 
-// ---------- the lucky pouch hanging on today's card for 24 hours, and one small thing to do with it (never changes the score) ----------
+// ---------- the lucky pouch hanging on today's card for 24 hours, and one small thing to do with it; the day you hang it gets a few points (2, 3 for a season pouch, 5 for a special one) ----------
 const hung = () => { const h = S.today?.luck?.hanging; return h && Date.parse(h.expiresAt) > Date.now() ? h : null; };
-// a holiday pouch hangs itself; you can put it away before the day is over (and hang it again from the shelf)
+// a holiday pouch hangs itself; you can put it away before the day is over (and hang it again from the shelf).
+// Any other pouch can come down in its first few minutes, as if it was never hung (and its points go too)
+const canUndo = (h) => h && h.undoUntil && Date.parse(h.undoUntil) > Date.now();
 async function takeDown(h) {
   if (!h) return;
-  try { S.today.luck.hanging = (await api('POST', `amulets/${h.id}/down`)).hanging; track('us_luck_down', { design: h.design }); toast(t('It’s on your shelf. You can hang it again today.')); renderDay(false); renderBelow(dayOf(sel)); }
-  catch { toast(t("Couldn't do that. Try again.")); }
+  try { S.today.luck.hanging = (await api('POST', `amulets/${h.id}/down`)).hanging; track('us_luck_down', { design: h.design, kind: h.kind }); toast(h.kind === 'holiday' ? t('It’s on your shelf. You can hang it again today.') : t('It’s back on your shelf, unused.')); pageToday(sel === localDay() ? null : sel); } // the day's score loses the pouch's points, so reload it
+  catch (e) { toast(e?.data?.error === 'too_late' ? t('It’s been hanging over 5 minutes, so it stays.') : t("Couldn't do that. Try again.")); }
 }
 const hangHtml = (h) => `<a class="pz-hang" href="#/oracle?tab=grow" aria-label="${esc(pouchName(h.design))}"><img src="art/luck/pouches/${h.design}.webp" alt=""><span>${timeLeft(h.expiresAt)}</span></a>`;
 function hungHtml(h, x) {
   const P = S.C.pouches, f = P.focus[h.wish], best = x?.day ? bestHour(x.day) : null;
   const tip = P.tips[h.design] || (f ? `${best ? f[0] + (zh ? '：' + hourRange(best.i) + '。' : ': ' + hourRange(best.i) + '. ') : ''}${f[1]}` : '');
   const hol = h.kind === 'holiday';
-  return `<div class="card pz-today"><a href="#/oracle?tab=grow"><img src="art/luck/pouches/${h.design}.webp" alt=""><div><b>${hol ? t('Your {name} is here for the day', { name: esc(pouchName(h.design)) }) : t('Your {name} is with you', { name: esc(pouchName(h.design)) })}</b><p>${esc(tip)}</p></div></a>${hol ? `<button type="button" id="pzDown">${t('Put it on the shelf')}</button>` : ''}</div>`;
+  return `<div class="card pz-today"><a href="#/oracle?tab=grow"><img src="art/luck/pouches/${h.design}.webp" alt=""><div><b>${hol ? t('Your {name} is here for the day', { name: esc(pouchName(h.design)) }) : t('Your {name} is with you', { name: esc(pouchName(h.design)) })}</b><p>${esc(tip)}</p></div></a>${hol ? `<button type="button" id="pzDown">${t('Put it on the shelf')}</button>` : canUndo(h) ? `<button type="button" id="pzDown" title="${esc(t('Within 5 minutes of hanging'))}">${t('Take it down')}</button>` : ''}</div>`;
 }
 
 // ---------- check in: how you feel (any time, up to 3 moods and what's behind them) and, from 6 PM, how the day went ----------
@@ -411,6 +413,7 @@ let lastSlot = hourNow();
 setInterval(() => { // the pouch's countdown; it comes down when its 24 hours are over
   const el = $('.pz-hang'); if (!el) return;
   const h = hung(); if (h) el.querySelector('span').textContent = timeLeft(h.expiresAt); else { renderDay(false); $('.pz-today')?.remove(); }
+  if (h && h.kind !== 'holiday' && !canUndo(h)) $('#pzDown')?.remove(); // the undo window has closed
 }, 30000);
 setInterval(() => {
   const s = new Date().getHours() === 23 ? 'late' : hourNow();

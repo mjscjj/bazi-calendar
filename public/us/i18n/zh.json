@@ -401,7 +401,6 @@
  "very rare": "极少出现",
  "not found yet": "还没抽到",
  "One pouch hangs at a time. This one waits until the {name} comes down.": "一次只能挂一个，等{name}到期后再挂它。",
- "Hang it on Today": "挂到今天",
  "It stays for 24 hours, then goes back to the shelf.": "挂 24 小时，到期后放回收纳架。",
  "Your {name} is up for 24 hours ✦": "{name}挂好了，陪你 24 小时 ✦",
  "Saved ✿": "记下了 ✿",
@@ -451,6 +450,14 @@
  "{m} min in all · Breathe ×{a} · Let it go ×{b}": "累计 {m} 分钟 · 呼吸 {a} 次 · 放下 {b} 次",
  "Updated": "改好了",
  "Logged {date} at {time}": "{date} {time} 记录",
+ "Hang it on Today · +{n}": "挂到今天 · +{n} 分",
+ "Adds +{n} to the day you hang it.": "挂上的那天运势 +{n} 分。",
+ "Hang a pouch and that day’s score goes up: +2 for everyday and holiday pouches, +3 for season pouches, +5 for special ones.": "挂上福袋，那天的运势会加分：普通和节日福袋 +2，节气福袋 +3，特别款 +5。",
+ "Take it down": "取下",
+ "Within 5 minutes of hanging": "挂上 5 分钟内可以取下",
+ "It’s back on your shelf, unused.": "已放回收纳架，算没用过。",
+ "It’s been hanging over 5 minutes, so it stays.": "已经挂了超过 5 分钟，不能取下了。",
+ "Changed your mind? Take it down within 5 minutes.": "挂错了？5 分钟内可以在「今天」取下。",
  "Settings": "设置",
  "days together": "陪伴天数",
  "{n} in a row": "连续 {n} 天",
@@ -1163,5 +1170,7 @@
  "{date} on Flow Day: {level} · {score}. How does it look for you?": "{date} 在 Flow Day 是「{level}」· {score} 分。你那天怎么样？",
  "Your {name} is with you": "{name}陪着你",
  "Your {name} is here for the day": "{name}今天陪着你",
- "It’s on your shelf. You can hang it again today.": "已经放到收纳架，今天还能再挂上。"
+ "It’s on your shelf. You can hang it again today.": "已经放到收纳架，今天还能再挂上。",
+ "Base {base}, plus your pouch": "原本 {base} 分，加上福袋",
+ "Pouch +{n}": "福袋 +{n}"
 }

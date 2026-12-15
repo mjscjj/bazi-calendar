@@ -155,6 +155,8 @@ function levelV2(s) {
   if (s >= V2_CUTS[0]) return { k: 2, n: '小心', p: '留神' };
   return { k: 1, n: '凶', p: '低调' };
 }
+// 某个分数在这张命盘的引擎下落在哪一档（福袋加分后重新定档用）
+export const levelFor = (c, s) => (c.engine === 'v2' ? levelV2(s) : level(s));
 const toneOf = (c, w) => (c.xi.indexOf(w) >= 0 ? 'xi' : c.ji.indexOf(w) >= 0 ? 'ji' : 'n');
 export function rawDayV2(c, y, m, d) {
   const l = Solar.fromYmd(y, m, d).getLunar();

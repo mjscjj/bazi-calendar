@@ -117,7 +117,8 @@ function drawShelf() {
     ${way('deed', '#8fbf73', t('Kind acts'), t('{n} clover leaves', { n: L.deeds.per }))}${way('energy', '#a892d6', t('Calm energy'), t('{n} calm minutes', { n: L.practice.per }))}${way('burn', '#d9733f', t('Let a Lower lot go'), t('burn it after you draw one'))}</ul>
     ${z.ready && z.earned ? `<p class="pz-how-n">${t('Open it above. The next one starts Monday, {date}.', { date: fmt(z.next, 'md') })}</p>` : z.earned ? `<div class="pz-how-done">${z.design ? `<img src="${art(z.design)}" alt="">` : '<b class="pz-tick">✓</b>'}<div><b>${t("You got this week's pouch ✦")}</b><span>${t('The next one starts Monday, {date}. Kind acts and calm minutes still count; they just won’t bring another pouch this week.', { date: fmt(z.next, 'md') })}</span></div></div>`
       : `<p class="pz-how-n">${t('A new week starts every Monday. What you log carries over until you get one.')}</p>`}
-    <p class="pz-how-n">${t('Holiday pouches hang themselves on Today, on the day.')}</p>`;
+    <p class="pz-how-n">${t('Holiday pouches hang themselves on Today, on the day.')}</p>
+    <p class="pz-how-n pz-bonus">${t('Hang a pouch and that day’s score goes up: +2 for everyday and holiday pouches, +3 for season pouches, +5 for special ones.')}</p>`;
   if (!shelf) return;
   const o = shelf.odds;
   $('#pzOdds').textContent = `${t("Odds: an everyday color {everyday}%, this micro-season's pouch {season}%, the Lucky Clover {lucky}%.", o)}${zh ? '' : ' '}${t("Hang one on Today and it stays for 24 hours, once. It never changes your score. Pouches are earned, never sold. They're keepsakes, not a promise of luck.")}`;
@@ -153,7 +154,7 @@ function pouchSheet(k, back = false) {
   openSheet(`${back ? `<button class="pz-back" id="pzBack">‹ ${t('My shelf')}</button>` : ''}<button class="x" aria-label="${t('Close')}">×</button>
     <img class="pz-big${s.on || s.n ? '' : ' used'}" src="${art(k)}" alt=""><p class="pz-name">${esc(pouchName(k))}</p><p class="lk-c"><span class="pz-tag pz-${list[0].kind}">${TAG(list[0].kind)}</span></p>${seasonOf(k) ? `<p class="lk-c">${esc(PZ().seasons[k])}<br><small>${span(seasonOf(k))}</small></p>` : ''}
     <p class="lk-c">${[s.n ? t('{n} ready', { n: s.n }) : '', s.on ? s.note.join(' · ') : '', s.used ? (s.used === 1 ? t('used {date}', { date: mdShort(last.hungDay) }) : t('{n} used', { n: s.used })) : ''].filter(Boolean).join(' · ')}</p>
-    ${next ? (hanging && hanging.kind !== 'holiday' ? `<p class="small lk-c">${t('One pouch hangs at a time. This one waits until the {name} comes down.', { name: esc(pouchName(hanging.design)) })}</p>` : `<button class="btn block lk-btn" id="pzHang">${t('Hang it on Today')}</button><p class="small lk-c">${next.kind === 'holiday' ? t('It stays until midnight, then goes back to the shelf.') : t('It stays for 24 hours, then goes back to the shelf.')}</p>`) : ''}`, 'lkpanel pz-panel');
+    ${next ? (hanging && hanging.kind !== 'holiday' ? `<p class="small lk-c">${t('One pouch hangs at a time. This one waits until the {name} comes down.', { name: esc(pouchName(hanging.design)) })}</p>` : `<button class="btn block lk-btn" id="pzHang">${t('Hang it on Today · +{n}', { n: next.bonus || 2 })}</button><p class="small lk-c">${next.kind === 'holiday' ? t('It stays until midnight, then goes back to the shelf.') : t('It stays for 24 hours, then goes back to the shelf.') + (zh ? '' : ' ') + t('Changed your mind? Take it down within 5 minutes.')}</p>`) : ''}`, 'lkpanel pz-panel');
   $('#pzHang')?.addEventListener('click', () => hang(next));
   $('#pzBack')?.addEventListener('click', shelfSheet);
 }
@@ -368,8 +369,8 @@ function reveal(r, quiet = false) {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t("This week's pouch")}</p>
     <div class="pz-stage" style="--ray:${ray}">${kind !== 'everyday' ? '<span class="pz-rays"></span>' : ''}<span class="pz-burst">${burst}</span><img class="pz-reveal" src="${art(k)}" alt=""></div>
     <p class="pz-name">${esc(pouchName(k))}${isNew ? `<span class="pz-new">${t('NEW')}</span>` : ''}</p><span class="pz-tag pz-${kind}">${TAG(kind)}</span>
-    <p class="lk-c">${esc(line)}</p>
-    ${hanging && hanging.kind !== 'holiday' ? `<button class="btn block lk-btn" id="pzKeep">${t('Put it on the shelf')}</button>` : `<div class="pz-two"><button class="btn lk-btn" id="pzHangNow">${t('Hang it on Today')}</button><button class="btn ghost lk-btn" id="pzKeep">${t('Save for later')}</button></div>`}
+    <p class="lk-c">${esc(line)}</p><p class="lk-c pz-bonus">${t('Adds +{n} to the day you hang it.', { n: r.amulet.bonus || 2 })}</p>
+    ${hanging && hanging.kind !== 'holiday' ? `<button class="btn block lk-btn" id="pzKeep">${t('Put it on the shelf')}</button>` : `<div class="pz-two"><button class="btn lk-btn" id="pzHangNow">${t('Hang it on Today · +{n}', { n: r.amulet.bonus || 2 })}</button><button class="btn ghost lk-btn" id="pzKeep">${t('Save for later')}</button></div>`}
     <button class="${kind === 'everyday' ? 'linkbtn pz-share' : 'btn block pz-share hot'}" id="pzShare" type="button">${t('Share')}</button>`, 'lkpanel pz-panel');
   if (!quiet) { buzz(kind === 'everyday' ? [20, 40, 20] : [30, 60, 30, 60, 60]); sfx('chime'); }
   $('#pzKeep').addEventListener('click', () => closeSheet());
