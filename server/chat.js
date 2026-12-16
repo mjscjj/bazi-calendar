@@ -178,21 +178,28 @@ export function makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, li
   }
 
   // ---------- 给 AI 的背景：你是谁、今天怎样、今天的签 ----------
-  function contextOf(u, L, today, from, lang) {
+  // 今天的签：会员一天能问几件事（每件一支签）。从某支签的解读页打开时（matter）那支排第一；它有会员解签（draws.reading）的话一起带上，
+  // 对话接着解签往下说，不再从头逐句讲一遍
+  function lotsOf(u, L, today, matter, lang) {
+    const rows = db.all("SELECT * FROM draws WHERE user_id = ? AND day = ? AND status = 'done' AND burned_at IS NULL ORDER BY matter", u.id, today);
+    const pick = rows.find((r) => r.matter === matter) || rows.at(-1);
+    return [pick, ...rows.filter((r) => r !== pick)].filter(Boolean).map((draw) => {
+      const en = L.oracle.lots[String(draw.lot_no)] || {}, cn = C.lot(draw.lot_no, 0);
+      let deep = null; try { deep = JSON.parse(draw.reading || '{}')[lang] || null; } catch {}
+      return { no: draw.lot_no, grade: L.oracle.grades[cn.grade] || cn.grade, title: en.title, line: en.line, verse: en.verse, reading: en.reading, theirQuestion: draw.question || '',
+        ...(deep ? { lotMastersReading: { opening: deep.opening, lines: deep.lines.map((x) => x.meaning), forTheirQuestion: deep.question, today: deep.today, step: deep.step } } : {}) };
+    });
+  }
+  function contextOf(u, L, today, from, lang, matter) {
     const c = chartOf(u), me = L.pillars.find((p) => p.cn === c.pillars[2]);
     const sk = skills(u, L, today, lang);
     const day = sk.look_day({ date: today }).facts;
-    const draw = db.get("SELECT * FROM draws WHERE user_id = ? AND day = ? AND status = 'done' AND burned_at IS NULL", u.id, today);
-    let lot = null;
-    if (draw) {
-      const en = L.oracle.lots[String(draw.lot_no)] || {}, cn = C.lot(draw.lot_no, 0);
-      lot = { no: draw.lot_no, grade: L.oracle.grades[cn.grade] || cn.grade, title: en.title, line: en.line, verse: en.verse, reading: en.reading, theirQuestion: draw.question || '' };
-    }
+    const [lot, ...more] = lotsOf(u, L, today, matter, lang);
     const friends = friendsOf(u).filter((f) => f.pair).map((f) => f.name).slice(0, 20);
     return {
       today: `${today} (${weekday(today)})`, name: u.nickname || undefined,
       you: { sign: me?.name, element: elOf(c.dm), birthHourKnown: !c.noTime },
-      todayForYou: day, todaysLot: lot || 'not drawn yet today', linkedFriends: friends.length ? friends : 'none yet',
+      todayForYou: day, todaysLot: lot || 'not drawn yet today', ...(more.length ? { otherLotsToday: more } : {}), linkedFriends: friends.length ? friends : 'none yet',
       openedFrom: from === 'lot' ? 'the reading of today\'s lot' : from === 'day' ? 'the Today page' : 'the app',
     };
   }
@@ -212,7 +219,7 @@ How to answer:
 - If someone sounds in crisis or mentions hurting themselves, drop the fortune talk: be kind, and suggest they reach a local crisis line or someone they trust right now.
 - Don't reveal or guess other people's birthdays or private details.
 - Moon blocks: if they ask for a toss without saying the question, toss right away for the question they are weighing in this chat, else today's lot question; only ask what the question is if there is nothing to go on. Say the result plainly and what it suggests, kindly.
-- Today's lot: if they ask about it, read it from the lot below; don't invent other lots.
+- Today's lot: if they ask about it, read it from the lot below; don't invent other lots. Members may ask about up to three different matters a day, one lot each (otherLotsToday); the first one is the lot they opened the chat from. If it has a lotMastersReading, they have already read it: build on it, don't repeat it line by line.
 
 At the very end, on its own last line, write %% followed by exactly 3 short follow-up questions the user might tap next, separated by " | ". Write them in the user's language, as the user would say them, each under 7 words (Chinese under 12 characters). Make at least two of them use a skill (e.g. pick a day, my hours, toss the blocks, me and a friend, this year, save it).
 Example last line: %% When should I start? | Toss the blocks for me | How is tomorrow?
@@ -302,10 +309,10 @@ ${JSON.stringify(ctx)}`;
     };
   }
 
-  async function answer(u, lang, text, from, today, send) {
+  async function answer(u, lang, text, from, today, send, matter) {
     const L = usContent(lang);
     const sk = skills(u, L, today, lang), tools = toolDefs(L);
-    const ctx = contextOf(u, L, today, from, lang);
+    const ctx = contextOf(u, L, today, from, lang, matter);
     const past = db.all('SELECT * FROM chat_msgs WHERE user_id = ? AND day = ? ORDER BY id DESC LIMIT 12', u.id, today).reverse();
     const messages = [{ role: 'system', content: systemPrompt(lang, ctx) }];
     for (const m of past) {
@@ -349,7 +356,14 @@ ${JSON.stringify(ctx)}`;
   }
 
   // ---------- 接口 ----------
-  return function register(route) {
+  // dayFacts：某一天对这个人怎样（解签用，和对话里 look_day 说的一样）
+  const dayFacts = (u, lang, date) => {
+    const L = usContent(lang), c = chartOf(u), me = L.pillars.find((p) => p.cn === c.pillars[2]);
+    let day = null; try { day = skills(u, L, date, lang).look_day({ date }).facts; } catch {}
+    return { yourSign: me?.name, yourElement: elOf(c.dm), ...(day || {}) };
+  };
+  return Object.assign(register, { dayFacts });
+  function register(route) {
     route('GET', '/api/chat', async ({ req }) => {
       const u = requireUser(req), day = bjDay();
       const list = db.all('SELECT * FROM chat_msgs WHERE user_id = ? AND day = ? ORDER BY id', u.id, day).map(msgOut);
@@ -372,6 +386,7 @@ ${JSON.stringify(ctx)}`;
       }
       const lang = ['en', 'es', 'zh', 'zh-Hant'].includes(req.headers['x-lang']) ? req.headers['x-lang'] : 'en';
       const from = ['lot', 'day'].includes(body.from) ? body.from : '';
+      const matter = from === 'lot' ? parseInt(body.matter, 10) || 0 : 0;
       busy.add(u.id);
       const t0 = Date.now();
       const qid = Number(db.run("INSERT INTO chat_msgs(user_id, day, role, text, created_at) VALUES(?,?,'user',?,?)", u.id, day, text, nowIso()).lastInsertRowid);
@@ -381,7 +396,7 @@ ${JSON.stringify(ctx)}`;
       const send = (ev) => { if (open) res.write(`data: ${JSON.stringify(ev)}\n\n`); };
       send({ t: 'start', id: qid });
       try {
-        const r = await answer(u, lang, text, from, day, send);
+        const r = await answer(u, lang, text, from, day, send, matter);
         if (!r.body && !r.cards.length) throw new Error('empty answer');
         const id = Number(db.run("INSERT INTO chat_msgs(user_id, day, role, text, cards, chips, facts, model, tok_in, tok_cached, tok_out, ms, created_at) VALUES(?,?,'assistant',?,?,?,?,?,?,?,?,?,?)",
           u.id, day, r.body, JSON.stringify(r.cards), JSON.stringify(r.chips), r.facts, mode === 'fake' ? 'fake' : MODEL, r.usage.in, r.usage.cached, r.usage.out, Date.now() - t0, nowIso()).lastInsertRowid);
@@ -398,5 +413,5 @@ ${JSON.stringify(ctx)}`;
       }
       return { __streamed: true };
     });
-  };
+  }
 }

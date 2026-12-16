@@ -78,7 +78,7 @@ export function adminStats(db, now = Date.now()) {
   const us = usN('us_visit') ? {
     funnel: pack([['打开', usN('us_visit')], ['揭晓日柱', usN('us_reveal')], ['不注册看了今天', usN('us_guest_today')], ['注册', one(`SELECT COUNT(*) n FROM (${usRegs})`)], ['第 2 天再来', usOpened(2)], ['第 7 天还在', usOpened(7)],
       ['连上朋友', one('SELECT COUNT(*) n FROM invites WHERE created_at >= ?', usFrom) + one('SELECT COUNT(*) n FROM friend_links WHERE created_at >= ?', usFrom)]]),
-    features: pack([['看 Why', usN('us_why')], ['拖表盘', usN('us_dial')], ['撕日历', usN('us_tear')], ['挑日子', usN('us_pick')], ['分享', usN('us_share')], ['发邀请', usN('us_invite')]]),
+    features: pack([['看 Why', usN('us_why')], ['拖表盘', usN('us_dial')], ['撕日历', usN('us_tear')], ['挑日子', usN('us_pick')], ['分享', usN('us_share')], ['发邀请', usN('us_invite')], ['再求一签（会员）', usN('us_oracle_more')], ['看会员解签', usN('us_oracle_deep')], ['点了再求一签的会员介绍', usN('us_oracle_more_offer')]]),
   } : null;
   return { us, funnel7: funnel(7), funnel30: funnel(30), cohorts, northStar: { members: members.length, median }, features, share, ratings: weeks };
 }

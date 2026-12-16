@@ -62,7 +62,8 @@ async function drawCard(o) {
   ctx.font = '600 28px Nunito' + CJK; ctx.textAlign = 'right'; ctx.fillText(SITE, W - X, 1850); ctx.textAlign = 'left';
   return cv;
 }
-// a lot from the oracle: one painting, one kind line, nothing else (never the question that was asked)
+// a lot from the oracle: one painting, one kind line, nothing else (never the question that was asked).
+// o.seal: the person's chosen Chinese name; its red seal is pressed in the painting's lower right corner, the way a painter signs
 export async function drawBlessing(o) {
   await Promise.all(["800 80px 'Nunito'", '700 44px Nunito', '600 28px Nunito'].map((f) => document.fonts.load(f + CJK)));
   const W = 1080, H = 1920, X = 90, IW = 900, BG = '#FEF0DE', cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -73,6 +74,12 @@ export async function drawBlessing(o) {
   const px = pc.getContext('2d'); px.drawImage(img, 0, 0, P, P); px.globalCompositeOperation = 'destination-in';
   for (const [x, y] of [[P, 0], [0, P]]) { const g = px.createLinearGradient(0, 0, x, y); g.addColorStop(0, '#0000'); g.addColorStop(0.07, '#000'); g.addColorStop(0.93, '#000'); g.addColorStop(1, '#0000'); px.fillStyle = g; px.fillRect(0, 0, P, P); }
   ctx.drawImage(pc, (W - P) / 2, 220);
+  if (o.seal) {
+    try {
+      const S2 = 132, seal = await loadImg(`../api/seal/${encodeURIComponent(o.seal)}.svg?size=${S2 * 2}`);
+      ctx.save(); ctx.translate(W - X - S2 / 2 - 6, 1150 - S2 / 2); ctx.rotate(-0.035); ctx.globalAlpha = 0.95; ctx.drawImage(seal, -S2 / 2, -S2 / 2, S2, S2); ctx.restore();
+    } catch {} // no seal is fine: the card works without it
+  }
   ctx.save(); rrect(ctx, X, 100, 64, 64, 16); ctx.clip(); ctx.drawImage(await loadImg('logo-96.png'), X, 100, 64, 64); ctx.restore();
   ctx.fillStyle = '#4E4034'; ctx.font = "800 66px 'Nunito'"; ctx.fillText('flow day', X + 84, 154);
   // one block per sentence (in Chinese, per half around the comma), each wrapped into lines of about the same length;

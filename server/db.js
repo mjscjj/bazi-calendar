@@ -193,9 +193,10 @@ CREATE TABLE IF NOT EXISTS settings (
 CREATE TABLE IF NOT EXISTS draws (
   user_id INTEGER NOT NULL,
   day TEXT NOT NULL,
+  matter INTEGER NOT NULL DEFAULT 1, -- 当天第几件事：免费一天一件；真付费会员一天最多三件，每件各求一支签
   lot_no INTEGER NOT NULL,
   created_at TEXT NOT NULL,
-  PRIMARY KEY (user_id, day)
+  PRIMARY KEY (user_id, day, matter)
 );
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -365,6 +366,7 @@ const COLUMNS = [
   ['draws', 'tosses', "TEXT NOT NULL DEFAULT '[]'"],
   ['draws', 'rounds', 'INTEGER NOT NULL DEFAULT 1'],
   ['draws', 'burned_at', 'TEXT'],
+  ['draws', 'reading', 'TEXT'], // 会员的解签（lot master's reading）：{ 语言: {...} }，每支签每种语言只生成一次
   ['moods', 'extra', "TEXT NOT NULL DEFAULT '[]'"],
   ['moods', 'tags', "TEXT NOT NULL DEFAULT '[]'"],
   ['amulets', 'design', 'TEXT'],
@@ -401,6 +403,20 @@ export function openDb(file) {
   for (const [table, col, def] of COLUMNS) {
     const has = db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
     if (!has) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+  }
+  // 一天能求几件事（2026-12）：老库的签表主键是 (user_id, day)，换成 (user_id, day, matter) 要重建表；老记录都算当天第 1 件
+  if (!db.prepare('PRAGMA table_info(draws)').all().some((c) => c.name === 'matter')) {
+    const cols = db.prepare('PRAGMA table_info(draws)').all().map((c) => c.name).join(', ');
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.exec(`CREATE TABLE draws_v2 (user_id INTEGER NOT NULL, day TEXT NOT NULL, matter INTEGER NOT NULL DEFAULT 1, lot_no INTEGER NOT NULL, created_at TEXT NOT NULL,
+        question TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'done', tosses TEXT NOT NULL DEFAULT '[]', rounds INTEGER NOT NULL DEFAULT 1, burned_at TEXT, reading TEXT,
+        PRIMARY KEY (user_id, day, matter));
+        INSERT INTO draws_v2(${cols}) SELECT ${cols} FROM draws;
+        DROP TABLE draws;
+        ALTER TABLE draws_v2 RENAME TO draws;`);
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
   }
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_invite ON users(invite_code); CREATE UNIQUE INDEX IF NOT EXISTS users_cal ON users(cal_token);');
   // 收画改成按「每天打开」算：以前的打开记录（usage_days）补进来，重复执行不会重复

@@ -392,5 +392,12 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
     const lang = q.get('lang') === 'es' ? 'es' : 'en';
     return { __raw: await card(u, r, cand, lang), __type: 'image/jpeg', __headers: { 'Cache-Control': 'private, no-store', 'Content-Disposition': 'inline; filename="my-chinese-name.jpg"' } };
   });
-  return { lib, namer };
+  // 名章盖在别处（签卡）：选定了、解锁了的中文名全名，没有就是 null
+  const sealName = (u) => {
+    const row = rowOf(u);
+    if (!row || row.chosen == null || !unlocked(u, 'name')) return null;
+    const r = JSON.parse(row.result), cand = r.candidates[row.chosen];
+    return cand ? r.surname.c + cand.given : null;
+  };
+  return { lib, namer, sealName };
 }

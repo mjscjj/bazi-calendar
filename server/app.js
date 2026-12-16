@@ -20,6 +20,7 @@ import { makeMeihua, momentOf } from './meihua.js';
 import { makeAi, checkReading, checkFollow, checkLines, makeLinesWriter } from './ai.js';
 import { makeChat, usContent } from './chat.js';
 import { registerNames } from './names.js';
+import { makeLotReader } from './lot-reading.js';
 import { parseIcs, fetchIcs, normalizeUrl, makeUrlBox } from './extcal.js';
 import { THEME, bestHours, hhShort } from '../public/js/data.js';
 
@@ -859,7 +860,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const days = Array.from({ length: last }, (_, i) => {
       const day = `${month}-${String(i + 1).padStart(2, '0')}`, x = addBonus(c, dayOut(c, yy, mm, i + 1, false), pb[day]);
       const ms = (mDay[day] || []).map((r) => moodScore[r.mood]).filter(Boolean), mood = ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length * 10) / 10 : 0;
-      const did = { open: openSet.has(day), mood, moodKey: mDay[day]?.[0]?.mood || null, deeds: (dDay[day] || []).length, pouches: (pDay[day] || []).length, lot: lDay[day]?.[0]?.grade || null };
+      const did = { open: openSet.has(day), mood, moodKey: mDay[day]?.[0]?.mood || null, deeds: (dDay[day] || []).length, pouches: (pDay[day] || []).length, lot: (lDay[day] || []).map((r) => r.grade).sort((a, b) => (LOT[b] || 0) - (LOT[a] || 0))[0] || null }; // 一天几支签：取最好的那支
       const you = Math.min(100, (did.open ? 20 : 0) + Math.round(mood * 4) + Math.min(30, did.deeds * 15) + (did.pouches ? 15 : 0) + (LOT[did.lot] || 0));
       return { day, k: x.level.k, score: x.score, you, ...did, ...(day < joined ? { before: true } : {}) };
     });
@@ -873,7 +874,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     }
     // 最好的一支签：上签 > 中签 > 下签，同档取最近的
     const RANK = { 上签: 3, 中签: 2, 下签: 1 };
-    const lots = db.all("SELECT day, lot_no, question FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' AND burned_at IS NULL ORDER BY day DESC", u.id, like).map((r) => ({ day: r.day, question: r.question, ...C.lot(r.lot_no, 0) }));
+    const lots = db.all("SELECT day, lot_no, question FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' AND burned_at IS NULL ORDER BY day DESC, matter DESC", u.id, like).map((r) => ({ day: r.day, question: r.question, ...C.lot(r.lot_no, 0) }));
     const bestLot = lots.slice().sort((a, b) => (RANK[b.grade] || 0) - (RANK[a.grade] || 0))[0] || null;
     return {
       month, y: yy, m: mm, inProgress: month === cur, name: u.nickname, card: C.energyCard(c),
@@ -896,7 +897,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const between = 'created_at >= ? AND created_at < ?';
     const deeds = db.all('SELECT day, text FROM deeds WHERE user_id = ? AND day LIKE ? ORDER BY id', u.id, like);
     const prs = db.all(`SELECT kind, minutes, detail FROM practices WHERE user_id = ? AND ${between} ORDER BY id`, u.id, from, to);
-    const lots = db.all("SELECT day, lot_no, question, burned_at FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' ORDER BY day", u.id, like).map((r) => ({ ...r, lot: C.lot(r.lot_no, 0) }));
+    const lots = db.all("SELECT day, lot_no, question, burned_at FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' ORDER BY day, matter", u.id, like).map((r) => ({ ...r, lot: C.lot(r.lot_no, 0) }));
     const moods = db.all("SELECT day, mood, extra, note FROM moods WHERE user_id = ? AND day LIKE ? AND mood != '' ORDER BY id", u.id, like);
     const plans = db.all(`SELECT name, type, custom, date, done_at FROM plans WHERE user_id = ? AND (${between} OR done_at LIKE ?) ORDER BY id`, u.id, from, to, like);
     const pouches = db.all(`SELECT design FROM amulets WHERE user_id = ? AND ${between}`, u.id, from, to);
@@ -974,7 +975,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (a.mode === 'blocked') throw new HttpError(402, '免费体验已用完', { error: 'paywall', access: a, almanac: almanac(y, m, d), art: { gz, ...C.arts[gz] }, fresh, prev, term: jieqiOn(date) ? C.termCard(jieqiOn(date), chartOf(u)) : null, ...priceInfo() });
     recordUse(u);
     activateInvite(u);
-    const drawn = db.get('SELECT * FROM draws WHERE user_id = ? AND day = ?', u.id, date);
+    const drawn = drawsOn(u, date);
     const t = todayFor(birthOf(u), xiOf(u), date, { access: access(db.get('SELECT * FROM users WHERE id = ?', u.id)), name: u.nickname });
     t.plans = plansOf(u, t.chart);
     // 待办：还没做完、没定日子的；分了类的里面，今天正适合办的挑一件提出来
@@ -983,7 +984,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     t.todo = { open: todo.length, fit: fit ? { id: fit.id, name: fit.name, type: fit.type, custom: fit.custom } : null };
     const pb = bonusDays(u, t.strip.days[0].date, t.strip.days.at(-1).date);
     addBonus(t.chart, t.day, pb[date]); for (const w of t.strip.days) addBonus(t.chart, w.day, pb[w.date]);
-    t.draw = drawOut(drawn, t.day.level.k);
+    // 会员一天能问几件事：draw 是最后一件（签页打开就接着它：没掷完的接着掷，求完的显示签文），draws 是今天全部
+    t.draw = drawOut(drawn.at(-1), t.day.level.k);
+    t.draws = drawn.map((r) => drawOut(r, t.day.level.k));
+    t.oracle = oracleInfo(u);
     t.jiao = jiaoText();
     t.rate = rateInfo(u, t.chart, date);
     t.moods = moodsOn(u, date);
@@ -1010,16 +1014,23 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('GET', '/api/demo/today', async ({ q }) => {
     return todayFor(DEMO_BIRTH, null, validDay(q.get('date')), { name: DEMO_NAME, demo: true, plans: [], draw: null });
   });
+  // Ask Flow Day（server/chat.js）：解签要用它算「那一天对你怎样」，接口在后面和别的一起注册
+  const chatApi = makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo });
+  let names = null; // 中文名（server/names.js，后面注册）：签卡上盖名章
   // ----- 每日一签：默念所求 → 摇签（先只知道签号）→ 掷筊向神明确认 → 解签 -----
   // status：pending 摇出了签、还没掷出圣杯；done 圣杯，签文可以看；
   // reask 连续 max_tries 次都是阴杯，换个问题重新摇（一天最多 max_rounds 轮）；closed 掷满了没有圣杯，今天不能再求
-  const J = C.jiao;
+  // 一签问一事（再求一签，2026-12）：免费（含公测期 MEMBER_FOR_ALL）一天一件事；真付费会员（paidPlus）一天最多 MATTERS 件，
+  // 每件是一次完整的求签（matter = 1、2、3）：自己的问题、自己的摇签和掷筊、自己的签号和解读，都留在签谱里。
+  // 同一件事不重求：是不是「另一件事」由页面上的话引导，程序只拦今天问过的一模一样的问题。不卖「重抽」，也不卖福袋。
+  const J = C.jiao, MATTERS = 3;
+  const mattersFor = (u) => (paidPlus(u) ? MATTERS : 1);
   const jiaoText = () => ({ steps: J.steps, intro: J.intro, drawn: J.drawn, rules: J.rules, results: J.results, giveUp: J.give_up, reask: J.reask, roundsOut: J.rounds_out, maxTries: J.max_tries, maxRounds: J.max_rounds });
   function drawOut(r, level) {
     if (!r) return null;
-    const tosses = JSON.parse(r.tosses || '[]');
-    if (r.status === 'done') return { status: 'done', ...C.lot(r.lot_no, level, topicOf(r)), question: r.question, tosses, round: r.rounds, burned: !!r.burned_at };
-    return { status: r.status, no: r.lot_no, question: r.question, tosses, round: r.rounds, roundsLeft: Math.max(0, J.max_rounds - r.rounds) };
+    const tosses = JSON.parse(r.tosses || '[]'), matter = r.matter || 1;
+    if (r.status === 'done') return { status: 'done', matter, ...C.lot(r.lot_no, level, topicOf(r)), question: r.question, tosses, round: r.rounds, burned: !!r.burned_at, deep: !!r.reading };
+    return { status: r.status, matter, no: r.lot_no, question: r.question, tosses, round: r.rounds, roundsLeft: Math.max(0, J.max_rounds - r.rounds) };
   }
   // 问的是哪类事：从问题里认，认出来的那类在解签里排第一
   const topicOf = (r) => C.lotTopicOf(r.question);
@@ -1029,29 +1040,64 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (a.mode === 'blocked') throw new HttpError(402, '免费体验已用完', { error: 'paywall', access: a, ...priceInfo() });
   };
   const levelOn = (u, date) => { const [y, m, d] = date.split('-').map(Number); return dayOut(chartOf(u), y, m, d, false).level.k; };
-  // 摇签：每人每天一支，当天不变；摇出来先是 pending，要掷筊确认
+  const drawsOn = (u, date) => db.all('SELECT * FROM draws WHERE user_id = ? AND day = ? ORDER BY matter', u.id, date);
+  const drawRow = (u, date, matter) => db.get('SELECT * FROM draws WHERE user_id = ? AND day = ? AND matter = ?', u.id, date, matter);
+  // 哪一件：不传就是今天最后一件（老页面只认一件，照旧可用）
+  const matterOf = (v, rows) => {
+    if (v == null || v === '') return rows.at(-1)?.matter || 1;
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 1 || n > MATTERS) throw bad('Invalid matter');
+    return n;
+  };
+  // 同一个问题：忽略大小写、空格和标点
+  const sameAsk = (a, b) => { const f = (s) => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, ''); return !!f(a) && f(a) === f(b); };
+  // 签号：由「用户 + 日期 + 第几件 + 第几轮」决定，当天不变（第 1 件和以前一样）；同一天几件事不重号
+  function lotFor(u, date, matter, round, rows) {
+    const key = (matter > 1 ? `${date}~${matter}` : date) + (round > 1 ? `#${round}` : '');
+    const taken = rows.filter((r) => r.matter !== matter).map((r) => r.lot_no);
+    let no = C.lotNumber(u.id, key);
+    for (let k = 1; taken.includes(no) && k < 400; k++) no = C.lotNumber(u.id, `${key}~${k}`);
+    return no;
+  }
+  // 今天页、签页用：今天的几件事，和这个人一天能问几件、名章
+  const oracleInfo = (u) => ({ max: mattersFor(u), plus: paidPlus(u), seal: names.sealName(u) });
+  // 摇签：每件事一支，当天不变；摇出来先是 pending，要掷筊确认
   route('POST', '/api/draws/today', async ({ req, body }) => {
     const u = requireUser(req);
     drawGate(u);
     const date = validDay(body.date);
     const question = str(body.question, env.US_EDITION === '1' ? 80 : 30, '所问之事');
-    const old = db.get('SELECT * FROM draws WHERE user_id = ? AND day = ?', u.id, date);
-    // 三次都是阴杯：换个问题重新摇一支（签号跟着轮次变）
-    if (old && old.status === 'reask') {
-      if (old.rounds >= J.max_rounds) throw new HttpError(409, J.rounds_out);
-      if (!question || question === old.question) throw bad('换个问题再求，写下新的问题');
-      const round = old.rounds + 1;
-      db.run("UPDATE draws SET lot_no = ?, question = ?, status = 'pending', tosses = '[]', rounds = ? WHERE user_id = ? AND day = ?", C.lotNumber(u.id, `${date}#${round}`), question, round, u.id, date);
-    } else db.run("INSERT OR IGNORE INTO draws(user_id, day, lot_no, question, status, tosses, created_at) VALUES(?,?,?,?,'pending','[]',?)", u.id, date, C.lotNumber(u.id, date), question, nowIso());
-    const r = db.get('SELECT * FROM draws WHERE user_id = ? AND day = ?', u.id, date);
-    return { draw: drawOut(r, levelOn(u, date)) };
+    const rows = drawsOn(u, date), matter = matterOf(body.matter, rows), old = rows.find((r) => r.matter === matter);
+    const others = rows.filter((r) => r.matter !== matter);
+    if (old) {
+      // 三次都是阴杯：换个问题重新摇一支（签号跟着轮次变）
+      if (old.status === 'reask') {
+        if (old.rounds >= J.max_rounds) throw new HttpError(409, J.rounds_out);
+        if (!question || question === old.question) throw bad('换个问题再求，写下新的问题');
+        if (others.some((r) => sameAsk(r.question, question))) throw new HttpError(400, 'You already asked about this today.', { error: 'same_matter' });
+        const round = old.rounds + 1;
+        db.run("UPDATE draws SET lot_no = ?, question = ?, status = 'pending', tosses = '[]', rounds = ? WHERE user_id = ? AND day = ? AND matter = ?", lotFor(u, date, matter, round, rows), question, round, u.id, date, matter);
+      }
+    } else {
+      const last = rows.at(-1);
+      if (matter !== (last?.matter || 0) + 1) throw bad('Ask one matter at a time');
+      if (matter > 1) {
+        // 再求一签：真付费会员才有；前一件要先求完；问的要是另一件事
+        if (matter > mattersFor(u)) throw new HttpError(402, 'One lot answers one matter a day. Flow Day Plus members can ask about up to three.', { error: 'need_plus', max: mattersFor(u) });
+        if (!['done', 'closed'].includes(last.status)) throw new HttpError(409, 'Finish the lot you are asking about first.', { error: 'matter_open' });
+        if (!question) throw bad('Write down the new matter first.');
+        if (rows.some((r) => sameAsk(r.question, question))) throw new HttpError(400, 'You already asked about this today.', { error: 'same_matter' });
+      }
+      db.run("INSERT OR IGNORE INTO draws(user_id, day, matter, lot_no, question, status, tosses, created_at) VALUES(?,?,?,?,?,'pending','[]',?)", u.id, date, matter, lotFor(u, date, matter, 1, rows), question, nowIso());
+    }
+    return { draw: drawOut(drawRow(u, date, matter), levelOn(u, date)) };
   });
   // 掷筊：结果由服务器定，按两块筊杯各自正反一半的概率：圣杯 1/2，笑杯 1/4，阴杯 1/4
   route('POST', '/api/draws/today/toss', async ({ req, body }) => {
     const u = requireUser(req);
     drawGate(u);
     const date = validDay(body.date);
-    const r = db.get('SELECT * FROM draws WHERE user_id = ? AND day = ?', u.id, date);
+    const matter = matterOf(body.matter, drawsOn(u, date)), r = drawRow(u, date, matter);
     if (!r) throw bad('先摇一支签');
     if (r.status !== 'pending') return { toss: null, draw: drawOut(r, levelOn(u, date)) };
     const question = 'question' in body ? str(body.question, env.US_EDITION === '1' ? 80 : 30, '所问之事') : r.question;
@@ -1063,24 +1109,65 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const tosses = [...before, toss];
     const status = toss === 'sheng' ? 'done' : tosses.length < J.max_tries ? 'pending'
       : tosses.every((x) => x === 'yin') ? (r.rounds < J.max_rounds ? 'reask' : 'closed') : 'closed';
-    db.run('UPDATE draws SET tosses = ?, status = ?, question = ? WHERE user_id = ? AND day = ?', JSON.stringify(tosses), status, question, u.id, date);
-    return { toss, draw: drawOut(db.get('SELECT * FROM draws WHERE user_id = ? AND day = ?', u.id, date), levelOn(u, date)) };
+    db.run('UPDATE draws SET tosses = ?, status = ?, question = ? WHERE user_id = ? AND day = ? AND matter = ?', JSON.stringify(tosses), status, question, u.id, date, matter);
+    return { toss, draw: drawOut(drawRow(u, date, matter), levelOn(u, date)) };
   });
-  // 签谱：抽过的签都在这里，可以回看
+  // 签谱：抽过的签都在这里，可以回看（同一天几件事，后问的在前）
   route('GET', '/api/draws', async ({ req }) => {
     const u = requireUser(req);
-    return { list: db.all("SELECT day, lot_no, question FROM draws WHERE user_id = ? AND status = 'done' AND burned_at IS NULL ORDER BY day DESC LIMIT 200", u.id).map((r) => ({ day: r.day, question: r.question, ...C.lot(r.lot_no, 0, topicOf(r)) })) };
+    return {
+      list: db.all("SELECT day, matter, lot_no, question, reading FROM draws WHERE user_id = ? AND status = 'done' AND burned_at IS NULL ORDER BY day DESC, matter DESC LIMIT 200", u.id)
+        .map((r) => ({ day: r.day, matter: r.matter, question: r.question, deep: !!r.reading, ...C.lot(r.lot_no, 0, topicOf(r)) })),
+      oracle: oracleInfo(u),
+    };
   });
-  // 烧签：只烧自己的下签。不删记录，只记下烧掉的时间，签谱和月度回顾里就不再出现
+  // 烧签：只烧自己的下签，一支一支烧（matter 不传是当天第 1 件）。不删记录，只记下烧掉的时间，签谱和月度回顾里就不再出现。
+  // 福袋照旧：一周最多一个，烧几支都一样
   route('POST', '/api/draws/burn', async ({ req, body }) => {
     const u = requireUser(req);
     const day = String(body.day || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw bad('Invalid date');
-    const r = db.get("SELECT * FROM draws WHERE user_id = ? AND day = ? AND status = 'done'", u.id, day);
+    const matter = body.matter == null ? 1 : Number(body.matter);
+    if (!Number.isInteger(matter) || matter < 1 || matter > MATTERS) throw bad('Invalid matter');
+    const r = db.get("SELECT * FROM draws WHERE user_id = ? AND day = ? AND matter = ? AND status = 'done'", u.id, day, matter);
     if (!r) throw new HttpError(404, 'Lot not found');
     if (C.lot(r.lot_no, 0).grade !== '下签') throw bad('Only a Lower lot can be burned');
-    if (!r.burned_at) { db.run('UPDATE draws SET burned_at = ? WHERE user_id = ? AND day = ?', nowIso(), u.id, day); earnPouch(u, 'burn'); }
-    return { ok: true, day, pouch: pouchState(u) };
+    if (!r.burned_at) { db.run('UPDATE draws SET burned_at = ? WHERE user_id = ? AND day = ? AND matter = ?', nowIso(), u.id, day, matter); earnPouch(u, 'burn'); }
+    return { ok: true, day, matter, pouch: pouchState(u) };
+  });
+  // 解签（the lot master's reading）：真付费会员，一支签逐句讲签诗，落到问的事和那天的命盘上；每支签每种语言只生成一次（draws.reading）。
+  // 接着想问的交给 Ask Flow Day（对话的背景里带着这份解签），这里不做第二个对话。
+  const lotReader = makeLotReader(env, fetchImpl, log), readingJobs = new Map();
+  route('POST', '/api/draws/reading', async ({ req, body }) => {
+    const u = requireUser(req);
+    const day = String(body.day || ''), matter = Number(body.matter ?? 1);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(matter) || matter < 1 || matter > MATTERS) throw bad('Invalid lot');
+    const lang = ['en', 'es', 'zh', 'zh-Hant'].includes(req.headers['x-lang']) ? req.headers['x-lang'] : 'en';
+    if (!paidPlus(u)) throw new HttpError(402, "The lot master's reading comes with Flow Day Plus.", { error: 'need_plus' });
+    const row = () => db.get("SELECT * FROM draws WHERE user_id = ? AND day = ? AND matter = ? AND status = 'done' AND burned_at IS NULL", u.id, day, matter);
+    const r = row();
+    if (!r) throw new HttpError(404, 'Lot not found');
+    const have = (x) => { try { return JSON.parse(x.reading || '{}')[lang] || null; } catch { return null; } };
+    if (have(r)) return { reading: have(r) };
+    if (!lotReader.mode) throw new HttpError(503, 'The reading is not available right now.', { error: 'reading_off' });
+    const key = `${u.id}:${day}:${matter}:${lang}`;
+    if (!readingJobs.has(key)) {
+      const L = usContent(lang), en = L.oracle.lots[String(r.lot_no)] || {}, lot = C.lot(r.lot_no, levelOn(u, day), topicOf(r)), asked = lot.topics.find((x) => x.asked);
+      const f = { lang, no: r.lot_no, title: en.title, grade: L.oracle.grades[lot.grade] || lot.grade, keyword: en.keyword, verse: en.verse, poem: lot.poem, jieqian: lot.jieqian, plain: lot.plain, reading: en.reading,
+        topic: asked ? `${L.oracle.topics?.[asked.key]?.name || asked.name}: ${asked.stars} of 5 stars. ${L.oracle.topics?.[asked.key]?.advice?.[String(asked.stars)]?.say || asked.say}` : '',
+        question: r.question, day, today: chatApi.dayFacts(u, lang, day) };
+      readingJobs.set(key, lotReader.read(f, C.ask.banned).then((x) => {
+        const out = { ...x, lines: en.verse.map((v, i) => ({ verse: v, meaning: x.lines[i] })), lang, at: nowIso() };
+        const cur = row(); let all = {}; try { all = JSON.parse(cur?.reading || '{}'); } catch {}
+        db.run('UPDATE draws SET reading = ? WHERE user_id = ? AND day = ? AND matter = ?', JSON.stringify({ ...all, [lang]: out }), u.id, day, matter);
+        log.info(`[lot-reading] user=${u.id} ${day}#${matter} lot=${r.lot_no} ${lang}`);
+        return out;
+      }).finally(() => readingJobs.delete(key)));
+    }
+    try { return { reading: await readingJobs.get(key) }; } catch (e) {
+      log.error(`[lot-reading] user=${u.id} ${e.message}`);
+      throw new HttpError(502, 'The reading could not be written just now. Please try again.', { error: 'reading_failed' });
+    }
   });
 
   // 埋点：批量上报，失败不影响使用
@@ -1843,8 +1930,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   });
 
   // AI 追问（美国版）：一天一段对话，技能由规则算，见 server/chat.js
-  makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo })(route);
-  registerNames({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, nameOffer: (u) => onceOffer(u, 'name') });
+  chatApi(route);
+  names = registerNames({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, nameOffer: (u) => onceOffer(u, 'name') });
 
   // 订阅到手机日历：订阅链接里只有一个随机令牌，可以重置
   const publicBase = (req) => env.PUBLIC_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers['x-forwarded-host'] || req.headers.host}${BASE}`;

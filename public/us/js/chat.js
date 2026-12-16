@@ -39,11 +39,12 @@ const SKILLS = () => [
 ];
 
 // ---------- entry: a small "ask about…" box with three starters, placed under the lot and on Today ----------
-export function askBoxHtml(kind) {
+// matter: which of today's lots (members can ask about up to three matters a day), so the chat starts from that one
+export function askBoxHtml(kind, matter) {
   const lot = kind === 'lot';
   const starters = lot ? [t('What does this lot mean for me?'), t('What should I do first?'), t('Toss the blocks for me')]
     : [t('Why is today like this?'), t('When is my best time today?'), t('How is tomorrow for me?')];
-  return `<form class="askbox" data-from="${lot ? 'lot' : 'day'}">
+  return `<form class="askbox" data-from="${lot ? 'lot' : 'day'}"${lot && matter ? ` data-matter="${+matter}"` : ''}>
     <p class="askbox-h">${ICON.spark}<b>${lot ? t('Ask about this lot') : t('Ask about your day')}</b><span class="ai-tag">AI</span></p>
     <div class="askbox-row"><input class="input" name="q" maxlength="300" autocomplete="off" placeholder="${lot ? t('Ask anything about it…') : t('Ask anything about today…')}" aria-label="${lot ? t('Ask about this lot') : t('Ask about your day')}"><button class="askbox-go" aria-label="${t('Ask')}">${ICON.send}</button></div>
     <div class="askbox-chips">${starters.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div></form>`;
@@ -54,17 +55,17 @@ export function bindAskBox(root) {
   if (draft) { f.q.value = draft.question; f.scrollIntoView({ block: 'center' }); }
   const go = (text) => {
     if (!S.me) f.q.value = text;
-    openChat({ from: f.dataset.from, text });
+    openChat({ from: f.dataset.from, text, matter: +f.dataset.matter || 0 });
   };
   f.addEventListener('submit', (e) => { e.preventDefault(); const v = f.q.value.trim(); go(v); if (S.me) f.q.value = ''; });
   $$('.askbox-chips button', f).forEach((b) => b.addEventListener('click', () => go(b.textContent)));
 }
 
 // ---------- the chat sheet ----------
-export async function openChat({ from = '', text = '' } = {}) {
+export async function openChat({ from = '', text = '', matter = 0 } = {}) {
   if (needAccount(t('Create a free account to ask Flow Day. Ten questions a day, free.'), 'today', text ? { question: text } : null)) return;
   track('us_chat_open', { from: from || 'app', q: !!text });
-  st = { from, left: null, daily: 10, busy: false, list: [] };
+  st = { from, matter, left: null, daily: 10, busy: false, list: [] };
   openSheet(`<div class="chat-head"><span class="chat-av">${ICON.spark}</span><div><b>${t('Ask Flow Day')}</b><small>${t('AI that knows your chart and today')}</small></div><button class="x" aria-label="${t('Close')}">×</button></div>
     <div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-wait"><i></i><i></i><i></i></div></div>
     <form class="chat-in" id="chatIn"><textarea id="chatQ" rows="1" maxlength="300" placeholder="${t('Ask a question…')}" aria-label="${t('Ask a question')}"></textarea><button class="chat-send" id="chatSend" aria-label="${t('Send')}">${ICON.send}</button></form>
@@ -134,7 +135,7 @@ async function send(text) {
   log.scrollTo({ top: mine.offsetTop - 12, behavior: reduced() ? 'auto' : 'smooth' });
   let said = '', cards = [], done = null;
   try {
-    const r = await fetch('../api/chat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-TZ': TZ, 'X-Lang': lang }, body: JSON.stringify({ text, from: st.from }) });
+    const r = await fetch('../api/chat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-TZ': TZ, 'X-Lang': lang }, body: JSON.stringify({ text, from: st.from, ...(st.matter ? { matter: st.matter } : {}) }) });
     if (!r.ok) { const d = await r.json().catch(() => ({})); throw Object.assign(new ApiError(r.status, d), { code: d.error }); }
     const rd = r.body.getReader(), dec = new TextDecoder();
     let buf = '';

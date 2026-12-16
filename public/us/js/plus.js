@@ -66,10 +66,12 @@ export async function pagePlus() {
   }));
 }
 
-// what membership includes: the Chinese name now (English and Spanish only), more soon; everything else stays free in the beta
+// what membership includes: the Chinese name (English and Spanish only) and extra questions for the Oracle now, more soon;
+// everything else stays free in the beta
 function perks(member) {
-  const soon = [t('Deeper readings with friends'), t('Extra questions for the Oracle'), t('A painting for your solar term')];
+  const soon = [t('Deeper readings with friends'), t('A painting for your solar term')];
   return `<ul class="plus-perks">${!zh ? `<li><a href="#/name"><b>${t('Your Chinese name')}</b><span>${member ? t('Included · see yours') : t('Made for your birth chart, with your own seal')} ›</span></a></li>` : ''}
+    <li><a href="#/oracle"><b>${t('Extra questions for the Oracle')}</b><span>${t("Up to three different matters a day, each with its own lot and the lot master's reading")} ›</span></a></li>
     ${soon.map((x) => `<li class="soon"><b>${x}</b><span>${t('Coming soon')}</span></li>`).join('')}</ul>
     <p class="small" style="margin:10px 0 0">${t('Everything else in Flow Day stays free during the beta.')}</p>`;
 }

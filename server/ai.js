@@ -21,7 +21,7 @@ const DISABLE = ['shell_tool', 'unified_exec', 'shell_snapshot', 'apps', 'plugin
   'in_app_browser', 'image_generation', 'view_image', 'sleep_tool', 'tool_suggest', 'skill_search', 'memories', 'goals', 'multi_agent', 'hooks'];
 
 // 输出检查：结构、长度、不该出现的词（含疑似密钥）
-function checkText(all, banned) {
+export function checkText(all, banned) {
   if (all.some((s) => typeof s !== 'string' || !s.trim())) throw new Error('有空段落');
   const text = all.join('\n');
   const hit = banned.find((w) => text.toLowerCase().includes(w.toLowerCase()));
