@@ -1,0 +1,13 @@
+{
+  "appId": "zone.mindflow.flowday.cn",
+  "appName": "Flow Day 中文",
+  "webDir": "www",
+  "backgroundColor": "#FBF4EA",
+  "server": {
+    "url": "https://flowday-sg.mindflow.zone/"
+  },
+  "ios": {
+    "contentInset": "never"
+  },
+  "packageClassList": []
+}

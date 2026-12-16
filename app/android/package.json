@@ -1,0 +1,14 @@
+{
+  "name": "flowday-app",
+  "version": "1.0.0",
+  "scripts": {},
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "sharp": "0.35.6"
+  }
+}

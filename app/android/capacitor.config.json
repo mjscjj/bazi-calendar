@@ -1,0 +1,18 @@
+{
+  "appId": "zone.mindflow.flowday",
+  "appName": "Flow Day",
+  "webDir": "www",
+  "backgroundColor": "#FBF4EA",
+  "server": {
+    "url": "https://flowday.mindflow.zone/"
+  },
+  "android": {
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

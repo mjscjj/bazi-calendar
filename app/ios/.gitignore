@@ -1,0 +1,7 @@
+node_modules/
+build/
+logs/
+evidence/
+xcuserdata/
+DerivedData/
+shell/www/

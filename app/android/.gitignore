@@ -1,0 +1,15 @@
+/node_modules/
+/source-assets/
+/keys/
+/dist/
+/evidence/
+/*.log
+/.avd/
+keystore.properties
+*.p12
+*.pfx
+*.jks
+*.keystore
+/*.tgz
+/android/app/src/main/res/mipmap-*/ic_launcher*.png
+/android/app/src/main/res/drawable-*/flow_day_splash_icon.png

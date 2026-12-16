@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flow Day 中文</string>
+    <string name="alipay_missing">无法打开支付宝。请安装支付宝，或点击页面上的备用链接。</string>
+</resources>

@@ -1,0 +1,8 @@
+{
+  "appId": "zone.mindflow.flowday",
+  "appName": "Flow Day",
+  "webDir": "www",
+  "backgroundColor": "#FBF4EA",
+  "server": { "url": "https://flowday.mindflow.zone/" },
+  "ios": { "contentInset": "never" }
+}

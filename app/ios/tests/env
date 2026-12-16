@@ -1,0 +1,2 @@
+export SIM=60E7C8C3-1D05-4A96-B4F3-E4F2A5DD0803
+export PATH="$PWD/tests/node_modules/.bin:$PATH"
