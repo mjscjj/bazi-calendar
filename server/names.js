@@ -1,0 +1,396 @@
+// 中文名（美国版，英文和西语界面）：外国人输入自己的名字和想要的感觉，按出生盘的喜用五行起一个真正的中文名。
+// 服务端一次生成完整结果（一个姓、三个名字），没解锁前只给姓和名字会带的五行，名字本身不出服务器。
+// 硬边界只有：姓和名的每个字都必须在 content/names.json 的字库里（不在就带着原因重试），以及输出的结构和长度；
+// 音、义、谐音、搭配、性别感都交给提示词（content/name-prompt.md）里的模型判断。
+// 模型和问问今天共用 CHAT_AI / OPENAI_API_KEY（NAME_MODEL、NAME_EFFORT 可单独设）；CHAT_AI=fake 时按字库确定性地拼一个（测试和本地）。
+// 解锁：真付费会员（users.member_until 在未来，不看公测期的 MEMBER_FOR_ALL）含一个名字；其他人单买一次（Gumroad 或支付宝，见 app.js 的 unlocks）。
+// 读音：OpenAI TTS（NAME_TTS_MODEL，默认 gpt-4o-mini-tts），每个名字只生成一次、存成文件；没有就由浏览器的 speechSynthesis 读。
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { strokesOf, strokeFile, sealSvg, drawSeal, drawGlyph } from './seal.js';
+
+const HERE = path.dirname(new URL(import.meta.url).pathname);
+const EL = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
+const WX = '木火土金水';
+const GAN = '甲乙丙丁戊己庚辛壬癸';
+export const VIBES = ['steady', 'gentle', 'poetic'];
+const VIBE_TEXT = {
+  steady: 'steady — grounded, dependable, quietly strong',
+  gentle: 'gentle — warm, soft, kind',
+  poetic: 'poetic — evocative, literary, like a line from an old poem',
+};
+const PY_RE = /^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+$/;
+
+// ---------- 字库 ----------
+export function loadNameLibrary(dir = path.join(HERE, '../content')) {
+  const raw = JSON.parse(fs.readFileSync(path.join(dir, 'names.json'), 'utf8'));
+  const fail = (m) => { throw new Error(`content/names.json：${m}`); };
+  const surnames = new Map(), chars = new Map();
+  for (const row of raw.surnames || []) {
+    const [c, py] = row;
+    if ([...String(c)].length !== 1 || !PY_RE.test(py || '')) fail(`姓 ${JSON.stringify(row)} 格式不对`);
+    if (surnames.has(c)) fail(`姓「${c}」重复`);
+    if (!strokesOf(c)) fail(`姓「${c}」没有笔画数据`);
+    surnames.set(c, { c, py });
+  }
+  for (const row of raw.chars || []) {
+    const [c, py, wx, g, en, es] = row;
+    if ([...String(c)].length !== 1 || !PY_RE.test(py || '') || !WX.includes(wx) || wx.length !== 1 || !['m', 'f', 'n'].includes(g) || !en || !es) fail(`字 ${JSON.stringify(row)} 格式不对`);
+    if (chars.has(c)) fail(`字「${c}」重复`);
+    if (!strokesOf(c)) fail(`字「${c}」没有笔画数据`);
+    chars.set(c, { c, py, el: WX.indexOf(wx), g, en, es });
+  }
+  if (surnames.size < 50 || chars.size < 200) fail('字库太小');
+  return { surnames, chars };
+}
+
+// 带声调的拼音：姓大写开头，名连写，第二个音节以 a/o/e 开头时加隔音符（Xī'ān）
+const cap = (s) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+export function namePinyin(surPy, givenPys) {
+  const given = givenPys.map((p, i) => (i && /^[aoeāáǎàōóǒòēéěè]/.test(p) ? "'" + p : p)).join('');
+  return `${cap(surPy)} ${cap(given)}`;
+}
+
+const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+const toneless = (py) => fold(py);
+
+// 检查模型给的结果：姓和每个字都在字库里，三个名字各不相同，文字不空、不过长。返回整理好的结果，不合格抛出原因（重试时告诉模型）
+export function checkName(out, lib) {
+  if (!out || typeof out !== 'object' || !out.surname || !Array.isArray(out.names)) throw new Error('the answer is not in the required shape');
+  const sur = String(out.surname.char || '').trim();
+  if (!lib.surnames.has(sur)) throw new Error(`the surname "${sur}" is not in the surname list`);
+  if (out.names.length !== 3) throw new Error('give exactly three names');
+  const text = (v, what) => { const s = String(v ?? '').trim(); if (!s) throw new Error(`${what} is empty`); if (s.length > 320) throw new Error(`${what} is too long`); return s; };
+  const seen = new Set();
+  const candidates = out.names.map((n, i) => {
+    const given = String(n.given || '').trim(), cs = [...given];
+    if (cs.length < 1 || cs.length > 2) throw new Error(`name ${i + 1} "${given}" must have one or two given-name characters`);
+    const bad = cs.filter((c) => !lib.chars.has(c));
+    if (bad.length) throw new Error(`name ${i + 1} uses ${bad.map((c) => `"${c}"`).join(', ')}, which ${bad.length > 1 ? 'are' : 'is'} not in the given-name list`);
+    if (seen.has(given)) throw new Error(`name ${i + 1} repeats another name`);
+    seen.add(given);
+    return { given, meaning: text(n.meaning, `meaning of name ${i + 1}`), sound: text(n.sound, `sound of name ${i + 1}`), chart: text(n.chart, `chart of name ${i + 1}`), tattoo: text(n.tattoo, `tattoo of name ${i + 1}`) };
+  });
+  return { surname: { c: sur, sound: text(out.surname.sound, 'surname.sound') }, elementNote: text(out.element_note, 'element_note'), candidates };
+}
+
+const SCHEMA = {
+  type: 'object', additionalProperties: false, required: ['surname', 'element_note', 'names'],
+  properties: {
+    surname: { type: 'object', additionalProperties: false, required: ['char', 'sound'], properties: { char: { type: 'string', description: 'one character from the surname list' }, sound: { type: 'string' } } },
+    element_note: { type: 'string' },
+    names: {
+      type: 'array', minItems: 3, maxItems: 3,
+      items: { type: 'object', additionalProperties: false, required: ['given', 'meaning', 'sound', 'chart', 'tattoo'],
+        properties: { given: { type: 'string', description: 'the given name only: one or two characters from the given-name list' }, meaning: { type: 'string' }, sound: { type: 'string' }, chart: { type: 'string' }, tattoo: { type: 'string' } } },
+    },
+  },
+};
+
+// ---------- 起名的模型：openai / fake ----------
+export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console) {
+  const PROMPT = fs.readFileSync(path.join(HERE, '../content/name-prompt.md'), 'utf8');
+  const base = (env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
+  const mode = env.CHAT_AI === 'openai' && env.OPENAI_API_KEY ? 'openai' : env.CHAT_AI === 'fake' ? 'fake' : null;
+  const model = env.NAME_MODEL || env.CHAT_MODEL || 'gpt-6.2-sol';
+  const effort = env.NAME_EFFORT || env.CHAT_EFFORT || 'high';
+  const surnameList = [...lib.surnames.values()].map((s) => `${s.c} ${s.py}`).join('\n');
+  const libraryList = [0, 1, 2, 3, 4].map((e) => `### ${EL[e]}\n` + [...lib.chars.values()].filter((x) => x.el === e).map((x) => `${x.c} ${x.py} ${EL[e]} ${x.en}${x.g !== 'n' ? ` (${x.g === 'm' ? 'masculine' : 'feminine'} feel)` : ''}`).join('\n')).join('\n\n');
+
+  function prompt(p) {
+    const vars = { given: p.given, family: p.family, vibe: VIBE_TEXT[p.vibe], gender: p.gender, dayEl: EL[p.dayEl], strength: p.strong ? 'strong' : 'a little weak',
+      xi: p.xi.map((e) => EL[e]).join(', '), ji: p.ji.map((e) => EL[e]).join(', ') || 'none', lang: p.lang === 'es' ? 'Latin American Spanish (use tú)' : 'English', surnames: surnameList, library: libraryList };
+    return PROMPT.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
+  }
+  async function openaiOnce(input) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), parseInt(env.NAME_TIMEOUT_MS || '150000', 10));
+    try {
+      const r = await fetchImpl(base + '/responses', {
+        method: 'POST', signal: ctl.signal, headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, reasoning: { effort }, max_output_tokens: 12000, input, text: { format: { type: 'json_schema', name: 'chinese_name', strict: true, schema: SCHEMA } } }),
+      });
+      if (!r.ok) throw Object.assign(new Error(`openai ${r.status}: ${(await r.text()).slice(0, 300)}`), { fatal: true });
+      const j = await r.json();
+      const text = (j.output || []).flatMap((o) => o.content || []).filter((c) => c.type === 'output_text').map((c) => c.text).join('');
+      return JSON.parse(text);
+    } finally { clearTimeout(timer); }
+  }
+  // 假的：按名字的首音挑姓，按喜用五行和性别从字库里挑字，同样的输入同样的结果
+  function fakeOnce(p) {
+    const f = fold(p.family), h = hash(`${p.given}|${p.family}|${p.vibe}`);
+    const start = f.startsWith('sm') || f.startsWith('sch') ? 'sh' + f.slice(f.startsWith('sch') ? 3 : 2) : f;
+    let sur = [...lib.surnames.values()][0], best = -1;
+    for (const s of lib.surnames.values()) { const py = toneless(s.py); let k = 0; while (k < py.length && py[k] === start[k]) k++; if (k > best) { best = k; sur = s; } }
+    const want = p.gender === 'male' ? 'f' : p.gender === 'female' ? 'm' : '';
+    const pool = [...lib.chars.values()].filter((x) => p.xi.includes(x.el) && x.g !== want);
+    const pick = (i) => pool[parseInt(h.slice(i * 6, i * 6 + 6), 16) % pool.length].c;
+    const givens = []; let i = 0;
+    while (givens.length < 3 && i < 9) { const g = givens.length === 2 ? pick(i) : pick(i) + pick(i + 1); i += givens.length === 2 ? 1 : 2; if (new Set(g).size === [...g].length && !givens.includes(g)) givens.push(g); }
+    const es = p.lang === 'es', els = p.xi.map((e) => EL[e]).join(es ? ' y ' : ' and ');
+    return {
+      surname: { char: sur.c, sound: es ? `${sur.c} suena como el inicio de ${p.family}.` : `${sur.c} echoes the start of ${p.family}.` },
+      element_note: es ? `Tu elemento del día pide apoyo de ${els}.` : `Your day element is balanced by ${els}, so your name carries them.`,
+      names: givens.map((g) => ({ given: g,
+        meaning: es ? `Un nombre sereno con ${[...g].map((c) => lib.chars.get(c).es).join(' y ')}.` : `A calm name of ${[...g].map((c) => lib.chars.get(c).en).join(' and ')}.`,
+        sound: es ? `Recuerda el sonido de ${p.given}.` : `It loosely echoes ${p.given}.`,
+        chart: es ? `Lleva ${els}, tus elementos favorables.` : `It carries ${els}, your favorable elements.`,
+        tattoo: es ? 'Seguro y elegante como tatuaje.' : 'Safe and dignified as a tattoo.' })),
+    };
+  }
+  return {
+    mode, model: mode === 'fake' ? 'fake' : model, prompt,
+    // 最多试 3 次：结构或字库不对就把原因附在提示词后面重来
+    async generate(p) {
+      if (!mode) throw new Error('naming is off');
+      const base = prompt(p);
+      let input = base, last;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        let raw;
+        try { raw = mode === 'fake' ? fakeOnce(p) : await openaiOnce(input); } catch (e) { if (e.fatal || e.name === 'AbortError' || attempt === 3) throw e; last = e; log.error(`[name] 第 ${attempt} 次出错：${e.message}`); continue; }
+        try { return checkName(raw, lib); } catch (e) {
+          last = e; log.info(`[name] 第 ${attempt} 次不合格：${e.message}`);
+          input = `${base}\n\n## Your previous answer was rejected\n\n${e.message}. Answer again from scratch, using only characters from the two lists above.`;
+        }
+      }
+      throw last;
+    },
+  };
+}
+
+// ---------- 接口 ----------
+export function registerNames({ route, db, env, log, fetch: fetchImpl = globalThis.fetch, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, nameOffer, namer: injected }) {
+  const lib = loadNameLibrary();
+  const namer = injected || makeNamer(env, lib, fetchImpl, log);
+  const DAILY = parseInt(env.NAME_DAILY || '3', 10) || 3;
+  const allowed = new Set([...lib.surnames.keys(), ...lib.chars.keys(), '之', '印', '名']); // 之印：名章补的字；名：页面上写的「名」
+  const busy = new Set();
+  const C = {}, readUs = (f) => JSON.parse(fs.readFileSync(path.join(HERE, '../public/us', f), 'utf8'));
+  const content = (lang) => (C[lang] ||= readUs(lang === 'es' ? 'content.es.json' : 'content.json'));
+  const ES = readUs('i18n/es.json');
+  const elWord = (e, lang) => (lang === 'es' ? ES[EL[e]] || EL[e] : EL[e]);
+  const textLang = (req) => (req.headers['x-lang'] === 'es' ? 'es' : 'en');
+
+  const rowOf = (u) => db.get('SELECT * FROM names WHERE user_id = ?', u.id);
+  const gensToday = (row) => (row && row.gens_day === bjDay() ? row.gens_n : 0);
+  function candidateOut(r, cand, lang) {
+    const cs = [...cand.given].map((c) => lib.chars.get(c) || { c, py: '', el: -1, en: '', es: '' }), sur = lib.surnames.get(r.surname.c) || { c: r.surname.c, py: '' };
+    return {
+      given: cand.given, full: sur.c + cand.given, pinyin: namePinyin(sur.py, cs.map((x) => x.py)),
+      surname: { c: sur.c, py: cap(sur.py) },
+      chars: cs.map((x) => ({ c: x.c, py: x.py, el: EL[x.el] || null, meaning: lang === 'es' ? x.es : x.en })),
+      elements: [...new Set(cs.map((x) => x.el).filter((e) => e >= 0))].map((e) => EL[e]),
+      meaning: cand.meaning, sound: cand.sound, chart: cand.chart, tattoo: cand.tattoo,
+    };
+  }
+  // 给页面的状态。没解锁时 candidates 不出现，名字只在服务器里
+  function stateOf(u, row, lang) {
+    if (!row) return null;
+    const r = JSON.parse(row.result), open = unlocked(u, 'name'), sur = lib.surnames.get(r.surname.c) || { c: r.surname.c, py: '' };
+    const used = new Set(r.candidates.flatMap((c) => [...c.given].map((x) => lib.chars.get(x)?.el)).filter((e) => r.xi.includes(e)));
+    const elements = (used.size ? r.xi.filter((e) => used.has(e)) : r.xi).map((e) => EL[e]);
+    return {
+      input: { given: row.given, family: row.family, vibe: row.vibe }, lang: row.lang,
+      surname: { c: sur.c, py: cap(sur.py), sound: r.surname.sound }, elements, elementNote: r.elementNote,
+      unlocked: open, chosen: open ? row.chosen : null,
+      ...(open ? { candidates: r.candidates.map((c) => candidateOut(r, c, lang)) } : { count: r.candidates.length }),
+    };
+  }
+  const out = (u, req) => { const row = rowOf(u); return { name: stateOf(u, row, textLang(req)), offer: nameOffer(u), gensLeft: Math.max(0, DAILY - gensToday(row)), on: !!namer.mode, tts: ttsOn }; };
+
+  route('GET', '/api/name', async ({ req }) => out(requireUser(req), req));
+
+  route('POST', '/api/name', async ({ req, body }) => {
+    const u = requireUser(req);
+    if (!u.birth_date) throw new HttpError(409, '请先填写出生信息', { error: 'need_birth' });
+    if (!namer.mode) throw new HttpError(503, 'Naming is not available right now.');
+    const word = (v, what) => {
+      const s = String(v ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+      if (!s || s.length > 40 || !/^[\p{L}\p{M}][\p{L}\p{M}' .\-’]*$/u.test(s)) throw bad(`Please write your ${what} name in letters.`);
+      return s;
+    };
+    const given = word(body.given, 'given'), family = word(body.family, 'family');
+    const vibe = VIBES.includes(body.vibe) ? body.vibe : 'gentle';
+    const row = rowOf(u), today = bjDay();
+    if (gensToday(row) >= DAILY) throw new HttpError(429, 'You can make a new name a few times a day. Please try again tomorrow.', { error: 'name_limit' });
+    if (busy.has(u.id)) throw new HttpError(409, 'Your name is already being made.', { error: 'name_busy' });
+    busy.add(u.id);
+    try {
+      const c = chartOf(u), lang = textLang(req);
+      const gender = u.gender === '男' ? 'male' : u.gender === '女' ? 'female' : 'not given';
+      const p = { given, family, vibe, lang, gender, dayEl: GAN.indexOf(c.dm) >> 1, strong: !!c.strong, xi: c.xi.slice(), ji: c.ji.slice() };
+      let r;
+      try { r = await namer.generate(p); } catch (e) { log.error(`[name] 起名失败 user=${u.id}: ${e.message}`); throw new HttpError(502, 'We could not make your name just now. Please try again.', { error: 'name_failed' }); }
+      const result = JSON.stringify({ ...r, xi: p.xi }), t = nowIso();
+      const n = gensToday(row) + 1;
+      if (row) db.run('UPDATE names SET given = ?, family = ?, vibe = ?, lang = ?, result = ?, chosen = NULL, model = ?, gens_day = ?, gens_n = ?, updated_at = ? WHERE user_id = ?', given, family, vibe, lang, result, namer.model, today, n, t, u.id);
+      else db.run('INSERT INTO names(user_id, given, family, vibe, lang, result, model, gens_day, gens_n, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)', u.id, given, family, vibe, lang, result, namer.model, today, n, t, t);
+      log.info(`[name] 已生成 user=${u.id} ${r.surname.c}${r.candidates.map((x) => x.given).join('/')}`);
+    } finally { busy.delete(u.id); }
+    return out(u, req);
+  });
+
+  // 解锁：已解锁直接返回；真付费会员用会员含的那一个；否则要付款
+  route('POST', '/api/name/unlock', async ({ req }) => {
+    const u = requireUser(req);
+    if (!rowOf(u)) throw bad('Make your name first.');
+    if (!unlocked(u, 'name')) {
+      if (!paidPlus(u)) throw new HttpError(402, 'Unlock your name to see it.', { error: 'need_pay', offer: nameOffer(u) });
+      grantUnlock(u.id, 'name', 'member', null);
+    }
+    db.run('UPDATE names SET unlocked_at = COALESCE(unlocked_at, ?) WHERE user_id = ?', nowIso(), u.id);
+    return out(u, req);
+  });
+
+  route('POST', '/api/name/choose', async ({ req, body }) => {
+    const u = requireUser(req), row = rowOf(u);
+    if (!row || !unlocked(u, 'name')) throw new HttpError(402, 'Unlock your name to see it.', { error: 'need_pay' });
+    const i = Number(body.i);
+    if (!Number.isInteger(i) || i < 0 || i >= JSON.parse(row.result).candidates.length) throw bad('Pick one of your names.');
+    db.run('UPDATE names SET chosen = ?, updated_at = ? WHERE user_id = ?', i, nowIso(), u.id);
+    return out(u, req);
+  });
+
+  // 笔画数据（hanzi-writer 的格式），只给字库里的字和名章补的「之」「印」
+  route('GET', '/api/name/strokes/:c', async ({ params }) => {
+    const c = params.c.replace(/\.json$/, '');
+    if (!allowed.has(c)) throw new HttpError(404, 'Not found');
+    return { __raw: fs.readFileSync(strokeFile(c)), __type: 'application/json', __headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } };
+  });
+  // 名章：/api/seal/史明远.svg（以后壁纸、朋友报告、签卡都盖这个章）
+  route('GET', '/api/seal/:chars', async ({ params, q }) => {
+    const chars = [...params.chars.replace(/\.svg$/, '')];
+    if (chars.length < 1 || chars.length > 4 || chars.some((c) => !allowed.has(c))) throw new HttpError(404, 'Not found');
+    const size = Math.min(1200, Math.max(40, parseInt(q.get('size'), 10) || 240));
+    return { __raw: sealSvg(chars.join(''), { size }), __type: 'image/svg+xml', __headers: { 'Cache-Control': 'public, max-age=86400' } };
+  });
+
+  const pickOf = (u, row, q) => {
+    if (!row || !unlocked(u, 'name')) throw new HttpError(402, 'Unlock your name to see it.', { error: 'need_pay' });
+    const r = JSON.parse(row.result), i = q.has('i') ? Number(q.get('i')) : row.chosen ?? 0;
+    const cand = r.candidates[i];
+    if (!cand) throw new HttpError(404, 'Not found');
+    return { r, cand, i };
+  };
+
+  // ----- 读音：OpenAI TTS，一个名字只生成一次，存成文件 -----
+  const ttsOn = env.CHAT_AI === 'openai' && !!env.OPENAI_API_KEY && env.NAME_TTS !== '0';
+  const TTS_MODEL = env.NAME_TTS_MODEL || 'gpt-4o-mini-tts', VOICE = env.NAME_TTS_VOICE || 'coral';
+  const audioDir = env.NAME_AUDIO_DIR || (env.DB_PATH && env.DB_PATH !== ':memory:' ? path.join(path.dirname(env.DB_PATH), 'name-audio') : path.join(os.tmpdir(), 'flowday-name-audio'));
+  const making = new Map();
+  async function speak(full, py) {
+    const file = path.join(audioDir, hash(`${full}|${TTS_MODEL}|${VOICE}`).slice(0, 20) + '.mp3');
+    if (fs.existsSync(file)) return file;
+    if (!ttsOn) return null;
+    if (making.has(file)) return making.get(file);
+    const job = (async () => {
+      const call = (model) => fetchImpl((env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '') + '/audio/speech', {
+        method: 'POST', signal: AbortSignal.timeout(60000), headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, voice: VOICE, input: full, response_format: 'mp3',
+          ...(model.startsWith('gpt-') ? { instructions: `This is a Chinese personal name. Say it once in standard Mandarin, calmly and clearly, with careful tones: ${py}.` } : {}) }),
+      });
+      let r = await call(TTS_MODEL);
+      if (!r.ok && TTS_MODEL !== 'tts-1') { log.error(`[name] TTS ${TTS_MODEL} ${r.status}: ${(await r.text()).slice(0, 200)}，改用 tts-1`); r = await call('tts-1'); }
+      if (!r.ok) throw new Error(`TTS ${r.status}: ${(await r.text()).slice(0, 200)}`);
+      const buf = Buffer.from(await r.arrayBuffer());
+      fs.mkdirSync(audioDir, { recursive: true });
+      fs.writeFileSync(file + '.tmp', buf); fs.renameSync(file + '.tmp', file);
+      return file;
+    })().finally(() => making.delete(file));
+    making.set(file, job);
+    return job;
+  }
+  route('GET', '/api/name/audio', async ({ req, q }) => {
+    const u = requireUser(req), row = rowOf(u), { r, cand } = pickOf(u, row, q);
+    const full = r.surname.c + cand.given, py = namePinyin(lib.surnames.get(r.surname.c)?.py || '', [...cand.given].map((c) => lib.chars.get(c)?.py || ''));
+    let file;
+    try { file = await speak(full, py); } catch (e) { log.error(`[name] 读音生成失败 ${full}: ${e.message}`); file = null; }
+    if (!file) throw new HttpError(404, 'No recording for this name yet.', { error: 'no_audio' });
+    const audio = JSON.parse(row.audio || '{}');
+    if (audio[full] !== path.basename(file)) db.run('UPDATE names SET audio = ? WHERE user_id = ?', JSON.stringify({ ...audio, [full]: path.basename(file) }), u.id);
+    return { __raw: fs.readFileSync(file), __type: 'audio/mpeg', __headers: { 'Cache-Control': 'private, max-age=31536000' } };
+  });
+
+  // ----- 名帖：米色宣纸，竖写的名字、名章、拼音和意思、日柱和五行；和锁屏一样在服务端用 canvas 出图 -----
+  let canvasMod = null;
+  const loadCanvas = async () => (canvasMod ||= await import('@napi-rs/canvas').then((m) => {
+    for (const [f, n] of [['InstrumentSerif-400.ttf', 'FD Serif'], ['InstrumentSerif-400i.ttf', 'FD Serif Italic'], ['Inter-500.ttf', 'FD Sans'], ['Inter-600.ttf', 'FD Sans Bold']]) m.GlobalFonts.registerFromPath(path.join(HERE, 'fonts', f), n);
+    return m;
+  }));
+  function paper(ctx, W, H, seed) {
+    let h = parseInt(hash(seed).slice(0, 8), 16);
+    const r = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
+    const g = ctx.createRadialGradient(W / 2, H * 0.42, 100, W / 2, H / 2, H * 0.75);
+    g.addColorStop(0, '#F7F0E2'); g.addColorStop(1, '#E9DCC4');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 1400; i++) { // 纸里的纤维
+      const x = r() * W, y = r() * H, a = r() * Math.PI, l = 6 + r() * 34;
+      ctx.strokeStyle = r() < 0.5 ? `rgba(160,130,90,${0.04 + r() * 0.07})` : `rgba(255,252,244,${0.2 + r() * 0.3})`;
+      ctx.lineWidth = 0.6 + r() * 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + Math.cos(a) * l / 2 + (r() - 0.5) * 6, y + Math.sin(a) * l / 2, x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+    }
+    for (let i = 0; i < 260; i++) { ctx.fillStyle = `rgba(120,95,60,${0.05 + r() * 0.08})`; ctx.beginPath(); ctx.arc(r() * W, r() * H, 0.6 + r() * 1.6, 0, Math.PI * 2); ctx.fill(); }
+  }
+  function wrap(ctx, text, max) {
+    const words = text.split(/\s+/), lines = []; let cur = '';
+    for (const w of words) { const n = cur ? cur + ' ' + w : w; if (ctx.measureText(n).width > max && cur) { lines.push(cur); cur = w; } else cur = n; }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  async function card(u, r, cand, lang) {
+    const m = await loadCanvas(), W = 1080, H = 1920, cv = m.createCanvas(W, H), ctx = cv.getContext('2d');
+    const o = candidateOut(r, cand, lang), es = lang === 'es', CC = content(lang);
+    paper(ctx, W, H, o.full);
+    // 细框
+    ctx.strokeStyle = 'rgba(120,90,60,.35)'; ctx.lineWidth = 2; ctx.strokeRect(48, 48, W - 96, H - 96);
+    ctx.strokeStyle = 'rgba(120,90,60,.18)'; ctx.lineWidth = 1; ctx.strokeRect(60, 60, W - 120, H - 120);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#8A7556'; ctx.font = '600 26px "FD Sans Bold"';
+    const head = es ? 'FLOW DAY  ·  MI NOMBRE CHINO' : 'FLOW DAY  ·  MY CHINESE NAME';
+    ctx.letterSpacing = '6px'; ctx.fillText(head, W / 2, 140); ctx.letterSpacing = '0px';
+    // 竖写的名字
+    const n = [...o.full].length, box = n >= 3 ? 300 : 360, top = 210, x = (W - box) / 2;
+    [...o.full].forEach((c, i) => drawGlyph(ctx, m.Path2D, c, x, top + i * box, box, box, '#1F1A15'));
+    const sealSize = 170, sy = top + n * box - sealSize - 10;
+    drawSeal(ctx, m, o.full, x - sealSize - 36, sy, sealSize, { angle: -0.04 });
+    // 拼音、意思
+    let y = top + n * box + 110;
+    ctx.fillStyle = '#2B241D'; ctx.font = '500 64px "FD Sans"'; ctx.fillText(o.pinyin, W / 2, y);
+    y += 44; ctx.fillStyle = '#B5352B'; ctx.save(); ctx.translate(W / 2, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-6, -6, 12, 12); ctx.restore();
+    ctx.fillStyle = '#4A3F33'; ctx.font = '400 46px "FD Serif Italic"';
+    let lines = wrap(ctx, o.meaning, W - 260), lh = 60;
+    if (lines.length > 2) { ctx.font = '400 40px "FD Serif Italic"'; lines = wrap(ctx, o.meaning, W - 240).slice(0, 3); lh = 52; }
+    lines.forEach((l, i) => ctx.fillText(l, W / 2, y + 80 + i * lh));
+    y += 80 + lines.length * lh + 40;
+    // 逐字：小字、拼音、意思（放得下才画）
+    if (y + 286 <= H - 190) {
+      const cols = [{ c: o.surname.c, py: o.surname.py.toLowerCase(), meaning: es ? 'apellido' : 'surname' }, ...o.chars], cw = Math.min(260, (W - 200) / cols.length), x0 = (W - cw * cols.length) / 2;
+      ctx.fillStyle = 'rgba(120,90,60,.22)'; ctx.fillRect(140, y - 4, W - 280, 1.5);
+      cols.forEach((col, k) => {
+        const cx = x0 + cw * k + cw / 2;
+        drawGlyph(ctx, m.Path2D, col.c, cx - 44, y + 22, 88, 88, '#2B241D');
+        ctx.fillStyle = '#2B241D'; ctx.font = '500 30px "FD Sans"'; ctx.fillText(col.py, cx, y + 150);
+        ctx.fillStyle = '#7A6A55'; ctx.font = '500 24px "FD Sans"'; wrap(ctx, col.meaning, cw - 24).slice(0, 2).forEach((l, j) => ctx.fillText(l, cx, y + 186 + j * 30));
+      });
+      y += 186 + 60 + 40;
+    }
+    // 日柱和五行
+    const c = chartOf(u), dayGz = c.pillars[2], p = CC.pillars.find((x) => x.cn === dayGz);
+    const els = o.elements.map((e) => elWord(EL.indexOf(e), lang)).join(es ? ' y ' : ' & ');
+    ctx.fillStyle = '#8A7556'; ctx.font = '500 30px "FD Sans"';
+    ctx.fillText(es ? `Hecho para ${p ? p.name : dayGz}  ·  lleva ${els}` : `Made for ${p ? p.name : dayGz}  ·  carries ${els}`, W / 2, Math.min(y, H - 210));
+    // 底部
+    ctx.fillStyle = 'rgba(120,90,60,.3)'; ctx.fillRect(W / 2 - 60, H - 170, 120, 2);
+    ctx.fillStyle = '#5B4D3D'; ctx.font = '600 30px "FD Sans Bold"'; ctx.fillText('flow day', W / 2, H - 112);
+    ctx.fillStyle = '#9A8669'; ctx.font = '500 24px "FD Sans"'; ctx.fillText(publicHost(), W / 2, H - 74);
+    return cv.encode('jpeg', 90);
+  }
+  const publicHost = () => String(env.PUBLIC_URL || 'flowday.mindflow.zone').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  route('GET', '/api/name/card.jpg', async ({ req, q }) => {
+    const u = requireUser(req), row = rowOf(u), { r, cand } = pickOf(u, row, q);
+    const lang = q.get('lang') === 'es' ? 'es' : 'en';
+    return { __raw: await card(u, r, cand, lang), __type: 'image/jpeg', __headers: { 'Cache-Control': 'private, no-store', 'Content-Disposition': 'inline; filename="my-chinese-name.jpg"' } };
+  });
+  return { lib, namer };
+}

@@ -1,10 +1,7 @@
 {
- "During the beta, every feature is free for everyone. You can choose to become a member to support Flow Day; your member time starts when you pay. Card and PayPal payments are billed by Gumroad as the merchant of record and renew automatically until you cancel from your Gumroad receipt. Alipay payments, where offered, cover a set number of days and do not renew. If something goes wrong with a payment, send us feedback in Settings.": "公测期间，所有功能对所有人免费。你可以自愿开通会员来支持 Flow Day，会员时间从付款当天开始算。银行卡和 PayPal 付款由 Gumroad 作为销售方收取，会自动续费，直到你在 Gumroad 收据里取消。支付宝付款（如有）按天数购买，不会自动续费。付款遇到问题，请在设置里给我们反馈。",
  "Sign in to become a member.": "登录后就能开通会员。",
  "You're a member until {date}": "你是会员，有效期到 {date}",
  "Thank you for supporting Flow Day.": "谢谢你支持 Flow Day。",
- "Everything in Flow Day is free during the beta": "公测期间，Flow Day 全部功能免费",
- "If you enjoy it, becoming a member helps us keep painting. Your member time starts the day you pay and carries over when member-only features arrive.": "如果你喜欢，开通会员能帮我们继续画下去。会员时间从付款当天开始算，以后推出会员功能时照样有效。",
  "/ year": "/ 年",
  "/ month": "/ 月",
  "Add more time": "续费",

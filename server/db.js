@@ -143,6 +143,35 @@ CREATE TABLE IF NOT EXISTS orders (
   notify_raw TEXT
 );
 CREATE INDEX IF NOT EXISTS orders_user ON orders(user_id);
+-- 单买一次的功能（中文名，以后的朋友深读、多问的签、节气画）：一行一次解锁。source：member（真付费会员含的）/ order（单买，order_no 是订单号）；退款时写 revoked_at
+CREATE TABLE IF NOT EXISTS unlocks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  source TEXT NOT NULL,
+  order_no TEXT,
+  created_at TEXT NOT NULL,
+  revoked_at TEXT
+);
+CREATE INDEX IF NOT EXISTS unlocks_user ON unlocks(user_id, kind);
+-- 中文名：每人一行。输入的名字和感觉、生成时的语言、完整结果（JSON：姓、三个名字和说明、喜用五行）、选中的第几个、
+-- 第一次解锁的时刻、读音文件（名字 → 文件名）、今天生成了几次（gens_day 那天 gens_n 次）
+CREATE TABLE IF NOT EXISTS names (
+  user_id INTEGER PRIMARY KEY,
+  given TEXT NOT NULL,
+  family TEXT NOT NULL,
+  vibe TEXT NOT NULL,
+  lang TEXT NOT NULL,
+  result TEXT NOT NULL,
+  chosen INTEGER,
+  unlocked_at TEXT,
+  audio TEXT NOT NULL DEFAULT '{}',
+  model TEXT,
+  gens_day TEXT,
+  gens_n INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS feedback (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,

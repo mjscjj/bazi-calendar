@@ -6,6 +6,7 @@ export const DEFAULTS = {
   year_price_cents: '6800', // 支付宝年度会员（365 天）
   free_uses: '2',
   amulet_price_cents: '390',
+  name_price_cents: '4800', // 支付宝单买中文名（会员含一个）
   engine: 'v1',
   test_ips: '150.109.21.115,43.110.57.132,127.0.0.1', // 后台「访客」里算作测试的 IP（我们自己的机器）
   invite_days: '7',

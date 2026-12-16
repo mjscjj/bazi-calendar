@@ -308,6 +308,14 @@ export function sfx(name) {
     } else if (name === 'clack') { // two wooden blocks landing
       [0, 0.09].forEach((t, i) => { const s = noise(0.07, (k) => Math.pow(1 - k, 4)), f = a.createBiquadFilter(), g = a.createGain();
         f.type = 'bandpass'; f.frequency.value = 900 + i * 260; f.Q.value = 6; g.gain.value = 0.9; s.connect(f).connect(g).connect(out); s.start(a.currentTime + t); });
+    } else if (name === 'stamp') { // a seal pressed onto paper: a soft low thump with a papery tail
+      const s = noise(0.18, (k) => Math.pow(1 - k, 3)), f = a.createBiquadFilter(), o = a.createOscillator(), g = a.createGain();
+      f.type = 'lowpass'; f.frequency.value = 700; out.gain.value = 0.8; s.connect(f).connect(out); s.start();
+      o.type = 'sine'; o.frequency.setValueAtTime(140, a.currentTime); o.frequency.exponentialRampToValueAtTime(55, a.currentTime + 0.16);
+      g.gain.setValueAtTime(0.5, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.22); o.connect(g).connect(out); o.start(); o.stop(a.currentTime + 0.24);
+    } else if (name === 'brush') { // a short dry brush whisper for each character
+      const s = noise(0.28, (k) => Math.sin(Math.PI * k) * 0.6), f = a.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = 3800; f.Q.value = 0.5; out.gain.value = 0.12; s.connect(f).connect(out); s.start();
     } else if (name === 'chime') { // a soft bell for collecting and readings
       [[880, 0.22], [1320, 0.12], [1760, 0.06]].forEach(([hz, v]) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = hz; o.type = 'sine';
         g.gain.setValueAtTime(v, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 1.2); o.connect(g).connect(out); o.start(); o.stop(a.currentTime + 1.25); });

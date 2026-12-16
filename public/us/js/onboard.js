@@ -258,7 +258,7 @@ export function needAccount(why, next = 'today', draft, restore) {
 }
 export function signupSheet(note, next = 'today', onCancel) {
   const g = store.get('guest');
-  if (!g?.birth) { location.hash = next === 'plus' ? '#/signin?next=plus' : '#/'; return; }
+  if (!g?.birth) { location.hash = ['plus', 'name'].includes(next) ? `#/signin?next=${next}` : '#/'; return; }
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Save your Flow Day')}</h2>
     <p class="muted" style="margin:0 0 14px">${esc(note || t('Free. Keep your readings, plans and friends on any device.'))}</p>
     ${oauthHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
@@ -284,7 +284,7 @@ export function signupSheet(note, next = 'today', onCancel) {
   });
 }
 export function pageSignin(page) {
-  const next = ['plus', 'calendar', 'oracle'].includes(page) ? '#/' + page : '#/today';
+  const next = ['plus', 'calendar', 'oracle', 'name'].includes(page) ? '#/' + page : '#/today';
   view().innerHTML = `<div class="page"><h1 class="display" style="margin-top:8px">${t('Welcome back')}</h1>
     <form class="card" id="signin" style="margin-top:18px">
       ${oauthHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}

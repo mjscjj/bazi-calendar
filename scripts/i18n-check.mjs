@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 const args = process.argv.slice(2), merge = args.includes('--merge');
 const files = args.filter((a) => !a.startsWith('--'));
-const list = files.length ? files : [...fs.readdirSync('public/us/js').filter((f) => f !== 'i18n.js').map((f) => 'public/us/js/' + f), 'public/us/us.js'];
+const list = files.length ? files : [...fs.readdirSync('public/us/js').filter((f) => f.endsWith('.js') && f !== 'i18n.js').map((f) => 'public/us/js/' + f), 'public/us/us.js'];
 const dict = {};
 for (const f of fs.readdirSync('public/us/i18n/zh')) Object.assign(dict, JSON.parse(fs.readFileSync('public/us/i18n/zh/' + f, 'utf8')));
 const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
