@@ -352,8 +352,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 问事已经包含在会员里，不再单卖；以前下的问事订单付了款照样加次数
   const PRODUCT_NAME = { member: '月度会员', ask: '问事 1 次', amulet: '特别款御守' };
   const CREDIT_COL = { ask: 'ask_credits', amulet: 'amulet_credits' };
-  function product(kind) {
+  function product(kind, plan) {
     if (kind === 'amulet') return { kind, amountCents: settings.int('amulet_price_cents'), days: 0, subject: 'MindFlow 特别款御守' };
+    // 支付宝会员两档：月度（30 天）、年度（365 天），都是一次付清、不自动续费
+    if (plan === 'yearly') return { kind: 'member', amountCents: settings.int('year_price_cents'), days: 365, subject: settings.get('year_order_subject') };
     return { kind: 'member', amountCents: settings.int('price_cents'), days: settings.int('member_days'), subject: settings.get('order_subject') };
   }
   function grant(outTradeNo, { tradeNo, buyer, amount, raw }) {
@@ -1849,19 +1851,22 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     const orders = db.all("SELECT * FROM orders WHERE user_id = ? AND status != 'closed' ORDER BY id DESC LIMIT 50", u.id).map((o) => orderOut(o, false));
     // pay：这份网站能用哪些付款方式（支付宝人民币一次付 30 天；Gumroad 美元按月/按年自动续费）
-    const pay = env.PAY_OFF === '1' ? { alipay: false, gumroad: null } : { alipay: !!alipay, gumroad: gumroadInfo() };
+    const pay = env.PAY_OFF === '1' ? { alipay: false, gumroad: null } : {
+      alipay: alipay ? { monthly: { cents: settings.int('price_cents'), days: settings.int('member_days') }, yearly: { cents: settings.int('year_price_cents'), days: 365 } } : false,
+      gumroad: gumroadInfo(),
+    };
     return { access: access(u), orders, pay, ...priceInfo() };
   });
   route('POST', '/api/pay/orders', async ({ req, ip, body }) => {
     if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');
     const u = requireUser(req);
     if (body.product === 'ask') throw bad('问事已经包含在会员里，开通会员就能问');
-    const P = product(body.product);
+    const P = product(body.product, body.plan === 'yearly' ? 'yearly' : 'monthly');
     const intl = P.kind === 'member' ? gumroadInfo() : null;
     if (!alipay) { if (intl) return { order: null, intl }; throw new HttpError(503, '支付暂时不可用，请稍后再试'); }
     if (!limit('order:' + u.id, 10, 3600000)) throw new HttpError(429, '下单太频繁，请稍后再试');
     const reuse = db.get("SELECT * FROM orders WHERE user_id = ? AND status = 'pending' AND product = ? AND provider = 'alipay' AND expires_at > ? ORDER BY id DESC LIMIT 1", u.id, P.kind, addMs(nowIso(), 60000));
-    if (reuse && reuse.amount_cents === P.amountCents) return { order: orderOut(reuse, true), intl };
+    if (reuse && reuse.amount_cents === P.amountCents && reuse.days === P.days) return { order: orderOut(reuse, true), intl };
     const t = nowIso();
     const outTradeNo = 'LRL' + t.replace(/\D/g, '').slice(0, 14) + String(u.id).padStart(5, '0') + crypto.randomBytes(2).toString('hex');
     const { amountCents, days, subject } = P;
@@ -2185,12 +2190,13 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       if (String(v) !== before[k]) { settings.set(k, v); changes.push(`${name} ${before[k]} → ${v}`); }
     };
     num('price_cents', 1, 100000, '价格（分）');
+    num('year_price_cents', 1, 1000000, '年度价格（分）');
     num('free_uses', 0, 30, '免费次数');
     num('invite_days', 0, 60, '邀请奖励天数');
     if ('engine' in body && ['v1', 'v2'].includes(body.engine) && body.engine !== before.engine) { settings.set('engine', body.engine); changes.push(`打分规则 ${before.engine} → ${body.engine}`); }
     num('amulet_price_cents', 1, 100000, '特别款御守单价（分）');
     num('invite_cap', 0, 100, '每月邀请奖励上限');
-    for (const [k, name, max] of [['order_subject', '订单名称', 60], ['disclaimer', '娱乐声明', 2000], ['terms', '用户协议', 20000], ['privacy', '隐私政策', 20000]]) {
+    for (const [k, name, max] of [['order_subject', '订单名称', 60], ['year_order_subject', '年度订单名称', 60], ['disclaimer', '娱乐声明', 2000], ['terms', '用户协议', 20000], ['privacy', '隐私政策', 20000]]) {
       if (!(k in body)) continue;
       const v = String(body[k]).trim();
       if (!v || v.length > max) throw bad(`${name}不能为空且不超过 ${max} 字`);

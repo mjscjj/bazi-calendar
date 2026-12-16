@@ -181,13 +181,15 @@ function pageSettings() {
   api('GET', 'admin/settings').then(function (d) {
     var s = d.settings;
     shell('<div class="bar2"><h1>设置</h1><button class="btn primary" form="sf">保存设置</button></div><form id="sf" class="setg">'
-      + '<label class="field"><span>月度会员价格（元）</span><input name="price" type="number" step="0.01" min="0.01" value="' + (s.price_cents / 100).toFixed(2) + '"><span class="hint">只影响之后新下的订单</span></label>'
+      + '<label class="field"><span>月度会员价格（元）</span><input name="price" type="number" step="0.01" min="0.01" value="' + (s.price_cents / 100).toFixed(2) + '"><span class="hint">支付宝，30 天；只影响之后新下的订单</span></label>'
+      + '<label class="field"><span>年度会员价格（元）</span><input name="year_price" type="number" step="0.01" min="0.01" value="' + (s.year_price_cents / 100).toFixed(2) + '"><span class="hint">支付宝，365 天</span></label>'
       + '<label class="field"><span>免费体验次数</span><input name="free_uses" type="number" min="0" max="30" value="' + esc(s.free_uses) + '"><span class="hint">按使用日计，同一天只算 1 次</span></label>'
       + '<label class="field"><span>特别款御守单价（元）</span><input name="amulet_price" type="number" step="0.01" min="0.01" value="' + (s.amulet_price_cents / 100).toFixed(2) + '"><span class="hint">节气款、生日款</span></label>'
       + '<label class="field"><span>打分规则</span><select name="engine"><option value="v1"' + (s.engine === 'v1' ? ' selected' : '') + '>v1（现在线上用的）</option><option value="v2"' + (s.engine === 'v2' ? ' selected' : '') + '>v2（加大运流年、冲克分喜忌）</option></select><span class="hint">会改变所有人每天的分数。先在「规则对比」里看过、发起人点头后再切，最好在月初切</span></label>'
       + '<label class="field"><span>邀请奖励天数</span><input name="invite_days" type="number" min="0" max="60" value="' + esc(s.invite_days) + '"><span class="hint">邀请人和被邀请人各得的会员天数</span></label>'
       + '<label class="field"><span>每人每月邀请奖励上限</span><input name="invite_cap" type="number" min="0" max="100" value="' + esc(s.invite_cap) + '"><span class="hint">超过后被邀请人仍有奖励，邀请人没有</span></label>'
-      + '<label class="field"><span>支付宝订单名称</span><input name="order_subject" maxlength="60" value="' + esc(s.order_subject) + '"><span class="hint">不要出现八字、算命等字样</span></label>'
+      + '<label class="field"><span>支付宝订单名称（月度）</span><input name="order_subject" maxlength="60" value="' + esc(s.order_subject) + '"><span class="hint">不要出现八字、算命等字样</span></label>'
+      + '<label class="field"><span>支付宝订单名称（年度）</span><input name="year_order_subject" maxlength="60" value="' + esc(s.year_order_subject) + '"></label>'
       + '<label class="field full"><span>娱乐声明</span><textarea name="disclaimer" style="min-height:80px">' + esc(s.disclaimer) + '</textarea></label>'
       + '<label class="field full"><span>用户协议</span><textarea name="terms">' + esc(s.terms) + '</textarea></label>'
       + '<label class="field full"><span>隐私政策</span><textarea name="privacy">' + esc(s.privacy) + '</textarea></label>'
@@ -195,7 +197,7 @@ function pageSettings() {
     $('#sf').onsubmit = function (e) {
       e.preventDefault(); var f = e.target;
       if (f.engine.value !== s.engine && !confirm('切换打分规则会改变所有人每天的分数和档位，确定现在切换吗？')) return;
-      api('PUT', 'admin/settings', { price_cents: Math.round(parseFloat(f.price.value) * 100), free_uses: +f.free_uses.value, amulet_price_cents: Math.round(parseFloat(f.amulet_price.value) * 100), engine: f.engine.value, invite_days: +f.invite_days.value, invite_cap: +f.invite_cap.value, order_subject: f.order_subject.value, disclaimer: f.disclaimer.value, terms: f.terms.value, privacy: f.privacy.value })
+      api('PUT', 'admin/settings', { price_cents: Math.round(parseFloat(f.price.value) * 100), year_price_cents: Math.round(parseFloat(f.year_price.value) * 100), free_uses: +f.free_uses.value, amulet_price_cents: Math.round(parseFloat(f.amulet_price.value) * 100), engine: f.engine.value, invite_days: +f.invite_days.value, invite_cap: +f.invite_cap.value, order_subject: f.order_subject.value, year_order_subject: f.year_order_subject.value, disclaimer: f.disclaimer.value, terms: f.terms.value, privacy: f.privacy.value })
         .then(function () { $('#serr').textContent = ''; toast('已保存'); }, function (er) { $('#serr').textContent = er.message; });
     };
   });

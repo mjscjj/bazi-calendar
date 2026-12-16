@@ -70,8 +70,12 @@ test('the US copy: everything stays open, Gumroad is offered, and a paid year sh
 test('the Singapore copy offers Alipay too, and its Gumroad orders (SXS) reach it through the US copy', async () => {
   const c = client(sgBase);
   await c('POST', '/api/auth/register', { username: 'sg@example.com', password: 'plus-pass1', agree: true, birth });
-  assert.deepEqual((await c('GET', '/api/membership')).data.pay, { alipay: true, gumroad: { monthly: 499, yearly: 2999 } });
+  assert.deepEqual((await c('GET', '/api/membership')).data.pay, { alipay: { monthly: { cents: 1200, days: 30 }, yearly: { cents: 6800, days: 365 } }, gumroad: { monthly: 499, yearly: 2999 } });
+  // the yearly Alipay plan: ¥68 for 365 days, one payment
+  const y = (await c('POST', '/api/pay/orders', { product: 'member', plan: 'yearly' })).data;
+  assert.equal(y.order.amountCents, 6800); assert.equal(y.order.days, 365);
   const a = (await c('POST', '/api/pay/orders', { product: 'member' })).data;
+  assert.equal(a.order.amountCents, 1200); assert.equal(a.order.days, 30);
   assert.match(a.order.qr, /^https:\/\/qr\.alipay\.com\//); assert.ok(a.order.qrSvg.includes('<svg'));
   const g = (await c('POST', '/api/pay/gumroad', { plan: 'monthly' })).data;
   assert.match(g.order.outTradeNo, /^SXS/);

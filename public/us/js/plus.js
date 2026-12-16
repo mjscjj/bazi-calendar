@@ -1,11 +1,13 @@
 // Flow Day Plus: #/plus. During the beta every feature is open to everyone (the server's MEMBER_FOR_ALL), so membership is
 // a way to support Flow Day; the member time is real (users.member_until) and shown here. Two ways to pay, whichever this copy
-// of the site has (/api/membership → pay):
-//   Gumroad: card or PayPal in US dollars, monthly or yearly, renews until cancelled from the Gumroad receipt. Opens Gumroad's
-//            checkout in a new tab; Gumroad tells our server (Ping), and this page polls the order until it's paid.
-//   Alipay (the Singapore copy): yuan, 30 days at a time, no renewal. A QR code on a computer; on a phone, a button into the
-//            Alipay app; inside WeChat and other app browsers, a hint to open the page in a real browser first.
-import { $, esc, S, api, toast, openSheet, closeSheet, track, fmt, loading, t, zh, IN_APP, IN_APP_NAME } from './core.js';
+// of the site has (/api/membership → pay). The page offers two plans, yearly and monthly; picking one asks how to pay when
+// there are two ways, and goes straight on when there is one:
+//   Gumroad: card or PayPal in US dollars, renews until cancelled from the Gumroad receipt. Opens Gumroad's checkout in a new
+//            tab; Gumroad tells our server (Ping), and this page polls the order until it's paid. Gumroad shows prices in
+//            the buyer's local currency (yen from Japan, say) and charges in dollars, so the choice says so.
+//   Alipay (the Singapore copy): yuan, 30 or 365 days at a time, no renewal. A QR code on a computer; on a phone, a button
+//            into the Alipay app; inside WeChat and other app browsers, a hint to open the page in a real browser first.
+import { $, $$, esc, S, api, toast, openSheet, closeSheet, track, fmt, loading, t, zh, IN_APP, IN_APP_NAME } from './core.js';
 import { needAccount } from './onboard.js';
 
 const view = () => $('#view');
@@ -22,15 +24,18 @@ export async function pagePlus() {
   const status = a.memberUntil
     ? `<h2 class="h3">${t("You're a member until {date}", { date: day(a.memberUntil) })}</h2><p class="small" style="margin:6px 0 0;color:var(--ink-2)">${t('Thank you for supporting Flow Day.')}</p>`
     : `<h2 class="h3">${t('Everything in Flow Day is free during the beta')}</h2><p class="small" style="margin:6px 0 0;color:var(--ink-2)">${t('If you enjoy it, becoming a member helps us keep painting. Your member time starts the day you pay and carries over when member-only features arrive.')}</p>`;
-  const plan = (attr, price, per, note) => `<button class="card plan" ${attr}><span class="pl-p"><b>${price}</b> ${per}</span><small>${note}</small></button>`;
-  const yearlySave = g ? Math.round((1 - g.yearly / (g.monthly * 12)) * 100) : 0;
-  const aliPlan = ali ? plan('data-ali', money(m.priceCents, 'CNY'), t('/ {n} days', { n: m.memberDays }), t('Alipay · one payment, no renewal')) : '';
-  const plans = [
-    zh ? aliPlan : '', // Chinese readers mostly pay with Alipay: it goes first for them
-    g ? plan('data-g="yearly"', money(g.yearly, 'USD'), t('/ year'), t('Save {n}% · card or PayPal · renews yearly', { n: yearlySave })) : '',
-    g ? plan('data-g="monthly"', money(g.monthly, 'USD'), t('/ month'), t('Card or PayPal · renews monthly')) : '',
-    zh ? '' : aliPlan,
-  ].join('');
+  // the price shown first: yuan for Chinese readers where Alipay is offered, else dollars; the other currency underneath
+  const cny = ali && (zh || !g);
+  const save = (y, mo) => Math.round((1 - y / (mo * 12)) * 100);
+  const planCard = (k) => {
+    const per = k === 'yearly' ? t('/ year') : t('/ month');
+    const main = cny ? money(ali[k].cents, 'CNY') : money(g[k], 'USD');
+    const other = cny && g ? t('or {price} by card or PayPal', { price: `${money(g[k], 'USD')} ${per}` }) : !cny && ali ? t('or {price} with Alipay', { price: `${money(ali[k].cents, 'CNY')} ${per}` }) : '';
+    const off = k === 'yearly' ? (cny ? save(ali.yearly.cents, ali.monthly.cents) : save(g.yearly, g.monthly)) : 0;
+    return `<button class="card plan" data-plan="${k}"><span class="pl-k">${k === 'yearly' ? t('Yearly') : t('Monthly')}${off > 0 ? ` <em>${t('Save {n}%', { n: off })}</em>` : ''}</span>
+      <span class="pl-p"><b>${main}</b> ${per}</span>${other ? `<small>${other}</small>` : ''}</button>`;
+  };
+  const plans = ali || g ? planCard('yearly') + planCard('monthly') : '';
   const paid = (m.orders || []).filter((o) => o.status === 'paid' || o.status === 'refunded' || o.status === 'test');
   view().innerHTML = `<div class="page plus">
     <div class="phead"><p class="eyebrow">${t('You')}</p><h1 class="h1">Flow Day Plus</h1></div>
@@ -41,8 +46,21 @@ export async function pagePlus() {
     ${paid.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Payments')}</h2></div><div class="card linklist">${paid.map((o) => `<div class="setrow"><span>${day(o.paidAt || o.createdAt)}</span><small>${money(o.amountCents, o.currency)} · ${o.days >= 365 ? t('1 year') : t('{n} days', { n: o.days })}${o.status === 'refunded' ? ' · ' + t('Refunded') : o.status === 'test' ? ' · ' + t('Test purchase') : ''}</small></div>`).join('')}</div></div>` : ''}
     <div class="sec"><p class="hint">${t('Questions about a payment? {link}', { link: `<a href="#/settings">${t('Send us feedback')}</a>` })}</p></div>
   </div>`;
-  view().querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => payGumroad(b.dataset.g)));
-  view().querySelector('[data-ali]')?.addEventListener('click', payAlipay);
+  view().querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => choose(b.dataset.plan, ali, g)));
+}
+
+// a plan is picked: with two ways to pay, ask which; with one, go on
+function choose(plan, ali, g) {
+  if (!ali) return payGumroad(plan);
+  if (!g) return payAlipay(plan);
+  const per = plan === 'yearly' ? t('/ year') : t('/ month');
+  const way = (k, title, price, note) => `<button class="card plan" data-way="${k}"><span class="pl-k">${title}</span><span class="pl-p"><b>${price}</b> ${per}</span><small>${note}</small></button>`;
+  const alipayWay = way('alipay', t('Alipay'), money(ali[plan].cents, 'CNY'), t('{n} days, one payment, no renewal', { n: ali[plan].days }));
+  const cardWay = way('gumroad', t('Card or PayPal'), money(g[plan], 'USD'), plan === 'yearly' ? t('Renews yearly; cancel any time') : t('Renews monthly; cancel any time'));
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('How would you like to pay?')}</h2>
+    <div class="plus"><div class="plans" style="margin-top:12px">${zh ? alipayWay + cardWay : cardWay + alipayWay}</div></div>
+    <p class="hint">${t('Card and PayPal go through Gumroad. It may show the price in your local currency (yen ¥ from Japan, for example) and charges the dollar amount; you can switch the currency to USD on its checkout page.')}</p>`);
+  $$('#sheet [data-way]').forEach((b) => b.addEventListener('click', () => (b.dataset.way === 'alipay' ? payAlipay(plan) : payGumroad(plan))));
 }
 
 // waiting for an order to be paid: poll while the page is visible, and right away when coming back to it
@@ -95,16 +113,16 @@ async function payGumroad(plan) {
   else if (!PHONE) location.href = d.url;
 }
 
-async function payAlipay() {
-  track('us_pay_start', { provider: 'alipay' });
+async function payAlipay(plan = 'monthly') {
+  track('us_pay_start', { provider: 'alipay', plan });
   if (IN_APP) { toast(t("Alipay can't open inside {app}. Open this page in your phone's browser first.", { app: IN_APP_NAME || t('this app') })); return; }
   let d;
-  try { d = await api('POST', 'pay/orders', { product: 'member' }); } catch (x) { toast(x.message); return; }
+  try { d = await api('POST', 'pay/orders', { product: 'member', plan }); } catch (x) { toast(x.message); return; }
   const o = d.order;
   if (!o?.qr) { toast(t('Payments are not open yet.')); return; }
   watch(o.outTradeNo);
   const scheme = 'alipays://platformapi/startapp?saId=10000007&qrcode=' + encodeURIComponent(o.qr);
-  waitingSheet(t('Pay with Alipay'), `<p class="plus-amt">${money(o.amountCents, 'CNY')}</p><p class="muted" style="text-align:center">${t('{n} days of membership · no renewal', { n: o.days })}</p>`
+  waitingSheet(t('Pay with Alipay'), `<p class="plus-amt">${money(o.amountCents, 'CNY')}</p><p class="muted" style="text-align:center">${o.days >= 365 ? t('1 year of membership · no renewal') : t('{n} days of membership · no renewal', { n: o.days })}</p>`
     + (PHONE
       ? `<a class="btn block" href="${esc(scheme)}" style="margin-top:14px">${t('Open Alipay to pay')}</a><p class="hint" style="text-align:center">${t('Not opening? {link}', { link: `<a href="${esc(o.qr)}">${t('Try this link')}</a>` })}</p>`
       : `<div class="plus-qr" aria-label="${t('Alipay QR code')}">${o.qrSvg}</div><p class="hint" style="text-align:center">${t('Scan with Alipay on your phone. The code works for 10 minutes.')}</p>`));

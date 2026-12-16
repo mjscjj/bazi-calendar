@@ -88,7 +88,7 @@ test('注册、资料、免费次数与付费墙', async () => {
   const r3 = await c('GET', month);
   assert.equal(r3.status, 402);
   assert.equal(r3.data.error, 'paywall');
-  assert.equal(r3.data.priceCents, 290);
+  assert.equal(r3.data.priceCents, 1200);
 
   // 下单 → 模拟付款 → 查单开通
   const o = await c('POST', '/api/pay/orders', {});
