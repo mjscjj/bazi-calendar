@@ -17,7 +17,7 @@ const PHONE = matchMedia('(pointer: coarse)').matches;
 
 export async function pagePlus() {
   if (!S.me) { view().innerHTML = '<div class="page"></div>'; needAccount(t('Sign in to become a member.')); return; }
-  view().innerHTML = `<div class="page"><div class="phead"><p class="eyebrow">${t('You')}</p><h1 class="h1">Flow Day Plus</h1></div>${loading(260)}</div>`;
+  view().innerHTML = `<div class="page"><div class="phead"><p class="eyebrow">${t('Membership')}</p><h1 class="h1">Flow Day Plus</h1></div>${loading(260)}</div>`;
   let m;
   try { m = await api('GET', 'membership'); } catch (x) { view().querySelector('.skeleton').outerHTML = `<p class="muted">${esc(x.message)}</p>`; return; }
   const a = m.access || {}, g = m.pay?.gumroad, ali = m.pay?.alipay;
@@ -38,7 +38,7 @@ export async function pagePlus() {
   const plans = ali || g ? planCard('yearly') + planCard('monthly') : '';
   const paid = (m.orders || []).filter((o) => o.status === 'paid' || o.status === 'refunded' || o.status === 'test');
   view().innerHTML = `<div class="page plus">
-    <div class="phead"><p class="eyebrow">${t('You')}</p><h1 class="h1">Flow Day Plus</h1></div>
+    <div class="phead"><p class="eyebrow">${t('Membership')}</p><h1 class="h1">Flow Day Plus</h1></div>
     <div class="sec"><div class="card">${status}</div></div>
     ${plans ? `<div class="sec"><div class="sec-h"><h2 class="h3">${a.memberUntil ? t('Add more time') : t('Become a member')}</h2></div><div class="plans">${plans}</div>
       ${g ? `<p class="hint">${t('Card and PayPal payments are handled by Gumroad. To stop renewing, use “Manage membership” in your Gumroad receipt email.')}</p>` : ''}</div>`

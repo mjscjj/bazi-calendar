@@ -21,7 +21,8 @@ export async function pageMe(want) {
   view().innerHTML = `<div class="page me2" style="${elStyle(elOf(p))}">
     <div class="card me-top">
       <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
-      ${S.me ? '' : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
+      ${S.me ? (() => { const until = S.me.access?.memberUntil; // membership, easy to find: becoming a member, or until when
+        return `<a class="div me-plus" href="#/plus"><span>✦ ${until ? t('Member until {date}', { date: fmt(until.slice(0, 10), 'long') }) : t('Become a member')}</span><small>${until ? t('Add more time') : t('Support Flow Day')} ›</small></a>`; })() : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
     </div>
     <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')], ['trail', t('Footprints')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
     <div id="meBody"></div>
@@ -208,7 +209,7 @@ async function trailTab(box) {
   box.innerHTML = `<div class="trail">${f.since ? `<p class="small trail-since">${t('With Flow Day since {date}', { date: fmt(f.since, 'md') })}</p>` : ''}
     <div class="trailgrid">${tiles.map(([k, n, label, href, sub]) => `<a class="ttile" href="${href}" data-k="${k}"><b data-n="${n}">0</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</a>`).join('')}</div>
     <a class="card recap-link" href="#/recap"><span>✦</span><div><b>${t('Your month')}</b><p class="small">${t('Your days, moods and best moments this month')}</p></div><small>›</small></a>
-    <div class="card linklist me-links"><a href="#/lockscreen">${t('Living lock screen')} <small>›</small></a><a href="#/plus">Flow Day Plus <small>›</small></a></div></div>`;
+    <div class="card linklist me-links"><a href="#/lockscreen">${t('Living lock screen')} <small>›</small></a><a href="#/plus">${t('Membership')} <small>›</small></a></div></div>`;
   $$('.ttile [data-n]').forEach((b) => countUp(b, +b.dataset.n, 600));
 }
 // the ten-year cycles: a row to scroll, this one in the middle, and a line on what it means

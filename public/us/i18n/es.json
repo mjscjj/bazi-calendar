@@ -1176,7 +1176,6 @@
  "Alipay QR code": "Código QR de Alipay",
  "Scan with Alipay on your phone. The code works for 10 minutes.": "Escanéalo con Alipay en tu teléfono. El código vale 10 minutos.",
  "Member until {date}": "Miembro hasta el {date}",
- "Free during the beta": "Gratis durante la beta",
  "Test purchase": "Compra de prueba",
  "Hang it on Today · +{n}": "Cuélgala hoy · +{n}",
  "Adds +{n} to the day you hang it.": "Suma +{n} al día en que la cuelgues.",
@@ -1255,5 +1254,7 @@
  "Renews monthly; cancel any time": "Se renueva cada mes; cancela cuando quieras",
  "How would you like to pay?": "¿Cómo quieres pagar?",
  "Card and PayPal go through Gumroad. It may show the price in your local currency (yen ¥ from Japan, for example) and charges the dollar amount; you can switch the currency to USD on its checkout page.": "La tarjeta y PayPal pasan por Gumroad. Puede mostrar el precio en tu moneda local (yenes ¥ desde Japón, por ejemplo) y cobra el monto en dólares; puedes cambiar la moneda a USD en su página de pago.",
- "1 year of membership · no renewal": "1 año de membresía · sin renovación"
+ "1 year of membership · no renewal": "1 año de membresía · sin renovación",
+ "Membership": "Membresía",
+ "Support Flow Day": "Apoya Flow Day"
 }
