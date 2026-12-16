@@ -17,8 +17,8 @@ import { buildIcs, dayEvent } from './ics.js';
 import { adminStats } from './stats.js';
 import { visitorStats, testIps, purgeVisitLogs } from './visitors.js';
 import { makeMeihua, momentOf } from './meihua.js';
-import { makeAi, checkReading, checkFollow } from './ai.js';
-import { makeChat } from './chat.js';
+import { makeAi, checkReading, checkFollow, checkLines, makeLinesWriter } from './ai.js';
+import { makeChat, usContent } from './chat.js';
 import { parseIcs, fetchIcs, normalizeUrl, makeUrlBox } from './extcal.js';
 import { THEME, bestHours, hhShort } from '../public/js/data.js';
 
@@ -616,7 +616,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 删掉一个账号和它的全部数据（订单只解除关联，留作账目）：注销，以及刚建的号补生日时发现不满 13 岁
   function removeUser(uid) {
     db.tx(() => {
-      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
+      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', uid, uid);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', uid, uid);
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', uid);
@@ -838,6 +838,59 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       asks: db.get('SELECT COUNT(*) n FROM asks WHERE user_id = ? AND created_at >= ? AND created_at < ?', u.id, month + '-01', nextMonthStart(month)).n,
       match: rateMonth(u, month + '-01'),
     };
+  });
+  // ----- 月度回顾的三句话：用这个月自己记下的事（好事、签、静心、心情、计划、福袋），让 AI 写三句走心的话 -----
+  // 数据变了且离上次写超过 12 小时才重写；月份过完就定稿。写好之前先返回 writing，AI 失败或没开就返回 fallback（页面用模板拼）
+  const LINES_LANG = { en: '英文', zh: '简体中文', 'zh-Hant': '繁體中文', es: '西班牙文' }, LINES_STALE = 12 * 3600000, linesJobs = new Set();
+  const LINES_AI = makeLinesWriter(env, fetchImpl);
+  // 签名、心情、计划类型用页面上这个语言的说法（usContent），模型照用户看到的名字写，不把中文直译过去
+  function monthFacts(u, month, lang = 'zh') {
+    const L = usContent(lang), lotOf = (no) => L.oracle.lots[String(no)] || {}, grade = (g) => L.oracle.grades[g] || g;
+    const like = month + '-%', from = month + '-01', to = nextMonthStart(month);
+    const between = 'created_at >= ? AND created_at < ?';
+    const deeds = db.all('SELECT day, text FROM deeds WHERE user_id = ? AND day LIKE ? ORDER BY id', u.id, like);
+    const prs = db.all(`SELECT kind, minutes, detail FROM practices WHERE user_id = ? AND ${between} ORDER BY id`, u.id, from, to);
+    const lots = db.all("SELECT day, lot_no, question, burned_at FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' ORDER BY day", u.id, like).map((r) => ({ ...r, lot: C.lot(r.lot_no, 0) }));
+    const moods = db.all("SELECT day, mood, extra, note FROM moods WHERE user_id = ? AND day LIKE ? AND mood != '' ORDER BY id", u.id, like);
+    const plans = db.all(`SELECT name, type, custom, date, done_at FROM plans WHERE user_id = ? AND (${between} OR done_at LIKE ?) ORDER BY id`, u.id, from, to, like);
+    const pouches = db.all(`SELECT design FROM amulets WHERE user_id = ? AND ${between}`, u.id, from, to);
+    const opened = db.get('SELECT COUNT(*) n FROM open_days WHERE user_id = ? AND day LIKE ?', u.id, like).n;
+    const word = L.moods, moodN = {};
+    for (const m of moods) for (const k of [m.mood, ...jsonList(m.extra)]) if (k) moodN[k] = (moodN[k] || 0) + 1;
+    const calm = prs.reduce((t, r) => t + r.minutes, 0), lets = prs.filter((r) => r.kind === 'release').map((r) => { try { const d = JSON.parse(r.detail); return d.before != null ? `${d.before}→${d.after}` : null; } catch { return null; } }).filter(Boolean);
+    const out = [`- 打开应用 ${opened} 天`];
+    if (deeds.length) out.push(`- 记下的好事（${deeds.length} 件）：${deeds.slice(-12).map((d) => `「${d.text}」`).join('、')}`);
+    if (prs.length) out.push(`- 静心：一共 ${calm} 分钟，呼吸 ${prs.filter((r) => r.kind === 'meditate').length} 次，「放下」练习 ${lets.length} 次${lets.length ? `（心里的分数从前到后：${lets.slice(-5).join('、')}，满分 10）` : ''}`);
+    if (lots.length) out.push(`- 抽签 ${lots.length} 次：${lots.slice(-8).map((l) => `${grade(l.lot.grade)}「${lotOf(l.lot_no).title || l.lot.title}」${l.question ? `，问的是「${l.question}」` : ''}${l.burned_at ? '（抽到下签后烧掉放下了）' : ''}`).join('；')}`);
+    if (moods.length) out.push(`- 心情：${Object.entries(moodN).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => `${word[k] || k} ${n} 次`).join('、')}${moods.some((m) => m.note) ? `；写下的备注：${moods.filter((m) => m.note).slice(-6).map((m) => `「${m.note}」`).join('、')}` : ''}`);
+    const named = (p) => (p.custom || !C.pickType(p.type) ? p.name : L.pickTypes[p.type] || p.type);
+    if (plans.length) out.push(`- 安排的事：${plans.slice(-10).map((p) => `「${named(p)}」${p.date ? '' : p.done_at ? '（待办，已做完）' : '（待办，还没定日子）'}`).join('、')}`);
+    if (pouches.length) out.push(`- 开了 ${pouches.length} 个福袋`);
+    const inputs = deeds.length + prs.length + lots.length + moods.length + plans.length;
+    const top = Object.entries(moodN).sort((a, b) => b[1] - a[1])[0];
+    return { text: out.join('\n'), inputs, fallback: { opened, deeds: deeds.length, deed: deeds.at(-1)?.text || null, calm, lots: lots.length, upper: lots.filter((l) => l.lot.grade === '上签').length, burned: lots.filter((l) => l.burned_at).length, mood: top ? top[0] : null, plans: plans.length, todosDone: plans.filter((p) => !p.date && p.done_at).length } };
+  }
+  route('GET', '/api/recap/lines', async ({ req, q }) => {
+    const u = requireUser(req), cur = bjDay().slice(0, 7);
+    const month = /^\d{4}-\d{2}$/.test(q.get('month') || '') && q.get('month') <= cur ? q.get('month') : cur;
+    const lang = LINES_LANG[q.get('lang')] ? q.get('lang') : 'en';
+    const f = monthFacts(u, month, lang);
+    if (f.inputs < 3) return { status: 'few' };
+    const basis = sha256(f.text).slice(0, 16), row = db.get('SELECT * FROM recap_lines WHERE user_id = ? AND month = ? AND lang = ?', u.id, month, lang);
+    const done = month < cur, age = row ? Date.now() - Date.parse(row.created_at) : Infinity;
+    const out = (r) => ({ count: f.inputs, ...(r.ai ? { status: 'ready', lines: JSON.parse(r.lines) } : { status: 'fallback', facts: f.fallback }) });
+    if (row && (row.basis === basis || age < LINES_STALE || (done && row.ai))) return out(row);
+    if (!LINES_AI) return { status: 'fallback', facts: f.fallback, count: f.inputs };
+    const key = `${u.id}:${month}:${lang}`;
+    if (!linesJobs.has(key)) {
+      linesJobs.add(key);
+      const save = (lines, ai) => db.run('INSERT INTO recap_lines(user_id, month, lang, basis, lines, ai, created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id, month, lang) DO UPDATE SET basis = excluded.basis, lines = excluded.lines, ai = excluded.ai, created_at = excluded.created_at', u.id, month, lang, basis, JSON.stringify(lines), ai, nowIso());
+      const prompt = C.recapPrompt.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ month: `${+month.slice(5)} 月`, facts: f.text, language: LINES_LANG[lang] })[k] ?? m);
+      LINES_AI.write(prompt).then((lines) => save(checkLines(lines, C.ask.banned, lang.startsWith('zh')), 1))
+        .catch((e) => { console.error('[recap-lines]', e.message); if (!row?.ai) save([], 0); })
+        .finally(() => linesJobs.delete(key));
+    }
+    return row ? out(row) : { status: 'writing', count: f.inputs }; // 有旧的先给旧的，新的写好下次再换
   });
   const nextMonthStart = (month) => { const [y, m] = month.split('-').map(Number); return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`; };
   // 我的足迹：在 Flow Day 里做过的事，各自的总数（每一项在别的页面都有明细）

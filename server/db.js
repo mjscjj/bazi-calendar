@@ -247,6 +247,16 @@ CREATE TABLE IF NOT EXISTS asks (
   done_at TEXT
 );
 CREATE INDEX IF NOT EXISTS asks_user ON asks(user_id, created_at);
+CREATE TABLE IF NOT EXISTS recap_lines (
+  user_id INTEGER NOT NULL,
+  month TEXT NOT NULL,
+  lang TEXT NOT NULL,
+  basis TEXT NOT NULL,
+  lines TEXT NOT NULL DEFAULT '[]',
+  ai INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, month, lang)
+);
 CREATE TABLE IF NOT EXISTS ask_follows (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   ask_id INTEGER NOT NULL,

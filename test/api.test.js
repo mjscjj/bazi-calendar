@@ -21,7 +21,7 @@ const quiet = { info() {}, error() {} };
 
 before(async () => {
   db = openDb(':memory:');
-  server = createServer({ db, alipay: fake, env: { BASE_PATH: '/bazi', COOKIE_SECURE: '0', ADMIN_USER: 'admin', ADMIN_PASSWORD: 'adminpass123', ASK_AI: 'fake' }, log: quiet });
+  server = createServer({ db, alipay: fake, env: { BASE_PATH: '/bazi', COOKIE_SECURE: '0', ADMIN_USER: 'admin', ADMIN_PASSWORD: 'adminpass123', ASK_AI: 'fake', CHAT_AI: 'fake' }, log: quiet });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}/bazi`;
 });
@@ -339,7 +339,7 @@ test('埋点批量写入，非法事件名丢弃', async () => {
 
 test('内容文件缺字段时启动失败', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lrl-content-'));
-  for (const f of ['energy-cards.json', 'daily-line.json', 'outfit.json', 'lots.json', 'pick.json', 'ask.json', 'ask-prompt.md', 'ask-follow-prompt.md', 'amulets.json', 'moods.json', 'day-pillars.json', 'pairs.json', 'luck.json', 'jiao.json', 'lot-topics.json', 'terms.json']) fs.copyFileSync(new URL('../content/' + f, import.meta.url), path.join(dir, f));
+  for (const f of ['energy-cards.json', 'daily-line.json', 'outfit.json', 'lots.json', 'pick.json', 'ask.json', 'ask-prompt.md', 'ask-follow-prompt.md', 'recap-lines-prompt.md', 'amulets.json', 'moods.json', 'day-pillars.json', 'pairs.json', 'luck.json', 'jiao.json', 'lot-topics.json', 'terms.json']) fs.copyFileSync(new URL('../content/' + f, import.meta.url), path.join(dir, f));
   assert.doesNotThrow(() => loadContent(dir));
   const cards = JSON.parse(fs.readFileSync(path.join(dir, 'energy-cards.json'), 'utf8'));
   delete cards.cards['癸'];
@@ -1103,6 +1103,27 @@ test('月度回顾：这个月打开了几天、每天的好坏和心情、最�
     assert.equal(r2.data.days[0].before, true, '注册之前的日子标出来，不画你的线');
     db.run('UPDATE users SET created_at = ? WHERE id = ?', month + '-01T00:00:00.000Z', uid);
   }
+  // 三句话：记录太少不写；够了先返回 writing，写好后读缓存；数据没变不重写；别的语言单独写
+  const L = async (lang = 'zh') => (await c('GET', `/api/recap/lines?month=${month}&lang=${lang}`)).data;
+  db.run('DELETE FROM deeds WHERE user_id = ?', uid);
+  assert.equal((await L()).status, 'few', '心情 + 一支签，只有两条记录');
+  db.run('INSERT INTO deeds(user_id, day, text, created_at) VALUES(?,?,?,?)', uid, day1, '帮同事搬东西', new Date().toISOString());
+  assert.equal((await L()).status, 'writing');
+  let w; for (let i = 0; i < 40 && (w = await L()).status === 'writing'; i++) await new Promise((r) => setTimeout(r, 100));
+  assert.equal(w.status, 'ready'); assert.equal(w.lines.length, 3); assert.match(w.lines[0], /[\u4e00-\u9fff]/, '中文写中文');
+  const at = db.get('SELECT created_at FROM recap_lines WHERE user_id = ?', uid).created_at;
+  assert.deepEqual((await L()).lines, w.lines); assert.equal(db.get('SELECT created_at FROM recap_lines WHERE user_id = ?', uid).created_at, at, '没变就不重写');
+  assert.equal((await L('en')).status, 'writing', '英文另写一份');
+  // 记录里的原话会交给 AI；提示词带上这个月的事
+  assert.ok(fs.readFileSync(new URL('../content/recap-lines-prompt.md', import.meta.url), 'utf8').includes('{{facts}}'));
+  // 线上用 OpenAI：结构化输出、比对话低一档的思考强度；不是三句就不用
+  const { makeLinesWriter, checkLines } = await import('../server/ai.js');
+  let sent;
+  const lw = makeLinesWriter({ CHAT_AI: 'openai', OPENAI_API_KEY: 'sk-test', CHAT_EFFORT: 'high' }, async (url, o) => { sent = JSON.parse(o.body); return new Response(JSON.stringify({ output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify({ lines: ['一', '二', '三'] }) }] }] })); });
+  assert.deepEqual(await lw.write('提示'), ['一', '二', '三']);
+  assert.deepEqual([sent.reasoning.effort, sent.text.format.type], ['medium', 'json_schema']);
+  assert.throws(() => checkLines(['一', '二'], [], true));
+  assert.equal(makeLinesWriter({}), null, '没开 AI 就用模板');
   // 注册之前的月份、以后的月份都回到这个月
   assert.equal((await c('GET', '/api/recap?month=2000-01')).data.month, month);
   assert.equal((await c('GET', '/api/recap?month=2999-01')).data.month, month);

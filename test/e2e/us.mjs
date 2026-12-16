@@ -172,7 +172,10 @@ await p.clock.runFor(3 * 60000); await p.waitForFunction(() => /(^|\D)6(\D|$)/.t
 await p.clock.resume(); await p.waitForTimeout(300); await shot(p, 'l6-grow', true);
 step('lockscreen'); await p.goto(base + '#/lockscreen'); await p.waitForFunction(() => document.querySelector('.phone img')?.naturalWidth > 0, null, { timeout: 20000 }); await shot(p, 'f5-lockscreen', true); console.log('lock screen preview loaded');
 step('recap'); await p.goto(base + '#/recap'); await p.waitForSelector('.recap h1'); await p.waitForTimeout(900); await shot(p, 'f3-recap', true);
-check(!!(await p.$('.trchart .y-line')) && !(await p.$('.miniwall')), 'recap draws the month in two lines, not collected paintings');
+await p.waitForSelector('#lines3 .l3-env, #lines3 .l3-letter', { timeout: 15000 });
+if (await p.$('#l3Open')) { await p.click('#l3Open'); await p.waitForTimeout(5500); }
+check(!!(await p.$('.l3-keep .l3-gold')) && !(await p.$('.miniwall')), 'recap opens the month as a letter with a keepsake line');
+await shot(p, 'f3-recap-letter', true);
 await p.goto(base + '#/collection'); await p.waitForFunction(() => location.hash === '#/recap'); await p.waitForSelector('.recap h1'); check(true, 'the old collection link lands on the month recap');
 await p.goto(base + '#/me'); await p.waitForSelector('.me-tabs'); await p.click('.me-tabs [data-tab=chart]'); await p.waitForSelector('#meBody .ychip'); await p.waitForTimeout(1000); await shot(p, 'f1-me', true);
 await p.click('.me-tabs [data-tab=life]'); await p.waitForSelector('#meBody .ninegrid'); await shot(p, 'f1-me-life', true);

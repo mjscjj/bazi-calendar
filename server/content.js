@@ -111,6 +111,8 @@ export function loadContent(dir = DIR) {
   need(Array.isArray(fo.outcomes) && fo.outcomes.length && fo.outcomes.every((o) => /^[a-z]+$/.test(o.key || '') && o.text && o.hint), '问事回看的 outcomes 每条要有 key（小写字母）、text、hint');
   need(new Set(fo.outcomes.map((o) => o.key)).size === fo.outcomes.length, '问事回看的 outcomes 的 key 有重复');
   const askFollowPrompt = fs.readFileSync(path.join(dir, 'ask-follow-prompt.md'), 'utf8');
+  const recapPrompt = fs.readFileSync(path.join(dir, 'recap-lines-prompt.md'), 'utf8');
+  for (const k of ['month', 'facts', 'language']) need(recapPrompt.includes(`{{${k}}}`), `月度三句话提示词缺少 {{${k}}}`);
   for (const k of ['question', 'tendency', 'reading', 'history', 'follow']) need(askFollowPrompt.includes(`{{${k}}}`), `追问提示词缺少 {{${k}}}`);
   const moods = read(dir, 'moods.json');
   need(Number.isInteger(moods.max_per_day) && moods.max_per_day >= 1, '心情便签缺少 max_per_day');
@@ -154,7 +156,7 @@ export function loadContent(dir = DIR) {
   need(terms.length === 24 && new Set(terms).size === 24, '御守的季节要覆盖 24 个节气');
   for (const [k, x] of Object.entries(amulets.seasons)) need(x.colors?.length === 2 && ['blossom', 'wave', 'leaf', 'snow'].includes(x.motif), `御守季节 ${k} 缺颜色或图案`);
   need(amulets.birthday?.colors?.length === 2 && amulets.birthday.ink, '御守缺少生日款颜色');
-  return { cards, pillars, pairs, solarTerms, line, outfit, lots, lotTopics, pick, ask, askPrompt, askFollowPrompt, amulets, moods, luck, jiao };
+  return { cards, pillars, pairs, solarTerms, line, outfit, lots, lotTopics, pick, ask, askPrompt, askFollowPrompt, recapPrompt, amulets, moods, luck, jiao };
 }
 
 export function makeContent(c) {
@@ -179,7 +181,7 @@ export function makeContent(c) {
       const kind = HE.includes(pairKey(me, you)) ? '合' : a === b ? '同' : (a + 1) % 5 === b ? '我生' : (b + 1) % 5 === a ? '生我' : (a + 2) % 5 === b ? '我克' : '克我';
       const k = c.pairs.kinds[kind];
       return { name: p.name, art: 'art/nature-pairs/' + p.art, kind, tag: k.tag, line: k.text.replace('{me}', c.cards[me].image).replace('{you}', c.cards[you].image) };
-    }, askPrompt: c.askPrompt, askFollowPrompt: c.askFollowPrompt, amulets: c.amulets, moods: c.moods, luck: c.luck, jiao: c.jiao,
+    }, askPrompt: c.askPrompt, askFollowPrompt: c.askFollowPrompt, recapPrompt: c.recapPrompt, amulets: c.amulets, moods: c.moods, luck: c.luck, jiao: c.jiao,
     pickType: (name) => c.pick.types.find((t) => t.name === name) || null,
     // 能量卡：日柱图鉴（插画、称号、介绍）、本命形象、性格词、五行比例、幸运元素
     energyCard(chart) {

@@ -3,8 +3,8 @@ import { phaseOf, PHASE_LEVEL } from './phases.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
 // with what this one means. Also all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
-import { $, $$, esc, S, api, store, track, toast, reduced, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
-  WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, hz, LOCALE, MONTHS, shareLink, aSign } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, reduced, buzz, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
+  WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
@@ -316,45 +316,71 @@ export function pageLegal(kind) {
   view().innerHTML = `<div class="page legal"><p class="label" style="margin-top:6px">${t('Last updated {date}', { date: fmt(LEGAL_UPDATED, 'long') })}</p><h1 class="display" style="font-size:clamp(36px,9vw,50px)">${title}</h1>${body}</div>`;
 }
 
-// ---------- the month in two lines: how each day read (gold) and what you did with it (green) ----------
-const TW = 340, TH = 170, TL = 26, TR = 8, TT = 10, TB = 22;
-const tx = (i, len) => TL + (len > 1 ? i / (len - 1) : 0.5) * (TW - TL - TR), ty = (v) => TT + (1 - v / 100) * (TH - TT - TB);
-const smooth = (pts) => pts.length < 2 ? '' : pts.map(([x, y], i) => { if (!i) return `M${x},${y}`; const [x0, y0] = pts[i - 1], cx = (x0 + x) / 2; return `C${cx},${y0} ${cx},${y} ${x},${y}`; }).join('');
-function trendChart(r) {
-  const len = r.len, A = r.days.map((d, i) => [tx(i, len), ty(d.score)]), Y = r.days.map((d, i) => [tx(i, len), ty(d.you)]), from = Math.max(0, r.days.findIndex((d) => !d.before)), Ys = Y.slice(from);
-  const grid = [0, 50, 100].map((v) => `<line x1="${TL}" x2="${TW - TR}" y1="${ty(v)}" y2="${ty(v)}" class="g"/><text x="${TL - 6}" y="${ty(v) + 3}" text-anchor="end">${v}</text>`).join('');
-  const ticks = [1, 8, 15, 22, 29].filter((d) => d <= len).map((d) => `<text x="${tx(d - 1, len)}" y="${TH - 6}" text-anchor="middle">${d}</text>`).join('');
-  const area = A.length > 1 ? `${smooth(A)}L${A.at(-1)[0]},${ty(0)}L${A[0][0]},${ty(0)}Z` : '';
-  const dots = r.days.map((d, i) => !d.before && (d.mood || d.deeds || d.pouches || d.lot) ? `<circle cx="${Y[i][0]}" cy="${Y[i][1]}" r="2.6" class="ev"/>` : '').join('');
-  const hits = r.days.map((d, i) => `<rect x="${tx(i, len) - (TW - TL - TR) / (len - 1) / 2}" y="0" width="${(TW - TL - TR) / (len - 1)}" height="${TH}" data-i="${i}"/>`).join('');
-  return `<svg class="trchart" viewBox="0 0 ${TW} ${TH}" role="img" aria-label="${esc(t('Day reading and your activity, day by day'))}">${grid}${ticks}
-    <path d="${area}" class="a-area"/><path d="${smooth(A)}" class="a-line"/><path d="${Ys.length > 1 ? smooth(Ys) : ''}" class="y-line"/>${Ys.length === 1 ? `<circle cx="${Ys[0][0]}" cy="${Ys[0][1]}" r="3" class="y-dot"/>` : ''}${dots}
-    <line class="sel" y1="${TT}" y2="${ty(0)}" x1="-9" x2="-9"/><circle class="sel-a" r="4" cx="-9" cy="-9"/><circle class="sel-y" r="4.5" cx="-9" cy="-9"/><g class="hits">${hits}</g></svg>`;
+// ---------- the month in three lines: written from what you logged (kind acts, lots, calm minutes, moods, plans) ----------
+// The server asks the AI and keeps the lines; until they're written the card says so and checks back.
+// If the AI is off or fails, the lines are put together here from the same counts.
+function fallbackLines(f) {
+  const one = f.deed ? t('You wrote down “{deed}” this month. Small things like that are what a month is made of.', { deed: f.deed })
+    : f.calm ? t('You gave yourself {n} quiet minutes this month, and they added up.', { n: f.calm })
+    : f.lots ? t('You drew {n} lots this month and kept asking honest questions.', { n: f.lots })
+    : t('You came back on {n} days this month. Showing up is its own kind of care.', { n: f.opened });
+  const two = f.burned ? t('You let a Lower lot go instead of carrying it. That takes more strength than it looks.')
+    : f.mood ? t('“{mood}” came up most this month. Noticing it is already a way of looking after it.', { mood: S.C.moods[f.mood] || f.mood })
+    : f.plans ? t('You planned {n} things ahead. You like to give your days a shape.', { n: f.plans })
+    : t('You kept a rhythm of your own, even on uneven days.');
+  const ends = [t('Not every day has to be a good one. Every day you showed up for still counts.'), t('Slow days still carry you forward.'), t('Keep the small promises. They keep you, too.')];
+  return [one, two, ends[(f.opened + f.deeds) % ends.length]];
 }
-function trendInsight(r) {
-  const mine = r.days.filter((d) => !d.before); if (mine.filter((d) => d.open).length < 7) return '';
-  const good = mine.filter((d) => d.k >= 4), rough = mine.filter((d) => d.k <= 2), avg = (a) => Math.round(a.reduce((s, d) => s + d.you, 0) / a.length);
-  if (good.length < 2 || rough.length < 2) return '';
-  const g = avg(good), b = avg(rough);
-  if (Math.abs(g - b) < 8) return `<p class="small tr-insight">${t('On smooth days you averaged {g}; on rough days {b}. You keep a steady rhythm whatever the day.', { g, b })}</p>`;
-  return `<p class="small tr-insight">${g >= b ? t('On smooth days you averaged {g}; on rough days {b}. You make the most of the good ones.', { g, b }) : t('On smooth days you averaged {g}; on rough days {b}. You show up most when it’s hard.', { g, b })}</p>`;
+// The lines come as a sealed letter: tap to open, then they arrive one by one; the last one is the keepsake.
+// Opening is remembered per month and wording, so a new letter (the month moved on) seals itself again.
+const markQuotes = (s) => esc(s).replace(/(“[^”]{1,80}”|«[^»]{1,80}»|「[^」]{1,80}」)/g, '<mark>$1</mark>');
+const l3Key = (r, lines) => `l3.${r.month}.${lang}.${[...lines.join('|')].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36)}`;
+function envelopeHtml(x, name) {
+  const seal = `<span class="l3-seal" aria-hidden="true"><img src="${art(you())}" alt=""></span>`;
+  if (x.status === 'few') return `<div class="l3-env l3-blank"><div class="l3-flap"></div><p class="l3-to">${t('A letter from your {month}', { month: name })}</p><p class="l3-sub">${t('Your letter starts with a few small things. Log a kind act, a mood or a lot, and it will begin.')}</p><div class="l3-acts"><a class="linkbtn" href="#/today">${t('Go to Today')} ›</a></div></div>`;
+  if (x.status === 'writing') return `<div class="l3-env l3-writing"><div class="l3-flap"></div><span class="l3-pen" aria-hidden="true">✎</span><p class="l3-to">${t('Your letter is being written…')}</p><p class="l3-sub">${t('It takes about a minute. It will be waiting for you here.')}</p></div>`;
+  return `<button class="l3-env l3-sealed" id="l3Open" type="button"><div class="l3-flap"></div>${seal}<p class="l3-to">${t('A letter from your {month}', { month: name })}</p><p class="l3-sub">${x.count ? t('Written from {n} things you did this month.', { n: x.count }) : ''}</p><span class="l3-tap">${t('Tap to open')}</span></button>`;
 }
-function trendWire(r, best) {
-  const svg = $('.trchart'), box = $('#trDay'); if (!svg || !box) return;
-  const G = S.C.oracle?.grades || {};
-  const show = (i) => {
-    const d = r.days[i]; if (!d) return;
-    if (d.before) { svg.querySelector('.sel-y').setAttribute('cy', -9); }
-    const x = tx(i, r.len);
-    svg.querySelector('.sel').setAttribute('x1', x); svg.querySelector('.sel').setAttribute('x2', x);
-    svg.querySelector('.sel-a').setAttribute('cx', x); svg.querySelector('.sel-a').setAttribute('cy', ty(d.score));
-    svg.querySelector('.sel-y').setAttribute('cx', x); if (!d.before) svg.querySelector('.sel-y').setAttribute('cy', ty(d.you));
-    const did = [d.open && t('Opened Flow Day'), d.moodKey && t('Felt {mood}', { mood: S.C.moods[d.moodKey] || d.moodKey }), d.deeds && (d.deeds === 1 ? t('1 kind act') : t('{n} kind acts', { n: d.deeds })), d.pouches && t('Opened a luck pouch'), d.lot && t('Drew: {grade}', { grade: G[d.lot] || d.lot })].filter(Boolean);
-    box.innerHTML = `<div class="td-h"><b>${esc(fmt(d.day, 'md'))}</b><span class="td-a">${t('Day reading')} ${d.score}</span>${d.before ? '' : `<span class="td-y">${t('You')} ${d.you}</span>`}<a href="#/today?d=${d.day}">›</a></div>
-      <p class="small">${d.before ? t('Before you joined Flow Day.') : did.length ? did.map(esc).join(' · ') : t('Nothing logged this day.')}</p>`;
+function letterHtml(lines, next, kept) {
+  return `<div class="l3-letter">${lines.slice(0, 2).map((l) => `<div class="l3-line"><p class="l3-say">${markQuotes(l)}</p></div>`).join('')}
+    <div class="l3-line l3-keep" style="--keep-art:url('${art(you())}')"><p class="l3-role">${t('Take this into {month}', { month: next })}</p><p class="l3-gold">${markQuotes(lines[2])}</p>
+      <div class="l3-keepacts"><button class="l3-heart${kept ? ' on' : ''}" id="l3Keep" type="button" aria-pressed="${!!kept}"><span aria-hidden="true">${kept ? '♥' : '♡'}</span> ${t('This is me')}</button><button class="linkbtn" id="l3Share" type="button">${t('Share')}</button></div></div></div>`;
+}
+async function drawLines(r, name) {
+  const box = $('#lines3'); if (!box) return;
+  const next = MONTHS[r.m % 12];
+  let x, tries = 0;
+  const get = async () => { try { x = await api('GET', `recap/lines?month=${r.month}&lang=${lang}`); } catch { x = { status: 'fallback', facts: null }; } };
+  await get();
+  while (x.status === 'writing' && tries++ < 45 && $('#lines3') === box) { box.innerHTML = envelopeHtml(x, name); await new Promise((ok) => setTimeout(ok, 4000)); await get(); }
+  if ($('#lines3') !== box) return;
+  if (x.status === 'writing' || (x.status === 'fallback' && !x.facts)) x = { status: 'fallback', facts: { opened: r.opened, deeds: r.deeds, deed: null, calm: 0, lots: r.lots, burned: 0, mood: r.moods?.[0]?.key || null, plans: 0 } };
+  const note = $('#l3Note');
+  note.hidden = true;
+  track('us_recap_lines', { status: x.status });
+  if (x.status === 'few') { box.innerHTML = envelopeHtml(x, name); return; }
+  const lines = x.status === 'ready' ? x.lines : fallbackLines(x.facts), key = l3Key(r, lines);
+  note.textContent = x.status === 'ready' ? t('Written by AI from what you logged this month.') : t('Put together from what you logged this month.');
+  const open = (slow) => {
+    box.innerHTML = letterHtml(lines, next, store.get(key + '.kept'));
+    note.hidden = false;
+    const parts = $$('.l3-line', box);
+    if (slow && !reduced()) parts.forEach((el, i) => { el.classList.add('l3-in'); el.style.animationDelay = `${0.35 + i * 1.5}s`; });
+    $('#l3Keep').onclick = (e) => {
+      const on = !store.get(key + '.kept'); store.set(key + '.kept', on);
+      e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.firstChild.textContent = on ? '♥' : '♡';
+      if (on) { buzz(); track('us_recap_line_kept'); }
+    };
+    $('#l3Share').onclick = () => shareImage(() => drawCardPublic({ art: art(you()), el: elOf(you()), kicker: t('My {month}', { month: name }), title: '', sub: '', meta: t('{sign} on Flow Day', { sign: signName(you()) }), body: lines[2], cta: t('What would your month say?') }), 'flowday-month-line.jpg', 'recap-line', { link: shareLink(`s/${you().slug}`, 'recap-line'), slug: you().slug, text: lines[2] });
   };
-  svg.querySelectorAll('.hits rect').forEach((x) => x.addEventListener('click', () => show(+x.dataset.i)));
-  show(best ? r.days.findIndex((d) => d.day === best.day) : r.days.length - 1);
+  if (store.get(key)) return open(false);
+  box.innerHTML = envelopeHtml(x, name);
+  $('#l3Open').onclick = () => {
+    store.set(key, 1); track('us_recap_letter_open', { status: x.status });
+    const env = $('.l3-env', box);
+    if (reduced()) return open(true);
+    env.classList.add('l3-opening'); buzz(); setTimeout(() => open(true), 650);
+  };
 }
 
 // ---------- your month: #/recap ----------
@@ -371,20 +397,15 @@ export async function pageRecap(month) {
     <div class="monthbar"><a class="navbtn" href="#/recap?m=${ym(prev)}" aria-label="${t('Previous month')}">‹</a><p class="label">${r.inProgress ? t('So far this month') : t('Your month')}</p>${r.inProgress ? '<span class="navbtn ghostspace"></span>' : `<a class="navbtn" href="#/recap?m=${ym(next)}" aria-label="${t('Next month')}">›</a>`}</div>
     <h1 class="display">${t('Your {month}', { month: name })}</h1>
     <div class="card stats" style="margin-top:16px"><a><b data-n="${r.opened}">0</b><span>${t('days opened')}</span></a><a><b data-n="${r.longest}">0</b><span>${t('days in a row')}</span></a><a><b data-n="${r.notes}">0</b><span>${t('moods logged')}</span></a></div>
-    <div class="sec"><div class="sec-h"><h2 class="h3">${t('Your {month} in two lines', { month: name })}</h2></div>
-      <p class="small sec-lede">${t('Gold is how each day read for you. Green is what you did with it.')}</p>
-      <div class="card trend">${trendChart(r)}<div class="tr-key"><span class="k-day"><i></i>${t('Day reading')}</span><span class="k-you"><i></i>${t('You')}</span></div>
-        <div class="tr-day" id="trDay"></div>
-        <details class="tr-how"><summary>${t('How your line is scored')}</summary><p class="small">${t('Opening Flow Day 20 · logging a mood up to 20 (brighter moods count more) · each kind act 15, up to 30 · opening a luck pouch 15 · drawing a lot: upper 20, middle 10, lower 5. Most a day can score is 100.')}</p></details>
-        ${trendInsight(r)}</div></div>
-    <div class="card linklist" style="margin-top:16px">
+    <div class="sec"><div id="lines3"><div class="skeleton" style="height:190px;border-radius:18px"></div></div><small class="l3-note" id="l3Note" hidden></small></div>
+    ${best || top || r.match?.rated >= 3 ? `<div class="card linklist" style="margin-top:16px">
       ${best ? `<a href="#/today?d=${best.day}"><span>${t('Strongest day')}</span><small>${fmt(best.day, 'md')} · ${best.score} ›</small></a>` : ''}
       ${top ? `<div class="setrow moodrow"><span>${t('Moods this month')}</span><div class="moodpills">${Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => { const m = (r.moods || []).find((x) => (x.key || x.mood) === k); return `<span style="--ml:${m?.light || 'var(--soft)'}">${esc(S.C.moods[k] || k)} <b>${n}</b></span>`; }).join('')}</div></div>` : ''}
       ${r.match?.rated >= 3 ? `<div class="setrow"><span>${t('How often Flow Day matched')}</span><small>${t('{pct}% · {matched} of {rated}', { pct: Math.round(r.match.match / r.match.rated * 100), matched: r.match.match, rated: r.match.rated })}</small></div>` : ''}
-    </div>
+    </div>` : ''}
     <button class="btn block" id="recapShare" style="margin-top:18px">${t('Share')}</button></div>`;
   $$('[data-n]').forEach((x) => countUp(x, +x.dataset.n, 800));
-  trendWire(r, best);
+  drawLines(r, name);
   $('#recapShare').addEventListener('click', () => sharePair({ art: art(best ? pillarOf(best.day) : you()), el: elOf(you()), kicker: t('My {month}', { month: name }), title: t('{days} days with Flow Day', { days: r.opened }), sub: t('{sign} on Flow Day', { sign: signName(you()) }), meta: best ? t('Strongest day: {day}', { day: fmt(best.day, 'md') }) : 'Flow Day', body: r.longest > 1 ? t('{n} days in a row.', { n: r.longest }) : t('Every day reads differently. See how yours go.') }, { kind: 'recap', link: shareLink(`s/${you().slug}`, 'recap'), slug: you().slug, text: t('My month on Flow Day.') }));
   track('us_recap');
 }
