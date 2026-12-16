@@ -6,7 +6,7 @@ import { mid } from './artsize.js';
 // Yesterday's page waits at the top to be torn off — or ignored.
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, t, zh, LOCALE, byGz, signName, art, elStyle, elOf, stemOf,
-  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, shareLink } from './core.js';
+  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, openHelp, helpButton, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
 import { pouchName, timeLeft } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
@@ -139,21 +139,18 @@ function renderDay(animate, dir = 1) {
         <div class="focus-top">${ring(d.score, 76, 7)}
           <div><p class="label">${isToday ? t('Today’s focus') : t('Focus for this day')}</p><h2 class="h1">${esc(summary.title)}</h2>${d.bonus ? `<p class="pz-plus" title="${esc(t('Base {base}, plus your pouch', { base: d.base }))} · ${esc(pouchName(d.bonus.design))}"><img src="art/luck/pouches/${d.bonus.design}.webp" alt="">${t('Pouch +{n}', { n: d.bonus.n })}</p>` : ''}</div></div>
         <p class="focus-line">${esc(focusLine)}</p>
+        <div class="glance">
+          <button data-h="${b.i}" class="best"><span class="label">✦ ${t('Best hours')}</span><b>${hourRange(b.i)}</b></button>
+          <button data-h="${w.i}"><span class="label">~ ${t('Go easy')}</span><b>${hourRange(w.i)}</b></button>
+        </div>
         <div class="dodont"><div><p class="label">✓ ${t('Make room for')}</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
           <div class="no"><p class="label">~ ${t('Go gently with')}</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
       </section>
-      <div class="dc-hero-foot"><button class="why-btn" aria-expanded="false">${t('Why this score and focus?')}</button>
+      <div class="dc-hero-foot">${helpButton('whyScore', t('Why this score and focus?'), 'why-btn')}
         <button class="iconbtn share-day" id="shareDay" aria-label="${t('Share')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
-      <div class="why" hidden>
-        ${readingWhy(d, S.today.chart, me, dp, isToday)}
-      </div>
     </div>
     <div class="dc-body">
       <p class="sec-title moments"><span aria-hidden="true">◷</span> ${t('Your best moments')}</p>
-      <div class="glance">
-        <button data-h="${b.i}" class="best"><span class="label">✦ ${t('Best hours')}</span><b>${hourRange(b.i)}</b></button>
-        <button data-h="${w.i}"><span class="label">~ ${t('Go easy')}</span><b>${hourRange(w.i)}</b></button>
-      </div>
       ${bandHtml(d.hours, isToday, pinsOn(sel))}
       ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>${t('Right now for you · {level} hour', { level: level(now.level.k).word.toLowerCase() })}</p>` : ''}
       ${plansHtml(d, b)}
@@ -162,11 +159,10 @@ function renderDay(animate, dir = 1) {
   $('#todoToday', card)?.addEventListener('click', (e) => todoToday(e.currentTarget));
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
-  bindRoleMap(card, S.today.chart, d);
-  card.querySelector('.why-btn').addEventListener('click', (e) => {
-    const btn = e.currentTarget, open = btn.getAttribute('aria-expanded') !== 'true';
-    btn.setAttribute('aria-expanded', String(open)); card.querySelector('.why').hidden = !open; buzz(5);
-    if (open) track('us_why');
+  card.querySelector('.why-btn').addEventListener('click', () => {
+    buzz(5); track('us_why');
+    const panel = openHelp(t('Why this score and focus?'), `<div class="why">${readingWhy(d, S.today.chart, me, dp, isToday)}</div>`);
+    bindRoleMap(panel, S.today.chart, d);
   });
   $$('[data-h]', card).forEach((x2) => x2.addEventListener('click', () => dialSheet(d.hours, isToday, +x2.dataset.h)));
   card.querySelector('[data-luck]').addEventListener('click', () => toast(t('A color palette inspired by today’s reading — wear what feels good to you.')));

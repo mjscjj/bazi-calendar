@@ -412,6 +412,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 下单时先建一张待支付订单，订单号放进结账链接的 ref 参数；Gumroad 每扣一次款发一个 Ping，
   // 首单按 ref 找到订单，续费按 subscription_id 找到用户，每次扣款加一期天数。取消续费不用处理，到期自然停。
   const gumroadDays = (recurrence) => recurrence === 'yearly' ? 365 : settings.int('member_days');
+  const paymentOptions = () => env.PAY_OFF === '1' ? { alipay: false, gumroad: null } : {
+    alipay: alipay ? { monthly: { cents: settings.int('price_cents'), days: settings.int('member_days') }, yearly: { cents: settings.int('year_price_cents'), days: 365 } } : false,
+    gumroad: gumroadInfo(),
+  };
   const gumroadInfo = () => gumroad ? { monthly: gumroad.plans.monthly.cents, yearly: gumroad.plans.yearly.cents } : null;
   // 几份网站共用同一个 Gumroad 商品，而 Gumroad 只有一个 Ping 地址：每份网站的订单号前缀不同（GUMROAD_ORDER_PREFIX，
   // 美国 SXT、新加坡 SXS），收 Ping 的那份把不归自己的原样转给 GUMROAD_FORWARD_URL：
@@ -701,7 +705,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 我
   route('GET', '/api/me', async ({ req }) => {
     const u = currentUser(req);
-    if (!u) return { user: null, oauth: oauth.list, emailLink: env.US_EDITION === '1' && mailer.live, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    if (!u) return { user: null, pay: paymentOptions(), oauth: oauth.list, emailLink: env.US_EDITION === '1' && mailer.live, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);
     return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), oauth: oauth.list, emailLink: env.US_EDITION === '1' && mailer.live, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
@@ -1850,12 +1854,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('GET', '/api/membership', async ({ req }) => {
     const u = requireUser(req);
     const orders = db.all("SELECT * FROM orders WHERE user_id = ? AND status != 'closed' ORDER BY id DESC LIMIT 50", u.id).map((o) => orderOut(o, false));
-    // pay：这份网站能用哪些付款方式（支付宝人民币一次付 30 天；Gumroad 美元按月/按年自动续费）
-    const pay = env.PAY_OFF === '1' ? { alipay: false, gumroad: null } : {
-      alipay: alipay ? { monthly: { cents: settings.int('price_cents'), days: settings.int('member_days') }, yearly: { cents: settings.int('year_price_cents'), days: 365 } } : false,
-      gumroad: gumroadInfo(),
-    };
-    return { access: access(u), orders, pay, ...priceInfo() };
+    return { access: access(u), orders, pay: paymentOptions(), ...priceInfo() };
   });
   route('POST', '/api/pay/orders', async ({ req, ip, body }) => {
     if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');

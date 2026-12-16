@@ -110,7 +110,7 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     pending.delete(state);
     const sameBrowser = st && st.name === name && cookies(req)[cookieOf(name)] === st.nonce;
     setCookie(res, cookieOf(name), '', 0, sameSite(p));
-    if (q.get('error')) return go('cancel'); // 在对方页面上点了取消
+    if (q.get('error')) return go('cancel', sameBrowser && (st.birth || st.next === '#/plus') ? st.next : '#/signin'); // 在对方页面上点了取消
     if (!st || Date.now() - st.at > TTL || !sameBrowser) return go('fail');
     let c;
     try { c = await identity(p, q.get('code'), callbackUrl(req, name)); } catch (e) { log.error(`[oauth:${name}] ${e.message}`); return go('fail'); }

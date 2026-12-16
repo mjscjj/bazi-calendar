@@ -2,7 +2,7 @@
 // Tabs: Today / Calendar / Oracle / Friends; You and Settings open from the avatar. Without an account the app still
 // works on a birthday kept on this phone; saving things asks for a free account.
 import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords } from './js/core.js';
-import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth, pageMail, authResult } from './js/onboard.js';
+import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth, pageMail, authResult, clearUnrelatedDraft } from './js/onboard.js';
 import { pageToday } from './js/today.js';
 import { pageCalendar } from './js/calendar.js';
 import { pageMe, pageSign, pageSixty, applyTheme, pageLegal, pageHow, pageRecap, pageLockscreen } from './js/me.js';
@@ -32,7 +32,7 @@ async function loadMe() {
   S.today = null; S.noBirth = false; S.guest = null;
   try {
     const m = await api('GET', 'me');
-    S.oauth = m.oauth || []; S.emailLink = !!m.emailLink;
+    S.guestPay = m.pay; S.oauth = m.oauth || []; S.emailLink = !!m.emailLink;
     const date = m.user?.birth?.date;
     if (m.user && !date) { S.me = null; S.noBirth = true; return; }
     S.me = date ? { ...m, p: pillarOf(date) } : null;
@@ -63,6 +63,7 @@ function render() {
   if (S.noBirth && !['terms', 'privacy'].includes(page)) page = 'needbirth';
   else if (APP.includes(page) && !you()) page = 'home';
   else if (ACCOUNT.includes(page) && !S.me) page = you() ? 'me' : 'home';
+  clearUnrelatedDraft(page === 'pick' ? 'calendar' : page === 'luck' ? 'oracle' : page);
   let code = parts[1] || '';
   try { code = decodeURIComponent(code); } catch {}
   if (page === 'today') pageToday(q.get('d'));
@@ -76,7 +77,7 @@ function render() {
   else if (page === 'plus') pagePlus();
   else if (page === 'collection') { location.replace('#/recap'); return; } // the old collection of 60 is gone; the month recap took its place
   else if (page === 'reveal') pageReveal();
-  else if (page === 'signin') pageSignin();
+  else if (page === 'signin') pageSignin(q.get('next'));
   else if (page === 'reset' && parts[1]) pageReset(parts[1]);
   else if (page === 'mail' && parts[1]) pageMail(parts[1]);
   else if (page === 'terms' || page === 'privacy') pageLegal(page);
@@ -99,7 +100,7 @@ function render() {
 // top right: your avatar (opens You); "Sign in" for anyone without an account (not on needbirth: they're signed in, the birthday is missing)
 function topRight(page) {
   const p = you(), mine = ['me', 'settings', 'collection', 'recap', 'lockscreen'].includes(page);
-  $('#topRight').innerHTML = `<button class="toplang" id="langBtn" aria-label="${esc(t('Language'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>${langShort()}</span></button>${!S.me && !['signin', 'reveal', 'needbirth'].includes(page) ? `<a class="toplink" href="#/signin">${t('Sign in')}</a>` : ''}
+  $('#topRight').innerHTML = `<button class="toplang" id="langBtn" aria-label="${esc(t('Language'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>${langShort()}</span></button>${!S.me && !['signin', 'reveal', 'needbirth'].includes(page) ? `<a class="toplink" href="#/signin${page === 'plus' ? '?next=plus' : ''}">${t('Sign in')}</a>` : ''}
     ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip" href="#/me" aria-label="${esc(t('You · {name} — your energy card', { name: p.name }))}"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>${t('You')}</small>${esc(p.name)}</span></a>` : ''}`;
 }
 $('#topRight').addEventListener('click', (e) => { if (e.target.closest('#langBtn')) langSheet(); });

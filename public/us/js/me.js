@@ -3,7 +3,7 @@ import { phaseOf, PHASE_LEVEL } from './phases.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
 // with what this one means. Also all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
-import { $, $$, esc, S, api, store, track, toast, reduced, buzz, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
+import { $, $$, esc, S, api, store, track, toast, openHelp, helpButton, reduced, buzz, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
   WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
@@ -61,14 +61,18 @@ const AGES = ['about 0–16', 'about 17–32', 'about 33–48', 'about 49+'];
 function chartTab(box, td) {
   const ch = td.chart, card = td.card, names = ['Year', 'Month', 'Day', 'Hour'], full = store.get('fullChart') === true;
   box.innerHTML = `<div class="me-grid">
-    <div><div class="sec"><div class="sec-h"><h2 class="h3">${t('Your four pillars')}</h2><button class="linkbtn" id="fullBtn" aria-expanded="${full}">${full ? t('Simple view') : t('Full chart')} ${full ? '▴' : '▾'}</button></div><div id="pillars"></div></div>
+    <div><div class="sec"><div class="sec-h"><h2 class="h3">${t('Your four pillars')}</h2><button class="linkbtn" id="fullBtn" aria-expanded="${full}">${full ? t('Simple view') : t('Full chart')} ${full ? '▴' : '▾'}</button></div><div id="pillars"></div>${helpButton('pillarsHelp', t('How to read your pillars'))}</div>
       <div class="sec" id="decadesSec"></div>
       <div class="sec" id="yearsSec"></div></div>
     <div><div class="sec-h"><h2 class="h3">${t('Your elements')}</h2></div><div class="card" id="elemsCard"></div>
       <div class="card linklist me-links"><a href="#/sign/${you().slug}">${t('Your nature portrait')} <small>›</small></a><a href="#/sixty">${t('All 60 portraits')} <small>›</small></a><a href="#/how">${t('How Flow Day works')} <small>›</small></a></div></div></div>`;
   const cell = (gz, i) => { const pp = byGz(gz); return `<button class="pillar${i === 2 ? ' day' : ''}" data-gz="${gz}"><p class="label">${i === 2 ? t('Day · you') : t(names[i])}</p><b>${polEl(stemOf(pp))}</b><div class="cjk">${gz}</div></button>`; };
   const simple = () => `<div class="pillars">${ch.pillars.map(cell).join('')}${ch.pillars.length < 4 ? `<button class="pillar" data-add="time"><p class="label">${t('Hour')}</p><b>?</b><span>${t('Add time')}</span></button>` : ''}</div>
-    <p class="hint">${t('Year, month, day and hour of your birth each have a sign. Your day sign is you; the others color it.')}${card.basis?.solar ? (zh ? '' : ' ') + t('Calculated at local solar time, {time}.', { time: esc(card.basis.time) }) : ''}</p>`;
+    ${card.basis?.solar ? `<p class="hint">${t('Calculated at local solar time, {time}.', { time: esc(card.basis.time) })}</p>` : ''}`;
+  $('#pillarsHelp').onclick = () => openHelp(t('How to read your pillars'), `
+    <p>${t('Year, month, day and hour of your birth each have a sign. Your day sign is you; the others color it.')}</p>
+    <h3 class="h3">${t('Hidden stems & roles')}</h3>
+    <p>${t('Each branch hides one to three stems that quietly add to your mix. The role words say how each stem treats your day stem.')}</p>`);
   // the full chart: for each pillar the stem with its role to you, the branch, and the stems hidden in the branch
   const fullHtml = () => {
     const cols = ch.pillars.map((gz, i) => {
@@ -82,7 +86,6 @@ function chartTab(box, td) {
     const xi = (ch.xi || []).map((i) => `${elDot(EL[i])}${t(EL[i])}`).join(' '), ji = (ch.ji || []).map((i) => `${elDot(EL[i])}${t(EL[i])}`).join(' ');
     return `${zh ? '' : `<p class="small sec-lede">${t('The full map behind your sign, for the curious. Colors show each element.')}</p>`}<div class="fullchart"><div class="fc-rows"><span></span><small>${t('Role to you')}</small><small>${t('Heavenly stem')}</small><small>${t('Earthly branch')}</small><small>${t('Hidden stems & roles')}</small></div>${cols}</div>
       <div class="fc-xi"><p><b>${t('Fuels you')}</b> ${xi}</p><p><b>${t('Drains you')}</b> ${ji}</p></div>
-      <p class="hint">${t('Each branch hides one to three stems that quietly add to your mix. The role words say how each stem treats your day stem.')}</p>
       ${lifeSeasons(ch)}`;
   };
   // 地势 read as four seasons of life: each pillar stands for a stretch of years, the bar for how much push the day stem has there
@@ -100,8 +103,10 @@ function chartTab(box, td) {
   const p = you();
     const force = card.force || [];
     $('#elemsCard').innerHTML = `<div class="elems"><div class="penta-wrap">${pentagon(force)}</div>
-      <div><h3 class="h3">${card.strong ? t('You run strong') : t('You run gentle')}</h3><p class="small" style="margin:4px 0 12px;color:var(--ink-2)">${esc((card.strong ? S.C.strength.strong : S.C.strength.weak).replace(/^You run (strong|gentle): (.)/, (m, w, c) => c.toUpperCase()).replace(zh ? /^[^：，。]{1,12}：/ : /^$/, ''))}</p>
+      <div><h3 class="h3">${card.strong ? t('You run strong') : t('You run gentle')}</h3>
+        ${helpButton('elementsHelp', t('What does this mean?'))}
         <p class="label" style="margin-bottom:8px">${t('What fuels you')}</p><div class="fuels">${(card.lucky || []).map((x) => { const e = S.C.elements[WX[x]]; return `<div class="fuel"><i style="background:${e.color}"></i><div><b>${t(WX[x])}</b><p>${e.fuels}</p></div></div>`; }).join('')}</div></div></div>`;
+    $('#elementsHelp').onclick = () => openHelp(t('Your elements'), `<p>${esc(card.strong ? S.C.strength.strong : S.C.strength.weak)}</p>`);
     $('#elemsCard').insertAdjacentHTML('beforeend', `<button class="btn ghost block" id="shareFive" style="margin-top:14px">${t('Share')}</button>`);
     $('#shareFive').addEventListener('click', () => {
       const bars = force.map((f) => ({ label: t(WX[f.el] || f.el), pct: f.pct, color: S.C.elements[WX[f.el] || f.el]?.color || '#999' })).filter((b) => b.pct > 0).sort((a, b) => b.pct - a.pct);
@@ -255,8 +260,21 @@ export function pageSixty() {
   const draw = element => {
     $('#natureFamilies').innerHTML = Object.entries(S.C.stems).filter(([, s]) => element === 'all' || s.element === element).map(([key, s]) => `<section class="nature-atlas-family"><p class="label">${t(s.element)} · ${t(s.polarity)}</p><h2 class="h1">${esc(polEl(s))} · ${esc(s.image)}</h2><p class="muted">${esc(s.familyIntro)}</p><div class="grid">${S.C.pillars.filter(x => x.stem === key).map(x => `<a href="#/sign/${x.slug}"${mine?.slug === x.slug ? ' class="mine"' : ''}><img src="${art(x)}" alt="${esc(x.name)}" loading="lazy" width="1536" height="1024"><div class="nm">${esc(x.name)}</div><div class="sub">${mine?.slug === x.slug ? `${t('Your portrait')} · ` : ''}${esc(x.focus)}</div></a>`).join('')}</div></section>`).join('');
   };
-  $$('[data-element]').forEach(b => b.addEventListener('click', () => { $$('[data-element]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(b.dataset.element); }));
-  draw('all');
+  const filters = $$('[data-element]'), families = $('#natureFamilies');
+  const select = (element) => {
+    filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.element === element)));
+    draw(element);
+  };
+  filters.forEach(b => b.addEventListener('click', () => select(b.dataset.element)));
+  // Store the position on this history entry only. Opening a new gallery still starts at All 60.
+  families.addEventListener('click', e => {
+    if (!e.target.closest('a')) return;
+    const element = $('[data-element][aria-pressed=true]').dataset.element;
+    history.replaceState({ ...history.state, gallery: { element, y: scrollY } }, '');
+  });
+  const saved = history.state?.gallery;
+  select(saved?.element || 'all');
+  if (saved) requestAnimationFrame(() => { if (families.isConnected) scrollTo(0, saved.y); });
 }
 
 // ---------- a sign, for anyone: #/sign/slug ----------

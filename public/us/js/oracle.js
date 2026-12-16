@@ -5,7 +5,7 @@
 // three "not yet" = rephrase) → 3. the reading. Every lot is kept in My lots to read again; a Lower lot can be burned
 // (an old temple custom), which hides it from My lots and the monthly recap.
 import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, you, data, openSheet, closeSheet, t, zh, lang, shareLink } from './core.js';
-import { needAccount } from './onboard.js';
+import { needAccount, takeDraft } from './onboard.js';
 import { shareImage } from './share.js';
 import { growHtml, bindGrow, loadLuck, pouchReady, openPouch } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
@@ -76,11 +76,13 @@ function askView(d, note) {
     <div class="ideas">${S.C.questions.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div>
     <button class="btn block orc-begin" id="begin">${t('Begin ›')}</button>
     <p class="hint orc-foot">${t('An old ritual from Chinese temples, for reflection, not prediction.')}</p>`;
+  const draft = takeDraft('oracle');
+  if (draft) $('#q').value = draft.question;
   const ready = () => { $('#begin').disabled = !$('#q').value.trim(); };
   $$('.ideas button').forEach((b) => b.addEventListener('click', () => { $('#q').value = b.textContent; buzz(4); ready(); }));
   $('#q').addEventListener('input', ready); ready();
   $('#begin').addEventListener('click', () => {
-    if (needAccount(t('Create a free account to draw your lot. My lots keeps every reading.'))) return;
+    if (needAccount(t('Create a free account to draw your lot. My lots keeps every reading.'), 'oracle', { question: $('#q').value })) return;
     shakeStep($('#q').value.trim());
   });
 }

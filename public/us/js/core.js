@@ -19,7 +19,7 @@ const words = (s) => s.split(' ');
 export const MONTHS = words(zh ? '1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月' : es ? 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre' : 'January February March April May June July August September October November December');
 export const WEEK = words(zh ? '周日 周一 周二 周三 周四 周五 周六' : es ? 'dom lun mar mié jue vie sáb' : 'Sun Mon Tue Wed Thu Fri Sat');
 export const WEEK_LONG = words(zh ? '星期日 星期一 星期二 星期三 星期四 星期五 星期六' : es ? 'domingo lunes martes miércoles jueves viernes sábado' : 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday');
-export const WEEK_MIN = zh ? '日一二三四五六'.split('') : es ? 'DLMXJVS'.split('') : 'SMTWTFS'.split(''); // calendar column heads
+export const WEEK_MIN = zh ? '一二三四五六日'.split('') : es ? 'LMXJVSD'.split('') : 'MTWTFSS'.split(''); // Monday first, like Today's strip
 export const LOCALE = { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es-US' }[lang] || 'en-US'; // for toLocaleString / toLocaleTimeString
 // 繁體: the Chinese word lists above are converted once the conversion table has loaded (us.js calls this after loadLang)
 export const hzWords = () => { for (const a of [MONTHS, WEEK, WEEK_LONG]) a.forEach((x, i) => { a[i] = hz(x); }); };
@@ -256,10 +256,18 @@ export function closeSheet() {
   if (sheetOpener && document.contains(sheetOpener)) sheetOpener.focus({ preventScroll: true });
   sheetOpener = null;
 }
+export function helpButton(id, label, cls = '') {
+  return `<button type="button" class="help-link ${cls}" id="${id}" aria-haspopup="dialog">${esc(label)}</button>`;
+}
+export function openHelp(title, html) {
+  const panel = openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 id="helpTitle" class="h2">${esc(title)}</h2>${html}`, 'help-panel');
+  panel.setAttribute('aria-labelledby', 'helpTitle');
+  return panel;
+}
 // keep Tab inside an open sheet
 addEventListener('keydown', (e) => {
   const s = $('#sheet'); if (e.key !== 'Tab' || s.hidden) return;
-  const els = [...s.querySelectorAll('button, a[href], input, textarea, select, [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent);
+  const els = [...s.querySelectorAll('button, a[href], input, textarea, select, summary, [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent);
   if (!els.length) return;
   const i = els.indexOf(document.activeElement);
   if (e.shiftKey && i <= 0) { e.preventDefault(); els[els.length - 1].focus(); } else if (!e.shiftKey && i === els.length - 1) { e.preventDefault(); els[0].focus(); }

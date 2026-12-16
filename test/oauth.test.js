@@ -174,6 +174,17 @@ test('no account and no birthday yet: the account is made and asks for the birth
   assert.equal(db.get("SELECT COUNT(*) n FROM users WHERE username = 'kid@gmail.com'").n, 0);
 });
 
+test('cancelling Google returns the guest to the current task without signing in', async () => {
+  const b = browser();
+  for (const start of [{ next: '#/plus' }, { next: '#/calendar', birth, agree: true }]) {
+    const { url } = await (await b.req('POST', '/api/auth/google/start', start)).json();
+    const state = new URL(url).searchParams.get('state');
+    const response = await b.req('GET', '/api/auth/google/callback?error=access_denied&state=' + state);
+    assert.equal(response.headers.get('location'), '/?auth=cancel&via=google' + start.next);
+    assert.equal((await b.me()).user, null);
+  }
+});
+
 test('cancelling, a reused or foreign state, and an unverified email do not sign in', async () => {
   const b = browser();
   const { url } = await (await b.req('POST', '/api/auth/google/start', { birth, agree: true })).json();

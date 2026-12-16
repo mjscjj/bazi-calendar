@@ -49,6 +49,19 @@ async function ping(base, fields, headers = {}) {
 }
 const birth = { date: '1990-03-14', cal: 'solar' };
 
+test('guests see this site’s prices but membership records and checkout still require sign-in', async () => {
+  for (const base of [usBase, sgBase, offBase]) {
+    const c = client(base);
+    const m = (await c('GET', '/api/me')).data;
+    assert.equal(m.user, null);
+    assert.equal(m.orders, undefined);
+    assert.deepEqual(m.pay.gumroad, base === offBase ? null : { monthly: 499, yearly: 2999 });
+    assert.deepEqual(m.pay.alipay, base === sgBase ? { monthly: { cents: 1200, days: 30 }, yearly: { cents: 6800, days: 365 } } : false);
+    assert.equal((await c('GET', '/api/membership')).status, 401);
+    if (base !== offBase) assert.equal((await c('POST', '/api/pay/gumroad', { plan: 'monthly' })).status, 401);
+  }
+});
+
 test('the US copy: everything stays open, Gumroad is offered, and a paid year shows on the membership page', async () => {
   const c = client(usBase);
   await c('POST', '/api/auth/register', { username: 'plus@example.com', password: 'plus-pass1', agree: true, birth });

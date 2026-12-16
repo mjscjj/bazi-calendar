@@ -32,11 +32,11 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------- top bar ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) var(--pad) 6px; max-width: 1120px; width: 100%; margin: 0 auto; }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
-.brand .word { font-family: var(--sans); font-weight: 800; font-size: 27px; line-height: 1; letter-spacing: -.02em; }
+.brand .word { white-space: nowrap; font-family: var(--sans); font-weight: 800; font-size: 27px; line-height: 1; letter-spacing: -.02em; }
 .logo { width: 30px; height: 30px; flex: none; border-radius: 8px; box-shadow: 0 1px 3px rgba(80, 50, 20, .18); }
-.topright { display: flex; align-items: center; gap: 12px; }
+.topright { min-width: 0; display: flex; align-items: center; gap: 12px; }
 .toplink { font: 600 14px/1 var(--sans); text-decoration: none; color: var(--ink); padding: 10px 2px; }
-.toplang { display: inline-flex; align-items: center; gap: 4px; font: 600 13px/1 var(--sans); color: var(--ink-2); background: none; border: 0; padding: 10px 2px; cursor: pointer; }
+.toplang { flex: none; display: inline-flex; align-items: center; gap: 4px; font: 600 13px/1 var(--sans); color: var(--ink-2); background: none; border: 0; padding: 10px 2px; cursor: pointer; }
 .langlist button small { color: var(--ink); font-size: 16px; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; display: block; box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--line); }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -316,9 +316,10 @@ body.has-tabs .tabs { display: flex; }
 .meet .pair img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--card); }
 .meet .pair img + img { margin-left: -8px; }
 .meet p { margin: 0; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); } .meet p b { color: var(--ink); font-weight: 600; }
-.why-btn { border: 0; background: var(--soft); border-radius: 99px; padding: 7px 12px; cursor: pointer; font: 600 13px/1 var(--sans); color: var(--ink); white-space: nowrap; }
-.why-btn::after { content: ' ›'; color: var(--ink-3); }
-.why-btn[aria-expanded=true]::after { content: ' ⌄'; }
+.help-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; border: 0; padding: 4px 0; background: none; font: 600 13px/1.35 var(--sans); color: var(--ink-2); text-align: left; cursor: pointer; }
+.help-link::before { content: '?'; flex: none; width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 50%; text-align: center; font: 700 12px/16px var(--sans); }
+.help-panel > p { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.why-btn { border-radius: 99px; color: var(--ink); }
 .why { margin-top: 12px; display: grid; gap: 10px; animation: rise .3s var(--ease); }
 .wrow { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: start; font-size: 14px; }
 .wrow b { text-align: center; border-radius: 8px; padding: 3px 0; font: 600 12px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
@@ -752,16 +753,23 @@ a.card.act { display: grid; }
 .askwrap .askbox { margin: 0; }
 /* Flow Day Plus (#/plus): plan buttons, the Alipay amount and QR code */
 .plus .plans { display: grid; gap: 10px; }
-.plus .plan { display: flex; flex-direction: column; gap: 4px; }
+.plus .plan { display: flex; flex-direction: column; gap: 6px; }
+.plus .price-row { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px; font-size: 14px; }
+.plus .price-row + .price-row { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; }
+.plus .price-row b { font: 700 18px/1.3 var(--sans); }
+.plus .price-row small { grid-column: 1 / -1; }
+.currency-help summary::-webkit-details-marker { display: none; }
+.currency-help[open] summary { text-decoration: underline; text-underline-offset: 3px; }
+.currency-help p { margin: 0 0 12px; color: var(--ink-2); }
 .plus .plan .pl-p { font: 500 15px/1.2 var(--sans); color: var(--ink-2); }
 .plus .plan .pl-p b { font: 600 22px/1.1 var(--sans); color: var(--ink); }
-.plus .plan small { color: var(--ink-3); font-size: 13px; }
+.plus .plan small { color: var(--ink-2); font-size: 13px; }
+.plus .plan[aria-current] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .plus .plan:hover { border-color: var(--ink-3); }
 .plus-amt { font: 600 34px/1.1 var(--sans); text-align: center; margin: 8px 0 2px; }
 .plus-qr { width: 208px; height: 208px; margin: 14px auto 0; background: #fff; padding: 8px; border-radius: 12px; }
 .plus-qr svg { width: 100%; height: 100%; display: block; }
 .plus .plan .pl-k { font: 600 14px/1.2 var(--sans); color: var(--ink); display: flex; align-items: center; gap: 8px; }
-.plus .plan .pl-k em { font-style: normal; font-weight: 500; font-size: 12px; color: var(--ink-2); background: var(--line); padding: 2px 8px; border-radius: 99px; }
 /* the membership line on the You card */
 .me-plus { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; color: var(--ink); font: 600 15px/1.3 var(--sans); }
 .me-plus small { color: var(--ink-2); font-weight: 500; font-size: 13px; white-space: nowrap; }

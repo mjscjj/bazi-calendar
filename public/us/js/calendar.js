@@ -4,7 +4,7 @@
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, track, toast, buzz, reduced, localDay, fmt, parse, ymd, WEEK, WEEK_MIN, monthTitle, pillarOf, store,
   level, theme, toneOf, hourRange, loading, failed, elStyle, elOf, you, bestHour, openSheet, closeSheet, t, zh, shareLink, art } from './core.js';
-import { needAccount } from './onboard.js';
+import { needAccount, takeDraft } from './onboard.js';
 
 const view = () => $('#view');
 let month = null, selDay = null, cal = null, owner = '', range = '1m';
@@ -43,11 +43,18 @@ export function pageCalendar(want) {
   $('#extBtn').addEventListener('click', () => extSheet());
   $$('[data-mv]').forEach((b) => b.addEventListener('click', () => { const [y, m] = month.split('-').map(Number), nd = new Date(y, m - 1 + +b.dataset.mv, 1); month = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, '0')}`; selDay = null; buzz(5); loadMonth(); }));
   ctaBox();
-  loadMonth().then(() => { if (want && S.C.pickTypes[want]) planSheet(null, want); else if (want === 'todo') $('#todos')?.scrollIntoView({ block: 'center' }); });
+  const grid = $('#cal');
+  loadMonth().then(() => {
+    if (!grid.isConnected) return;
+    const draft = takeDraft('calendar');
+    if (draft) restorePlan(draft);
+    else if (want && S.C.pickTypes[want]) planSheet(null, want);
+    else if (want === 'todo') $('#todos')?.scrollIntoView({ block: 'center' });
+  });
 }
 
 async function loadMonth() {
-  const [y, m] = month.split('-').map(Number), first = `${month}-01`, n = new Date(y, m, 0).getDate(), lead = parse(first).getDay(), today = localDay();
+  const [y, m] = month.split('-').map(Number), first = `${month}-01`, n = new Date(y, m, 0).getDate(), lead = (parse(first).getDay() + 6) % 7, today = localDay();
   $('#mTitle').textContent = monthTitle(y, m);
   $('#cal').innerHTML = `${WEEK_MIN.map((w) => `<span class="wd">${w}</span>`).join('')}${'<span class="blank"></span>'.repeat(lead)}
     ${Array.from({ length: n }, (_, i) => { const d = `${month}-${String(i + 1).padStart(2, '0')}`; return `<button data-d="${d}" class="${d === today ? 'today' : d < today ? 'past' : ''}" style="--i:${i}"><span>${i + 1}</span><small>&nbsp;</small></button>`; }).join('')}`;
@@ -306,14 +313,18 @@ function confirmRemove(el) {
 }
 
 // ---------- Plan: what → three days to choose from (or one fixed day) → save ----------
-function planSheet(date = null, type = null) {
+function restorePlan({ date, type, own, period, hour }) {
+  range = period;
+  planSheet(date, type, own, hour);
+}
+function planSheet(date = null, type = null, ownName = null, chosenHour = null) {
   const x = date && dayData(date), low = x && x.level.k <= 2, owns = ownPlans();
   picked = null;
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Plan something')}</p>
     <h2 class="h1">${date ? t("What's on {date}?", { date: fmt(date, 'md') }) : t('What are you planning?')}</h2>
     ${date ? `<p class="muted plan-note">${x ? `${level(x.level.k).word} ${x.score} · ${t('best {h}', { h: hourRange(bestHour(x).i) })}${zh ? '。' : '. '}` : ''}${low ? t('A cozy day: keep the plan simple and leave extra room.') : t('Pick one and it goes on your calendar.')}</p>`
       : `<div class="seg plan-range">${[['1m', t('Next 30 days')], ['3m', t('Next 3 months')]].map(([k, v]) => `<button data-r="${k}" aria-pressed="${range === k}">${v}</button>`).join('')}</div>`}
-    ${S.C.pickGroups.groups.map(([g, ks]) => `<p class="label plan-group">${esc(g)}</p><div class="chips plan-types">${ks.filter((k) => S.C.pickTypes[k]).map((k) => `<button class="pill" data-pt="${k}" aria-pressed="${type === k}">${esc(short(S.C.pickTypes[k]))}</button>`).join('')}</div>`).join('')}
+    ${S.C.pickGroups.groups.map(([g, ks]) => `<p class="label plan-group">${esc(g)}</p><div class="chips plan-types">${ks.filter((k) => S.C.pickTypes[k]).map((k) => `<button class="pill" data-pt="${k}" aria-pressed="${!ownName && type === k}">${esc(short(S.C.pickTypes[k]))}</button>`).join('')}</div>`).join('')}
     <p class="label plan-group">${t('Your own')}</p><div class="chips plan-types">${owns.map((o, i) => `<button class="pill" data-own="${i}" aria-pressed="false">${esc(o.name)}</button>`).join('')}<button class="pill plan-add" id="planOwn" aria-expanded="false">${t('＋ Write your own')}</button></div>
     <div id="ownBox" class="plan-own" hidden>
       <input class="input" id="ownName" maxlength="40" autocomplete="off" placeholder="${t('e.g. Visiting grandma')}" aria-label="${t('What is it?')}">
@@ -323,7 +334,7 @@ function planSheet(date = null, type = null) {
       <button class="btn block ghost" id="ownTodo" disabled>${t('Just add it to my to-dos')}</button><p class="small muted plan-todo-note">${t('No day yet. When a day suits it, Today will say so.')}</p></div>
     <div id="planOpts"></div>`, 'plansheet');
   const pressed = (sel, b) => $$(sel).forEach((y) => y.setAttribute('aria-pressed', String(y === b)));
-  const go = (k, own = null) => { if (date) savePlan(k, date, x ? bestHour(x).i : null, own); else findDays(k, own); };
+  const go = (k, own = null) => { if (date) savePlan(k, date, k === type && chosenHour != null ? chosenHour : x ? bestHour(x).i : null, own); else findDays(k, own); };
   $$('#sheet [data-r]').forEach((b) => b.addEventListener('click', () => { range = b.dataset.r; pressed('#sheet [data-r]', b); if (picked) findDays(picked.type, picked.own); }));
   $$('#sheet [data-pt], #sheet [data-own]').forEach((b) => b.addEventListener('click', () => {
     pressed('#sheet [data-pt], #sheet [data-own]', b); buzz(5);
@@ -341,7 +352,13 @@ function planSheet(date = null, type = null) {
   $('#ownName').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !$('#ownGo').disabled) $('#ownGo').click(); });
   $('#ownTodo')?.addEventListener('click', () => addTodo($('#ownName').value.trim().slice(0, 40), like));
   $('#ownGo').addEventListener('click', () => { pressed('#sheet [data-pt], #sheet [data-own]', null); track('us_plan_own', { like }); go(like, $('#ownName').value.trim().slice(0, 40)); });
-  if (type && !date) findDays(type);
+  if (ownName) {
+    $('#ownBox').hidden = false;
+    $('#planOwn').setAttribute('aria-expanded', 'true');
+    $('#ownName').value = ownName;
+    if (type) { likeSet = true; setLike(type); } else ok();
+    $('#ownName').scrollIntoView({ block: 'center' });
+  } else if (type && !date) findDays(type);
 }
 // the things you've written yourself before, newest first, so they're one tap next time
 const ownPlans = () => { const seen = new Set(), out = [];
@@ -359,20 +376,22 @@ function guessType(text) {
 let runId = 0, picked = null;
 async function findDays(type, own = null) {
   const id = ++runId, box = $('#planOpts'); if (!box) return;
+  const reveal = () => box.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'instant' : 'smooth' });
   picked = { type, own };
   box.innerHTML = loading(120);
   let r;
-  try { r = await data.pick(type, range); } catch (e) { if (id === runId && $('#planOpts')) box.innerHTML = failed(e.message); return; }
-  if (id !== runId || !$('#planOpts')) return;
+  try { r = await data.pick(type, range); } catch (e) { if (id === runId && box.isConnected) { box.innerHTML = failed(e.message); reveal(); } return; }
+  if (id !== runId || !box.isConnected) return;
   track('us_pick', { type, range, own: !!own });
   const list = r.picks.map((p) => ({ ...p, date: iso3(p) }));
-  if (!list.length) { box.innerHTML = `<p class="muted">${t('No clear standouts in this range. Pick the day that suits you best.')}</p>`; return; }
+  if (!list.length) { box.innerHTML = `<p class="muted">${t('No clear standouts in this range. Pick the day that suits you best.')}</p>`; reveal(); return; }
   box.innerHTML = `<p class="label plan-why">${t('Best days for {what}: days that clash with your chart are set aside first.', { what: esc(own || lower(S.C.pickTypes[type])) })}</p>${list.map((p, i) => {
     const h = p.hours?.[0], th = theme(p.ssG, toneOf(r.chart || cal?.chart, pillarOf(p.date).cn), p.date);
     return `<div class="planopt${i === 0 ? ' top' : ''}"><img src="${cup(cupOf(p.level.k)).art}" alt="" width="40" height="40">
       <div><b>${fmt(p.date)}${h != null ? ` · ${hourRange(h)}` : ''}</b><small>${i === 0 ? `${t('Top pick')} · ` : ''}${level(p.level.k).word} ${p.score} · ${esc(th.title)}</small></div>
       <button class="btn sm" data-save="${i}">${t('Choose')}</button></div>`; }).join('')}
     <button class="linkbtn plan-share" id="pickShare" type="button">${t('Send these days to someone')}</button>`;
+  reveal();
   $('#pickShare').addEventListener('click', () => {
     const top = list[0], h = top.hours?.[0], what = own || lower(S.C.pickTypes[type]), dp = pillarOf(top.date);
     const when = `${fmt(top.date)}${h != null ? ` · ${hourRange(h)}` : ''}`;
@@ -385,7 +404,7 @@ async function findDays(type, own = null) {
 }
 // a to-do: something you'll do, no day yet (its kind is optional; with one, Today can say when a day suits it)
 async function addTodo(name, type) {
-  if (needAccount(t('Create a free account to save plans. They show here and in your phone calendar.'))) return;
+  if (needAccount(t('Create a free account to save plans. They show here and in your phone calendar.'), 'calendar', { own: name, type, period: range }, restorePlan)) return;
   try {
     const r = await api('POST', 'plans', { name, type: type || '', custom: true, date: null, hour: null, reason: '' });
     closeSheet(); buzz(10); track('us_todo_add', { typed: !!type }); toast(t('Added to your to-dos · {what}', { what: name }));
@@ -394,7 +413,7 @@ async function addTodo(name, type) {
   } catch (e) { toast(e.message); }
 }
 async function savePlan(type, date, hour, own = null) {
-  if (needAccount(t('Create a free account to save plans. They show here and in your phone calendar.'))) return;
+  if (needAccount(t('Create a free account to save plans. They show here and in your phone calendar.'), 'calendar', { own, type, date, hour, period: range }, restorePlan)) return;
   try {
     const r = await api('POST', 'plans', { name: own || S.C.pickTypes[type], type, date, hour, reason: '', custom: !!own });
     closeSheet(); buzz(10); track('us_plan_save', { type, own: !!own }); toast(t('Saved · {what}', { what: [own || short(S.C.pickTypes[type]), fmt(date, 'md'), hour != null ? hourRange(hour) : ''].filter(Boolean).join(SEP) }));

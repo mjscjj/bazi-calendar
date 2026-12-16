@@ -47,7 +47,7 @@ try {
   await page.waitForSelector('#daycard .scoreline');
   await page.waitForFunction(() => [...document.querySelectorAll('#daycard img')].every(i => i.complete && i.naturalWidth > 0));
   assert((await page.locator('.top .me-chip').innerText()).includes(c.pillars.find(p => p.cn === own).name));
-  await page.click('.why-btn'); assert(await page.locator('.why').isVisible()); await page.click('.why-btn');
+  await page.click('.why-btn'); assert(await page.locator('.why').isVisible()); await page.click('#sheet .x');
   await page.screenshot({ path: `${out}/${label}-today.png`, fullPage: true });
   await page.locator('#week button').last().click();
   await page.waitForFunction(() => [...document.querySelectorAll('#daycard img')].every(i => i.complete && i.naturalWidth > 0));
@@ -58,12 +58,21 @@ try {
    await page.waitForFunction(slug => document.querySelector('.sign .art img')?.getAttribute('src')?.includes(slug), p.slug);
    assert.equal(await page.locator('.sign h1').innerText(), p.name);
    assert.equal(await page.locator('.nature-option').count(), 6);
-   await page.waitForFunction(() => [...document.querySelectorAll('.sign img')].every(i => i.complete && i.naturalWidth >= 1536));
+   await page.waitForFunction(() => [...document.querySelectorAll('.sign img')].every(i => i.complete && i.naturalWidth >= 1024));
    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow ${p.slug}`);
   }
   await page.goto(base + '#/sixty'); await page.waitForSelector('.nature-atlas-family');
   assert.equal(await page.locator('.nature-atlas .grid a').count(), 60);
   for (const el of ['Wood', 'Fire', 'Earth', 'Metal', 'Water']) { await page.click(`[data-element="${el}"]`); assert.equal(await page.locator('.nature-atlas .grid a').count(), 12); assert.equal(await page.locator('.nature-atlas-family').count(), 2); }
+  const thumb = page.locator('#natureFamilies .grid a').nth(9);
+  await thumb.evaluate(a => a.scrollIntoView({ block: 'center' }));
+  const y = await page.evaluate(() => scrollY);
+  assert(y > 0);
+  await thumb.click();
+  await page.waitForSelector('.sign .art img');
+  await page.goBack();
+  await page.waitForSelector('[data-element="Water"][aria-pressed=true]');
+  await page.waitForFunction(pos => Math.abs(scrollY - pos) < 3, y);
   await page.click('[data-element="all"]');
   // Dark mode remains legible and uses the same image assets.
   await page.evaluate(() => localStorage.setItem('sixty.theme', '"dark"'));

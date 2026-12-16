@@ -43,7 +43,7 @@ await p.waitForSelector('#pcList [data-c]'); await p.fill('#pcQ', 'new y'); awai
 await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#addTime')?.textContent || ''), tx('Born at')); console.log('birth time added:', (await p.textContent('#addTime')).trim().replace(/\s+/g, ' '));
 step('guest today'); await p.click('#toToday'); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900); await shot(p, 'd1-today'); await shot(p, 'd1-today-full', true);
 console.log('guest today: score', await p.textContent('#daycard .ring b'), '·', (await p.textContent('.day-relationship p')).trim());
-await p.click('.why-btn'); await p.waitForTimeout(300); console.log('why rows:', (await p.$$('.why .wrow')).length); await shot(p, 'd2-why', true);
+await p.click('.why-btn'); await p.waitForTimeout(300); console.log('why rows:', (await p.$$('.why .wrow')).length); await shot(p, 'd2-why', true); await p.click('#sheet .x');
 await p.click('.band'); await p.waitForSelector('#dial'); await p.waitForTimeout(800);
 { const dl = await (await p.$('#dial svg')).boundingBox(); await p.mouse.move(dl.x + dl.width * 0.85, dl.y + dl.height * 0.5); await p.mouse.down(); await p.mouse.move(dl.x + dl.width * 0.5, dl.y + dl.height * 0.92, { steps: 6 }); await p.mouse.up(); }
 await shot(p, 'd3-dial'); await p.click('#sheet .x');
@@ -98,7 +98,7 @@ check(!!(await p.waitForSelector('#plans .sticker', { timeout: 8000 }).catch(() 
   const now = (await p.$$eval('#plans .sticker small', (xs) => xs.map((x) => x.textContent))).join('|'); console.log('plans now:', now); check(now.includes(tx('5–7 PM')) && now !== was, 'plan moved and kept after reload'); }
 { const n = (await p.$$('#plans .sticker')).length; await p.click('#plans .sticker .unplan'); await p.click('#plans .sticker.asking .no'); check((await p.$$('#plans .sticker .unplan')).length === n, 'keep leaves the plan');
   await p.click('#plans .sticker .unplan'); await shot(p, 'e4-remove-ask'); await p.click('#plans .sticker.asking .yes'); await p.waitForFunction((k) => document.querySelectorAll('#plans .sticker').length === k - 1, n); await p.goto(base + '#/calendar'); await p.reload(); await p.waitForSelector('.duo'); await p.waitForTimeout(800); check((await p.$$('#plans .sticker')).length === n - 1, 'plan removed and stays removed after reload');
-  await p.click('#sheet .x').catch(() => {}); }
+  if (await p.isVisible('#sheet .x')) await p.click('#sheet .x'); }
 step('oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); check(await p.$eval('#begin', (x) => x.disabled), 'Begin waits for a question'); check(!(await p.$('.topics')), 'no topic chips: the server reads the topic from the question'); await p.fill('#q', 'Should I take the new job?'); await shot(p, 'o1-ask');
 await p.click('#begin'); await p.waitForSelector('#ritual #hold'); await shot(p, 'o1b-ritual');
 { const h = await (await p.$('#hold')).boundingBox(); await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.waitForTimeout(1500); await p.mouse.up(); }
@@ -158,7 +158,7 @@ if (dbPath) {
   const design = (await p.textContent('.pz-name')).replace(tx('NEW'), '').trim(); console.log('  pouch opened:', design, '·', (await p.textContent('.pz-panel .pz-tag')).trim()); check(rx('pouch').test(design), 'the mystery pouch opens');
   await p.click('#pzHangNow'); await p.waitForSelector('#daycard .pz-hang', { timeout: 10000 }); check(rx('24h left').test(await p.textContent('.pz-hang')), 'it hangs on Today for 24 hours'); check(rx('is with you').test(await p.textContent('.pz-today')), 'and one small thing to do with it'); await p.waitForTimeout(800); await shot(p, 'l7-today-hang', true);
   await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #pouches [data-k]');
-  check(rx("You got this week's pouch").test(await p.textContent('#pzHow')) && !(await p.isVisible('#ready')), 'one pouch a week'); check(rx('ready to hang').test(await p.textContent('#pzFound')) && (await p.locator('#pzHow li').count()) === 3, 'three ways to earn it');
+  check(rx("You got this week's pouch").test(await p.textContent('#pzHow')) && !(await p.isVisible('#ready')), 'one pouch a week'); await p.click('#pouchHelp'); check(rx('ready to hang').test(await p.textContent('#pzFound')) && (await p.locator('#sheet .pz-how li').count()) === 3, 'three ways to earn it'); await p.click('#sheet .x');
   await p.click('#openShelf'); await p.waitForSelector('.pz-shelf .rk'); check(await p.locator('.pz-shelf .rl > div').count() >= 43, 'the shelf shows every design'); await p.waitForTimeout(500); await shot(p, 'l8-shelf'); await p.click('.pz-shelf .rk button'); await p.waitForSelector('.pz-big'); await shot(p, 'l9-pouch-sheet'); await p.click('#pzBack'); await p.waitForSelector('.pz-shelf'); await p.click('#sheet .x');
 }
 // Let it go: think of it → rate → three steps → rate again → +3 calm minutes
@@ -172,7 +172,7 @@ await p.clock.runFor(3 * 60000); await p.waitForFunction(() => /(^|\D)6(\D|$)/.t
 await p.clock.resume(); await p.waitForTimeout(300); await shot(p, 'l6-grow', true);
 step('lockscreen'); await p.goto(base + '#/lockscreen'); await p.waitForFunction(() => document.querySelector('.phone img')?.naturalWidth > 0, null, { timeout: 20000 }); await shot(p, 'f5-lockscreen', true); console.log('lock screen preview loaded');
 step('recap'); await p.goto(base + '#/recap'); await p.waitForSelector('.recap h1'); await p.waitForTimeout(900); await shot(p, 'f3-recap', true);
-await p.waitForSelector('#lines3 .l3-env, #lines3 .l3-letter', { timeout: 15000 });
+await p.waitForSelector('#lines3 #l3Open, #lines3 .l3-letter', { timeout: 15000 });
 if (await p.$('#l3Open')) { await p.click('#l3Open'); await p.waitForTimeout(5500); }
 check(!!(await p.$('.l3-keep .l3-gold')) && !(await p.$('.miniwall')), 'recap opens the month as a letter with a keepsake line');
 await shot(p, 'f3-recap-letter', true);

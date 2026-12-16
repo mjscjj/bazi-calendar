@@ -147,10 +147,10 @@ const PROVIDERS = { google: [G_LOGO, 'Continue with Google'], apple: [A_LOGO, 'C
 const ways = () => [...(S.oauth || []).filter((k) => PROVIDERS[k]), ...(S.emailLink ? ['email'] : [])];
 const oauthHtml = (note) => ways().length ? `${ways().map((k) => `<button class="btn ghost block oauth ${k}" type="button" data-oauth="${k}">${PROVIDERS[k][0]}<span>${t(PROVIDERS[k][1])}</span></button>`).join('')}
   ${note ? `<p class="hint" style="text-align:center;margin:8px 0 0">${note}</p>` : ''}<div class="or"><span>${t('or with email')}</span></div>` : '';
-function wireOAuth(next) {
+function wireOAuth(next, onCancel) {
   document.querySelectorAll('[data-oauth]').forEach((btn) => btn.addEventListener('click', async () => {
     const via = btn.dataset.oauth;
-    if (via === 'email') { emailLinkSheet(next, $('#signin [name=email]')?.value || $('#signup [name=email]')?.value || ''); return; }
+    if (via === 'email') { emailLinkSheet(next, $('#signin [name=email]')?.value || $('#signup [name=email]')?.value || '', onCancel); return; }
     // Google refuses to sign in inside app browsers (TikTok, Instagram…)
     if (via === 'google' && IN_APP) { toast(t("Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.", { app: IN_APP_NAME || t('this app') })); return; }
     const g = store.get('guest'); btn.disabled = true;
@@ -162,10 +162,10 @@ function wireOAuth(next) {
   }));
 }
 // "Email me a sign-in link": the birthday on this phone goes along like with Google, so a new email gets an account when the link is tapped
-function emailLinkSheet(next, email = '') {
+function emailLinkSheet(next, email, onCancel) {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Sign in with an email link')}</h2>
     <p class="muted" style="margin:0 0 14px">${t("We'll email you a link. Tap it to sign in — no password needed.")}</p>
-    <form id="mailLink"><input class="input" name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(email)}"><p class="err"></p><button class="btn block" type="submit" style="margin-top:10px">${t('Send the link')}</button></form>`);
+    <form id="mailLink"><input class="input" name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(email)}"><p class="err"></p><button class="btn block" type="submit" style="margin-top:10px">${t('Send the link')}</button></form>`, '', onCancel);
   $('#mailLink').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, err = f.querySelector('.err'), btn = f.querySelector('button'), to = f.email.value.trim(), g = store.get('guest');
@@ -176,7 +176,7 @@ function emailLinkSheet(next, email = '') {
       if (r.mail === false) { err.textContent = t("We can't send email right now. Please try again later."); btn.disabled = false; return; }
       openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Check your email')}</h2>
         <p class="muted" style="margin:0 0 10px">${t('We sent a sign-in link to {email}. It works once, for 30 minutes.', { email: `<b>${esc(to)}</b>` })}</p>
-        <p class="hint">${t("Don't see it? Check your spam folder, or try again in a minute.")}</p>`);
+        <p class="hint">${t("Don't see it? Check your spam folder, or try again in a minute.")}</p>`, '', onCancel);
     } catch (x) { err.textContent = x.message; btn.disabled = false; }
   });
 }
@@ -189,8 +189,8 @@ export async function pageMail(token) {
   let r;
   try { r = await api('POST', 'auth/email-link/finish', { token }); } catch (x) { toast(x.message); location.replace('#/signin'); return; }
   authResult(r.auth, 'email', r.cleared);
-  if (r.auth === 'ok' || r.auth === 'new') window.dispatchEvent(new Event('sixty:auth'));
-  location.replace(r.next || '#/signin'); // replace: the used link doesn't stay in the back button
+  if (r.auth === 'ok' || r.auth === 'new') signedIn(r.next || '#/today');
+  else location.replace(r.next || '#/signin');
 }
 // what to say after Google / Apple / Facebook (us.js, from /?auth=…) or an email link (pageMail) signed someone in, or didn't
 export function authResult(a, via, cleared = false) {
@@ -213,15 +213,52 @@ export function authResult(a, via, cleared = false) {
   track('us_oauth_back', { result: a, via });
   if (say) setTimeout(() => toast(say), 300);
 }
+// Refresh the account before rendering the destination. Replace the used link in browser history.
+function signedIn(hash) {
+  history.replaceState(null, '', hash);
+  window.dispatchEvent(new Event('sixty:auth'));
+}
+
+// Keep unfinished input only for this tab's sign-in. Never put questions in links or submit them on return.
+let pendingDraft;
+const draftKey = 'flowday:sign-in-draft';
+function setDraft(value) {
+  pendingDraft = value;
+  try { if (value) sessionStorage.setItem(draftKey, JSON.stringify(value)); else sessionStorage.removeItem(draftKey); } catch {}
+}
+function readDraft() {
+  try { pendingDraft ||= JSON.parse(sessionStorage.getItem(draftKey)); } catch {}
+  if (pendingDraft && Date.now() - pendingDraft.at > 30 * 60 * 1000) setDraft(null);
+  return pendingDraft;
+}
+export function clearUnrelatedDraft(page) {
+  const saved = readDraft();
+  if (saved && !['signin', 'mail', 'needbirth', saved.next].includes(page)) setDraft(null);
+}
+export function takeDraft(page) {
+  const saved = readDraft();
+  if (saved?.next !== page) return;
+  setDraft(null);
+  return saved.draft;
+}
+
 // Anything that needs saving asks for an account first. Returns true when it asked (the caller stops there).
-export function needAccount(why) {
+export function needAccount(why, next = 'today', draft, restore) {
   if (S.me) return false;
-  signupSheet(why);
+  const origin = location.hash;
+  if (draft) setDraft({ next, draft, at: Date.now() });
+  // Replacing the sheet (email link) and following the sign-in link also close it.
+  const cancel = draft ? () => setTimeout(() => {
+    if (location.hash !== origin || !$('#sheet').hidden || !S.guest) return;
+    const saved = takeDraft(next);
+    if (saved) restore?.(saved);
+  }, 0) : null;
+  signupSheet(why, next, cancel);
   return true;
 }
-export function signupSheet(note) {
+export function signupSheet(note, next = 'today', onCancel) {
   const g = store.get('guest');
-  if (!g?.birth) { location.hash = '#/'; return; }
+  if (!g?.birth) { location.hash = next === 'plus' ? '#/signin?next=plus' : '#/'; return; }
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Save your Flow Day')}</h2>
     <p class="muted" style="margin:0 0 14px">${esc(note || t('Free. Keep your readings, plans and friends on any device.'))}</p>
     ${oauthHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
@@ -230,10 +267,10 @@ export function signupSheet(note) {
       <label class="field"><span class="label">${t('Password')}</span><input class="input" name="pw" type="password" autocomplete="new-password" minlength="8" required placeholder="${t('At least 8 characters')}"></label>
       <label class="check"><input type="checkbox" name="agree" required> <span>${t('I agree to the {terms} and {privacy}, and understand Flow Day is for reflection and fun, not advice.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` })}</span></label>
       <p class="err"></p><button class="btn block" type="submit" style="margin-top:12px">${t('Create my free account')}</button>
-    </form><p class="hint" style="text-align:center">${t('Have an account?')} <a href="#/signin" id="suIn">${t('Sign in')}</a></p>`);
+    </form><p class="hint" style="text-align:center">${t('Have an account?')} <a href="#/signin?next=${next}" id="suIn">${t('Sign in')}</a></p>`, '', onCancel);
   track('us_signup_open', { why: note ? note.slice(0, 40) : 'save' });
   $('#suIn').addEventListener('click', closeSheet);
-  wireOAuth('#/today');
+  wireOAuth('#/' + next, onCancel);
   $('#signup').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, err = f.querySelector('.err'), btn = f.querySelector('button[type=submit]');
@@ -246,7 +283,8 @@ export function signupSheet(note) {
     } catch (x) { err.textContent = x.message; btn.disabled = false; }
   });
 }
-export function pageSignin() {
+export function pageSignin(page) {
+  const next = ['plus', 'calendar', 'oracle'].includes(page) ? '#/' + page : '#/today';
   view().innerHTML = `<div class="page"><h1 class="display" style="margin-top:8px">${t('Welcome back')}</h1>
     <form class="card" id="signin" style="margin-top:18px">
       ${oauthHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
@@ -255,12 +293,12 @@ export function pageSignin() {
       <p class="err"></p><button class="btn block" type="submit" style="margin-top:12px">${t('Sign in')}</button>
       <button class="linkbtn" type="button" id="forgot" style="display:block;margin:6px auto 0">${t('Forgot your password?')}</button>
     </form><p class="hint" style="text-align:center">${t('New here?')} <a href="#/">${t('Find your sign')}</a></p></div>`;
-  wireOAuth('#/today');
+  wireOAuth(next);
   $('#signin').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, err = f.querySelector('.err');
     const g = store.get('guest'); // came from a friend's invite link: signing in connects the two of you
-    try { await api('POST', 'auth/login', { username: f.email.value.trim(), password: f.pw.value, invite: g?.invite || undefined, anonId: anonId() }); track('us_signin'); store.del('guest'); S.guest = null; location.hash = '#/today'; window.dispatchEvent(new Event('sixty:auth')); }
+    try { await api('POST', 'auth/login', { username: f.email.value.trim(), password: f.pw.value, invite: g?.invite || undefined, anonId: anonId() }); track('us_signin'); store.del('guest'); S.guest = null; signedIn(next); }
     catch (x) { err.textContent = x.message; }
   });
   $('#forgot').addEventListener('click', () => {
@@ -334,7 +372,7 @@ export function pageNeedBirth() {
   const f = $('#nbForm'), field = $('#nbday');
   const go = async () => {
     if (!field.dataset.v) { field.click(); return; }
-    try { await api('PUT', 'me/profile', { nickname: '', bio: '', birth: { date: field.dataset.v } }); location.hash = '#/today'; window.dispatchEvent(new Event('sixty:auth')); }
+    try { await api('PUT', 'me/profile', { nickname: '', bio: '', birth: { date: field.dataset.v } }); signedIn(['#/plus', '#/calendar', '#/oracle'].includes(location.hash) ? location.hash : '#/today'); }
     catch (x) {
       // under 13 on an account just made with Google or an email link: the server removed it and signed them out
       if (x.code === 'young') { toast(t('Flow Day accounts are for ages 13 and up.')); location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); return; }

@@ -4,7 +4,7 @@
 // you and someone, this year and your 10-year cycle, a moon-block toss, a saved plan, one small act.
 // Replies stream in as they're written; each ends with three tap-to-ask suggestions.
 import { $, $$, esc, S, api, t, zh, lang, track, toast, buzz, sfx, reduced, fmt, localDay, hourRange, level, tenName, toneWord, toneOf, theme, byGz, art, signName, you, openSheet, closeSheet, ring, ApiError, elStyle, elOf } from './core.js';
-import { needAccount } from './onboard.js';
+import { needAccount, takeDraft } from './onboard.js';
 import { pairEn } from './friends.js';
 
 const BLOCKS = { sheng: 'art/luck/moon-blocks.webp', xiao: 'art/luck/jiao-both-flat.webp', yin: 'art/luck/jiao-both-round.webp' }, HELD = 'art/luck/jiao-held.webp';
@@ -50,14 +50,19 @@ export function askBoxHtml(kind) {
 }
 export function bindAskBox(root) {
   const f = root?.querySelector('.askbox'); if (!f) return;
-  const go = (text) => openChat({ from: f.dataset.from, text });
-  f.addEventListener('submit', (e) => { e.preventDefault(); const v = f.q.value.trim(); go(v); f.q.value = ''; });
+  const draft = f.dataset.from === 'day' && takeDraft('today');
+  if (draft) { f.q.value = draft.question; f.scrollIntoView({ block: 'center' }); }
+  const go = (text) => {
+    if (!S.me) f.q.value = text;
+    openChat({ from: f.dataset.from, text });
+  };
+  f.addEventListener('submit', (e) => { e.preventDefault(); const v = f.q.value.trim(); go(v); if (S.me) f.q.value = ''; });
   $$('.askbox-chips button', f).forEach((b) => b.addEventListener('click', () => go(b.textContent)));
 }
 
 // ---------- the chat sheet ----------
 export async function openChat({ from = '', text = '' } = {}) {
-  if (needAccount(t('Create a free account to ask Flow Day. Ten questions a day, free.'))) return;
+  if (needAccount(t('Create a free account to ask Flow Day. Ten questions a day, free.'), 'today', text ? { question: text } : null)) return;
   track('us_chat_open', { from: from || 'app', q: !!text });
   st = { from, left: null, daily: 10, busy: false, list: [] };
   openSheet(`<div class="chat-head"><span class="chat-av">${ICON.spark}</span><div><b>${t('Ask Flow Day')}</b><small>${t('AI that knows your chart and today')}</small></div><button class="x" aria-label="${t('Close')}">×</button></div>

@@ -86,7 +86,6 @@
  "{n} clover leaves": "长满 {n} 片叶子",
  "Let a Lower lot go": "烧掉下签",
  "burn it after you draw one": "抽到下签时烧掉它",
- "Hang one on Today and it stays for 24 hours, once. It never changes your score. Pouches are earned, never sold. They're keepsakes, not a promise of luck.": "每个福袋可以挂在「今天」24 小时，只能用一次，不会改变你的分数。福袋只能靠自己攒，不卖。它是一份纪念，不是好运的保证。",
  "{n} of {m} found": "集齐 {n} / {m}",
  "out now": "现在能抽到",
  "from {date}": "{date} 开始",
@@ -151,12 +150,14 @@
  "It’s back on your shelf, unused.": "已放回收纳架，算没用过。",
  "It’s been hanging over 5 minutes, so it stays.": "已经挂了超过 5 分钟，不能取下了。",
  "Changed your mind? Take it down within 5 minutes.": "挂错了？5 分钟内可以在「今天」取下。",
- "This week: {n} leaves → 1 lucky pouch": "本周集满 {n} 片叶子 → 1 个福袋",
- "This week: {n} calm minutes → 1 lucky pouch": "本周静心 {n} 分钟 → 1 个福袋",
  "Nothing this week yet. Small things count.": "这周还没记，小事也算。",
  "History ›": "历史记录 ›",
  "This week": "本周",
  "Last week": "上周",
  "Leaves and calm minutes start over every Monday. Earlier weeks stay in History.": "叶子和静心分钟每周一清零，以前的记录在「历史记录」里。",
- "Clover complete · {n} this week": "四叶草长齐啦 · 本周已记 {n} 件"
+ "Clover complete · {n} this week": "四叶草长齐啦 · 本周已记 {n} 件",
+ "One mystery pouch per week": "每周最多领一个神秘福袋",
+ "This week: {n} leaves": "本周目标 · {n} 片叶子",
+ "This week: {n} calm minutes": "本周目标 · 静心 {n} 分钟",
+ "Hang one on Today and it stays for 24 hours, once. Pouches are earned, never sold. They're keepsakes, not a promise of luck.": "每个福袋可以挂在「今天」24 小时，只能用一次。福袋只能靠自己攒，不卖。它是一份纪念，不是好运的保证。"
 }

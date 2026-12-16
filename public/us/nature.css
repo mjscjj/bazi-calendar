@@ -82,8 +82,6 @@
 .day-relationship .label { font:800 11px/1.4 var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--ink-2); }
 .day-relationship h2 { font:800 23px/1.2 var(--sans); margin:2px 0 6px; }
 .day-relationship>p { color:var(--ink-2); font-size:14.5px; line-height:1.5; margin:0 0 12px; }
-.day-relationship .why-btn { background:var(--card); box-shadow:0 2px 6px rgba(0,0,0,.06); padding:8px 14px; font-size:12.5px; }
-.dc-hero .why { background:var(--card); border-radius:18px; padding:4px 12px; margin-top:12px; }
 .today .dc-body { padding:16px 16px 18px; }
 .day-reading-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
 .day-reading-head .share-day { position:static; flex:none; }
@@ -106,7 +104,7 @@
 .today .dodont .label { font:800 11px/1.3 var(--sans); letter-spacing:.05em; text-transform:uppercase; color:inherit; }
 .today .dodont ul { font-weight:600; font-size:13.5px; }.today .dodont li { display:block; }.today .dodont li::before { content:none; }
 [data-theme=dark] .today .dodont>div { background:rgba(120,170,100,.16); color:#cfe5c4; }[data-theme=dark] .today .dodont>.no { background:rgba(220,120,140,.15); color:#f2c6cf; }
-.today .glance { grid-template-columns:1fr 1fr; gap:8px; }
+.today .glance { clear:both; margin-top:12px; grid-template-columns:1fr 1fr; gap:8px; }
 .today .glance>* { padding:10px 12px; border:0; border-radius:16px; background:var(--soft); }
 .today .glance>.best { background:color-mix(in srgb,#e9bf5a 30%,var(--card)); }
 .today .glance .label { font:800 11px/1.3 var(--sans); letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2); }
@@ -133,7 +131,7 @@
 .dial-read .dial-cup { color:var(--ink-2); font-weight:700; }
 .tm-cup { display:flex; align-items:center; gap:4px; }.tm-cup img { width:26px; height:26px; }
 .today .day-hour-status img { width:22px; height:22px; }
-.top .me-chip { width:auto; height:auto; overflow:visible; display:flex; align-items:center; gap:7px; padding:3px 12px 3px 3px; border-radius:99px; background:var(--card); box-shadow:0 0 0 1px var(--line),0 4px 12px -6px rgba(90,60,30,.35); text-decoration:none; max-width:min(46vw,210px); }
+.top .me-chip { min-width:0; width:auto; height:auto; overflow:visible; display:flex; align-items:center; gap:7px; padding:3px 12px 3px 3px; border-radius:99px; background:var(--card); box-shadow:0 0 0 1px var(--line),0 4px 12px -6px rgba(90,60,30,.35); text-decoration:none; max-width:min(46vw,210px); }
 .top .me-chip img { width:34px; height:34px; border-radius:50%; flex:none; object-fit:cover; background:#fff3e3; }
 .top .me-chip span { min-width:0; font:800 13px/1.15 var(--sans); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .top .me-chip small { display:block; font:700 10px/1.2 var(--sans); color:var(--ink-3); }
@@ -150,8 +148,6 @@
 .dc-hero-pic { width:64px; height:64px; }
 .dc-hero-name .label { font:700 11.5px/1.3 var(--sans); letter-spacing:0; text-transform:none; color:var(--ink-2); }
 .dc-hero-name h3 { font:800 18px/1.25 var(--sans); margin:0; }
-.dc-hero>.why-btn { margin-top:12px; background:var(--card); box-shadow:0 2px 6px rgba(0,0,0,.06); padding:8px 14px; font-size:12.5px; }
-.dc-hero .why .day-nature-pair { margin:8px 0 4px; background:var(--soft); }
 .why-lead { font-size:14px; color:var(--ink-2); margin:10px 0 0; }
 .eq-energy small { letter-spacing:.03em; }
 /* the day card reads top to bottom: ① today × you → ② your score → ③ what to focus on */
@@ -441,6 +437,7 @@
 
 /* Grow your luck: everything scoped under .lk-grow (Calendar also uses .duo / .mood / .tape / .cupart) */
 .lk-grow { max-width:640px; margin:0 auto; }
+.lk-grow .pouch-intro { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 8px; font-size:14px; }
 .lk-grow .duo { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
 .lk-grow .mood { position:relative; border-radius:24px; padding:16px 13px 14px; display:flex; flex-direction:column; color:#4a4237; }
 .lk-grow .mood.kind { background:linear-gradient(160deg,#eef5df,#dfecc8); } .lk-grow .mood.calm { background:linear-gradient(160deg,#efe9f7,#e3dcf0); }
@@ -626,7 +623,6 @@ button.pz-slot { cursor:pointer; }
 .lk-grow .pz-odds { font-size:11.5px; color:var(--ink-3); margin-top:10px; } .lk-grow .pz-odds summary { cursor:pointer; }
 /* how pouches find you */
 .lk-grow .pz-how { margin-top:22px; border-radius:18px; background:var(--soft); padding:12px 14px; }
-.lk-grow .pz-how-h { margin:0 0 6px; font:900 10.5px/1.3 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); }
 .lk-grow .pz-how ul { list-style:none; margin:0; padding:0; display:grid; gap:6px; font-size:13px; }
 .lk-grow .pz-how li { display:flex; justify-content:space-between; gap:10px; } .lk-grow .pz-how li b { white-space:nowrap; } .lk-grow .pz-how li span { color:var(--ink-2); text-align:right; }
 .lk-grow .pz-how li i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }

@@ -34,19 +34,18 @@
  "Scan with Alipay on your phone. The code works for 10 minutes.": "用手机支付宝扫码付款，二维码 10 分钟内有效。",
  "Member until {date}": "会员到 {date}",
  "Test purchase": "测试单",
- "or {price} by card or PayPal": "或 {price}（银行卡 / PayPal）",
- "or {price} with Alipay": "或 {price}（支付宝）",
  "Yearly": "年度",
  "Monthly": "月度",
- "Save {n}%": "省 {n}%",
  "Alipay": "支付宝",
  "{n} days, one payment, no renewal": "{n} 天，一次付清，不自动续费",
  "Card or PayPal": "银行卡或 PayPal",
  "Renews yearly; cancel any time": "每年自动续费，可随时取消",
  "Renews monthly; cancel any time": "每月自动续费，可随时取消",
  "How would you like to pay?": "选择付款方式",
- "Card and PayPal go through Gumroad. It may show the price in your local currency (yen ¥ from Japan, for example) and charges the dollar amount; you can switch the currency to USD on its checkout page.": "银行卡和 PayPal 走 Gumroad 付款。它可能按你所在地显示当地货币（比如在日本会显示日元 ¥），实际扣的是对应的美元金额；可以在它的结账页把货币切回 USD。",
  "1 year of membership · no renewal": "1 年会员 · 不自动续费",
  "Membership": "会员",
- "Support Flow Day": "支持 Flow Day"
+ "Support Flow Day": "支持 Flow Day",
+ "Preparing checkout…": "正在准备付款…",
+ "Why a different currency?": "为什么结账时币种不同？",
+ "Gumroad may show local currency. For example, ¥ can mean Japanese yen (JPY). Check the currency and total at checkout, or switch to USD.": "Gumroad 可能显示当地货币。比如 ¥ 也可能代表日元（JPY）。付款前请核对币种和总额，也可以在结账页切换到美元（USD）。"
 }

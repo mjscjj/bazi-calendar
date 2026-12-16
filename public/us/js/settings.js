@@ -97,7 +97,7 @@ function nameSheet() {
     catch (x) { e.target.querySelector('.err').textContent = x.message; }
   });
 }
-function feedbackSheet() {
+export function feedbackSheet() {
   if (needAccount(t('Create a free account to send feedback.'))) return;
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Send feedback')}</h2><p class="muted" style="margin:0 0 12px">${t('We read every note. Thank you for helping shape Flow Day.')}</p>
     <form id="fbForm"><textarea class="input" name="t" rows="5" maxlength="500" required placeholder="${t('What should we know?')}"></textarea>

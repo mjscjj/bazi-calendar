@@ -53,7 +53,7 @@ try {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.addStyleTag({content:'.tabs{visibility:hidden!important}'});
   await page.locator('.reading-explainer').screenshot({path:`${out}/${label}-why.png`});
-  await page.click('.why-btn');
+  await page.click('#sheet .x');
   await page.click('.band');await page.waitForSelector('#dial');await page.click('#sheet .x');
   await page.click('#shareDay');await page.waitForSelector('.shot');await page.click('#sheet .x');
   await page.evaluate(()=>localStorage.setItem('sixty.theme','"dark"'));await page.reload();await page.waitForSelector('.day-relationship');await validate();
