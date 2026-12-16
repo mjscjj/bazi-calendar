@@ -395,7 +395,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       db.run("UPDATE orders SET status='paid', paid_at=?, trade_no=?, buyer=?, notify_raw=COALESCE(?, notify_raw) WHERE id=?", t, tradeNo || null, buyer || null, raw || null, o.id);
       if (!db.get('SELECT 1 x FROM users WHERE id = ?', o.user_id)) { log.error(`[pay] 账号已注销，订单 ${outTradeNo} 需人工处理`); return db.get('SELECT * FROM orders WHERE id = ?', o.id); }
       if (CREDIT_COL[o.product]) db.run(`UPDATE users SET ${CREDIT_COL[o.product]} = ${CREDIT_COL[o.product]} + ? WHERE id = ?`, o.qty, o.user_id);
-      else if (ONCE.includes(o.product)) grantUnlock(o.user_id, o.product, 'order', o.out_trade_no);
+      else if (ONCE.includes(o.product)) { if (!grantUnlock(o.user_id, o.product, 'order', o.out_trade_no)) log.error(`[pay] 重复购买 ${outTradeNo} user=${o.user_id} ${o.product} 已解锁过，需人工退款`); }
       else addMemberDays(o.user_id, o.days);
       log.info(`[pay] 已到账 ${outTradeNo} user=${o.user_id} ${o.product} ${CREDIT_COL[o.product] ? '+' + o.qty : ONCE.includes(o.product) ? '解锁' : '+' + o.days + 'd'}`);
       return db.get('SELECT * FROM orders WHERE id = ?', o.id);
@@ -477,7 +477,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const test = p.get('test') === 'true';
     const ref = p.get('url_params[ref]') || '';
     db.tx(() => {
-      let o = ref ? db.get("SELECT * FROM orders WHERE provider = 'gumroad' AND out_trade_no = ? AND status = 'pending'", ref) : null;
+      let o = ref ? db.get("SELECT * FROM orders WHERE provider = 'gumroad' AND out_trade_no = ? AND product = 'member' AND status = 'pending'", ref) : null;
       if (!o) {
         const prev = subId && db.get("SELECT user_id FROM orders WHERE provider = 'gumroad' AND sub_id = ? ORDER BY id LIMIT 1", subId);
         if (!prev) { log.error(`[gumroad] 订单 ${saleId} 找不到用户（ref=${ref || '无'} 订阅 ${subId || '无'}），需人工处理`); return; }
@@ -504,7 +504,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       db.run("UPDATE orders SET status=?, paid_at=?, trade_no=?, buyer=?, amount_cents=?, subject=subject || ?, notify_raw=? WHERE id=?",
         test ? 'test' : 'paid', nowIso(), saleId, p.get('email') || null, cents, test ? '（测试）' : '', rawBody.slice(0, 4000), o.id);
       if (!db.get('SELECT 1 x FROM users WHERE id = ?', o.user_id)) { log.error(`[gumroad] 账号已注销，订单 ${o.out_trade_no} 需人工处理`); return; }
-      grantUnlock(o.user_id, kind, 'order', o.out_trade_no);
+      if (!grantUnlock(o.user_id, kind, 'order', o.out_trade_no)) log.error(`[pay] 重复购买 ${o.out_trade_no} sale=${saleId} user=${o.user_id} ${kind} 已解锁过，需人工退款`);
       log.info(`[gumroad] 已到账 ${o.out_trade_no} sale=${saleId} user=${o.user_id} ${kind}${test ? ' 测试单' : ''}`);
     });
   }
@@ -1097,10 +1097,12 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const u = requireUser(req);
     drawGate(u);
     const date = validDay(body.date);
-    const matter = matterOf(body.matter, drawsOn(u, date)), r = drawRow(u, date, matter);
+    const rows = drawsOn(u, date), matter = matterOf(body.matter, rows), r = drawRow(u, date, matter);
     if (!r) throw bad('先摇一支签');
     if (r.status !== 'pending') return { toss: null, draw: drawOut(r, levelOn(u, date)) };
     const question = 'question' in body ? str(body.question, env.US_EDITION === '1' ? 80 : 30, '所问之事') : r.question;
+    // 掷筊时改了问题：和求签一样，不能是今天另一件已经问过的事
+    if (question !== r.question && rows.some((x) => x.matter !== matter && sameAsk(x.question, question))) throw new HttpError(400, 'You already asked about this today.', { error: 'same_matter' });
     const before = JSON.parse(r.tosses || '[]');
     // 本地开发和浏览器走查用：JIAO_FAKE=xiao,sheng 表示第 1 次笑杯、第 2 次圣杯，依此类推。线上不要设
     const fake = (process.env.JIAO_FAKE || '').split(',').filter((x) => ['sheng', 'xiao', 'yin'].includes(x));
@@ -1121,14 +1123,13 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       oracle: oracleInfo(u),
     };
   });
-  // 烧签：只烧自己的下签，一支一支烧（matter 不传是当天第 1 件）。不删记录，只记下烧掉的时间，签谱和月度回顾里就不再出现。
+  // 烧签：只烧自己的下签，一支一支烧（matter 不传是当天最后一件，和摇签、掷筊一样）。不删记录，只记下烧掉的时间，签谱和月度回顾里就不再出现。
   // 福袋照旧：一周最多一个，烧几支都一样
   route('POST', '/api/draws/burn', async ({ req, body }) => {
     const u = requireUser(req);
     const day = String(body.day || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw bad('Invalid date');
-    const matter = body.matter == null ? 1 : Number(body.matter);
-    if (!Number.isInteger(matter) || matter < 1 || matter > MATTERS) throw bad('Invalid matter');
+    const matter = matterOf(body.matter, drawsOn(u, day));
     const r = db.get("SELECT * FROM draws WHERE user_id = ? AND day = ? AND matter = ? AND status = 'done'", u.id, day, matter);
     if (!r) throw new HttpError(404, 'Lot not found');
     if (C.lot(r.lot_no, 0).grade !== '下签') throw bad('Only a Lower lot can be burned');
@@ -1153,6 +1154,8 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!lotReader.mode) throw new HttpError(503, 'The reading is not available right now.', { error: 'reading_off' });
     const key = `${u.id}:${day}:${matter}:${lang}`;
     if (!readingJobs.has(key)) {
+      // 新写一份才算次数（写好的直接给）：失败不缓存、一次失败是两次模型调用，所以每人每天最多试 20 次
+      if (!limit('reading:' + u.id, 20, DAY_MS)) throw new HttpError(429, 'You have asked for many readings today. Please try again tomorrow.', { error: 'reading_limit' });
       const L = usContent(lang), en = L.oracle.lots[String(r.lot_no)] || {}, lot = C.lot(r.lot_no, levelOn(u, day), topicOf(r)), asked = lot.topics.find((x) => x.asked);
       const f = { lang, no: r.lot_no, title: en.title, grade: L.oracle.grades[lot.grade] || lot.grade, keyword: en.keyword, verse: en.verse, poem: lot.poem, jieqian: lot.jieqian, plain: lot.plain, reading: en.reading,
         topic: asked ? `${L.oracle.topics?.[asked.key]?.name || asked.name}: ${asked.stars} of 5 stars. ${L.oracle.topics?.[asked.key]?.advice?.[String(asked.stars)]?.say || asked.say}` : '',
@@ -1932,7 +1935,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
 
   // AI 追问（美国版）：一天一段对话，技能由规则算，见 server/chat.js
   chatApi(route);
-  names = registerNames({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, nameOffer: (u) => onceOffer(u, 'name') });
+  names = registerNames({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
 
   // 订阅到手机日历：订阅链接里只有一个随机令牌，可以重置
   const publicBase = (req) => env.PUBLIC_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers['x-forwarded-host'] || req.headers.host}${BASE}`;

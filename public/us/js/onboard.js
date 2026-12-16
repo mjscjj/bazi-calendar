@@ -233,8 +233,10 @@ function readDraft() {
 }
 export function clearUnrelatedDraft(page) {
   const saved = readDraft();
-  if (saved && !['signin', 'mail', 'needbirth', saved.next].includes(page)) setDraft(null);
+  if (saved && !['signin', 'mail', 'needbirth', saved.next, ...(saved.birth ? ['home', 'reveal'] : [])].includes(page)) setDraft(null);
 }
+// a guest with no birthday yet is sent to the landing first: the draft waits through the birthday and the reveal
+export function draftUntilBirth(next, draft) { setDraft({ next, draft, at: Date.now(), birth: true }); }
 export function takeDraft(page) {
   const saved = readDraft();
   if (saved?.next !== page) return;
@@ -372,7 +374,7 @@ export function pageNeedBirth() {
   const f = $('#nbForm'), field = $('#nbday');
   const go = async () => {
     if (!field.dataset.v) { field.click(); return; }
-    try { await api('PUT', 'me/profile', { nickname: '', bio: '', birth: { date: field.dataset.v } }); signedIn(['#/plus', '#/calendar', '#/oracle'].includes(location.hash) ? location.hash : '#/today'); }
+    try { await api('PUT', 'me/profile', { nickname: '', bio: '', birth: { date: field.dataset.v } }); signedIn(['#/plus', '#/calendar', '#/oracle', '#/name'].includes(location.hash) ? location.hash : '#/today'); }
     catch (x) {
       // under 13 on an account just made with Google or an email link: the server removed it and signed them out
       if (x.code === 'young') { toast(t('Flow Day accounts are for ages 13 and up.')); location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); return; }

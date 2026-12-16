@@ -21,6 +21,7 @@ Write every text field in {{lang}}, warm and concise, for someone who has never 
 
 - `surname.sound`: one short sentence on how the surname echoes their family name.
 - `element_note`: one short sentence on why their name should carry these elements, from their chart.
+- These two fields are shown before the person unlocks their names, so they must not give any of the three given names away: never mention, quote, spell out or hint at a given-name character, its pinyin, its sound or its meaning. Talk only about the surname and the elements.
 - For each name: `meaning` (the meaning of the whole name in one or two short sentences), `sound` (how it echoes their own name, one sentence; say honestly when the echo is loose), `chart` (why it suits their chart, naming the element(s) it carries, one sentence), `tattoo` (one line: is it safe and dignified as a tattoo, any caveat such as reading order or a character that looks similar to another).
 
 ## Surname list (character pinyin)

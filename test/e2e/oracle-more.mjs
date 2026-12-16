@@ -1,7 +1,7 @@
 // 再求一签走查：node test/e2e/oracle-more.mjs <页面地址，如 http://127.0.0.1:3311/> <截图目录> <数据库路径> [wide]
 // 服务端要 US_EDITION=1 CHAT_AI=fake JIAO_FAKE=xiao,sheng，再配一个假的 Gumroad 会员商品（GUMROAD_PRODUCT_ID/URL/PING_SECRET）才看得到价格。
 // 非会员求一签 → 「再问一件事」→ 会员介绍（价格来自服务端）→ 改成真付费会员 → 解签卡 → 再问一件事（同一个问题被拦）→ 第二件事的仪式
-// → 第二支签和今天的几件事 → 选定中文名后签卡和分享图上的名章 → 会员页
+// → 第二支签和今天的几件事 → 选定中文名后签卡和分享图上的名章（中文里没有）→ 会员页
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
@@ -91,6 +91,13 @@ await p.click('.reading3 .share-lot'); await p.waitForSelector('#sheet img.shot'
 const img = await p.locator('#sheet img.shot').getAttribute('src');
 fs.writeFileSync(`${out}/${pre}o13-share-image.jpg`, Buffer.from(img.split(',')[1], 'base64'));
 check(img.length > 50000, 'share image made');
+await p.keyboard.press('Escape');
+
+step('Chinese: the name feature is not shown, so no seal on the lot card');
+await p.evaluate(() => fetch('../api/me/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"lang":"zh"}' }));
+await p.goto(base + '?lang=zh#/oracle'); await p.waitForSelector('.reading3 .bless'); await p.waitForTimeout(600);
+check(await p.evaluate(() => localStorage.getItem('fd.lang')) === 'zh', 'the page is in Chinese');
+check(await p.locator('.bless-seal').count() === 0, 'no seal in Chinese');
 
 console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'no page errors');
 await b.close();

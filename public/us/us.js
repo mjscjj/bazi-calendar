@@ -52,7 +52,8 @@ let lastPath = '', firstRender = false;
 function render() {
   const h = location.hash.replace(/^#/, '') || '/', [path, qs] = h.split('?'), parts = path.split('/').filter(Boolean), q = new URLSearchParams(qs || '');
   closeSheet();
-  document.querySelectorAll('.theater').forEach((x) => x.remove());
+  // a full-screen moment left by navigating away (e.g. Back during the name reveal): remove it and let the page scroll again
+  document.querySelectorAll('.theater').forEach((x) => { x.remove(); document.body.style.overflow = ''; });
   const reveal = q.get('r') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let page = parts[0] || (you() ? 'today' : 'home');
   // a shared link into the app (e.g. #/calendar?t=…) opened by someone with no birthday yet: remember it, show the landing,

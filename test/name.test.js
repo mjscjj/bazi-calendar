@@ -15,7 +15,8 @@ import { makeGumroad } from '../server/gumroad.js';
 import { loadNameLibrary, checkName, namePinyin } from '../server/names.js';
 
 const SECRET = 'test-secret', MEMBER = 'MEMBER==', NAME = 'NAME==';
-const quiet = { info() {}, error() {} };
+const errors = []; // what the server logged as errors
+const quiet = { info() {}, error(m) { errors.push(m); } };
 const lib = loadNameLibrary();
 const AUDIO = fs.mkdtempSync(path.join(os.tmpdir(), 'name-audio-'));
 
@@ -139,6 +140,28 @@ test('a character outside the library is sent back with the reason, and the retr
   assert.equal((await c('GET', '/api/name')).data.name.input.vibe, 'steady', 'the earlier name is kept');
 });
 
+test('every try counts against the daily limit, failed ones too, so the model is called a bounded number of times', async () => {
+  const c = await person(us.base, 'fails@example.com');
+  const no = { ...good, surname: { char: '米勒', sound: 'x' } };
+  prompts.length = 0;
+  for (let k = 0; k < 3; k++) {
+    answers.push(no, no, no);
+    const r = await c('POST', '/api/name', { given: 'Ana', family: 'Ruiz' });
+    assert.equal(r.status, 502); assert.equal(r.data.error, 'name_failed');
+  }
+  assert.equal(prompts.length, 9);
+  assert.equal((await c('GET', '/api/name')).data.gensLeft, 0);
+  const limit = await c('POST', '/api/name', { given: 'Ana', family: 'Ruiz' });
+  assert.equal(limit.status, 429); assert.equal(limit.data.error, 'name_limit'); assert.equal(prompts.length, 9, 'no model call');
+  // with a name already made, a failed try is counted on it too
+  const d = await person(us.base, 'fails2@example.com');
+  assert.equal((await d('POST', '/api/name', { given: 'Ana', family: 'Ruiz' })).status, 200);
+  answers.push(no, no, no);
+  assert.equal((await d('POST', '/api/name', { given: 'Anita', family: 'Ruiz' })).status, 502);
+  const st = (await d('GET', '/api/name')).data;
+  assert.equal(st.gensLeft, 1); assert.equal(st.name.input.given, 'Ana', 'the made name is kept');
+});
+
 test('real paid membership includes the name: three names, pick one, hear it once, seal and certificate', async () => {
   const c = await person(us.base, 'member@example.com');
   await c('POST', '/api/name', { given: 'Emily', family: 'Smith', vibe: 'poetic' });
@@ -162,6 +185,10 @@ test('real paid membership includes the name: three names, pick one, hear it onc
   assert.equal(speech.length, 1); assert.equal(speech[0].input, '史诗涵'); assert.match(speech[0].instructions, /Shǐ Shīhán/);
   assert.equal((await c('GET', '/api/name/audio?i=2')).status, 200);
   assert.equal(speech.length, 1, 'the second play is served from the saved file');
+  // the page asks with the name in the address (it changes with the name, so a cached recording is never the wrong name)
+  assert.equal((await c('GET', '/api/name/audio?i=2&n=' + encodeURIComponent('史诗涵'))).status, 200);
+  const stale = await c('GET', '/api/name/audio?i=2&n=' + encodeURIComponent('史雅琳'));
+  assert.equal(stale.status, 404); assert.equal(stale.data.error, 'no_audio');
   assert.ok(JSON.parse(usDb.get('SELECT audio FROM names WHERE user_id = ?', uid(usDb, 'member@example.com')).audio)['史诗涵']);
   const card = await c('GET', '/api/name/card.jpg');
   assert.equal(card.status, 200); assert.equal(card.type, 'image/jpeg'); assert.ok(card.data.length > 50000);
@@ -206,6 +233,28 @@ test('Gumroad: the one-time name product unlocks without adding member days, and
   assert.equal(usDb.get("SELECT COUNT(*) n FROM unlocks WHERE user_id = ?", uid(usDb, 'buyer@example.com')).n, 1);
 });
 
+test('Gumroad: a membership payment is never booked onto a name order, even with its ref', async () => {
+  const c = await person(us.base, 'mixref@example.com');
+  const g = (await c('POST', '/api/pay/gumroad', { product: 'name' })).data;
+  assert.equal(await ping(us.base, { product_id: MEMBER, sale_id: 'M9', 'url_params[ref]': g.order.outTradeNo, recurrence: 'monthly', price: '499' }), 200);
+  assert.equal((await c('GET', `/api/pay/orders/${g.order.outTradeNo}`)).data.order.status, 'pending', 'the name order is untouched');
+  assert.equal(usDb.get('SELECT member_until FROM users WHERE id = ?', uid(usDb, 'mixref@example.com')).member_until, null);
+  assert.equal(usDb.get("SELECT COUNT(*) n FROM orders WHERE trade_no = 'M9'").n, 0);
+  assert.equal(usDb.get('SELECT COUNT(*) n FROM unlocks WHERE user_id = ?', uid(usDb, 'mixref@example.com')).n, 0);
+});
+
+test('a one-time purchase paid after the name was already unlocked is logged for a manual refund', async () => {
+  const c = await person(us.base, 'twice@example.com');
+  await c('POST', '/api/name', { given: 'Kim', family: 'Park' });
+  const g = (await c('POST', '/api/pay/gumroad', { product: 'name' })).data; // checkout opened, then unlocked through membership
+  usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 86400000).toISOString(), uid(usDb, 'twice@example.com'));
+  assert.equal((await c('POST', '/api/name/unlock')).status, 200);
+  errors.length = 0;
+  assert.equal(await ping(us.base, { product_id: NAME, sale_id: 'N7', 'url_params[ref]': g.order.outTradeNo, price: '999' }), 200);
+  assert.equal((await c('GET', `/api/pay/orders/${g.order.outTradeNo}`)).data.order.status, 'paid');
+  assert.ok(errors.some((m) => m.includes('[pay] 重复购买') && m.includes(g.order.outTradeNo) && m.includes('需人工退款')), errors.join('\n'));
+});
+
 test('Gumroad: a name bought on the Singapore copy is forwarded by the US copy', async () => {
   const c = await person(sg.base, 'sgname@example.com');
   await c('POST', '/api/name', { given: 'Mei', family: 'Tan', vibe: 'gentle' });
@@ -235,6 +284,16 @@ test('Alipay: an order of the name kind costs ¥48, adds no days and unlocks whe
   assert.equal(sgDb.get('SELECT member_until FROM users WHERE id = ?', uid(sgDb, 'alipay@example.com')).member_until, null);
   assert.equal((await c('POST', '/api/name/unlock')).data.name.unlocked, true);
   assert.equal((await c('POST', '/api/pay/orders', { product: 'name' })).status, 400, 'already unlocked');
+  // an order paid after the name was unlocked another way (here membership, after the QR code was opened): logged for a manual refund
+  const d = await person(sg.base, 'alipay2@example.com');
+  await d('POST', '/api/name', { given: 'Li', family: 'Wong' });
+  const o2 = (await d('POST', '/api/pay/orders', { product: 'name' })).data;
+  sgDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 86400000).toISOString(), uid(sgDb, 'alipay2@example.com'));
+  assert.equal((await d('POST', '/api/name/unlock')).status, 200);
+  errors.length = 0;
+  const body = new URLSearchParams({ app_id: 'app', trade_status: 'TRADE_SUCCESS', out_trade_no: o2.order.outTradeNo, trade_no: 'A2', total_amount: '48.00', buyer_logon_id: 'b***' }).toString();
+  assert.equal(await (await fetch(sg.base + '/api/pay/notify', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body })).text(), 'success');
+  assert.ok(errors.some((m) => m.includes('[pay] 重复购买') && m.includes(o2.order.outTradeNo) && m.includes('需人工退款')), errors.join('\n'));
 });
 
 test('without a Gumroad name product the page offers membership only; with payments off nothing can be bought', async () => {

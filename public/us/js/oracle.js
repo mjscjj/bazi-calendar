@@ -8,7 +8,8 @@
 // each is a full draw of its own (question, shake, moon blocks, lot, reading), never the same question again. Everyone else gets a
 // quiet "Ask about another matter" that explains the custom and points to Plus. Members also get the lot master's reading of a lot
 // (written once per lot, line by line, for their question and their day); follow-up questions go to Ask Flow Day (chat.js).
-// A lot card carries the person's red name seal when they have chosen an unlocked Chinese name (name.js).
+// A lot card carries the person's red name seal when they have chosen an unlocked Chinese name (name.js); never in Chinese,
+// where the name feature isn't shown.
 import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, you, data, openSheet, closeSheet, t, zh, lang, shareLink } from './core.js';
 import { needAccount, takeDraft } from './onboard.js';
 import { shareImage } from './share.js';
@@ -35,7 +36,8 @@ function keep(d) {
   S.today.draws = [...all, d].sort((a, b) => (a.matter || 1) - (b.matter || 1));
   S.today.draw = S.today.draws.at(-1);
 }
-const sealImg = (cls, size) => (info().seal ? `<img class="${cls}" src="../api/seal/${encodeURIComponent(info().seal)}.svg?size=${size}" alt="" aria-hidden="true">` : '');
+const seal = () => (zh ? null : info().seal);
+const sealImg = (cls, size) => (seal() ? `<img class="${cls}" src="../api/seal/${encodeURIComponent(seal())}.svg?size=${size}" alt="" aria-hidden="true">` : '');
 const LOWER = '下签';
 const gcls = (g) => (g === '上签' ? 1 : g === LOWER ? 3 : 2);
 // the lot number on its own ("No. 12"); Chinese reads it as 第 12 签 ("No. {n}" is taken by another screen)
@@ -95,7 +97,7 @@ function moreHtml() {
   const all = todayDraws(), I = info(), last = all.at(-1);
   if (!last || !['done', 'closed'].includes(last.status)) return '';
   if (!I.plus) return `<button type="button" class="orc-more-link" id="moreOffer">${t('Ask about another matter')} <span aria-hidden="true">›</span></button>`;
-  if (all.length >= I.max) return `<p class="hint orc-more-done">${t("You've asked about three matters today. Come back tomorrow for new lots.")}</p>`;
+  if (all.length >= I.max) return `<p class="hint orc-more-done">${t("You've asked about {n} matters today. Come back tomorrow for new lots.", { n: I.max })}</p>`;
   return `<div class="orc-more"><div><b>${t('Ask about another matter')}</b><small>${t('{n} of {max} matters today', { n: all.length, max: I.max })}</small></div><button class="btn sm" id="moreGo">${t('Begin ›')}</button></div>`;
 }
 function bindMore() {
@@ -236,7 +238,7 @@ function aboutLot(d) {
 function bindLot(root, d) {
   root.querySelector('.share-lot').addEventListener('click', () => {
     const en = lotEn(d.no);
-    shareImage(() => import('./share.js').then((m) => m.drawBlessing({ art: lotArt(d.no), line: en.line, seal: info().seal })), `flowday-oracle-${d.no}.jpg`, 'oracle', { link: shareLink('', 'oracle'), text: en.line });
+    shareImage(() => import('./share.js').then((m) => m.drawBlessing({ art: lotArt(d.no), line: en.line, seal: seal() })), `flowday-oracle-${d.no}.jpg`, 'oracle', { link: shareLink('', 'oracle'), text: en.line });
   });
   root.querySelector('.aboutlot').addEventListener('toggle', (e) => { if (e.target.open) track('us_oracle_about', { no: d.no }); });
   const btns = [...root.querySelectorAll('.tgrid button')];
@@ -282,9 +284,10 @@ function burnedView() {
 }
 
 // ---- the lot master's reading (members): the verse line by line, for their question and their day; written once per lot ----
-// Follow-up questions go to Ask Flow Day, which reads this too. Others don't see the row; the Plus offer mentions it.
+// Follow-up questions go to Ask Flow Day, which reads this too. Others don't see the row (the Plus offer mentions it), except
+// on a lot that already has its reading: that stays readable after membership ends.
 function deepHtml(d) {
-  if (!S.me || !info().plus) return '';
+  if (!S.me || !(info().plus || d.deep)) return '';
   return `<section class="deep" aria-live="polite"><button type="button" class="deep-row"><span class="deep-ic" aria-hidden="true">解</span>
     <span><b>${t("The lot master's reading")}</b><small>${d.deep ? t('Your lot, read line by line. Tap to open.') : t('Your lot read line by line, for your question and your day.')}</small></span><i aria-hidden="true">›</i></button></section>`;
 }

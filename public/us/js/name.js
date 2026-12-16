@@ -4,7 +4,7 @@
 // one-time purchase) shows three names; picking one plays the reveal: the name brushed stroke by stroke (hanzi-writer,
 // stroke data from /api/name/strokes) and a red seal stamped under it. Then: hear it, the seal, and a certificate to share.
 import { $, $$, esc, S, api, t, es, zh, toast, track, loading, failed, reduced, buzz, sfx, you, store, shareLink, elStyle } from './core.js';
-import { needAccount, takeDraft } from './onboard.js';
+import { needAccount, takeDraft, draftUntilBirth } from './onboard.js';
 import { shareImage } from './share.js';
 import { buyOnce } from './plus.js';
 
@@ -17,6 +17,10 @@ const andList = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + 
 // a name seal has four squares read right column first: two-character names add 之印, three-character names add 印
 const sealReads = (full) => { const a = [...full]; return (a.length === 2 ? [...a, '之', '印'] : a.length === 3 ? [...a, '印'] : a).join(''); };
 let st = null; // the last answer from /api/name
+// the looping 名 on the "making it" screen: paused when the name arrives or the page is left, so it doesn't keep drawing unseen
+let ink = null;
+const stopInk = () => { ink?.pauseAnimation(); ink = null; };
+addEventListener('hashchange', () => { if (!location.hash.startsWith('#/name')) stopInk(); });
 
 // ---------- strokes and glyphs ----------
 const STROKES = new Map();
@@ -93,9 +97,9 @@ function landing(again) {
     const f = e.target, err = f.querySelector('.err'), body = { given: f.given.value.trim(), family: f.family.value.trim(), vibe: f.vibe.value };
     if (!body.given || !body.family) { err.textContent = t('Please write your given name and family name.'); (body.given ? f.family : f.given).focus(); return; }
     track('us_name', { step: 'submit', vibe: body.vibe, guest: !S.me });
-    if (!you()) { store.set('after', { h: '/name', at: Date.now() }); location.hash = '#/'; return; } // a birthday first
+    if (!you()) { draftUntilBirth('name', body); store.set('after', { h: '/name', at: Date.now() }); location.hash = '#/'; return; } // a birthday first
     if (needAccount(t('Create a free account to get your Chinese name.'), 'name', body)) return;
-    if (st?.name && st.name.unlocked && st.name.chosen != null && !confirm(t('This replaces your three names with new ones. Continue?'))) return;
+    if (st?.name?.unlocked && !confirm(t('This replaces your three names with new ones. Continue?'))) return;
     make(body);
   });
 }
@@ -112,17 +116,17 @@ async function make(body) {
   const lines = [t('Listening to how “{name}” sounds…', { name: `${body.given} ${body.family}` }), t('Reading your birth chart…'), t('Choosing characters a Chinese family would choose…'), t('Saying every name out loud…')];
   view().innerHTML = `<div class="page nm"><div class="nm-making"><div class="nm-paper nm-ink"><span id="nmInk"></span></div><p class="nm-status" id="nmStatus" aria-live="polite">${esc(lines[0])}</p><p class="hint">${t('This takes up to a minute.')}</p></div></div>`;
   let i = 0; const tick = setInterval(() => { const el = $('#nmStatus'); if (!el) return clearInterval(tick); el.classList.add('out'); setTimeout(() => { el.textContent = lines[++i % lines.length]; el.classList.remove('out'); }, 300); }, 3600);
-  (async () => { const el = $('#nmInk'); if (!el || reduced()) { if (el) { el.innerHTML = glyph('名'); fillGlyphs(el); } return; } try { const HanziWriter = await hanziWriter(); if (el.isConnected) HanziWriter.create(el, '名', writerOpts(el.clientWidth || 140, '#1F1A15', { strokeAnimationSpeed: 0.9, delayBetweenStrokes: 200 })).loopCharacterAnimation(); } catch {} })();
+  (async () => { const el = $('#nmInk'); if (!el || reduced()) { if (el) { el.innerHTML = glyph('名'); fillGlyphs(el); } return; } try { const HanziWriter = await hanziWriter(); if (!el.isConnected) return; stopInk(); ink = HanziWriter.create(el, '名', writerOpts(el.clientWidth || 140, '#1F1A15', { strokeAnimationSpeed: 0.9, delayBetweenStrokes: 200 })); ink.loopCharacterAnimation(); } catch {} })();
   try {
     st = await api('POST', 'name', body);
     track('us_name', { step: 'made' });
   } catch (x) {
-    clearInterval(tick);
+    clearInterval(tick); stopInk();
     if (x.code === 'need_birth') { location.hash = '#/needbirth'; return; }
     if (location.hash.startsWith('#/name')) { toast(x.message); landing(!!st?.name); const f = $('#nmForm'); if (f) { f.given.value = body.given; f.family.value = body.family; } }
     return;
   }
-  clearInterval(tick);
+  clearInterval(tick); stopInk();
   if (location.hash.startsWith('#/name')) draw();
 }
 
@@ -212,8 +216,9 @@ function wireCommon(n) {
 }
 
 // ---------- hearing it: the server's recording (made once per name), else the phone's own Chinese voice ----------
-let audio = null;
+let audio = null, playing = null; // the button of the name being said
 function say(c, i, btn) {
+  playing?.classList.remove('on'); playing = btn || null;
   btn?.classList.add('on'); const off = () => btn?.classList.remove('on');
   const speak = () => {
     try {
@@ -225,9 +230,11 @@ function say(c, i, btn) {
   };
   if (!st.tts) return speak();
   audio?.pause();
-  audio = new Audio(`../api/name/audio?i=${i}`);
-  audio.onended = off; audio.onerror = () => { audio = null; speak(); };
-  audio.play().catch(() => { audio = null; speak(); });
+  // the name is in the address, so a new name (or another account on this browser) never gets an old cached recording
+  const a = new Audio(`../api/name/audio?i=${i}&n=${encodeURIComponent(c.full)}`); audio = a;
+  const fallback = () => { if (audio !== a) return; audio = null; speak(); }; // once: error and a failed play() can both arrive
+  a.onended = off; a.onerror = fallback;
+  a.play().catch(fallback);
   track('us_name', { step: 'hear' });
 }
 
@@ -245,11 +252,13 @@ async function reveal(c, i, done) {
         <div class="nm-after-btns"><button class="nm-play" aria-label="${esc(t('Hear it'))}">${PLAY}</button><button class="btn" id="nmDone">${t('Continue')}</button></div></div>
     </div>`;
   document.body.appendChild(th);
-  document.body.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden'; // cleared by close(), or by the router when it removes the .theater (Back mid-reveal)
   requestAnimationFrame(() => th.classList.add('go'));
   const cells = $$('.nm-cell', th);
   let skipped = false, finished = false;
-  const close = () => { th.classList.add('out'); document.body.style.overflow = ''; setTimeout(() => th.remove(), 350); done?.(); };
+  const onKey = (e) => { if (!th.isConnected) removeEventListener('keydown', onKey); else if (e.key === 'Escape') close(); };
+  const close = () => { if (th.classList.contains('out')) return; removeEventListener('keydown', onKey); th.classList.add('out'); document.body.style.overflow = ''; setTimeout(() => th.remove(), 350); done?.(); };
+  addEventListener('keydown', onKey);
   const settle = () => { // everything shown at once
     if (finished) return; finished = true;
     cells.forEach((el, k) => { el.innerHTML = glyph(chars[k]); }); fillGlyphs(th);

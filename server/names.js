@@ -161,7 +161,7 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
 }
 
 // ---------- 接口 ----------
-export function registerNames({ route, db, env, log, fetch: fetchImpl = globalThis.fetch, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, nameOffer, namer: injected }) {
+export function registerNames({ route, db, env, log, fetch: fetchImpl = globalThis.fetch, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, nameOffer, limit, namer: injected }) {
   const lib = loadNameLibrary();
   const namer = injected || makeNamer(env, lib, fetchImpl, log);
   const DAILY = parseInt(env.NAME_DAILY || '3', 10) || 3;
@@ -174,7 +174,10 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
   const textLang = (req) => (req.headers['x-lang'] === 'es' ? 'es' : 'en');
 
   const rowOf = (u) => db.get('SELECT * FROM names WHERE user_id = ?', u.id);
-  const gensToday = (row) => (row && row.gens_day === bjDay() ? row.gens_n : 0);
+  // 今天起过几次名：每次都算，失败的也算（一次失败最多是 3 次模型调用），NAME_DAILY 管住调用次数。
+  // 有名字的记在 names 行上；还没有名字的人失败了没有行可记，先记在内存里（按天）
+  const firstFails = new Map();
+  const gensToday = (row, u) => (row && row.gens_day === bjDay() ? row.gens_n : 0) + (!row && u && firstFails.get(u.id)?.day === bjDay() ? firstFails.get(u.id).n : 0);
   function candidateOut(r, cand, lang) {
     const cs = [...cand.given].map((c) => lib.chars.get(c) || { c, py: '', el: -1, en: '', es: '' }), sur = lib.surnames.get(r.surname.c) || { c: r.surname.c, py: '' };
     return {
@@ -198,7 +201,7 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
       ...(open ? { candidates: r.candidates.map((c) => candidateOut(r, c, lang)) } : { count: r.candidates.length }),
     };
   }
-  const out = (u, req) => { const row = rowOf(u); return { name: stateOf(u, row, textLang(req)), offer: nameOffer(u), gensLeft: Math.max(0, DAILY - gensToday(row)), on: !!namer.mode, tts: ttsOn }; };
+  const out = (u, req) => { const row = rowOf(u); return { name: stateOf(u, row, textLang(req)), offer: nameOffer(u), gensLeft: Math.max(0, DAILY - gensToday(row, u)), on: !!namer.mode, tts: ttsOn }; };
 
   route('GET', '/api/name', async ({ req }) => out(requireUser(req), req));
 
@@ -214,19 +217,22 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
     const given = word(body.given, 'given'), family = word(body.family, 'family');
     const vibe = VIBES.includes(body.vibe) ? body.vibe : 'gentle';
     const row = rowOf(u), today = bjDay();
-    if (gensToday(row) >= DAILY) throw new HttpError(429, 'You can make a new name a few times a day. Please try again tomorrow.', { error: 'name_limit' });
+    if (gensToday(row, u) >= DAILY) throw new HttpError(429, 'You can make a new name a few times a day. Please try again tomorrow.', { error: 'name_limit' });
     if (busy.has(u.id)) throw new HttpError(409, 'Your name is already being made.', { error: 'name_busy' });
     busy.add(u.id);
     try {
       const c = chartOf(u), lang = textLang(req);
       const gender = u.gender === '男' ? 'male' : u.gender === '女' ? 'female' : 'not given';
       const p = { given, family, vibe, lang, gender, dayEl: GAN.indexOf(c.dm) >> 1, strong: !!c.strong, xi: c.xi.slice(), ji: c.ji.slice() };
+      const n = gensToday(row, u) + 1; // 这一次先记上，成不成都算
+      if (row) db.run('UPDATE names SET gens_day = ?, gens_n = ? WHERE user_id = ?', today, n, u.id);
+      else firstFails.set(u.id, { day: today, n });
       let r;
       try { r = await namer.generate(p); } catch (e) { log.error(`[name] 起名失败 user=${u.id}: ${e.message}`); throw new HttpError(502, 'We could not make your name just now. Please try again.', { error: 'name_failed' }); }
       const result = JSON.stringify({ ...r, xi: p.xi }), t = nowIso();
-      const n = gensToday(row) + 1;
       if (row) db.run('UPDATE names SET given = ?, family = ?, vibe = ?, lang = ?, result = ?, chosen = NULL, model = ?, gens_day = ?, gens_n = ?, updated_at = ? WHERE user_id = ?', given, family, vibe, lang, result, namer.model, today, n, t, u.id);
       else db.run('INSERT INTO names(user_id, given, family, vibe, lang, result, model, gens_day, gens_n, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)', u.id, given, family, vibe, lang, result, namer.model, today, n, t, t);
+      firstFails.delete(u.id);
       log.info(`[name] 已生成 user=${u.id} ${r.surname.c}${r.candidates.map((x) => x.given).join('/')}`);
     } finally { busy.delete(u.id); }
     return out(u, req);
@@ -302,9 +308,12 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
     making.set(file, job);
     return job;
   }
+  // 地址里带名字本身（n=全名）：名字换了地址就变，浏览器缓存一年也不会放出旧的读音；n 和现在的名字对不上（旧页面）就当没有录音
   route('GET', '/api/name/audio', async ({ req, q }) => {
     const u = requireUser(req), row = rowOf(u), { r, cand } = pickOf(u, row, q);
-    const full = r.surname.c + cand.given, py = namePinyin(lib.surnames.get(r.surname.c)?.py || '', [...cand.given].map((c) => lib.chars.get(c)?.py || ''));
+    const full = r.surname.c + cand.given;
+    if (q.has('n') && q.get('n') !== full) throw new HttpError(404, 'No recording for this name yet.', { error: 'no_audio' });
+    const py = namePinyin(lib.surnames.get(r.surname.c)?.py || '', [...cand.given].map((c) => lib.chars.get(c)?.py || ''));
     let file;
     try { file = await speak(full, py); } catch (e) { log.error(`[name] 读音生成失败 ${full}: ${e.message}`); file = null; }
     if (!file) throw new HttpError(404, 'No recording for this name yet.', { error: 'no_audio' });
@@ -389,6 +398,7 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
   const publicHost = () => String(env.PUBLIC_URL || 'flowday.mindflow.zone').replace(/^https?:\/\//, '').replace(/\/$/, '');
   route('GET', '/api/name/card.jpg', async ({ req, q }) => {
     const u = requireUser(req), row = rowOf(u), { r, cand } = pickOf(u, row, q);
+    if (!limit('namecard:' + u.id, 30, 3600000)) throw new HttpError(429, 'Too many certificates in a short time. Please try again later.', { error: 'card_limit' });
     const lang = q.get('lang') === 'es' ? 'es' : 'en';
     return { __raw: await card(u, r, cand, lang), __type: 'image/jpeg', __headers: { 'Cache-Control': 'private, no-store', 'Content-Disposition': 'inline; filename="my-chinese-name.jpg"' } };
   });

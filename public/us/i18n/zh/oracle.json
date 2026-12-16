@@ -52,7 +52,7 @@
  "Today's matters": "今天问的事",
  "Matter {n}": "第 {n} 件事",
  "Ask about another matter": "再问一件事",
- "You've asked about three matters today. Come back tomorrow for new lots.": "今天已经问了三件事。明天再来求新签吧。",
+ "You've asked about {n} matters today. Come back tomorrow for new lots.": "今天已经问了 {n} 件事。明天再来求新签吧。",
  "{n} of {max} matters today": "今天第 {n} 件，最多 {max} 件",
  "Another matter · {n} of {max}": "另一件事 · 第 {n} 件，共 {max} 件",
  "One lot answers one matter. Bring something different from what you asked earlier today, not the same question again.": "一签只问一事。这次请问今天还没问过的另一件事，不要把同一个问题再求一遍。",
