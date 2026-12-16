@@ -1143,12 +1143,13 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const day = String(body.day || ''), matter = Number(body.matter ?? 1);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(matter) || matter < 1 || matter > MATTERS) throw bad('Invalid lot');
     const lang = ['en', 'es', 'zh', 'zh-Hant'].includes(req.headers['x-lang']) ? req.headers['x-lang'] : 'en';
-    if (!paidPlus(u)) throw new HttpError(402, "The lot master's reading comes with Flow Day Plus.", { error: 'need_plus' });
     const row = () => db.get("SELECT * FROM draws WHERE user_id = ? AND day = ? AND matter = ? AND status = 'done' AND burned_at IS NULL", u.id, day, matter);
     const r = row();
     if (!r) throw new HttpError(404, 'Lot not found');
     const have = (x) => { try { return JSON.parse(x.reading || '{}')[lang] || null; } catch { return null; } };
     if (have(r)) return { reading: have(r) };
+    // 已经写好的解签一直能看（会员到期也能看），新写一份要真付费会员
+    if (!paidPlus(u)) throw new HttpError(402, "The lot master's reading comes with Flow Day Plus.", { error: 'need_plus' });
     if (!lotReader.mode) throw new HttpError(503, 'The reading is not available right now.', { error: 'reading_off' });
     const key = `${u.id}:${day}:${matter}:${lang}`;
     if (!readingJobs.has(key)) {

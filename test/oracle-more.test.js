@@ -201,9 +201,11 @@ test('the lot master’s reading: members only, written once per lot and languag
   const ctx = JSON.parse(calls.at(-1).instructions.split('Facts (JSON):\n')[1]);
   assert.equal(ctx.todaysLot.no, m2.no); assert.equal(ctx.todaysLot.lotMastersReading.opening, reading.opening);
   assert.equal(ctx.otherLotsToday[0].no, m1.no);
-  // a lapsed membership: no new readings
+  // a lapsed membership: readings already written stay readable, new ones need Plus
+  await drawOne(c, day, 'A third matter', 3);
   betaDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() - 1000).toISOString(), uid(betaDb, 'deep@example.com'));
-  assert.equal((await c('POST', '/api/draws/reading', { day, matter: 2 })).status, 402);
+  assert.equal((await c('POST', '/api/draws/reading', { day, matter: 2 })).status, 200);
+  assert.equal((await c('POST', '/api/draws/reading', { day, matter: 3 })).status, 402);
 });
 
 test('burning works lot by lot; a week still gives one pouch at most', async () => {
