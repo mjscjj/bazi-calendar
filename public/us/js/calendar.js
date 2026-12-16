@@ -317,10 +317,10 @@ function planSheet(date = null, type = null) {
     <p class="label plan-group">${t('Your own')}</p><div class="chips plan-types">${owns.map((o, i) => `<button class="pill" data-own="${i}" aria-pressed="false">${esc(o.name)}</button>`).join('')}<button class="pill plan-add" id="planOwn" aria-expanded="false">${t('＋ Write your own')}</button></div>
     <div id="ownBox" class="plan-own" hidden>
       <input class="input" id="ownName" maxlength="40" autocomplete="off" placeholder="${t('e.g. Visiting grandma')}" aria-label="${t('What is it?')}">
-      <p class="label plan-group">${t('Which is it most like? We use it to pick your days.')}${date ? '' : ` <span class="muted">${t('(Optional for a to-do)')}</span>`}</p>
+      <p class="label plan-group">${t('Which is it most like? We use it to pick your days.')} <span class="muted">${t('(Optional for a to-do)')}</span></p>
       <div class="chips plan-types">${Object.keys(S.C.pickTypes).map((k) => `<button class="pill" data-like="${k}" aria-pressed="false">${esc(short(S.C.pickTypes[k]))}</button>`).join('')}</div>
       <button class="btn block" id="ownGo" disabled>${date ? t('Save it') : t('Find my days')}</button>
-      ${date ? '' : `<button class="btn block ghost" id="ownTodo" disabled>${t('Just add it to my to-dos')}</button><p class="small muted plan-todo-note">${t('No day yet. When a day suits it, Today will say so.')}</p>`}</div>
+      <button class="btn block ghost" id="ownTodo" disabled>${t('Just add it to my to-dos')}</button><p class="small muted plan-todo-note">${t('No day yet. When a day suits it, Today will say so.')}</p></div>
     <div id="planOpts"></div>`, 'plansheet');
   const pressed = (sel, b) => $$(sel).forEach((y) => y.setAttribute('aria-pressed', String(y === b)));
   const go = (k, own = null) => { if (date) savePlan(k, date, x ? bestHour(x).i : null, own); else findDays(k, own); };
