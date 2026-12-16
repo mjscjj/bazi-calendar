@@ -28,6 +28,12 @@ try {
   assert(!(await page.locator('[data-role=calendar-nature] small').innerText()).includes('Today'));
   // Why: (1) the day's stem as a Ten God of your Day Master, with the ten-relationship table folded; (2) the score build-up
   await page.click('.why-btn');assert(await page.locator('.why').isVisible());
+  const focusedInSheet=()=>page.evaluate(()=>document.querySelector('#sheet').contains(document.activeElement));
+  assert(await focusedInSheet(), 'the closed relationship table must not leave focus behind the sheet');
+  await page.keyboard.press('Tab');
+  assert(await focusedInSheet());
+  await page.keyboard.press('Shift+Tab');
+  assert(await focusedInSheet());
   const e=await selectedDay();
   assert(!(await page.locator('.tg-table').isVisible()));
   await page.click('.tg-map>summary');assert(await page.locator('.tg-table').isVisible());
@@ -53,7 +59,8 @@ try {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.addStyleTag({content:'.tabs{visibility:hidden!important}'});
   await page.locator('.reading-explainer').screenshot({path:`${out}/${label}-why.png`});
-  await page.click('#sheet .x');
+  await page.keyboard.press('Escape');
+  assert(await page.locator('.why-btn').evaluate(b=>document.activeElement===b));
   await page.click('.band');await page.waitForSelector('#dial');await page.click('#sheet .x');
   await page.click('#shareDay');await page.waitForSelector('.shot');await page.click('#sheet .x');
   await page.evaluate(()=>localStorage.setItem('sixty.theme','"dark"'));await page.reload();await page.waitForSelector('.day-relationship');await validate();

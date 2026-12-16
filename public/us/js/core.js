@@ -246,7 +246,9 @@ export function openSheet(html, cls = '', onClose = null) {
   onSheetClose = onClose;
   // move focus into the sheet: the first control on a computer; the sheet itself on a phone (no keyboard popping up)
   const panel = s.querySelector('.panel'), first = panel.querySelector('.wcol, input:not([type=checkbox]), textarea, button:not(.x), a[href]');
-  (matchMedia('(pointer: coarse)').matches || !first ? panel : first).focus({ preventScroll: true });
+  if (first && !matchMedia('(pointer: coarse)').matches) first.focus({ preventScroll: true });
+  // A control inside a collapsed explanation cannot take focus. Keep Tab inside the dialog.
+  if (!panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
   return panel;
 }
 export function closeSheet() {

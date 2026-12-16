@@ -751,6 +751,7 @@ a.card.act { display: grid; }
 .breath i { width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--el) 55%, var(--card)), color-mix(in srgb, var(--el) 15%, var(--card))); transition: transform 4s ease-in-out; }
 .breath.in i { transform: scale(1.6); }
 .askwrap .askbox { margin: 0; }
+.askwrap[hidden] + #dayUpdates { margin-top: 0; }
 /* Flow Day Plus (#/plus): plan buttons, the Alipay amount and QR code */
 .plus .plans { display: grid; gap: 10px; }
 .plus .plan { display: flex; flex-direction: column; gap: 6px; }

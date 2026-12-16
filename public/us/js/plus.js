@@ -82,7 +82,8 @@ function guardSecondTap(first) {
       e.preventDefault(); e.stopPropagation();
     }
   };
-  sheet.addEventListener('click', guard, true);
+  // An intervening click (for example Close) ends this gesture, even within 350 ms.
+  sheet.addEventListener('click', guard, { capture: true, once: true });
   setTimeout(() => sheet.removeEventListener('click', guard, true), 350);
 }
 

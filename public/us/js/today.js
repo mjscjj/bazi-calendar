@@ -26,7 +26,7 @@ export async function pageToday(want) {
       <div class="cup-legend" aria-label="${t('What the tea cups mean')}">${CUPS.map((c) => `<span><img src="${cup(c).art}" alt="" width="24" height="24">${esc(cup(c).name)}<small>${esc(cup(c).note)}</small></span>`).join('')}</div>
       <div class="daywrap"><article class="daycard" id="daycard">${loading(460)}</article></div>
     </div>
-    <div id="below" class="stack"></div></div>
+    <div id="below" class="stack"><div id="dayUpdates" class="stack"></div></div></div>
   </div>`;
   try {
     const t = await data.today(localDay());
@@ -249,9 +249,17 @@ function renderBelow(x) {
   const td = S.today, today = localDay(), isToday = sel === today;
   const night = isToday && (new Date().getHours() >= 18 || td?.rate?.today);
   const tm = td?.tomorrow, tmP = tm ? pillarOf(ymd(tm)) : null;
-  $('#below').innerHTML = `
-    ${isToday && hung() ? hungHtml(hung(), x) : ''}
-    ${isToday && (!S.me || td?.chat?.on) ? `<div class="askwrap">${askBoxHtml('day')}</div>` : ''}
+  // Keep the input (including focus and any unsent question) across check-ins and clock updates.
+  const below = $('#below'), updates = $('#dayUpdates');
+  const showAsk = isToday && (!S.me || td?.chat?.on);
+  const ask = $('.askwrap', below);
+  if (ask) ask.hidden = !showAsk;
+  else if (showAsk) {
+    updates.insertAdjacentHTML('beforebegin', `<div class="askwrap">${askBoxHtml('day')}</div>`);
+  }
+  $('.pz-today', below)?.remove();
+  if (isToday && hung()) below.insertAdjacentHTML('afterbegin', hungHtml(hung(), x));
+  updates.innerHTML = `
     ${isToday ? checkinHtml(td, night) : ''}
     <div id="peopleSlot"></div><div id="promoSlot"></div>
     <div class="ahead">
@@ -259,7 +267,8 @@ function renderBelow(x) {
         : `<button class="card" id="backToday"><p class="label">${t('Back to')}</p><h3 class="h3">${t('Today')}</h3><p>${fmt(today, 'md')}</p></button>`}
       <a class="card" href="#/calendar"><p class="label">${t('Plan something')}</p><h3 class="h3">${t('Find your best day')}</h3><p>${t('Interview, date, launch…')}</p></a>
     </div>`;
-  if (isToday) { wireTonight(); wireCheckin(td); bindAskBox($('#below')); }
+  if (showAsk && !ask) bindAskBox(below);
+  if (isToday) { wireTonight(); wireCheckin(td); }
   $('#pzDown')?.addEventListener('click', () => takeDown(hung()));
   $('#tmr')?.addEventListener('click', () => { go(addDays(today, 1), 1); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#backToday')?.addEventListener('click', () => { go(today, -1); scrollTo({ top: 0, behavior: 'smooth' }); });

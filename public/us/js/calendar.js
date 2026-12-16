@@ -27,6 +27,8 @@ export function pageCalendar(want) {
   const today = localDay();
   const who = JSON.stringify([S.me?.user.id || 'guest', S.me?.user.birth || S.guest?.birth, today]);
   if (who !== owner) { owner = who; month = null; selDay = null; }
+  const draft = takeDraft('calendar');
+  if (draft?.date) { selDay = draft.date; month = selDay.slice(0, 7); }
   month = month || today.slice(0, 7);
   view().innerHTML = `<div class="page split calpage" style="${elStyle(elOf(you()))}">
     <div class="cols"><div class="sticky">
@@ -46,7 +48,6 @@ export function pageCalendar(want) {
   const grid = $('#cal');
   loadMonth().then(() => {
     if (!grid.isConnected) return;
-    const draft = takeDraft('calendar');
     if (draft) restorePlan(draft);
     else if (want && S.C.pickTypes[want]) planSheet(null, want);
     else if (want === 'todo') $('#todos')?.scrollIntoView({ block: 'center' });
@@ -350,7 +351,7 @@ function planSheet(date = null, type = null, ownName = null, chosenHour = null) 
   let likeSet = false;
   $$('#sheet [data-like]').forEach((b) => b.addEventListener('click', () => { likeSet = true; setLike(b.dataset.like); buzz(5); }));
   $('#ownName').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !$('#ownGo').disabled) $('#ownGo').click(); });
-  $('#ownTodo')?.addEventListener('click', () => addTodo($('#ownName').value.trim().slice(0, 40), like));
+  $('#ownTodo')?.addEventListener('click', () => addTodo($('#ownName').value.trim().slice(0, 40), like, date));
   $('#ownGo').addEventListener('click', () => { pressed('#sheet [data-pt], #sheet [data-own]', null); track('us_plan_own', { like }); go(like, $('#ownName').value.trim().slice(0, 40)); });
   if (ownName) {
     $('#ownBox').hidden = false;
@@ -403,8 +404,9 @@ async function findDays(type, own = null) {
   $$('[data-save]', box).forEach((b) => b.addEventListener('click', () => { const p = list[+b.dataset.save]; savePlan(type, p.date, p.hours?.[0] ?? null, own); }));
 }
 // a to-do: something you'll do, no day yet (its kind is optional; with one, Today can say when a day suits it)
-async function addTodo(name, type) {
-  if (needAccount(t('Create a free account to save plans. They show here and in your phone calendar.'), 'calendar', { own: name, type, period: range }, restorePlan)) return;
+async function addTodo(name, type, sourceDate) {
+  // The date belongs to the form to restore. A to-do itself is always undated.
+  if (needAccount(t('Create a free account to save plans. They show here and in your phone calendar.'), 'calendar', { own: name, type, date: sourceDate, period: range }, restorePlan)) return;
   try {
     const r = await api('POST', 'plans', { name, type: type || '', custom: true, date: null, hour: null, reason: '' });
     closeSheet(); buzz(10); track('us_todo_add', { typed: !!type }); toast(t('Added to your to-dos · {what}', { what: name }));

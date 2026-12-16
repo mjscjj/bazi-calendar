@@ -39,7 +39,13 @@ try {
     }));
     await cal.click('[data-mv="1"]');
   }
-  await cal.click('#planBtn');
+  const day = cal.locator('#cal button').last();
+  await cal.waitForSelector('#cal button:last-of-type[aria-label]');
+  await day.click();
+  const selectedDay = await day.getAttribute('data-d');
+  await cal.click('#agPlan');
+  const heading = await cal.innerText('.plansheet h2');
+  const saveLabel = await cal.textContent('#ownGo');
   await cal.click('#planOwn');
   const todo = 'Read & review <chapter 3>';
   await cal.fill('#ownName', todo);
@@ -51,9 +57,16 @@ try {
     else await sign(cal, '#signup', username);
     await cal.waitForSelector('#ownName');
     assert.equal(await cal.inputValue('#ownName'), todo);
+    assert.equal(await cal.innerText('.plansheet h2'), heading);
+    assert.equal(await cal.innerText('#ownGo'), saveLabel);
+    assert.equal(await cal.getAttribute('#cal button.sel', 'data-d'), selectedDay);
     assert.equal(await cal.getAttribute('[data-like="面试"]', 'aria-pressed'), 'true');
   }
   assert.equal(await cal.locator('#plans .sticker').count(), 0);
+  const saved = cal.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/api/plans'));
+  await cal.click('#ownTodo');
+  assert.equal((await saved).postDataJSON().date, null, 'restoring the date must not schedule a to-do');
+  await cal.waitForSelector('#todos');
   await cal.close();
   console.log('Calendar week alignment, custom to-do and category survive cancel and sign-up');
   for (const [path, input, submit] of [['oracle', '#q', '#begin'], ['today', '.askbox input', '.askbox-go']]) {
@@ -63,6 +76,14 @@ try {
     await p.click(submit);
     await p.click('#sheet .x');
     assert.equal(await p.inputValue(input), question);
+    if (path === 'today') {
+      await p.click('.checkin .moodrow button');
+      assert.equal(await p.inputValue(input), question);
+      await p.click('#week button:not(.today)');
+      assert(await p.isHidden(input));
+      await p.click('#week button.today');
+      assert.equal(await p.inputValue(input), question);
+    }
     await p.click(submit);
     await p.click('#suIn');
     await sign(p, '#signin', username);
@@ -118,6 +139,22 @@ try {
       await p.waitForTimeout(200);
       assert.equal(await p.innerText('.plus-amt'), '¥12');
       console.log('Late annual response cannot replace monthly checkout');
+      await p.click('#sheet .x');
+      // Keep both gestures in one task so the second channel selection always lands
+      // within the double-tap interval, even on a slow test machine.
+      const accepted = await p.evaluate(() => {
+        const click = (selector, clientY) => document.querySelector(selector).dispatchEvent(
+          new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 160, clientY }));
+        click('[data-plan=yearly]', 200);
+        click('[data-way=alipay]', 400);
+        click('#sheet .x', 300);
+        click('[data-plan=monthly]', 500);
+        click('[data-way=alipay]', 400);
+        return document.querySelector('.preparing .plus-amt')?.textContent;
+      });
+      assert.equal(accepted, '¥12', 'closing annual checkout allows an immediate tap on the same channel');
+      await p.waitForSelector('#plusCheck');
+      assert.equal(await p.innerText('.plus-amt'), '¥12');
     } else {
       let count = 0;
       await p.route('**/api/pay/gumroad', async route => {
