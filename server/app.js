@@ -191,14 +191,13 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // ----- 付费功能（中文名，以及以后的朋友深读、多问的签、节气画）-----
   // 这些功能不看公测期的 MEMBER_FOR_ALL：要真付费的会员（users.member_until 在未来），或者单买过一次（unlocks 表）
   const paidPlus = (u) => !!(u?.member_until && u.member_until > nowIso());
-  const unlocked = (u, kind) => !!db.get('SELECT 1 x FROM unlocks WHERE user_id = ? AND kind = ? AND revoked_at IS NULL', u.id, kind);
-  // source：member（会员含的）/ order（单买，orderNo 是订单号，退款时按它收回）
+  const unlocked = (u, kind) => !!db.get('SELECT 1 x FROM unlocks WHERE user_id = ? AND kind = ?', u.id, kind);
+  // source：member（会员含的）/ order（单买，orderNo 是订单号）。单买的解锁不收回
   function grantUnlock(userId, kind, source, orderNo) {
-    if (db.get('SELECT 1 x FROM unlocks WHERE user_id = ? AND kind = ? AND revoked_at IS NULL', userId, kind)) return false;
+    if (db.get('SELECT 1 x FROM unlocks WHERE user_id = ? AND kind = ?', userId, kind)) return false;
     db.run('INSERT INTO unlocks(user_id, kind, source, order_no, created_at) VALUES(?,?,?,?,?)', userId, kind, source, orderNo || null, nowIso());
     return true;
   }
-  const revokeUnlock = (orderNo) => db.run('UPDATE unlocks SET revoked_at = ? WHERE order_no = ? AND revoked_at IS NULL', nowIso(), orderNo);
   // 单买一次的价格（页面显示用）：Gumroad 美元、支付宝人民币，这份网站没有的、或付款关闭时是 null；member：会员含这一项、现在就能用
   const onceOffer = (u, kind) => {
     const off = env.PAY_OFF === '1';
@@ -422,11 +421,11 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     }
     return db.get('SELECT * FROM orders WHERE id = ?', o.id);
   }
-  // 退款：订单改成已退款，扣回会员天数或次数；单买的解锁收回
+  // 退款：订单改成已退款，扣回会员天数或次数；单买的解锁不收回
   function refundOrder(o) {
     db.tx(() => {
       db.run("UPDATE orders SET status='refunded', refunded_at=? WHERE id=?", nowIso(), o.id);
-      if (ONCE.includes(o.product)) { revokeUnlock(o.out_trade_no); return; }
+      if (ONCE.includes(o.product)) return; // 单买的解锁不收回
       const u = db.get('SELECT member_until FROM users WHERE id = ?', o.user_id);
       if (!u) return;
       if (CREDIT_COL[o.product]) db.run(`UPDATE users SET ${CREDIT_COL[o.product]} = MAX(0, ${CREDIT_COL[o.product]} - ?) WHERE id = ?`, o.qty, o.user_id);
@@ -2196,7 +2195,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!o) throw new HttpError(404, '订单不存在');
     if (o.status !== 'paid' && o.status !== 'test') throw bad('只有已支付的订单（含测试单）可以登记退款');
     refundOrder(o);
-    adminLog('登记退款', o.out_trade_no, CREDIT_COL[o.product] ? `扣回 ${PRODUCT_NAME[o.product]} ${o.qty} 次` : ONCE.includes(o.product) ? `收回${PRODUCT_NAME[o.product]}` : `扣回 ${o.days} 天`, reason);
+    adminLog('登记退款', o.out_trade_no, CREDIT_COL[o.product] ? `扣回 ${PRODUCT_NAME[o.product]} ${o.qty} 次` : ONCE.includes(o.product) ? `${PRODUCT_NAME[o.product]}（解锁不收回）` : `扣回 ${o.days} 天`, reason);
     return { ok: true };
   });
 

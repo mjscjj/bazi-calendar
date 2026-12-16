@@ -1,6 +1,6 @@
 // Your Chinese name: the teaser keeps the given names on the server; they unlock with real paid membership (not the beta's
-// everyone-is-a-member), a one-time Gumroad purchase (its own product, forwarded between the two copies like membership,
-// taken back on refund) or an Alipay order of the new kind. The model may only use characters from the library: anything
+// everyone-is-a-member), a one-time Gumroad purchase (its own product, forwarded between the two copies like membership)
+// or an Alipay order of the new kind. The model may only use characters from the library: anything
 // else is sent back with the reason. The model and the speech model are a fake fetch here.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -186,7 +186,7 @@ test('the seal and the strokes are served for library characters only', async ()
   assert.equal((await c('GET', '/api/name/strokes/' + encodeURIComponent('龘'))).status, 404);
 });
 
-test('Gumroad: the one-time name product unlocks without adding member days, and a refund locks it again', async () => {
+test('Gumroad: the one-time name product unlocks without adding member days, and stays unlocked', async () => {
   const c = await person(us.base, 'buyer@example.com');
   assert.equal((await c('POST', '/api/pay/gumroad', { product: 'name' })).status, 200, 'can pay before making the name');
   await c('POST', '/api/name', { given: 'Jordan', family: 'Lee', vibe: 'steady' });
@@ -201,17 +201,12 @@ test('Gumroad: the one-time name product unlocks without adding member days, and
   assert.equal(n.unlocked, true); assert.equal(n.candidates.length, 3);
   assert.equal((await c('GET', '/api/name')).data.offer.member, false);
   assert.equal((await c('POST', '/api/pay/gumroad', { product: 'name' })).status, 400, 'no second purchase');
-  // the same Ping again changes nothing; then the refund
+  // the same Ping again changes nothing
   assert.equal(await ping(us.base, { product_id: NAME, sale_id: 'N1', 'url_params[ref]': g.order.outTradeNo, price: '999' }), 200);
-  assert.equal(usDb.get("SELECT COUNT(*) n FROM unlocks WHERE user_id = ? AND revoked_at IS NULL", uid(usDb, 'buyer@example.com')).n, 1);
-  assert.equal(await ping(us.base, { product_id: NAME, sale_id: 'N1', resource_name: 'refund' }), 200);
-  assert.equal((await c('GET', `/api/pay/orders/${g.order.outTradeNo}`)).data.order.status, 'refunded');
-  const after = (await c('GET', '/api/name')).data.name;
-  assert.equal(after.unlocked, false); assert.equal(after.candidates, undefined);
-  assert.equal((await c('POST', '/api/name/unlock')).status, 402);
+  assert.equal(usDb.get("SELECT COUNT(*) n FROM unlocks WHERE user_id = ?", uid(usDb, 'buyer@example.com')).n, 1);
 });
 
-test('Gumroad: a name bought on the Singapore copy is forwarded by the US copy, and so is its refund', async () => {
+test('Gumroad: a name bought on the Singapore copy is forwarded by the US copy', async () => {
   const c = await person(sg.base, 'sgname@example.com');
   await c('POST', '/api/name', { given: 'Mei', family: 'Tan', vibe: 'gentle' });
   const g = (await c('POST', '/api/pay/gumroad', { product: 'name' })).data;
@@ -222,12 +217,6 @@ test('Gumroad: a name bought on the Singapore copy is forwarded by the US copy, 
   assert.equal(usDb.get("SELECT COUNT(*) n FROM orders WHERE trade_no = 'N2'").n, 0);
   assert.equal(await ping(sg.base, Object.fromEntries(forwarded[0])), 200);
   assert.equal((await c('POST', '/api/name/unlock')).data.name.unlocked, true);
-  // the refund carries no ref: the US copy doesn't know the sale, so it forwards it too
-  forwarded.length = 0;
-  assert.equal(await ping(us.base, { product_id: NAME, sale_id: 'N2', resource_name: 'refund' }), 200);
-  assert.deepEqual(forwarded.map((p) => p.get('resource_name')), ['refund']);
-  assert.equal(await ping(sg.base, Object.fromEntries(forwarded[0])), 200);
-  assert.equal((await c('GET', '/api/name')).data.name.unlocked, false);
   // a Ping for some other product is neither forwarded nor booked
   forwarded.length = 0;
   assert.equal(await ping(us.base, { product_id: 'OTHER', sale_id: 'N3', 'url_params[ref]': 'SXS-nobody', price: '100' }), 200);
