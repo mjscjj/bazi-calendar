@@ -142,7 +142,7 @@ async function drawPairCard(o) {
   return cv;
 }
 // an invitation for our sync day, sent to one friend: a ticket with the date, why this day, the colours we're both lucky with
-// to wear that day, two reply buttons drawn on it, and a QR code back to our painting
+// to wear that day, and a QR code back to our painting
 async function drawDayCard(o) {
   await Promise.all(["800 64px 'Nunito'", "800 150px 'Nunito'", '700 44px Nunito', '600 28px Nunito', '500 30px Nunito'].map((f) => document.fonts.load(f + CJK)));
   const W = 1080, H = 1920, X = 72, IW = W - 2 * X, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -155,11 +155,13 @@ async function drawDayCard(o) {
   ctx.fillStyle = INK; ctx.font = "800 50px 'Nunito'"; ctx.fillText('flow day', X + 72, 120);
   ctx.font = '700 32px Nunito' + CJK; const lw = Math.min(520, ctx.measureText(o.label).width + 56); rrect(ctx, W - X - lw, 74, lw, 60, 30); ctx.fillStyle = L1.color; ctx.fill();
   ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.fillText(o.label, W - X - lw / 2, 116, lw - 40); ctx.textAlign = 'left';
-  // the question, big
-  ctx.fillStyle = INK; fit(o.title, 800, 84, 50, IW); center(o.title, 260);
+  // the question, big; the question and the ticket sit centred between the header and the footer
+  ctx.font = '500 34px Nunito' + CJK; const whyN = Math.min(2, wrapLines(ctx, o.why, IW - 140).length);
+  const tH = 470 + 30 + 410 + (whyN - 1) * 48 + (o.luckyNames?.length ? 82 : 0) + 60, dy = Math.max(0, (H - 264 - 160 - 320 - tH) / 2);
+  ctx.fillStyle = INK; fit(o.title, 800, 84, 50, IW); center(o.title, 260 + dy);
   // the ticket: the painting on top, a perforated line, then the date
   ctx.font = '500 34px Nunito' + CJK; const whyLines = wrapLines(ctx, o.why, IW - 140).slice(0, 2);
-  const TY = 320, PH = 470, CUT = TY + PH + 30, R = 30, WY = CUT + 410 + (whyLines.length - 1) * 48 + (o.luckyNames?.length ? 82 : 0), TH = WY + 60 - TY;
+  const TY = 320 + dy, PH = 470, CUT = TY + PH + 30, R = 30, WY = CUT + 410 + (whyLines.length - 1) * 48 + (o.luckyNames?.length ? 82 : 0), TH = WY + 60 - TY;
   ctx.save(); ctx.shadowColor = 'rgba(40,30,20,.18)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
   ctx.beginPath(); ctx.moveTo(X + 40, TY); ctx.lineTo(W - X - 40, TY); ctx.arcTo(W - X, TY, W - X, TY + 40, 40); ctx.lineTo(W - X, CUT - R); ctx.arc(W - X, CUT, R, -Math.PI / 2, Math.PI / 2, true);
   ctx.lineTo(W - X, TY + TH - 40); ctx.arcTo(W - X, TY + TH, W - X - 40, TY + TH, 40); ctx.lineTo(X + 40, TY + TH); ctx.arcTo(X, TY + TH, X, TY + TH - 40, 40); ctx.lineTo(X, CUT + R); ctx.arc(X, CUT, R, Math.PI / 2, -Math.PI / 2, true);
@@ -178,10 +180,6 @@ async function drawDayCard(o) {
     const tw = parts.reduce((w, [c, n]) => w + ctx.measureText(n).width + (c ? 36 : 0) + 24, -24); let lx = (W - tw) / 2;
     for (const [c, n] of parts) { if (c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx + 12, ly - 11, 12, 0, Math.PI * 2); ctx.fill(); lx += 36; } ctx.fillStyle = c ? INK : MUTE; ctx.fillText(n, lx, ly); lx += ctx.measureText(n).width + 24; }
   }
-  // two reply buttons, drawn (a playful "tick one")
-  const BY = TY + TH + 50, BW = (IW - 24) / 2, BH = 96;
-  rrect(ctx, X, BY, BW, BH, 48); ctx.fillStyle = L1.color; ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.font = '800 40px Nunito' + CJK; ctx.textAlign = 'center'; ctx.fillText(o.yes, X + BW / 2, BY + 62, BW - 40);
-  rrect(ctx, X + BW + 24, BY, BW, BH, 48); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = '#E3D9CC'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = INK; ctx.fillText(o.no, X + BW * 1.5 + 24, BY + 62, BW - 40); ctx.textAlign = 'left';
   // footer: QR
   const FY = H - 230, Q = 170;
   ctx.fillStyle = 'rgba(46,40,34,.12)'; ctx.fillRect(X, FY - 34, IW, 2);

@@ -54,7 +54,7 @@ function sendDay(e, pr, name, best) {
   const d = bestDate(best), c = pairCardOf(e, pr, name, best), nm = (k, x = {}) => putName(t(k, { ...x, name: '{n}' }), name);
   sendDayCard({ art: e.art, label: c.label, lucky: c.lucky, luckyNames: c.luckyNames, title: nm('{name}, shall we meet up?'), dayLabel: t('Our best day'),
     date: fmt(d, 'md'), week: WEEK_LONG[new Date(d + 'T12:00:00').getDay()], why: t('Of the next two weeks, the day that flows best for both of us.'),
-    wearLabel: t('Wear our lucky colors'), yes: t('I’m in'), no: t('Another day'), cta: nm('{name}, scan to see our day'), ctaSub: t('See what we are to each other, and our best days together.'), qr: c.qr },
+    wearLabel: t('Wear our lucky colors'), cta: nm('{name}, scan to see our day'), ctaSub: t('See what we are to each other, and our best days together.'), qr: c.qr },
     { ...pairShare(), kind: 'together', text: nm('{name}, our best day in the next two weeks is {date}. Shall we meet up?', { date: fmt(d, 'full') }) });
 }
 // sending it to that one friend: the message goes with the image
