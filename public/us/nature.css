@@ -1099,3 +1099,9 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 [data-theme=dark] .kin-tag, [data-theme=dark] .kin-badge { color:#f0cf8e; background:rgba(240,207,142,.14); }
 .kin-badge.inv { color:#4f6645; background:#e6eddf; }
 [data-theme=dark] .kin-badge.inv { color:#cfe5c4; background:rgba(120,170,100,.16); }
+/* sending a relationship card to one friend: live preview and a note */
+.pc-prev { margin-top:10px; display:flex; justify-content:center; }
+.pc-prev img { width:min(58%, 240px); aspect-ratio:9/16; border-radius:14px; box-shadow:0 10px 28px rgba(40,30,20,.18); background:var(--soft); }
+.pc-notes { display:flex; flex-wrap:wrap; gap:8px; }
+.pc-notes .chip { height:auto; padding:8px 12px; font-size:14px; cursor:pointer; white-space:normal; text-align:left; }
+.pc-notes .chip.on { background:var(--ink); border-color:var(--ink); color:var(--bg); }

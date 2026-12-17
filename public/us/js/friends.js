@@ -2,7 +2,7 @@
 // inviting; and the pair page after opening a friend's link.
 import { mid } from './artsize.js';
 import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen } from './core.js';
-import { sharePair } from './share.js';
+import { sharePair, sendPairCard } from './share.js';
 import { needAccount } from './onboard.js';
 import { dateField, pickDate } from './pickers.js';
 
@@ -30,6 +30,24 @@ export function pairEn(pr, mine, name) {
     title: put(R[ten].title), toYou: put(R[ten].toYou), toThem: put(R[back].toThem || ''), tryIt: put(R[ten].try),
     share: R[ten].share, sub: `${A.image} + ${B.image}`, shareBody: ten === back ? t('We are {a}.', { a: both }) : putName(t('{n} is my {a}. I’m {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' }), name || (zh ? '' : lang === 'en' ? 'my friend' : t('my friend'))).replace(/^my/, 'My') };
 }
+// the relationship card to show off: a stamp for the kind of pair, both of you, what you are to each other, how well you click
+// (set by the kind of pair, always warm), the best day, and a QR code to my invite
+const STAMP = { 合: 'Born to click', 同: 'Side by side', 我生: 'Got your back', 生我: 'Got my back', 我克: 'Push each other up', 克我: 'Push each other up' };
+const CLICK = { 合: 98, 我生: 94, 生我: 94, 同: 91, 我克: 87, 克我: 87 };
+function pairCardOf(e, pr, name, best) {
+  const A = S.C.stems[e.me], B = S.C.stems[e.them], code = S.me?.user?.inviteCode, mine = you();
+  const nm = (k) => putName(t(k, { name: '{n}' }), name);
+  return { art: e.art, name, label: nm('For {name}'), sendLabel: nm('Send to {name}'), meEl: A.element, themEl: B.element, stamp: STAMP[pr.kind] && t(STAMP[pr.kind]),
+    title: e.mutual ? t('We’re {role}', { role: e.role }) : t('You’re my {role}', { role: e.role }), sub: e.mutual ? '' : t('And I’m your {role}', { role: e.backRole }),
+    signer: realName(S.me?.user?.nickname) || t('Me'),
+    lucky: pr.lucky?.length ? pr.lucky : [A.element, B.element], luckyLabel: t('Our lucky colors'), luckyNames: (pr.lucky?.length ? pr.lucky : [A.element, B.element]).map((el) => S.C.elements[el].lucky[0][0]),
+    scoreLabel: t('How well we click'), score: (CLICK[pr.kind] || 90) + (A.polarity !== B.polarity ? 1 : 0),
+    best: best ? [t('Our best day'), `${fmt(bestDate(best), 'md')} ${WEEK_LONG[new Date(bestDate(best) + 'T12:00:00').getDay()]}`] : null,
+    cta: nm('{name}, scan to see our painting'), ctaSub: t('See what we are to each other, and our best days together.'),
+    qr: code ? `i/${code}` : mine ? `s/${mine.slug}` : null };
+}
+// sending it to that one friend: the message goes with the image
+const sendTo = (e, pr, name, best) => sendPairCard(pairCardOf(e, pr, name, best), { ...pairShare(), text: putName(t('{name}, I made our relationship card. Take a look!', { name: '{n}' }), name) });
 // {n} → the friend's name; without one, "your friend" / TA (capitalized where a sentence starts). Latin names get spaces inside Chinese
 function putName(x, name) {
   const n = name || (zh ? 'TA' : lang === 'en' ? 'your friend' : t('your friend')), latin = zh && /^[\x20-\x7e]+$/.test(n);
@@ -135,7 +153,7 @@ function friendSheet(f) {
     <div class="card" style="margin-top:12px${f.opened ? ';display:none' : ''}">${f.today ? `<p class="today2" style="margin:0 0 10px"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You today: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(name), level: level(f.today.them.k).word })}</span></p>` : ''}
       ${f.pair.best ? `<p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:2px">${fmt(bestDate(f.pair.best), 'full')}</h3><p class="small" style="margin:2px 0 0">${t('The day in the next two weeks that is strongest for both of you.')}</p>` : ''}</div>
     ${f.pair.best ? `<button class="btn block" id="fBest" style="margin-top:12px">${t('Send {name} our best day', { name: esc(name) })}</button>` : ''}
-    <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share')}</button>
+    <button class="btn ghost block" id="fShare" style="margin-top:12px">${esc(putName(t('Send {name} our card', { name: '{n}' }), name))}</button>
     ${f.kin ? `<button class="linkbtn kin-del" id="fDel">${t('Remove this profile')}</button>` : ''}`);
   $('#fDel')?.addEventListener('click', async () => {
     if (!confirm(t('Remove {name} from your Match Profiles?', { name }))) return;
@@ -148,7 +166,7 @@ function friendSheet(f) {
       { kind: 'together', link: S.me?.user?.inviteCode ? shareLink(`i/${S.me.user.inviteCode}`, 'together') : shareLink('', 'together'),
         text: t('Our best day together in the next two weeks: {date}. Shall we do something?', { date: fmt(d, 'full') }) });
   });
-  $('#fShare').addEventListener('click', () => sharePair({ art: e.art, el: elOf(p), kicker: t('Me & {name}', { name }), title: e.share, sub: e.sub, meta: signName(p), body: e.shareBody, cta: t('What do you two make?') }, pairShare()));
+  $('#fShare').addEventListener('click', () => sendTo(e, f.pair, name, f.pair.best));
 }
 
 // Match Profiles (members): add anyone by name and birthday. It stays in your account; they get no message
@@ -198,8 +216,8 @@ export function pagePair(code, reveal) {
       ${pv.best ? `<div class="card" style="margin-top:14px"><p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:4px">${fmt(bestDate(pv.best), 'full')}</h3></div>` : ''}
       <div class="btns">${S.me ? `<a class="btn block" href="#/friends">${t('See all my friends')}</a>` : young ? `<p class="hint">${t('Flow Day accounts are for ages 13 and up.')}</p>`
         : `<a class="btn block" href="#/today">${t('See my day today')}</a><button class="btn ghost block" id="pairSignup">${t('Save this painting — free account')}</button>`}
-        <button class="btn ghost block" id="pairShare">${t('Share')}</button></div></div></div>`;
+        <button class="btn ghost block" id="pairShare">${esc(putName(t('Send {name} our card', { name: '{n}' }), name))}</button></div></div></div>`;
   $('#pairSignup')?.addEventListener('click', () => needAccount(t('Save your sign and your painting with {name} — and see their day next to yours.', { name: real || t('your friend') })));
-  $('#pairShare').addEventListener('click', () => sharePair({ art: e.art, el: mine ? elOf(mine) : 'Earth', kicker: t('Me & {name}', { name: real || t('a friend') }), title: e.share, sub: e.sub, meta: mine && them ? `${signName(mine)} & ${signName(them)}` : 'Flow Day', body: e.shareBody, cta: t('What do you two make?') }, pairShare()));
+  $('#pairShare').addEventListener('click', () => sendTo(e, pv.pair, name, pv.best));
   if (reveal) setTimeout(() => buzz(16), 1200);
 }

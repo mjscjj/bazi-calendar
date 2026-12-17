@@ -1860,6 +1860,13 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   });
 
   // 邀请：落地页能看到邀请人的本命形象（不含生日）；我的邀请页
+  // 分享卡上的二维码：只给本站的邀请链接（i/码）和画像链接（s/slug），扫码打开同一个页面
+  route('GET', '/api/qr.svg', async ({ req, q }) => {
+    const path = String(q.get('p') || ''), lg = String(q.get('lang') || '');
+    if (!/^(?:i\/[A-Z0-9]{3,10}|s\/[a-z0-9-]{1,40}|)$/.test(path) || (lg && !LANG_CODES.includes(lg))) throw new HttpError(404, 'Not found');
+    const url = publicBase(req).replace(/\/?$/, '/') + path + '?utm_source=share&utm_content=pair_qr' + (lg && lg !== 'en' ? '&lang=' + lg : '');
+    return { __raw: qrSvg(url), __type: 'image/svg+xml', __headers: { 'Cache-Control': 'public, max-age=86400' } };
+  });
   route('GET', '/api/invite/:code', async ({ params }) => {
     const inv = db.get("SELECT * FROM users WHERE invite_code = ? AND status = 'active'", String(params.code).toUpperCase());
     if (!inv) throw new HttpError(404, '邀请链接已失效');
@@ -1876,10 +1883,14 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (anon && !u && !db.get('SELECT 1 x FROM events WHERE user_id = ? AND anon_id = ? LIMIT 1', inv.id, anon)
       && (db.get('SELECT 1 x FROM invite_views WHERE inviter_id = ? AND anon_id = ?', inv.id, anon) || db.get('SELECT COUNT(*) n FROM invite_views WHERE inviter_id = ?', inv.id).n < 50))
       db.run('INSERT OR REPLACE INTO invite_views(inviter_id, anon_id, dm, created_at) VALUES(?,?,?,?)', inv.id, anon, me.dm, nowIso());
-    return { name: inv.nickname || '你的朋友', pair: C.pair(me.dm, you.dm), best: pairBest(me, you) };
+    return { name: inv.nickname || '你的朋友', pair: pairOf(me, you), best: pairBest(me, you) };
   });
   // 朋友的画：通过链接连上的人——你邀请的、邀请你的、已经注册后点链接互相配的。双方只看到对方的日干形象和这张画
   // withDm：AI 追问看两个人时要对方的日干（不发给页面）
+  // 两个人共同的幸运五行（关系卡的配色）：交集；没有交集就各取自己的第一个
+  const WX_EN = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
+  const luckOf = (a, b) => { const both = a.xi.filter((i) => b.xi.includes(i)); return (both.length ? both.slice(0, 2) : [...new Set([a.xi[0], b.xi[0]])]).map((i) => WX_EN[i]); };
+  const pairOf = (a, b) => ({ ...C.pair(a.dm, b.dm), lucky: luckOf(a, b) });
   function friendsOf(u, brief = false, withDm = false) {
     const rows = db.all(`SELECT invitee_id id, created_at, 'invited' src FROM invites WHERE inviter_id = ?
       UNION ALL SELECT inviter_id, created_at, 'inviter' FROM invites WHERE invitee_id = ?
@@ -1895,7 +1906,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       const fc = mine && f.birth_date ? chartOf(f) : null;
       // 两个人今天各自的档位（美国版「朋友的今天」）：只给 1–5 档，不给精确分数和日柱，免得被拼出生日
       const today = fc && usToday ? { me: { k: usToday.me }, them: { k: dayOut(fc, usToday.y, usToday.m, usToday.d, false).level.k } } : undefined;
-      return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...C.pair(mine.dm, fc.dm), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(withDm && fc ? { dm: fc.dm } : {}) };
+      return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...pairOf(mine, fc), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(withDm && fc ? { dm: fc.dm } : {}) };
     }).filter(Boolean);
   }
   // 打开了我的链接、还没注册的朋友：只有两人的画和打开的日子
@@ -1909,7 +1920,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   function kinOut(mine, k) {
     const kc = chart({ date: k.birth_date }, null, engineVer()), [y, m, d] = bjDay().split('-').map(Number);
     const today = env.US_EDITION === '1' ? { me: { k: dayOut(mine, y, m, d, false).level.k }, them: { k: dayOut(kc, y, m, d, false).level.k } } : undefined;
-    return { kin: k.id, name: k.name, at: k.created_at, today, pair: { ...C.pair(mine.dm, kc.dm), best: pairBest(mine, kc) } };
+    return { kin: k.id, name: k.name, at: k.created_at, today, pair: { ...pairOf(mine, kc), best: pairBest(mine, kc) } };
   }
   function kinOf(u) {
     if (!u.birth_date) return [];
@@ -1942,7 +1953,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const f = connectFriend(u.id, body.code, body.anonId);
     if (!f) throw new HttpError(404, '链接已失效');
     const me = u.birth_date ? chartOf(u) : null, fc = f.birth_date ? chartOf(f) : null;
-    return { name: shownName(f), pair: me && fc ? C.pair(me.dm, fc.dm) : null, best: me && fc ? pairBest(me, fc) : null };
+    return { name: shownName(f), pair: me && fc ? pairOf(me, fc) : null, best: me && fc ? pairBest(me, fc) : null };
   });
   route('GET', '/api/me/invite', async ({ req }) => {
     const u = requireUser(req);

@@ -1,6 +1,6 @@
 // Share images: a 1080 × 1920 story card for a sign or a pair painting.
 import { full } from './artsize.js';
-import { $, $$, S, SITE, track, toast, openSheet, signName, fullName, elOf, shareLink, shareBase, art, t, zh, lang, IN_APP, IN_APP_NAME, aSign } from './core.js';
+import { $, $$, esc, S, SITE, track, toast, openSheet, signName, fullName, elOf, shareLink, shareBase, art, t, zh, lang, IN_APP, IN_APP_NAME, aSign } from './core.js';
 import { familyName } from './portraits.js';
 
 // Nunito and Fraunces have no Chinese glyphs: every canvas font falls back to a CJK face
@@ -61,6 +61,101 @@ async function drawCard(o) {
   ctx.font = "400 48px 'Nunito'" + CJK; ctx.fillText(o.cta || t("What's your nature portrait?"), X, 1856, IW - sw - 40);
   ctx.font = '600 28px Nunito' + CJK; ctx.textAlign = 'right'; ctx.fillText(SITE, W - X, 1850); ctx.textAlign = 'left';
   return cv;
+}
+// a relationship card sent to one friend: addressed to them ("For Ryan"), what they are to me and I to them, a short note
+// from me, our best day as an invitation, how well we click, and a QR code that opens our painting (o.qr = 'i/CODE' or 's/slug')
+async function drawPairCard(o) {
+  await Promise.all(["800 64px 'Nunito'", "800 100px 'Nunito'", '700 44px Nunito', '600 28px Nunito', '500 30px Nunito'].map((f) => document.fonts.load(f + CJK)));
+  const W = 1080, H = 1920, X = 72, IW = W - 2 * X, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), img = await loadImg(full(o.art)), A = S.C.elements[o.meEl], B = S.C.elements[o.themEl], INK = '#2E2822', MUTE = '#857B70';
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, B.tint); bg.addColorStop(0.55, '#FBF7F0'); bg.addColorStop(1, A.tint);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const center = (txt, y) => { ctx.textAlign = 'center'; ctx.fillText(txt, W / 2, y, IW); ctx.textAlign = 'left'; };
+  const fit = (txt, weight, size, min, max) => { ctx.font = `${weight} ${size}px 'Nunito'` + CJK; while (ctx.measureText(txt).width > max && size > min) { size -= 2; ctx.font = `${weight} ${size}px 'Nunito'` + CJK; } return size; };
+  const card = (x, y, w, h, fill = '#FFFFFF') => { ctx.save(); ctx.shadowColor = 'rgba(40,30,20,.08)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6; rrect(ctx, x, y, w, h, 32); ctx.fillStyle = fill; ctx.fill(); ctx.restore(); };
+  // header: logo, and who the card is for
+  ctx.save(); rrect(ctx, X, 76, 56, 56, 14); ctx.clip(); ctx.drawImage(await loadImg('logo-96.png'), X, 76, 56, 56); ctx.restore();
+  ctx.fillStyle = INK; ctx.font = "800 50px 'Nunito'"; ctx.fillText('flow day', X + 72, 120);
+  ctx.font = '700 32px Nunito' + CJK; const lw = Math.min(520, ctx.measureText(o.label).width + 56); rrect(ctx, W - X - lw, 74, lw, 60, 30); ctx.fillStyle = B.color; ctx.fill();
+  ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.fillText(o.label, W - X - lw / 2, 116, lw - 40); ctx.textAlign = 'left';
+  // the painting, with a round stamp for the kind of pair
+  const PY = 170, PH = 600;
+  ctx.save(); ctx.shadowColor = 'rgba(40,30,20,.22)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 22; rrect(ctx, X, PY, IW, PH, 40); ctx.fillStyle = '#FEF4E5'; ctx.fill(); ctx.restore();
+  ctx.save(); rrect(ctx, X, PY, IW, PH, 40); ctx.clip(); const ih = Math.max(PH, IW * img.height / img.width), iw = ih * img.width / img.height; ctx.drawImage(img, X + (IW - iw) / 2, PY + (PH - ih) / 2, iw, ih); ctx.restore();
+  if (o.stamp) {
+    const R = 100, cx = W - X - 64, cy = PY + PH - 36, ws = o.stamp.split(' '), words = zh ? [o.stamp.slice(0, 2), o.stamp.slice(2)] : ws.length > 1 ? [ws.slice(0, Math.ceil(ws.length / 2)).join(' '), ws.slice(Math.ceil(ws.length / 2)).join(' ')] : [o.stamp];
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.16);
+    ctx.fillStyle = 'rgba(255,250,242,.94)'; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#C0392B'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, R - 10, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R - 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#C0392B'; ctx.textAlign = 'center';
+    let fs = zh ? 44 : 34; ctx.font = `800 ${fs}px 'Nunito'` + CJK; while (words.some((w) => ctx.measureText(w).width > (R - 30) * 1.7) && fs > 20) { fs -= 2; ctx.font = `800 ${fs}px 'Nunito'` + CJK; }
+    words.forEach((w, i) => ctx.fillText(w, 0, (i - (words.length - 1) / 2) * fs * 1.15 + fs * 0.36));
+    ctx.font = '700 16px Nunito'; ctx.fillText('★ FLOW DAY ★', 0, R - 34); ctx.restore(); ctx.textAlign = 'left';
+  }
+  // to them: what you are to me, and what I am to you. The middle block sits centred between the painting and the footer
+  ctx.font = '700 48px Nunito' + CJK; const noteLines = o.note ? wrapLines(ctx, o.note, IW - 160).slice(0, 2) : [], NH = 120 + noteLines.length * 66;
+  const blockH = 96 + (o.sub ? 70 : 0) + 50 + (o.note ? NH + 24 : 0) + 170 + (o.luckyNames?.length ? 70 : 0), top = PY + PH + 40, room = H - 230 - 60 - top;
+  let y = top + Math.max(0, (room - blockH) / 2) + 90;
+  ctx.fillStyle = INK; fit(o.title, 800, 96, 56, IW - 40); center(o.title, y);
+  if (o.sub) { y += 70; ctx.fillStyle = A.color; ctx.font = '700 42px Nunito' + CJK; center(o.sub, y); }
+  // a note from me, signed
+  y += 50;
+  if (o.note) {
+    const lines = noteLines;
+    card(X, y, IW, NH);
+    ctx.fillStyle = B.tint; ctx.font = "800 150px 'Nunito'"; ctx.fillText('“', X + 26, y + 130);
+    ctx.fillStyle = INK; ctx.font = '700 48px Nunito' + CJK; lines.forEach((l, i) => ctx.fillText(l, X + 120, y + 84 + i * 66, IW - 160));
+    ctx.fillStyle = MUTE; ctx.font = '600 30px Nunito' + CJK; ctx.textAlign = 'right'; ctx.fillText(`— ${o.signer}`, W - X - 40, y + NH - 30); ctx.textAlign = 'left';
+    y += NH + 24;
+  }
+  // our best day as an invitation, and how well we click
+  const SH = 170, gap = 24, w2 = o.best ? (IW - gap) / 2 : IW;
+  if (o.best) {
+    card(X, y, w2, SH);
+    ctx.fillStyle = (S.C.elements[o.lucky[1] || o.lucky[0]] || B).color; ctx.font = '700 28px Nunito' + CJK; ctx.fillText(o.best[0], X + 36, y + 56, w2 - 60);
+    ctx.fillStyle = INK; fit(o.best[1], 800, 54, 30, w2 - 70); ctx.fillText(o.best[1], X + 36, y + 134, w2 - 60);
+  }
+  // how well we click, in the colours both of us are lucky with (o.lucky: one or two elements), named on the card
+  const sx = o.best ? X + w2 + gap : X, L1 = S.C.elements[o.lucky[0]] || A, L2 = S.C.elements[o.lucky[1] || o.lucky[0]] || B;
+  ctx.save(); ctx.shadowColor = 'rgba(40,30,20,.08)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6; rrect(ctx, sx, y, w2, SH, 32);
+  const lg = ctx.createLinearGradient(sx, y, sx + w2, y + SH); lg.addColorStop(0, L1.tint); lg.addColorStop(1, L2.tint); ctx.fillStyle = lg; ctx.fill(); ctx.restore();
+  ctx.fillStyle = L1.color; ctx.font = '700 28px Nunito' + CJK; ctx.fillText(o.scoreLabel, sx + 36, y + 56);
+  ctx.font = "800 80px 'Nunito'"; ctx.fillText(`${o.score}%`, sx + 34, y + 140);
+  const bx = sx + 34 + ctx.measureText(`${o.score}%`).width + 24, bw = w2 - (bx - sx) - 36;
+  if (bw > 50) { rrect(ctx, bx, y + 106, bw, 18, 9); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill(); const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, L1.color); g.addColorStop(1, L2.color); rrect(ctx, bx, y + 106, bw * o.score / 100, 18, 9); ctx.fillStyle = g; ctx.fill(); }
+  // our lucky colours under the two cards: a dot and a name each
+  if (o.luckyNames?.length) {
+    const ly = y + SH + 54; ctx.font = '600 28px Nunito' + CJK;
+    const parts = [[null, o.luckyLabel], ...o.luckyNames.map((n, i) => [[L1, L2][i].color, n])];
+    const tw2 = parts.reduce((w, [c, n]) => w + ctx.measureText(n).width + (c ? 34 : 0) + 22, -22); let lx = (W - tw2) / 2;
+    for (const [c, n] of parts) { if (c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx + 11, ly - 10, 11, 0, Math.PI * 2); ctx.fill(); lx += 34; } ctx.fillStyle = c ? INK : MUTE; ctx.fillText(n, lx, ly); lx += ctx.measureText(n).width + 22; }
+  }
+  // footer: a QR code that opens our painting for them
+  const FY = H - 230, Q = 170;
+  ctx.fillStyle = 'rgba(46,40,34,.12)'; ctx.fillRect(X, FY - 34, IW, 2);
+  let qr = null; if (o.qr != null) try { qr = await loadImg(`../api/qr.svg?p=${encodeURIComponent(o.qr)}${lang !== 'en' ? '&lang=' + lang : ''}`); } catch {}
+  const tw = qr ? IW - Q - 40 : IW;
+  ctx.fillStyle = INK; fit(o.cta, 800, 50, 32, tw); ctx.fillText(o.cta, X, FY + 46, tw);
+  ctx.fillStyle = MUTE; ctx.font = '500 30px Nunito' + CJK; wrapLines(ctx, o.ctaSub, tw).slice(0, 2).forEach((l, i) => ctx.fillText(l, X, FY + 100 + i * 42));
+  ctx.fillStyle = INK; ctx.font = '700 26px Nunito'; ctx.fillText(SITE, X, FY + 186);
+  if (qr) { rrect(ctx, W - X - Q, FY, Q, Q, 20); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.drawImage(qr, W - X - Q + 10, FY + 10, Q - 20, Q - 20); }
+  return cv;
+}
+// sending the card to one friend: pick (or write) a short note first, see the card change, then share it with a message to them
+export async function sendPairCard(o, share) {
+  const notes = [t('Thanks for always being there.'), t('Turns out we really click.'), t('Free that day? Let’s hang out.'), t('This card is for you.')];
+  let note = notes[0], busy = 0;
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Relationship card')}</p><h2 class="h1">${esc(o.sendLabel)}</h2>
+    <div class="pc-prev"><img id="pcImg" alt=""></div>
+    <p class="label" style="margin:12px 0 6px">${t('Add a note')}</p>
+    <div class="pc-notes">${notes.map((n, i) => `<button type="button" class="chip${i ? '' : ' on'}" data-n="${i}">${esc(n)}</button>`).join('')}</div>
+    <input class="input" id="pcOwn" maxlength="24" placeholder="${t('Or write your own')}" style="margin-top:8px">
+    <button class="btn block" id="pcNext" style="margin-top:12px">${esc(o.sendLabel)}</button>`);
+  const draw = async () => { const k = ++busy, cv = await drawPairCard({ ...o, note }); if (k === busy && $('#pcImg')) $('#pcImg').src = cv.toDataURL('image/jpeg', 0.8); };
+  draw();
+  $$('.pc-notes [data-n]').forEach((b) => b.addEventListener('click', () => { $$('.pc-notes .chip').forEach((c) => c.classList.toggle('on', c === b)); $('#pcOwn').value = ''; note = notes[+b.dataset.n]; draw(); }));
+  let tm; $('#pcOwn').addEventListener('input', (e) => { clearTimeout(tm); tm = setTimeout(() => { const v = e.target.value.trim(); $$('.pc-notes .chip').forEach((c) => c.classList.remove('on')); note = v || ''; draw(); }, 300); });
+  $('#pcNext').addEventListener('click', () => shareImage(() => drawPairCard({ ...o, note }), 'flowday-us.jpg', share?.kind || 'pair', { ...share, withText: true }));
 }
 // a lot from the oracle: one painting, one kind line, nothing else (never the question that was asked).
 // o.seal: the person's chosen Chinese name; its red seal is pressed in the painting's lower right corner, the way a painter signs
@@ -143,7 +238,7 @@ export async function shareImage(make, filename, kind, share = {}) {
       <button type="button" id="doLink">${ico('link')}<span>${t('Copy link')}</span></button></div>`, '', share.onClose || null);
   track('us_share', { sign: kind, slug: share.slug, step: 'open' });
   $('#doShare')?.addEventListener('click', async () => {
-    try { await navigator.share({ files: [file] }); track('us_share', { sign: kind, slug: share.slug, step: 'shared' }); } catch {}
+    try { await navigator.share(share.withText ? { files: [file], text: `${text} ${link}` } : { files: [file] }); track('us_share', { sign: kind, slug: share.slug, step: 'shared' }); } catch {}
   });
   $('#doSave')?.addEventListener('click', () => track('us_share', { sign: kind, slug: share.slug, step: 'saved' }));
   $$('.sharerow [data-to]').forEach((a) => a.addEventListener('click', () => track('us_share', { sign: kind, slug: share.slug, step: a.dataset.to })));
