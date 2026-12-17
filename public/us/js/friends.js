@@ -2,7 +2,7 @@
 // inviting; and the pair page after opening a friend's link.
 import { mid } from './artsize.js';
 import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen } from './core.js';
-import { sharePair, sendPairCard } from './share.js';
+import { sendPairCard, sendDayCard } from './share.js';
 import { needAccount } from './onboard.js';
 import { dateField, pickDate } from './pickers.js';
 
@@ -48,6 +48,14 @@ function pairCardOf(e, pr, name, best) {
     best: best ? [t('Our best day'), `${fmt(bestDate(best), 'md')} ${WEEK_LONG[new Date(bestDate(best) + 'T12:00:00').getDay()]}`] : null,
     cta: nm('{name}, scan to see our painting'), ctaSub: t('See what we are to each other, and our best days together.'),
     qr: code ? `i/${code}` : mine ? `s/${mine.slug}` : null };
+}
+// the invitation for our sync day, to that one friend
+function sendDay(e, pr, name, best) {
+  const d = bestDate(best), c = pairCardOf(e, pr, name, best), nm = (k, x = {}) => putName(t(k, { ...x, name: '{n}' }), name);
+  sendDayCard({ art: e.art, label: c.label, lucky: c.lucky, luckyNames: c.luckyNames, title: nm('{name}, shall we meet up?'), dayLabel: t('Our best day'),
+    date: fmt(d, 'md'), week: WEEK_LONG[new Date(d + 'T12:00:00').getDay()], why: t('Of the next two weeks, the day that flows best for both of us.'),
+    wearLabel: t('Wear our lucky colors'), yes: t('I’m in'), no: t('Another day'), cta: nm('{name}, scan to see our day'), ctaSub: t('See what we are to each other, and our best days together.'), qr: c.qr },
+    { ...pairShare(), kind: 'together', text: nm('{name}, our best day in the next two weeks is {date}. Shall we meet up?', { date: fmt(d, 'full') }) });
 }
 // sending it to that one friend: the message goes with the image
 const sendTo = (e, pr, name, best) => sendPairCard(pairCardOf(e, pr, name, best), { ...pairShare(), text: putName(t('{name}, I made our relationship card. Take a look!', { name: '{n}' }), name) });
@@ -160,20 +168,14 @@ function friendSheet(f) {
     <div class="card" style="margin-top:12px${f.opened ? ';display:none' : ''}">${f.today ? `<p class="label">${t('Today’s score')}</p><div class="score2">${scoreBox(t('Me'), f.today.me)}${scoreBox(name, f.today.them)}</div>
       <p class="small" style="margin:8px 0 12px">${t('0–100: how smoothly each of your days flows today, read from your own birthday.')}</p>` : ''}
       ${f.pair.best ? `<p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:2px">${fmt(bestDate(f.pair.best), 'full')}</h3><p class="small" style="margin:2px 0 0">${t('The day in the next two weeks that is strongest for both of you.')}</p>` : ''}</div>
-    ${f.pair.best ? `<button class="btn block" id="fBest" style="margin-top:12px">${t('Send {name} our best day', { name: esc(name) })}</button>` : ''}
-    <button class="btn ghost block" id="fShare" style="margin-top:12px">${esc(putName(t('Send {name} our card', { name: '{n}' }), name))}</button>
+    <button class="btn block" id="fShare" style="margin-top:12px">${esc(putName(t('Send {name} our card', { name: '{n}' }), name))}</button>
+    ${f.pair.best ? `<button class="btn ghost block" id="fBest" style="margin-top:12px">${esc(putName(t('Send {name} our best day', { name: '{n}' }), name))}</button>` : ''}
     ${f.kin ? `<button class="linkbtn kin-del" id="fDel">${t('Remove this profile')}</button>` : ''}`);
   $('#fDel')?.addEventListener('click', async () => {
     if (!confirm(t('Remove {name} from your Match Profiles?', { name }))) return;
     try { await api('DELETE', `kin/${f.kin}`); closeSheet(); pageFriends(); } catch (x) { toast(x.message); }
   });
-  $('#fBest')?.addEventListener('click', () => {
-    const d = bestDate(f.pair.best);
-    sharePair({ art: e.art, el: elOf(p), kicker: t('Our best day'), title: fmt(d, 'md'), sub: WEEK_LONG[new Date(d + 'T12:00:00').getDay()], meta: e.sub,
-      body: t('The strongest day for both of us in the next two weeks. Shall we do something together?'), cta: t('Find your best days together') },
-      { kind: 'together', link: S.me?.user?.inviteCode ? shareLink(`i/${S.me.user.inviteCode}`, 'together') : shareLink('', 'together'),
-        text: t('Our best day together in the next two weeks: {date}. Shall we do something?', { date: fmt(d, 'full') }) });
-  });
+  $('#fBest')?.addEventListener('click', () => sendDay(e, f.pair, name, f.pair.best));
   $('#fShare').addEventListener('click', () => sendTo(e, f.pair, name, f.pair.best));
 }
 

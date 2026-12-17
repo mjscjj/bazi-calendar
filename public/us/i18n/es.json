@@ -157,9 +157,6 @@
  "Every pair of signs makes its own painting. Want to see ours?": "Cada par de signos crea su propia pintura. ¿Quieres ver la nuestra?",
  "Send {name} our best day": "Comparte nuestro mejor día con {name}",
  "Our best day": "Nuestro mejor día",
- "The strongest day for both of us in the next two weeks. Shall we do something together?": "El día más favorable para los dos en las próximas dos semanas. ¿Hacemos algo juntos?",
- "Our best day together in the next two weeks: {date}. Shall we do something?": "Nuestro mejor día en las próximas dos semanas: {date}. ¿Hacemos algo?",
- "Find your best days together": "Encuentren sus mejores días juntos",
  "You are both {a}": "Ambos son {a}",
  "{a} nourishes {b}": "{a} nutre a {b}",
  "{a} shapes {b}": "{a} moldea a {b}",
@@ -1486,5 +1483,12 @@
  "Free that day? Let’s hang out.": "¿Libre ese día? Salgamos.",
  "This card is for you.": "Esta tarjeta es para ti.",
  "Our lucky colors": "Nuestros colores de la suerte",
- "0–100: how smoothly each of your days flows today, read from your own birthday.": "0–100: qué tan fluido va el día de cada uno hoy, según su propio cumpleaños."
+ "0–100: how smoothly each of your days flows today, read from your own birthday.": "0–100: qué tan fluido va el día de cada uno hoy, según su propio cumpleaños.",
+ "Of the next two weeks, the day that flows best for both of us.": "De las próximas dos semanas, el día que mejor fluye para los dos.",
+ "Wear our lucky colors": "Ese día, vistan",
+ "I’m in": "¡Me apunto!",
+ "Another day": "Otro día",
+ "{name}, shall we meet up?": "{name}, ¿nos vemos?",
+ "{name}, scan to see our day": "{name}, escanea y mira nuestro día",
+ "{name}, our best day in the next two weeks is {date}. Shall we meet up?": "{name}, nuestro mejor día de las próximas dos semanas es el {date}. ¿Nos vemos?"
 }

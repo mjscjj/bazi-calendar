@@ -141,6 +141,59 @@ async function drawPairCard(o) {
   if (qr) { rrect(ctx, W - X - Q, FY, Q, Q, 20); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.drawImage(qr, W - X - Q + 10, FY + 10, Q - 20, Q - 20); }
   return cv;
 }
+// an invitation for our sync day, sent to one friend: a ticket with the date, why this day, the colours we're both lucky with
+// to wear that day, two reply buttons drawn on it, and a QR code back to our painting
+async function drawDayCard(o) {
+  await Promise.all(["800 64px 'Nunito'", "800 150px 'Nunito'", '700 44px Nunito', '600 28px Nunito', '500 30px Nunito'].map((f) => document.fonts.load(f + CJK)));
+  const W = 1080, H = 1920, X = 72, IW = W - 2 * X, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), img = await loadImg(full(o.art)), L1 = S.C.elements[o.lucky[0]], L2 = S.C.elements[o.lucky[1] || o.lucky[0]], INK = '#2E2822', MUTE = '#857B70';
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, L1.tint); bg.addColorStop(0.5, '#FBF7F0'); bg.addColorStop(1, L2.tint); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const center = (txt, y, max = IW) => { ctx.textAlign = 'center'; ctx.fillText(txt, W / 2, y, max); ctx.textAlign = 'left'; };
+  const fit = (txt, weight, size, min, max) => { ctx.font = `${weight} ${size}px 'Nunito'` + CJK; while (ctx.measureText(txt).width > max && size > min) { size -= 2; ctx.font = `${weight} ${size}px 'Nunito'` + CJK; } return size; };
+  // header
+  ctx.save(); rrect(ctx, X, 76, 56, 56, 14); ctx.clip(); ctx.drawImage(await loadImg('logo-96.png'), X, 76, 56, 56); ctx.restore();
+  ctx.fillStyle = INK; ctx.font = "800 50px 'Nunito'"; ctx.fillText('flow day', X + 72, 120);
+  ctx.font = '700 32px Nunito' + CJK; const lw = Math.min(520, ctx.measureText(o.label).width + 56); rrect(ctx, W - X - lw, 74, lw, 60, 30); ctx.fillStyle = L1.color; ctx.fill();
+  ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.fillText(o.label, W - X - lw / 2, 116, lw - 40); ctx.textAlign = 'left';
+  // the question, big
+  ctx.fillStyle = INK; fit(o.title, 800, 84, 50, IW); center(o.title, 260);
+  // the ticket: the painting on top, a perforated line, then the date
+  ctx.font = '500 34px Nunito' + CJK; const whyLines = wrapLines(ctx, o.why, IW - 140).slice(0, 2);
+  const TY = 320, PH = 470, CUT = TY + PH + 30, R = 30, WY = CUT + 410 + (whyLines.length - 1) * 48 + (o.luckyNames?.length ? 82 : 0), TH = WY + 60 - TY;
+  ctx.save(); ctx.shadowColor = 'rgba(40,30,20,.18)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+  ctx.beginPath(); ctx.moveTo(X + 40, TY); ctx.lineTo(W - X - 40, TY); ctx.arcTo(W - X, TY, W - X, TY + 40, 40); ctx.lineTo(W - X, CUT - R); ctx.arc(W - X, CUT, R, -Math.PI / 2, Math.PI / 2, true);
+  ctx.lineTo(W - X, TY + TH - 40); ctx.arcTo(W - X, TY + TH, W - X - 40, TY + TH, 40); ctx.lineTo(X + 40, TY + TH); ctx.arcTo(X, TY + TH, X, TY + TH - 40, 40); ctx.lineTo(X, CUT + R); ctx.arc(X, CUT, R, Math.PI / 2, -Math.PI / 2, true);
+  ctx.lineTo(X, TY + 40); ctx.arcTo(X, TY, X + 40, TY, 40); ctx.closePath(); ctx.fillStyle = '#FFFDF9'; ctx.fill(); ctx.restore();
+  ctx.save(); rrect(ctx, X + 24, TY + 24, IW - 48, PH - 24, 28); ctx.clip(); const ih = Math.max(PH, (IW - 48) * img.height / img.width), iw = ih * img.width / img.height; ctx.drawImage(img, X + 24 + (IW - 48 - iw) / 2, TY + 24 + (PH - 24 - ih) / 2, iw, ih); ctx.restore();
+  ctx.strokeStyle = '#E3D9CC'; ctx.lineWidth = 3; ctx.setLineDash([14, 12]); ctx.beginPath(); ctx.moveTo(X + R + 16, CUT); ctx.lineTo(W - X - R - 16, CUT); ctx.stroke(); ctx.setLineDash([]);
+  // the date
+  ctx.fillStyle = L1.color; ctx.font = '700 32px Nunito' + CJK; center(o.dayLabel, CUT + 92);
+  ctx.fillStyle = INK; fit(o.date, 800, 150, 90, IW - 120); center(o.date, CUT + 250);
+  ctx.fillStyle = MUTE; ctx.font = '700 44px Nunito' + CJK; center(o.week, CUT + 326);
+  ctx.fillStyle = INK; ctx.font = '500 34px Nunito' + CJK; whyLines.forEach((l, i) => center(l, CUT + 410 + i * 48, IW - 140));
+  // what to wear that day: our lucky colours
+  if (o.luckyNames?.length) {
+    const ly = WY; ctx.font = '600 30px Nunito' + CJK;
+    const parts = [[null, o.wearLabel], ...o.luckyNames.map((n, i) => [[L1, L2][i].color, n])];
+    const tw = parts.reduce((w, [c, n]) => w + ctx.measureText(n).width + (c ? 36 : 0) + 24, -24); let lx = (W - tw) / 2;
+    for (const [c, n] of parts) { if (c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx + 12, ly - 11, 12, 0, Math.PI * 2); ctx.fill(); lx += 36; } ctx.fillStyle = c ? INK : MUTE; ctx.fillText(n, lx, ly); lx += ctx.measureText(n).width + 24; }
+  }
+  // two reply buttons, drawn (a playful "tick one")
+  const BY = TY + TH + 50, BW = (IW - 24) / 2, BH = 96;
+  rrect(ctx, X, BY, BW, BH, 48); ctx.fillStyle = L1.color; ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.font = '800 40px Nunito' + CJK; ctx.textAlign = 'center'; ctx.fillText(o.yes, X + BW / 2, BY + 62, BW - 40);
+  rrect(ctx, X + BW + 24, BY, BW, BH, 48); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = '#E3D9CC'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = INK; ctx.fillText(o.no, X + BW * 1.5 + 24, BY + 62, BW - 40); ctx.textAlign = 'left';
+  // footer: QR
+  const FY = H - 230, Q = 170;
+  ctx.fillStyle = 'rgba(46,40,34,.12)'; ctx.fillRect(X, FY - 34, IW, 2);
+  let qr = null; if (o.qr != null) try { qr = await loadImg(`../api/qr.svg?p=${encodeURIComponent(o.qr)}${lang !== 'en' ? '&lang=' + lang : ''}`); } catch {}
+  const tw2 = qr ? IW - Q - 40 : IW;
+  ctx.fillStyle = INK; fit(o.cta, 800, 50, 32, tw2); ctx.fillText(o.cta, X, FY + 46, tw2);
+  ctx.fillStyle = MUTE; ctx.font = '500 30px Nunito' + CJK; wrapLines(ctx, o.ctaSub, tw2).slice(0, 2).forEach((l, i) => ctx.fillText(l, X, FY + 100 + i * 42));
+  ctx.fillStyle = INK; ctx.font = '700 26px Nunito'; ctx.fillText(SITE, X, FY + 186);
+  if (qr) { rrect(ctx, W - X - Q, FY, Q, Q, 20); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.drawImage(qr, W - X - Q + 10, FY + 10, Q - 20, Q - 20); }
+  return cv;
+}
+export const sendDayCard = (o, share) => shareImage(() => drawDayCard(o), 'flowday-day.jpg', share?.kind || 'together', { ...share, withText: true });
 // sending the card to one friend: pick (or write) a short note first, see the card change, then share it with a message to them
 export async function sendPairCard(o, share) {
   const notes = [t('Thanks for always being there.'), t('Turns out we really click.'), t('Free that day? Let’s hang out.'), t('This card is for you.')];
