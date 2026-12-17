@@ -130,8 +130,6 @@
  "A good day to ask them for help.": "Buen día para pedirle ayuda.",
  "{n} friend": "{n} amigo",
  "{n} friends": "{n} amigos",
- "You: {level}": "Tú: {level}",
- "{name}: {level}": "{name}: {level}",
  "See what you make together": "Mira lo que crean juntos",
  "The painting the two of you make, and what it says about you": "La pintura que crean juntos y lo que dice de ustedes",
  "Each friend's day next to yours — who to reach today": "El día de cada amigo junto al tuyo: a quién saludar hoy",
@@ -146,7 +144,6 @@
  "Your first name": "Tu nombre",
  "Continue": "Continuar",
  "You & {name}": "Tú y {name}",
- "You today: {level}": "Tú hoy: {level}",
  "Best day to do something together": "El mejor día para hacer algo juntos",
  "The day in the next two weeks that is strongest for both of you.": "El día más favorable para ambos en las próximas dos semanas.",
  "Me & {name}": "Yo y {name}",
@@ -1488,5 +1485,6 @@
  "Turns out we really click.": "Resulta que conectamos de verdad.",
  "Free that day? Let’s hang out.": "¿Libre ese día? Salgamos.",
  "This card is for you.": "Esta tarjeta es para ti.",
- "Our lucky colors": "Nuestros colores de la suerte"
+ "Our lucky colors": "Nuestros colores de la suerte",
+ "0–100: how smoothly each of your days flows today, read from your own birthday.": "0–100: qué tan fluido va el día de cada uno hoy, según su propio cumpleaños."
 }

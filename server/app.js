@@ -1898,14 +1898,14 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const byId = new Map();
     for (const r of rows) if (!byId.has(r.id)) byId.set(r.id, r);
     const mine = u.birth_date ? chartOf(u) : null;
-    const usToday = env.US_EDITION === '1' && mine ? (() => { const [y, m, d] = bjDay().split('-').map(Number); return { y, m, d, me: dayOut(mine, y, m, d, false).level.k }; })() : null;
+    const usToday = env.US_EDITION === '1' && mine ? (() => { const [y, m, d] = bjDay().split('-').map(Number); const x = dayOut(mine, y, m, d, false); return { y, m, d, me: { k: x.level.k, s: x.score } }; })() : null;
     // 每位朋友都要排盘、算两周，只取最近的 100 位；brief（美国版今天页）只取 6 位、不算一起做事的日子
     return [...byId.values()].sort((x, y) => (x.created_at < y.created_at ? 1 : -1)).slice(0, brief ? 6 : 100).map((r) => {
       const f = db.get("SELECT * FROM users WHERE id = ? AND status = 'active'", r.id);
       if (!f) return null;
       const fc = mine && f.birth_date ? chartOf(f) : null;
       // 两个人今天各自的档位（美国版「朋友的今天」）：只给 1–5 档，不给精确分数和日柱，免得被拼出生日
-      const today = fc && usToday ? { me: { k: usToday.me }, them: { k: dayOut(fc, usToday.y, usToday.m, usToday.d, false).level.k } } : undefined;
+      const tx = fc && usToday ? dayOut(fc, usToday.y, usToday.m, usToday.d, false) : null, today = tx ? { me: usToday.me, them: { k: tx.level.k, s: tx.score } } : undefined;
       return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...pairOf(mine, fc), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(withDm && fc ? { dm: fc.dm } : {}) };
     }).filter(Boolean);
   }
@@ -1918,9 +1918,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 合拍档案：会员按生日录入的人。会员到期后，已录的照样能看，只是不能再加
   const KIN_CAP = 50;
   function kinOut(mine, k) {
-    const kc = chart({ date: k.birth_date }, null, engineVer()), [y, m, d] = bjDay().split('-').map(Number);
-    const today = env.US_EDITION === '1' ? { me: { k: dayOut(mine, y, m, d, false).level.k }, them: { k: dayOut(kc, y, m, d, false).level.k } } : undefined;
-    return { kin: k.id, name: k.name, at: k.created_at, today, pair: { ...pairOf(mine, kc), best: pairBest(mine, kc) } };
+    // 不给 TA 今天的状态：每天的状态要 TA 自己注册来看（不然录个生日就能替不注册的人天天看）
+    const kc = chart({ date: k.birth_date }, null, engineVer());
+    return { kin: k.id, name: k.name, at: k.created_at, pair: { ...pairOf(mine, kc), best: pairBest(mine, kc) } };
   }
   function kinOf(u) {
     if (!u.birth_date) return [];

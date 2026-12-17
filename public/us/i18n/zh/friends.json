@@ -11,8 +11,6 @@
  "Today": "今天",
  "{n} friend": "{n} 位朋友",
  "{n} friends": "{n} 位朋友",
- "You: {level}": "我：{level}",
- "{name}: {level}": "{name}：{level}",
  "See what you make together": "看看你们一起会画出什么",
  "The painting the two of you make, and what it says about you": "你和朋友的画，以及它说了你们什么",
  "Each friend's day next to yours — who to reach today": "朋友的今天和你的并排看——今天该联系谁",
@@ -28,7 +26,6 @@
  "Your first name": "你的名字",
  "Continue": "继续",
  "You & {name}": "我和{name}",
- "You today: {level}": "我今天：{level}",
  "Best day to do something together": "最适合一起做事的一天",
  "The day in the next two weeks that is strongest for both of you.": "未来两周里对你们俩都最顺的一天。",
  "Me & {name}": "我和{name}",
@@ -121,5 +118,7 @@
  "Turns out we really click.": "原来我们这么合拍。",
  "Free that day? Let’s hang out.": "那天有空吗？一起出去玩。",
  "This card is for you.": "这张卡送给你。",
- "Our lucky colors": "我们的幸运色"
+ "Our lucky colors": "我们的幸运色",
+ "Today’s score": "今日得分",
+ "0–100: how smoothly each of your days flows today, read from your own birthday.": "满分 100：按各自的生日推算，今天过得顺不顺。"
 }
