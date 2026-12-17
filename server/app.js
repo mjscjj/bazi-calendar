@@ -191,6 +191,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   }
   // ----- 付费功能（中文名，以及以后的朋友深读、多问的签、节气画）-----
   // 这些功能不看公测期的 MEMBER_FOR_ALL：要真付费的会员（users.member_until 在未来），或者单买过一次（unlocks 表）
+  const GAN_ORDER = '甲乙丙丁戊己庚辛壬癸';
   const paidPlus = (u) => !!(u?.member_until && u.member_until > nowIso());
   const unlocked = (u, kind) => !!db.get('SELECT 1 x FROM unlocks WHERE user_id = ? AND kind = ?', u.id, kind);
   // source：member（会员含的）/ order（单买，orderNo 是订单号）。单买的解锁不收回
@@ -1986,7 +1987,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('GET', '/api/membership', async ({ req }) => {
     const u = requireUser(req);
     const orders = db.all("SELECT * FROM orders WHERE user_id = ? AND status != 'closed' ORDER BY id DESC LIMIT 50", u.id).map((o) => orderOut(o, false));
-    return { access: access(u), orders, pay: paymentOptions(), ...priceInfo() };
+    // 会员页上「已经为你准备好」的几样预告：日主五行（本命曲的调式）、第一喜用（吉方位）；没填生日就不给
+    const c = u.birth_date ? chartOf(u) : null;
+    const mine = c ? { dm: GAN_ORDER.indexOf(c.dm) >> 1, luck: c.xi[0] } : null;
+    return { access: access(u), orders, pay: paymentOptions(), mine, ...priceInfo() };
   });
   route('POST', '/api/pay/orders', async ({ req, ip, body }) => {
     if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');

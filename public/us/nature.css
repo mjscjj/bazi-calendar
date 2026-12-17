@@ -1027,3 +1027,66 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .pz-plus img { width:22px; height:22px; object-fit:contain; }
 [data-theme=dark] .pz-plus { background:#4a3d1f; color:#f1d58e; }
 .pz-bonus { font-weight:800; color:#8a6a1c; }
+/* Plus page (plus.js): a hero in the sign's tint, then Free and Plus side by side */
+.pl-save { font-style:normal; margin-left:6px; padding:2px 8px; border-radius:99px; background:#607455; color:#fffdf8; font:800 11px/1.5 var(--sans); }
+.pcmp { padding:6px 0; }
+.pc-head, .pc-row { display:grid; grid-template-columns:minmax(0,1fr) 78px 108px; gap:8px; align-items:center; padding:12px 16px; }
+.pc-head { padding-top:8px; padding-bottom:6px; font:800 12px/1 var(--sans); color:var(--ink-3); text-align:center; }
+.pc-head .pc-plus { color:var(--el, #607455); }
+.pc-row + .pc-row { border-top:1px solid var(--line); }
+.pc-what { display:flex; flex-direction:column; gap:2px; color:inherit; text-decoration:none; min-width:0; }
+.pc-what b { font:700 15px/1.3 var(--sans); } .pc-what small { color:var(--ink-3); font-size:12.5px; line-height:1.35; }
+.pc-new { font-style:normal; font:800 10px/1 var(--sans); padding:2px 6px; border-radius:99px; background:color-mix(in srgb, var(--el, #607455) 16%, transparent); color:var(--el, #607455); vertical-align:2px; }
+.pc-free, .pc-mine { text-align:center; font-size:12.5px; line-height:1.3; }
+.pc-free { color:var(--ink-3); }
+.pc-mine { color:var(--ink); font-weight:700; background:color-mix(in srgb, var(--el-tint, #eef0e6) 55%, transparent); border-radius:12px; padding:8px 6px; }
+.pc-yes { font-style:normal; font-weight:900; color:#607455; } .pc-no { color:var(--ink-3); vertical-align:-3px; }
+.pc-all .pc-mine { background:transparent; }
+@media (min-width:720px) { .pc-head, .pc-row { grid-template-columns:minmax(0,1fr) 104px 156px; padding:14px 20px; } .pc-free, .pc-mine { font-size:13.5px; } }
+/* the member badge on the top right: a gold ring around your picture and "✦ Signature member" over your name */
+.top .me-chip.paid { box-shadow:0 0 0 1.5px #d9b45a, 0 4px 14px -6px rgba(180,130,40,.55); background:linear-gradient(180deg,#fffaf0,var(--card)); }
+.top .me-chip.paid img { box-shadow:0 0 0 2px #fffaf0, 0 0 0 3.5px #d9b45a; }
+.top .me-chip.paid small { color:#b08a2e; } .top .me-chip.paid small i { font-style:normal; }
+[data-theme=dark] .top .me-chip.paid { background:var(--card); }
+
+/* the membership page (plus.js): a hero that's about you, then what it opens as picture cards */
+.nat-hero { position:relative; text-align:center; padding:26px 20px 22px; border:0; overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--el-tint, #f3e7cf) 40%, #fffdf7) 0%, var(--el-tint, #f3e7cf) 70%, color-mix(in srgb, var(--el-tint, #f3e7cf) 60%, var(--bg)) 100%); box-shadow:0 14px 40px color-mix(in srgb, var(--el, #b5523b) 14%, transparent); }
+.nat-portrait { position:relative; width:104px; height:104px; margin:0 auto 12px; border-radius:50%; padding:4px;
+  background:conic-gradient(from 200deg, color-mix(in srgb, var(--el, #b5523b) 35%, #fff), #fffdf7, color-mix(in srgb, var(--el, #b5523b) 50%, #fff), #fffdf7, color-mix(in srgb, var(--el, #b5523b) 35%, #fff)); animation:natspin 14s linear infinite; }
+.nat-portrait.on { background:conic-gradient(from 200deg, #e8c66a, #fff6dc, #c9962e, #fff6dc, #e8c66a); }
+.nat-portrait img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; animation:natspin 14s linear infinite reverse; }
+@keyframes natspin { to { transform:rotate(360deg); } }
+.nat-star { position:absolute; right:-2px; top:6px; font-size:18px; color:#c9962e; animation:natblink 2.6s ease-in-out infinite; } @keyframes natblink { 50% { opacity:.35; transform:scale(.8); } }
+.nat-brand { margin:0; font:900 12px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--el, #607455); }
+.nat-h { margin:10px 0 8px; font:800 24px/1.3 var(--sans); color:var(--ink); }
+.nat-sub { margin:0 auto; max-width:30em; color:var(--ink-2); font-size:15px; line-height:1.55; }
+.nat-chips { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:16px 0 4px; }
+.nat-chips span { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:84px; padding:8px 12px; border-radius:14px; background:#fffdf7cc; box-shadow:0 1px 3px #0001; }
+.nat-chips small { font-size:11px; color:var(--ink-3); } .nat-chips b { font:800 15px/1.2 var(--sans); color:var(--el, var(--ink)); }
+.nat-cta { margin-top:18px; height:52px; font-size:17px; background:#607455 !important; border-color:#607455 !important; color:#fffdf8 !important; box-shadow:0 10px 24px -10px #60745599; }
+.nat-price { margin:10px 0 0; font-size:13px; color:var(--ink-2); }
+.nat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.nat-grid > .nat-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:4px; padding:16px 14px 14px; color:inherit; text-decoration:none; overflow:hidden; }
+.nat-card b { font:800 15px/1.25 var(--sans); margin-top:6px; } .nat-card small { color:var(--ink-2); font-size:12.5px; line-height:1.45; }
+.nat-card em { margin-top:auto; padding-top:8px; font-style:normal; font:700 12.5px/1.3 var(--sans); color:var(--el, #607455); }
+.nat-tag { position:absolute; right:10px; top:10px; display:inline-flex; align-items:center; gap:3px; padding:3px 7px; border-radius:99px; background:var(--soft); color:var(--ink-3); font:800 11px/1 var(--sans); }
+.nat-tag.on { background:color-mix(in srgb, var(--el, #607455) 16%, transparent); color:var(--el, #607455); } .nat-tag .pc-no { width:13px; height:13px; vertical-align:0; }
+.np { display:flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:16px; background:color-mix(in srgb, var(--el-tint, #f3e7cf) 75%, var(--card)); color:var(--ink); }
+.np svg { width:44px; height:44px; }
+.np-song { gap:2px; } .np-song i { width:3px; height:var(--h); border-radius:2px; background:var(--el, #607455); animation:npbar 1.1s ease-in-out var(--d) infinite alternate; } @keyframes npbar { to { transform:scaleY(.45); } }
+.np-lots { gap:4px; align-items:flex-end; padding-bottom:10px; } .np-lots i { width:6px; height:30px; border-radius:3px 3px 1px 1px; background:linear-gradient(180deg,#c9962e 0 22%, #e8d3a6 22%); } .np-lots i:nth-child(2) { height:36px; transform:translateY(-4px); } .np-lots i:nth-child(3) { height:26px; }
+.np-kin i { width:22px; height:22px; border-radius:50%; border:2px solid var(--card); background:var(--el, #607455); opacity:.85; } .np-kin i + i { margin-left:-8px; background:#d9a63a; }
+.np-seal b { display:grid; place-items:center; width:32px; height:32px; border-radius:6px; background:#b8392b; color:#fff6ea; font:900 17px/1 serif; transform:rotate(-6deg); box-shadow:inset 0 0 0 2px #fff6ea55; }
+.np-compass, .np-home { color:var(--ink-2); }
+.plans .plan.best { position:relative; border-color:var(--el, #607455); box-shadow:0 0 0 1.5px var(--el, #607455), 0 12px 28px -14px color-mix(in srgb, var(--el, #607455) 60%, transparent); }
+.pl-ribbon { position:absolute; right:14px; top:-10px; padding:3px 10px; border-radius:99px; background:var(--el, #607455); color:#fffdf8; font:800 11px/1.4 var(--sans); }
+.pl-per { font:700 13px/1.2 var(--sans); color:var(--el, #607455); }
+.nat-trust { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; margin:14px 0 4px; padding:0; font-size:12.5px; color:var(--ink-2); }
+.nat-trust li::before { content:"✓ "; color:#607455; font-weight:900; }
+.pcmp-wrap summary { cursor:pointer; list-style:none; text-align:center; padding:10px; font:700 14px var(--sans); color:var(--ink-2); text-decoration:underline; text-underline-offset:3px; } .pcmp-wrap summary::-webkit-details-marker { display:none; }
+.pcmp-wrap[open] summary { margin-bottom:8px; }
+.nat-grid > .nat-card:last-child:nth-child(odd) { grid-column:1 / -1; }
+@media (min-width:720px) { .nat-grid { grid-template-columns:1fr 1fr 1fr; } .nat-grid > .nat-card:last-child:nth-child(odd) { grid-column:auto; } .nat-h { font-size:28px; } }
+[data-theme=dark] .nat-hero { background:color-mix(in srgb, var(--el, #607455) 12%, var(--card)); box-shadow:none; }
+[data-theme=dark] .nat-chips span { background:var(--card); }

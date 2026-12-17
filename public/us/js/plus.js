@@ -9,7 +9,7 @@
 //            into the Alipay app; inside WeChat and other app browsers, a hint to open the page in a real browser first.
 // New paid features (your Chinese name first) ignore the beta's everyone-is-a-member: they need real paid membership or a
 // one-time purchase. buyOnce() runs the same checkout for a one-time purchase (see name.js).
-import { $, $$, esc, S, api, toast, openSheet, closeSheet, track, fmt, loading, t, zh, IN_APP, IN_APP_NAME } from './core.js';
+import { $, $$, esc, S, api, toast, openSheet, closeSheet, track, fmt, loading, t, zh, IN_APP, IN_APP_NAME, you, elOf, elStyle, art } from './core.js';
 import { needAccount, takeDraft } from './onboard.js';
 import { feedbackSheet } from './settings.js';
 
@@ -30,25 +30,39 @@ export async function pagePlus() {
     if (!skeleton.isConnected) return;
   }
   const a = m.access || {}, g = m.pay?.gumroad, ali = m.pay?.alipay;
-  const status = (a.memberUntil
-    ? `<h2 class="h3">${t("You're a member until {date}", { date: day(a.memberUntil) })}</h2><p class="small" style="margin:6px 0 0;color:var(--ink-2)">${t('Thank you for supporting Flow Day.')}</p>`
-    : `<h2 class="h3">${t('What members get')}</h2>`) + perks(!!a.memberUntil);
+  const member = !!a.memberUntil, mine = m.mine, p = you();
+  // what a month costs on the yearly plan, in the currency this reader will most likely pay in
+  const cny = zh && ali, perMonth = cny ? money(Math.round(ali.yearly.cents / 12), 'CNY') : g ? money(Math.round(g.yearly / 12), 'USD') : null;
+  const teasers = mine ? [[t('Lucky element'), elName(mine.luck)], [t('Lucky direction'), dirName(mine.luck)], [t('Your mode'), modeName(mine.dm)]] : [];
+  const hero = `<div class="card nat-hero">
+    <div class="nat-portrait${member ? ' on' : ''}">${p ? `<img src="${art(p)}" alt="">` : ''}<span class="nat-star" aria-hidden="true">✦</span></div>
+    ${member ? '' : `<p class="nat-brand">${BRAND()}</p>`}
+    <h2 class="nat-h">${member ? t("You're a {brand} member", { brand: BRAND() }) : t('Made from your birthday. Waiting for you to open it.')}</h2>
+    <p class="nat-sub">${member ? t('Yours until {date}. Everything below is open to you.', { date: day(a.memberUntil) }) : p ? t('Your music, your map, your readings: already made for {name}.', { name: esc(p.name) }) : t('Your music, your map, your readings: shaped by the day you were born.')}</p>
+    ${teasers.length ? `<div class="nat-chips">${teasers.map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('')}</div>` : ''}
+    ${!member && (ali || g) ? `<a class="btn block nat-cta" href="#plusPlans">${t('Unlock {brand}', { brand: BRAND() })}</a>${perMonth ? `<p class="nat-price">${t('From {p} a month, paid yearly · cancel any time', { p: perMonth })}</p>` : ''}` : ''}
+  </div>`;
   const planCard = (k) => {
     const rows = options(k, ali, g).map(o => `<span class="price-row"><span>${o.label}</span><b>${o.price}</b><small>${o.note}</small></span>`).join('');
-    return `<button class="card plan" data-plan="${k}"><span class="pl-k">${k === 'yearly' ? t('Yearly') : t('Monthly')} ›</span>${rows}</button>`;
+    const save = k === 'yearly' && (g ? Math.round((1 - g.yearly / (g.monthly * 12)) * 100) : ali ? Math.round((1 - ali.yearly.cents / (ali.monthly.cents * 12)) * 100) : 0);
+    return `<button class="card plan${k === 'yearly' ? ' best' : ''}" data-plan="${k}">${k === 'yearly' ? `<span class="pl-ribbon">${t('Most loved')}</span>` : ''}<span class="pl-k">${k === 'yearly' ? t('Yearly') : t('Monthly')}${save > 0 ? ` <em class="pl-save">${t('Save {n}%', { n: save })}</em>` : ''}</span>${k === 'yearly' && perMonth ? `<span class="pl-per">${t('About {p} a month', { p: perMonth })}</span>` : ''}${rows}</button>`;
   };
   const plans = ali || g ? planCard('yearly') + planCard('monthly') : '';
   const paid = (m.orders || []).filter((o) => o.status === 'paid' || o.status === 'refunded' || o.status === 'test');
-  view().innerHTML = `<div class="page plus">
-    <div class="phead"><p class="eyebrow">${t('Membership')}</p><h1 class="h1">Flow Day Plus</h1></div>
-    <div class="sec"><div class="card">${status}</div></div>
-    ${plans ? `<div class="sec"><div class="sec-h"><h2 class="h3">${a.memberUntil ? t('Add more time') : t('Become a member')}</h2></div>${!S.me ? `<p class="hint">${t('Sign in to become a member.')}</p>` : ''}<div class="plans">${plans}</div>
+  view().innerHTML = `<div class="page plus" style="${p ? elStyle(elOf(p)) : ''}">
+    <div class="sec">${hero}</div>
+    <div class="sec"><div class="sec-h"><h2 class="h3">${member ? t('Open to you') : t('What {brand} opens', { brand: BRAND() })}</h2></div>${showcase(member, mine)}</div>
+    ${plans ? `<div class="sec" id="plusPlans"><div class="sec-h"><h2 class="h3">${member ? t('Add more time') : t('Choose your plan')}</h2></div>${!S.me ? `<p class="hint">${t('Sign in to become a member.')}</p>` : ''}<div class="plans">${plans}</div>
+      <ul class="nat-trust"><li>${t('Cancel any time')}</li><li>${t('Secure checkout')}</li><li>${t('Readings you get stay yours')}</li></ul>
       ${g ? currencyHelp() : ''}
       ${g ? `<p class="hint">${t('Card and PayPal payments are handled by Gumroad. To stop renewing, use “Manage membership” in your Gumroad receipt email.')}</p>` : ''}</div>`
       : `<div class="sec"><p class="hint">${t('Payments are not open yet.')}</p></div>`}
+    <div class="sec"><details class="pcmp-wrap"><summary>${t('Compare Free and {brand}', { brand: BRAND() })}</summary>${compare(member)}</details></div>
+    ${onceSec(member, g, ali)}
     ${paid.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Payments')}</h2></div><div class="card linklist">${paid.map((o) => `<div class="setrow"><span>${day(o.paidAt || o.createdAt)} · ${o.provider === 'gumroad' ? 'Gumroad' : t('Alipay')}</span><small>${money(o.amountCents, o.currency)} · ${o.product === 'name' ? t('Chinese name') : o.days >= 365 ? t('1 year') : t('{n} days', { n: o.days })}${o.status === 'refunded' ? ' · ' + t('Refunded') : o.status === 'test' ? ' · ' + t('Test purchase') : ''}</small></div>`).join('')}</div></div>` : ''}
     ${S.me ? `<div class="sec"><p class="hint">${t('Questions about a payment? {link}', { link: `<button class="linkbtn" id="plusFeedback">${t('Send us feedback')}</button>` })}</p></div>` : ''}
   </div>`;
+  $('.nat-cta')?.addEventListener('click', (e) => { e.preventDefault(); $('#plusPlans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); track('us_plus_cta'); });
   $('#plusFeedback')?.addEventListener('click', feedbackSheet);
   // Mark the previous choice, but leave checkout to a fresh tap after sign-in.
   const selected = takeDraft('plus')?.plan;
@@ -66,14 +80,66 @@ export async function pagePlus() {
   }));
 }
 
-// what membership includes: the Chinese name (English and Spanish only) and extra questions for the Oracle now, more soon;
-// everything else stays free in the beta
-function perks(member) {
-  const soon = [t('Deeper readings with friends'), t('A painting for your solar term')];
-  return `<ul class="plus-perks">${!zh ? `<li><a href="#/name"><b>${t('Your Chinese name')}</b><span>${member ? t('Included · see yours') : t('Made for your birth chart, with your own seal')} ›</span></a></li>` : ''}
-    <li><a href="#/oracle"><b>${t('Extra questions for the Oracle')}</b><span>${t("Up to three different matters a day, each with its own lot and the lot master's reading")} ›</span></a></li>
-    ${soon.map((x) => `<li class="soon"><b>${x}</b><span>${t('Coming soon')}</span></li>`).join('')}</ul>
-    <p class="small" style="margin:10px 0 0">${t('Everything else in Flow Day stays free during the beta.')}</p>`;
+// The membership's name, and the names of what it opens. One place, so the page, the badge and the table agree.
+export const BRAND = () => t('Flow Day Signature');
+const ELS = () => [t('Wood'), t('Fire'), t('Earth'), t('Metal'), t('Water')];
+const elName = (i) => ELS()[i] ?? '';
+// a lucky direction from the first favorable element (wood east, fire south, metal west, water north, earth the two corners)
+const DIRS = () => [t('East'), t('South'), t('Northeast & Southwest'), t('West'), t('North')];
+const dirName = (i) => DIRS()[i] ?? '';
+const DIR_DEG = [90, 180, 45, 270, 0];
+// the five old modes of Chinese music, one per element of your day master (gong earth, shang metal, jue wood, zhi fire, yu water)
+const MODES = () => [t('Jue mode'), t('Zhi mode'), t('Gong mode'), t('Shang mode'), t('Yu mode')];
+const modeName = (i) => MODES()[i] ?? '';
+const CHECK = '<i class="pc-yes" aria-label="✓">✓</i>';
+const LOCK = '<svg class="pc-no" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+// what membership opens, each with a small picture and, where we know it, a line that's already about you
+function showcase(member, mine) {
+  const deg = mine ? DIR_DEG[mine.luck] : 30;
+  const pics = {
+    song: `<span class="np np-song" aria-hidden="true">${[5, 9, 14, 8, 12, 6, 10, 15, 7, 11].map((h, i) => `<i style="--h:${h}px;--d:${i * 0.11}s"></i>`).join('')}</span>`,
+    compass: `<span class="np np-compass" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><text x="24" y="9.5" text-anchor="middle" font-size="6" font-weight="800" fill="currentColor" opacity=".6">N</text><g style="transform:rotate(${deg}deg);transform-origin:24px 24px"><path d="M24 8 L28 24 L24 22 L20 24 Z" fill="var(--el)"/><path d="M24 40 L28 24 L24 26 L20 24 Z" fill="currentColor" opacity=".25"/></g><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span>`,
+    oracle: `<span class="np np-lots" aria-hidden="true"><i></i><i></i><i></i></span>`,
+    kindred: `<span class="np np-kin" aria-hidden="true"><i></i><i></i></span>`,
+    home: `<span class="np np-home" aria-hidden="true"><svg viewBox="0 0 48 48">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M24 24 L${24 + 20 * Math.sin((a - 22.5) * Math.PI / 180)} ${24 - 20 * Math.cos((a - 22.5) * Math.PI / 180)} A20 20 0 0 1 ${24 + 20 * Math.sin((a + 22.5) * Math.PI / 180)} ${24 - 20 * Math.cos((a + 22.5) * Math.PI / 180)} Z" fill="${mine && Math.abs(((a - deg + 540) % 360) - 180) <= 45 ? 'var(--el)' : 'currentColor'}" opacity="${mine && Math.abs(((a - deg + 540) % 360) - 180) <= 45 ? '.85' : '.12'}" stroke="var(--card)" stroke-width="1"/>`).join('')}<path d="M17 27 L24 20 L31 27 V33 H17 Z" fill="var(--card)" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>`,
+    name: `<span class="np np-seal" aria-hidden="true"><b>${zh ? '印' : '名'}</b></span>`,
+  };
+  const cards = [
+    ['song', t('Soul Music'), t('Music written from your birthday, new every month.'), mine ? t('Plays in the {mode}', { mode: modeName(mine.dm) }) : '', null, true],
+    ['compass', t('Lucky Map'), t('Where to travel and when, starting from your city.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', null, true],
+    ['oracle', t('Deep Reading'), t('Bring three matters a day. Each one gets a deep look, just for you.'), t('3 readings a day'), '#/oracle'],
+    ['kindred', t('Match Profiles'), t('Add anyone by their birthday and see how you fit. No invite needed.'), '', '#/friends', true],
+    ['home', t('Home Harmony'), t('Your best directions at home, room by room, with a matching wallpaper.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', null, true],
+    ...(zh ? [] : [['name', t('Your Chinese Name'), t('A real name made from your birthday, brushed and sealed, with a matching avatar.'), '', '#/name']]),
+  ];
+  return `<div class="nat-grid">${cards.map(([k, name, line, mineLine, href, fresh]) => `<${href ? `a href="${href}"` : 'div'} class="card nat-card nat-${k}">
+    ${pics[k]}<span class="nat-tag${member ? ' on' : ''}">${member ? (fresh ? t('Soon') : t('Unlocked')) : LOCK}</span>
+    <b>${name}</b><small>${line}</small>${mineLine ? `<em>${mineLine}</em>` : ''}</${href ? 'a' : 'div'}>`).join('')}</div>`;
+}
+// Free and the membership side by side, for the careful reader (folded away under the cards)
+function compare(member) {
+  const rows = [
+    [t('Deep Reading'), t('1 matter a day'), t('3 a day, each read for you')],
+    [t('Match Profiles'), t('Invite them first'), t('Add anyone by birthday')],
+    [t('Lucky Map'), LOCK, CHECK],
+    [t('Soul Music'), t('A 20-second listen'), t('A new song every month')],
+    ...(zh ? [] : [[t('Your Chinese Name'), t('Surname only'), t('Included, with avatar and wallpaper')]]),
+    [t('Home Harmony'), t('Your directions'), t('Included, with avatar and wallpaper')],
+    [t('Everything else'), CHECK, CHECK],
+  ];
+  const cell = (v) => (v === LOCK || v === CHECK ? v : `<span>${v}</span>`);
+  return `<div class="card pcmp${member ? ' on' : ''}" role="table">
+    <div class="pc-head" role="row"><span role="columnheader"></span><span role="columnheader">${t('Free')}</span><span role="columnheader" class="pc-plus">${BRAND()}</span></div>
+    ${rows.map(([name, free, plus]) => `<div class="pc-row" role="row"><div class="pc-what" role="rowheader"><b>${name}</b></div><span class="pc-free" role="cell">${cell(free)}</span><span class="pc-mine" role="cell">${cell(plus)}</span></div>`).join('')}
+  </div>`;
+}
+// one-time buys for people who'd rather not subscribe; members already have both
+function onceSec(member, g, ali) {
+  if (member || !(g || ali)) return '';
+  const items = [...(zh ? [] : [[t('Your Chinese Name'), 'US$9.99', '#/name', '']]), [t('Home Harmony'), zh ? '¥68' : 'US$14.99', null, t('Coming soon')]];
+  return `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Rather buy just one?')}</h2></div><div class="card linklist">
+    ${items.map(([name, price, href, note]) => `<${href ? `a href="${href}"` : 'div'} class="setrow"><span>${name}</span><small>${note ? `${note} · ` : ''}${price}${href ? ' ›' : ''}</small></${href ? 'a' : 'div'}>`).join('')}</div>
+    <p class="hint">${items.length > 1 ? t('Bought once, yours to keep. Members get both included.') : t('Bought once, yours to keep. Members get it included.')}</p></div>`;
 }
 
 function options(k, ali, g) {
