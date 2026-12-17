@@ -1148,7 +1148,7 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .sg-me { display:flex; align-items:center; gap:14px; }
 .sg-me > b { flex:none; display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--c); color:var(--on); font:600 30px/1 var(--cjk, serif); box-shadow:0 8px 20px color-mix(in srgb, var(--c) 38%, transparent); }
 .sg-me > b.yin { background:color-mix(in srgb, var(--c) 20%, var(--card)); color:var(--ink); box-shadow:inset 0 0 0 2px var(--c); }
-.sg-me p { margin:0; min-width:0; } .sg-me strong { display:block; font-size:17px; color:var(--ink); } .sg-me strong em { margin-left:8px; font-style:normal; font-weight:500; font-size:12.5px; color:var(--ink-2); white-space:nowrap; } .sg-me span { display:block; margin-top:3px; font-size:13.5px; line-height:1.5; color:var(--ink-2); }
+.sg-me p { margin:0; min-width:0; } .sg-me strong { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:8px; font-size:17px; color:var(--ink); } .sg-me strong em { font-style:normal; font-weight:500; font-size:12.5px; color:var(--ink-2); white-space:nowrap; } .sg-me span { display:block; margin-top:3px; font-size:13.5px; line-height:1.5; color:var(--ink-2); }
 .sg-k { margin:16px 0 0; padding-top:16px; border-top:1px solid var(--line); font-size:15px; font-weight:700; color:var(--ink); }
 /* one circle per element, its area its share: 3.6% of the row's width for each unit of the square root (15px at most) */
 .sg-orbs { container-type:inline-size; display:flex; justify-content:center; align-items:stretch; margin-top:12px; }

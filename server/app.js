@@ -2083,9 +2083,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('GET', '/api/membership', async ({ req }) => {
     const u = requireUser(req);
     const orders = db.all("SELECT * FROM orders WHERE user_id = ? AND status != 'closed' ORDER BY id DESC LIMIT 50", u.id).map((o) => orderOut(o, false));
-    // 会员页上「已经为你准备好」的几样预告：日主五行（本命曲的调式）、第一喜用（吉方位）；没填生日就不给
+    // 会员页上「已经为你准备好」的几样预告都从第一喜用来（幸运元素、吉方位、心灵音乐的调式）；没填生日就不给
     const c = u.birth_date ? chartOf(u) : null;
-    const mine = c ? { dm: GAN_ORDER.indexOf(c.dm) >> 1, luck: c.xi[0] } : null;
+    const mine = c ? { luck: c.xi[0] } : null;
     return { access: access(u), orders, pay: paymentOptions(), mine, ...priceInfo() };
   });
   route('POST', '/api/pay/orders', async ({ req, ip, body }) => {
