@@ -34,13 +34,16 @@ export function pairEn(pr, mine, name) {
 // (set by the kind of pair, always warm), the best day, and a QR code to my invite
 const STAMP = { 合: 'Born to click', 同: 'Side by side', 我生: 'Got your back', 生我: 'Got my back', 我克: 'Push each other up', 克我: 'Push each other up' };
 const CLICK = { 合: 98, 我生: 94, 生我: 94, 同: 91, 我克: 87, 克我: 87 };
+// the lucky colour whose shade is closest to the element's colour on the card (Metal → Silver gray, not Ivory)
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const luckyName = (el) => { const E = S.C.elements[el], c = hexRgb(E.color), d = (h) => hexRgb(h).reduce((a, v, i) => a + (v - c[i]) ** 2, 0); return [...E.lucky].sort((x, y) => d(x[1]) - d(y[1]))[0][0]; };
 function pairCardOf(e, pr, name, best) {
   const A = S.C.stems[e.me], B = S.C.stems[e.them], code = S.me?.user?.inviteCode, mine = you();
   const nm = (k) => putName(t(k, { name: '{n}' }), name);
   return { art: e.art, name, label: nm('For {name}'), sendLabel: nm('Send to {name}'), meEl: A.element, themEl: B.element, stamp: STAMP[pr.kind] && t(STAMP[pr.kind]),
     title: e.mutual ? t('We’re {role}', { role: e.role }) : t('You’re my {role}', { role: e.role }), sub: e.mutual ? '' : t('And I’m your {role}', { role: e.backRole }),
     signer: realName(S.me?.user?.nickname) || t('Me'),
-    lucky: pr.lucky?.length ? pr.lucky : [A.element, B.element], luckyLabel: t('Our lucky colors'), luckyNames: (pr.lucky?.length ? pr.lucky : [A.element, B.element]).map((el) => S.C.elements[el].lucky[0][0]),
+    lucky: pr.lucky?.length ? pr.lucky : [A.element, B.element], luckyLabel: t('Our lucky colors'), luckyNames: (pr.lucky?.length ? pr.lucky : [A.element, B.element]).map(luckyName),
     scoreLabel: t('How well we click'), score: (CLICK[pr.kind] || 90) + (A.polarity !== B.polarity ? 1 : 0),
     best: best ? [t('Our best day'), `${fmt(bestDate(best), 'md')} ${WEEK_LONG[new Date(bestDate(best) + 'T12:00:00').getDay()]}`] : null,
     cta: nm('{name}, scan to see our painting'), ctaSub: t('See what we are to each other, and our best days together.'),
