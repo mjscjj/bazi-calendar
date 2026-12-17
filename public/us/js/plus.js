@@ -33,7 +33,7 @@ export async function pagePlus() {
   const member = !!a.memberUntil, mine = m.mine, p = you();
   // what a month costs on the yearly plan, in the currency this reader will most likely pay in
   const cny = zh && ali, perMonth = cny ? money(Math.round(ali.yearly.cents / 12), 'CNY') : g ? money(Math.round(g.yearly / 12), 'USD') : null;
-  const teasers = mine ? [[t('Lucky element'), elName(mine.luck)], [t('Lucky direction'), dirName(mine.luck)], [t('Your mode'), modeName(mine.dm)]] : [];
+  const teasers = mine ? [[t('Lucky element'), elName(mine.luck)], [t('Lucky direction'), dirName(mine.luck)], [t('Your mode'), modeName(mine.luck)]] : [];
   const hero = `<div class="card nat-hero">
     <div class="nat-portrait${member ? ' on' : ''}">${p ? `<img src="${art(p)}" alt="">` : ''}<span class="nat-star" aria-hidden="true">✦</span></div>
     ${member ? '' : `<p class="nat-brand">${BRAND()}</p>`}
@@ -83,7 +83,7 @@ export async function pagePlus() {
 // The membership's name, and the names of what it opens. One place, so the page, the badge and the table agree.
 export const BRAND = () => t('Flow Day Signature');
 const ELS = () => [t('Wood'), t('Fire'), t('Earth'), t('Metal'), t('Water')];
-const elName = (i) => ELS()[i] ?? '';
+export const elName = (i) => ELS()[i] ?? '';
 // a lucky direction from the first favorable element (wood east, fire south, metal west, water north, earth the two corners)
 const DIRS = () => [t('East'), t('South'), t('Northeast & Southwest'), t('West'), t('North')];
 const dirName = (i) => DIRS()[i] ?? '';
@@ -105,7 +105,7 @@ function showcase(member, mine) {
     name: `<span class="np np-seal" aria-hidden="true"><b>${zh ? '印' : '名'}</b></span>`,
   };
   const cards = [
-    ['song', t('Soul Music'), t('Music written from your birthday, new every month.'), mine ? t('Plays in the {mode}', { mode: modeName(mine.dm) }) : '', null, true],
+    ['song', t('Soul Music'), t('Music written from your birthday, new every month.'), mine ? t('Plays in the {mode}', { mode: modeName(mine.luck) }) : '', '#/music'],
     ['compass', t('Lucky Map'), t('Where to travel and when, starting from your city.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', null, true],
     ['oracle', t('Deep Reading'), t('Bring three matters a day. Each one gets a deep look, just for you.'), t('3 readings a day'), '#/oracle'],
     ['kindred', t('Match Profiles'), t('Add anyone by their birthday and see how you fit. No invite needed.'), '', '#/friends'],
@@ -122,7 +122,7 @@ function compare(member) {
     [t('Deep Reading'), t('1 matter a day'), t('3 a day, each read for you')],
     [t('Match Profiles'), t('Invite them first'), t('Add anyone by birthday')],
     [t('Lucky Map'), LOCK, CHECK],
-    [t('Soul Music'), t('A 20-second listen'), t('A new song every month')],
+    [t('Soul Music'), t('The recipe only'), t('A new song every month')],
     ...(zh ? [] : [[t('Your Chinese Name'), t('Surname only'), t('Included, with avatar and wallpaper')]]),
     [t('Home Harmony'), t('Your directions'), t('Included, with avatar and wallpaper')],
     [t('Everything else'), CHECK, CHECK],

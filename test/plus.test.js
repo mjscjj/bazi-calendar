@@ -80,6 +80,30 @@ test('the US copy: everything stays open, Gumroad is offered, and a paid year sh
   assert.equal(m.orders[0].status, 'paid');
 });
 
+test('Soul Music: members get a song from their lucky elements (the month gets 10%, or 5% when it works against them); others only a teaser', async () => {
+  const c = client(usBase);
+  await c('POST', '/api/auth/register', { username: 'song@example.com', password: 'song-pass1', agree: true, birth });
+  // open-to-all beta or not, an unpaid account gets a teaser: the elements and their shares (enough for the song's name),
+  // and nothing a browser could write the song from
+  const free = (await c('GET', '/api/music?m=2020-01')).data, f = free.recipe;
+  assert.equal(free.full, false); assert.deepEqual(free.months, []);
+  assert.deepEqual(Object.keys(f).sort(), ['guest', 'lead', 'm', 'season', 'second', 'shares', 'third', 'yang']);
+  assert.equal(f.shares.reduce((a, b) => a + b, 0), 100);
+  usDb.run("UPDATE users SET member_until = '2999-01-01T00:00:00.000Z', created_at = ? WHERE username = 'song@example.com'", new Date(Date.now() - 70 * 864e5).toISOString());
+  const mine = (await c('GET', '/api/music')).data, r = mine.recipe;
+  assert.equal(mine.full, true); assert.ok(mine.months.length >= 2); assert.equal(mine.months[0].month, mine.month);
+  assert.ok(mine.lucky.length >= 2 && mine.me >= 0 && mine.me < 5);
+  assert.deepEqual([r.lead, r.second, r.third], [mine.lucky[0], mine.lucky[1], mine.lucky[2] ?? null]);
+  assert.deepEqual([r.lead, r.second, r.third, r.shares], [f.lead, f.second, f.third, f.shares]); assert.equal(r.shares[2] > 0, r.third !== null); // the teaser told the truth
+  assert.equal(typeof r.seed, 'number'); assert.equal(r.weeks.length, 4); assert.ok([-1, 0, 1].includes(r.mood));
+  assert.ok(r.guest >= 0 && r.guest < 5 && [0, 1].includes(r.yang) && ['east', 'west'].includes(r.style));
+  for (const x of mine.months) assert.deepEqual(Object.keys(x).sort(), ['guest', 'month', 'yang']);
+  const past = await Promise.all(mine.months.map(async (x) => (await c('GET', '/api/music?m=' + x.month)).data));
+  mine.months.forEach((x, i) => { assert.equal(past[i].month, x.month); assert.equal(past[i].recipe.shares[3], mine.lucky.includes(x.guest) ? 10 : 5, x.month); }); // the month: 10, or 5 when it works against this person
+  assert.notEqual(past[1].recipe.seed, r.seed);
+  assert.equal((await c('GET', '/api/music?m=1999-01')).data.month, mine.month); // months outside the wall fall back to this month
+});
+
 test('the Singapore copy offers Alipay too, and its Gumroad orders (SXS) reach it through the US copy', async () => {
   const c = client(sgBase);
   await c('POST', '/api/auth/register', { username: 'sg@example.com', password: 'plus-pass1', agree: true, birth });

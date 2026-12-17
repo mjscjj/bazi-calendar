@@ -44,7 +44,7 @@ async function loadMe() {
   if (!S.me) { const g = store.get('guest'); if (g?.gz && byGz(g.gz)) S.guest = { ...g, p: byGz(g.gz) }; }
 }
 
-const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'me', 'settings']; // a birthday is enough
+const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'me', 'settings', 'music']; // a birthday is enough
 const ACCOUNT = ['collection', 'recap', 'lockscreen']; // these keep things, so they need an account
 const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'mail', 'needbirth'];
 const WITH_FOOT = ['home', 'terms', 'privacy', 'sign', 'sixty', 'how'];
@@ -78,6 +78,7 @@ function render() {
   else if (page === 'settings') pageSettings();
   else if (page === 'plus') pagePlus();
   else if (page === 'name') pageName();
+  else if (page === 'music') import('./js/music.js').then((m) => m.pageMusic(q.get('m'))); // loaded on first visit: it carries the song maker
   else if (page === 'collection') { location.replace('#/recap'); return; } // the old collection of 60 is gone; the month recap took its place
   else if (page === 'reveal') pageReveal();
   else if (page === 'signin') pageSignin(q.get('next'));

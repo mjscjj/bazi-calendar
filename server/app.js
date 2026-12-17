@@ -1927,6 +1927,63 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const mine = chartOf(u);
     return db.all('SELECT * FROM kin WHERE user_id = ? ORDER BY id DESC LIMIT ?', u.id, KIN_CAP).map((k) => kinOut(mine, k));
   }
+  // 心灵音乐（2026-12）：按生日写的一首歌，会员每月一首新的。歌在浏览器里现场合成（public/us/js/song.js），这里只给「谱子的配方」。
+  // 配方是歌里的五行占比，加起来 100：大头是你的喜用（第一喜用最重，奏主旋律，也定调子和快慢；第二喜用伴奏；第三喜用铺底），
+  // 剩下的是这个月的五行（月支，分阴阳：请一件客串乐器，阳月活泼、阴月柔和；季节定自然声），平常占 10，对这个人不利时占 5。
+  // 这个月和你合不合定情绪，四周的平均分定四段的起伏，这两样只在声音里。旋律每月一个新种子，种子也决定用东方还是西方的乐器。
+  // 种子按人按月（带一把只在服务器的盐，猜不出来），只发给付了费的会员；没付费的看得到歌名和元素，听不到歌。
+  const MONTH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4]; // 月支的五行：子丑寅卯辰巳午未申酉戌亥
+  const MONTH_YANG = [0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1]; // 月支的阴阳，按藏干本气算：子藏癸是阴水、亥藏壬是阳水，午藏丁是阴火、巳藏丙是阳火
+  const songSeed = (...parts) => {
+    let salt = settings.get('song_salt');
+    if (!salt) { salt = crypto.randomBytes(16).toString('hex'); settings.set('song_salt', salt); }
+    return crypto.createHash('sha256').update([salt, ...parts].join('|')).digest().readUInt32LE(0);
+  };
+  const monthAdd = (ym, n) => { const [y, m] = ym.split('-').map(Number), k = y * 12 + m - 1 + n; return `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}`; };
+  const songMonths = new Map(); // 同一张盘同一个月算一次就够了
+  function songMonth(c, key, ym) {
+    const k = key + '|' + ym;
+    if (songMonths.has(k)) return songMonths.get(k);
+    const avgOf = (m) => { const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate(), days = []; for (let d = 1; d <= n; d++) days.push(dayOut(c, y, mo, d, false).score); return days; };
+    const days = avgOf(ym), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    const weeks = [days.slice(0, 7), days.slice(7, 14), days.slice(14, 21), days.slice(21)].map((w) => Math.round(mean(w)));
+    // 顺不顺按你自己的一年比：这个月比你前后一年的平均高 2.5 分以上算顺，低 2.5 分以上算该慢下来
+    let year = 0; for (let i = -6; i < 6; i++) year += mean(i ? avgOf(monthAdd(ym, i)) : days);
+    const diff = mean(days) - year / 12, [y, mo] = ym.split('-').map(Number);
+    const z = ZHI.indexOf(dayOut(c, y, mo, 15, false).mgz[1]);
+    const out = { m: mo, weeks, mood: diff >= 2.5 ? 1 : diff <= -2.5 ? -1 : 0, guest: MONTH_EL[z], yang: MONTH_YANG[z], season: [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0][mo - 1] };
+    if (songMonths.size > 2000) songMonths.clear();
+    songMonths.set(k, out);
+    return out;
+  }
+  route('GET', '/api/music', async ({ req, q }) => {
+    const u = requireUser(req);
+    if (!u.birth_date) throw bad('需要先填生日');
+    const c = chartOf(u), full = paidPlus(u), now = bjDay().slice(0, 7), key = `${u.birth_date}|${c.xi.join('')}`;
+    // 会员的歌单：从注册那个月开始，最多往回 12 个月
+    const months = [];
+    for (let m = now; m >= String(u.created_at).slice(0, 7) && months.length < 12; m = monthAdd(m, -1)) months.push(m);
+    const month = full && months.includes(q.get('m')) ? q.get('m') : now;
+    // 喜用按顺序取前三个；自己改过喜用、只留了一个的，用生它的那一行伴奏
+    const me = GAN_ORDER.indexOf(c.dm) >> 1, lucky = c.xi.length ? c.xi.slice(0, 3) : [me];
+    const lead = lucky[0], second = lucky[1] ?? (lead + 4) % 5, third = lucky[2] ?? null;
+    // 占比依次是第一、第二、第三喜用和这个月的元素。这个月的元素平常占 10%；它对这个人不利时只占 5%，让出来的给喜用
+    const SHARES = third === null ? { 10: [55, 35, 0, 10], 5: [60, 35, 0, 5] } : { 10: [45, 28, 17, 10], 5: [48, 30, 17, 5] };
+    // 会员拿到整份配方和谱子（seed、四周起伏、心情、用哪边的乐器），浏览器照着写出这首歌。
+    // 没付费的只拿到元素和占比（页面上歌名照常显示、后面几个元素的圆遮起来，让人好奇），没有谱子，写不出歌
+    const recipeOf = (m) => {
+      const { weeks, mood, ...mo } = songMonth(c, key, m), against = c.ji.includes(mo.guest) && !lucky.includes(mo.guest);
+      const recipe = { lead, second, third, shares: SHARES[against ? 5 : 10], ...mo };
+      if (!full) return recipe;
+      const seed = songSeed('m', u.id, u.birth_date, m);
+      return { ...recipe, seed, style: seed % 2 ? 'west' : 'east', weeks, mood };
+    };
+    return {
+      month, full, me, lucky,
+      recipe: recipeOf(month),
+      months: full ? months.map((m) => { const r = recipeOf(m); return { month: m, guest: r.guest, yang: r.yang }; }) : [],
+    };
+  });
   route('GET', '/api/friends', async ({ req, q }) => { const u = requireUser(req), brief = q.get('brief') === '1'; return brief ? { list: friendsOf(u, true) } : { list: friendsOf(u), opened: openedOf(u), kin: kinOf(u), canKin: paidPlus(u) }; });
   route('POST', '/api/kin', async ({ req, body }) => {
     const u = requireUser(req);

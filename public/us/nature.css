@@ -1114,3 +1114,78 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .score2 b { font-size:28px; font-weight:800; color:var(--ink); line-height:1.1; }
 .score2 i { font-style:normal; font-size:14px; font-weight:700; color:var(--ink-2); }
 .today2 em { flex-basis:100%; font-size:12px; margin-bottom:-2px; }
+
+/* ---------- Soul Music (#/music) ---------- */
+.music .sg-player { position:relative; overflow:hidden; text-align:center; padding:30px 20px 18px; border:0; color:#fff;
+  background:radial-gradient(120% 80% at 12% 0%, color-mix(in srgb, var(--y) 85%, #000 10%), transparent 60%), radial-gradient(90% 70% at 100% 18%, color-mix(in srgb, var(--s, var(--y)) 80%, #000 10%), transparent 62%), radial-gradient(120% 90% at 100% 100%, color-mix(in srgb, var(--m) 85%, #000 10%), transparent 65%), color-mix(in srgb, var(--y) 55%, var(--m) 45%); }
+.sg-aura { position:absolute; inset:0; pointer-events:none; }
+.sg-aura i { position:absolute; left:50%; top:118px; width:176px; height:176px; margin:-88px 0 0 -88px; border-radius:50%; border:1.5px solid rgba(255,255,255,.35); opacity:0; }
+.music.on .sg-aura i { animation:sgwave 4.5s ease-out infinite; } .music.on .sg-aura i:nth-child(2) { animation-delay:1.5s; } .music.on .sg-aura i:nth-child(3) { animation-delay:3s; }
+@keyframes sgwave { from { transform:scale(1); opacity:.7; } to { transform:scale(2.3); opacity:0; } }
+.sg-disc { position:relative; width:176px; height:176px; margin:0 auto 16px; }
+.sg-disc svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+.sg-track { fill:none; stroke:rgba(255,255,255,.25); stroke-width:3; }
+.sg-ring { fill:none; stroke:#fff; stroke-width:3.5; stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:var(--p, 100); }
+.sg-disc img { position:absolute; inset:12px; width:calc(100% - 24px); height:calc(100% - 24px); border-radius:50%; object-fit:cover; box-shadow:0 12px 34px rgba(0,0,0,.28); animation:sgspin 28s linear infinite; animation-play-state:paused; }
+.music.on .sg-disc img { animation-play-state:running; } .music.writing .sg-disc img { animation:sgspin 3s linear infinite; opacity:.85; }
+@keyframes sgspin { to { transform:rotate(360deg); } }
+.sg-month { position:relative; margin:0; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
+.sg-title { position:relative; margin:6px 0 0; font:600 30px/1.2 var(--serif, Georgia, serif); text-shadow:0 1px 10px rgba(0,0,0,.15); }
+.sg-poem { position:relative; margin:6px auto 8px; max-width:19em; font:500 18px/1.45 var(--serif, Georgia, serif); text-wrap:balance; opacity:.96; }
+:lang(zh) .sg-poem { letter-spacing:.14em; padding-left:.14em; } /* the spacing trails the last character; this keeps the line centred */
+.sg-for { position:relative; margin:0; font-size:14px; opacity:.9; }
+.sg-ctl { position:relative; display:flex; justify-content:center; margin:18px 0 14px; }
+.sg-play { width:68px; height:68px; border-radius:50%; border:0; display:grid; place-items:center; background:#fff; color:var(--m); cursor:pointer; box-shadow:0 10px 26px rgba(0,0,0,.22); }
+.sg-play:disabled { opacity:.7; cursor:progress; }
+.sg-play .i-pause, .music.on .sg-play .i-play { display:none; } .music.on .sg-play .i-pause { display:inline; }
+.sg-bar { position:relative; height:5px; max-width:340px; margin:0 auto; border-radius:3px; background:rgba(255,255,255,.3); cursor:pointer; }
+.sg-bar i { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:3px; background:#fff; }
+.sg-times { position:relative; display:flex; justify-content:space-between; max-width:340px; margin:6px auto 0; font-size:12px; opacity:.85; font-variant-numeric:tabular-nums; }
+.sg-unlock { position:relative; display:inline-flex; align-items:center; gap:8px; margin:18px 0 0; padding:13px 22px; border-radius:30px; background:#fff; color:#1d1a16; font-size:15.5px; font-weight:700; text-decoration:none; box-shadow:0 10px 26px rgba(0,0,0,.22); }
+.sg-unlock svg { flex:none; opacity:.8; }
+.sg-unlock-note { position:relative; margin:12px auto 4px; max-width:24em; font-size:13px; line-height:1.5; opacity:.9; }
+.sg-why { padding:18px 16px 16px; }
+.sg-me { display:flex; align-items:center; gap:14px; }
+.sg-me > b { flex:none; display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--c); color:var(--on); font:600 30px/1 var(--cjk, serif); box-shadow:0 8px 20px color-mix(in srgb, var(--c) 38%, transparent); }
+.sg-me > b.yin { background:color-mix(in srgb, var(--c) 20%, var(--card)); color:var(--ink); box-shadow:inset 0 0 0 2px var(--c); }
+.sg-me p { margin:0; min-width:0; } .sg-me strong { display:block; font-size:17px; color:var(--ink); } .sg-me strong em { margin-left:8px; font-style:normal; font-weight:500; font-size:12.5px; color:var(--ink-2); white-space:nowrap; } .sg-me span { display:block; margin-top:3px; font-size:13.5px; line-height:1.5; color:var(--ink-2); }
+.sg-k { margin:16px 0 0; padding-top:16px; border-top:1px solid var(--line); font-size:15px; font-weight:700; color:var(--ink); }
+/* one circle per element, its area its share: 3.6% of the row's width for each unit of the square root (15px at most) */
+.sg-orbs { container-type:inline-size; display:flex; justify-content:center; align-items:stretch; margin-top:12px; }
+.sg-grp { display:flex; flex-direction:column; min-width:0; }
+.sg-grp > small { display:block; padding-bottom:8px; text-align:center; white-space:nowrap; font-size:12px; font-weight:700; letter-spacing:.04em; color:var(--ink-2); }
+.sg-grp > div { display:flex; justify-content:center; gap:8px; }
+.sg-grp.mo { margin-left:10px; padding-left:10px; border-left:1px dashed var(--line); }
+.sg-orb { --u:12px; --u:min(3.6cqw, 15px); display:flex; flex-direction:column; align-items:center; min-width:56px; text-align:center; }
+.sg-orb > i { display:grid; place-items:center; height:calc(var(--max) * var(--u)); font-style:normal; }
+.sg-orb b { display:grid; place-items:center; width:calc(var(--d) * var(--u)); height:calc(var(--d) * var(--u)); border-radius:50%; background:var(--c); color:var(--on); font:600 calc(var(--d) * var(--u) * .46)/1 var(--cjk, serif); box-shadow:0 6px 16px color-mix(in srgb, var(--c) 34%, transparent); }
+.sg-orb.yin b { background:color-mix(in srgb, var(--c) 20%, var(--card)); color:var(--ink); box-shadow:inset 0 0 0 2px var(--c); } /* a yin month: the soft side of the element */
+/* not a member: a circle that doesn't say which element it is yet. All five colours drift inside it, under a mist */
+.sg-orb.veil b { position:relative; overflow:hidden; background:var(--soft); color:#fff; box-shadow:0 6px 18px rgba(90,80,60,.18), inset 0 0 0 1px rgba(255,255,255,.5); font-family:inherit; }
+.sg-orb.veil b::before { content:''; position:absolute; inset:-35%; background:conic-gradient(from 0deg, var(--e0), var(--e1), var(--e2), var(--e3), var(--e4), var(--e0)); filter:blur(9px) saturate(.85); animation:sgdrift 16s linear infinite; }
+.sg-orb.veil b::after { content:''; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.85), rgba(255,255,255,.42) 45%, rgba(255,255,255,.3)); }
+.sg-orb.veil u { position:relative; z-index:1; text-decoration:none; font-weight:700; color:var(--ink); opacity:.72; }
+.music.on .sg-orb.veil b { animation:none; }
+@keyframes sgdrift { to { transform:rotate(360deg); } }
+.sg-reveal { margin-top:14px; }
+.sg-orb strong { margin-top:8px; font-size:15px; line-height:1.2; color:var(--ink); font-variant-numeric:tabular-nums; }
+.sg-orb span { font-size:12px; line-height:1.3; color:var(--ink-2); }
+.music.on .sg-orb b { animation:sgbreathe 3.6s ease-in-out infinite; } .music.on .sg-orb:nth-child(2) b { animation-delay:.5s; } .music.on .sg-orb:nth-child(3) b { animation-delay:1s; } .music.on .sg-grp.mo b { animation-delay:1.5s; }
+@keyframes sgbreathe { 50% { transform:scale(1.07); } }
+.sg-note { margin:14px 0 0; font-size:13.5px; line-height:1.55; color:var(--ink-2); } .sg-note + .sg-note { margin-top:4px; }
+.sg-hear { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line); }
+.sg-hear small { margin-right:2px; font-size:12px; font-weight:700; color:var(--ink-2); }
+.sg-hear span { padding:3px 10px; border-radius:14px; background:var(--soft); color:var(--ink); font-size:12.5px; }
+.sg-wall { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+.sg-tile { position:relative; overflow:hidden; display:flex; flex-direction:column; gap:3px; padding:14px 12px; border-radius:16px; text-decoration:none; color:#fff; background:linear-gradient(150deg, var(--m), color-mix(in srgb, var(--m) 65%, #000 15%)); }
+.sg-tile em { position:absolute; right:-6px; bottom:-14px; font:600 64px/1 var(--cjk, serif); font-style:normal; opacity:.18; }
+.sg-tile.on { box-shadow:0 0 0 3px var(--card), 0 0 0 5px var(--m); }
+.sg-tile small { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; opacity:.85; }
+.sg-tile b { font-size:17px; line-height:1.3; } .sg-tile span { position:relative; font-size:12.5px; line-height:1.4; opacity:.92; }
+.sg-tile .sg-new { display:inline-block; margin-left:6px; background:#fff; color:#1d1a16; font-size:10.5px; padding:0 6px; letter-spacing:0; text-transform:none; vertical-align:1px; }
+.sg-sign { text-align:center; padding:24px; } .sg-sign p { margin:0 0 14px; }
+.me-song > span { display:inline-flex; align-items:center; } .me-song .sg-mark { background:var(--el, #607455); font-family:inherit; transform:none; vertical-align:0; }
+.sg-new { font-style:normal; font-weight:700; color:#fff; background:#d0532e; padding:2px 8px; border-radius:10px; font-size:12px; }
+@media (min-width: 760px) { .music .sg-player { padding:36px 28px 22px; } .sg-wall { grid-template-columns:repeat(3, 1fr); } .sg-why { padding:22px 22px 18px; } .sg-me > b { width:68px; height:68px; font-size:34px; } }
+@media (max-width: 360px) { .sg-me { gap:10px; } .sg-me > b { width:52px; height:52px; font-size:26px; } .sg-orb { min-width:48px; } .sg-grp > div { gap:6px; } .sg-grp.mo { margin-left:6px; padding-left:6px; } }
+@media (prefers-reduced-motion: reduce) { .sg-disc img, .music.on .sg-aura i, .music.on .sg-orb b, .sg-orb.veil b::before { animation:none !important; } }
