@@ -1090,3 +1090,12 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 @media (min-width:720px) { .nat-grid { grid-template-columns:1fr 1fr 1fr; } .nat-grid > .nat-card:last-child:nth-child(odd) { grid-column:auto; } .nat-h { font-size:28px; } }
 [data-theme=dark] .nat-hero { background:color-mix(in srgb, var(--el, #607455) 12%, var(--card)); box-shadow:none; }
 [data-theme=dark] .nat-chips span { background:var(--card); }
+/* Match Profiles: add by birthday (members) */
+.kin-add { margin-top:10px; display:flex; align-items:center; justify-content:center; gap:8px; }
+.kin-tag { font-size:11px; font-weight:700; letter-spacing:.02em; color:#9a6b1f; background:linear-gradient(135deg,#fbefd5,#f3dcae); padding:3px 8px; border-radius:999px; }
+.kin-note { margin:6px 2px 0; text-align:center; }
+.kin-badge { display:inline-block; vertical-align:2px; margin-left:6px; font-size:10.5px; font-weight:700; color:#9a6b1f; background:#f7ead0; padding:2px 7px; border-radius:999px; }
+.kin-del { display:block; margin:16px auto 0; color:var(--ink-3); font-size:13px; }
+[data-theme=dark] .kin-tag, [data-theme=dark] .kin-badge { color:#f0cf8e; background:rgba(240,207,142,.14); }
+.kin-badge.inv { color:#4f6645; background:#e6eddf; }
+[data-theme=dark] .kin-badge.inv { color:#cfe5c4; background:rgba(120,170,100,.16); }

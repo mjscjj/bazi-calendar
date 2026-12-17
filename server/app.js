@@ -664,7 +664,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 删掉一个账号和它的全部数据（订单只解除关联，留作账目）：注销，以及刚建的号补生日时发现不满 13 岁
   function removeUser(uid) {
     db.tx(() => {
-      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
+      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks', 'kin']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', uid, uid);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', uid, uid);
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', uid);
@@ -1904,7 +1904,35 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     const mine = chartOf(u);
     return db.all('SELECT dm, created_at FROM invite_views WHERE inviter_id = ? ORDER BY created_at DESC LIMIT 50', u.id).map((r) => ({ at: r.created_at, pair: C.pair(mine.dm, r.dm) }));
   }
-  route('GET', '/api/friends', async ({ req, q }) => { const u = requireUser(req), brief = q.get('brief') === '1'; return brief ? { list: friendsOf(u, true) } : { list: friendsOf(u), opened: openedOf(u) }; });
+  // 合拍档案：会员按生日录入的人。会员到期后，已录的照样能看，只是不能再加
+  const KIN_CAP = 50;
+  function kinOut(mine, k) {
+    const kc = chart({ date: k.birth_date }, null, engineVer()), [y, m, d] = bjDay().split('-').map(Number);
+    const today = env.US_EDITION === '1' ? { me: { k: dayOut(mine, y, m, d, false).level.k }, them: { k: dayOut(kc, y, m, d, false).level.k } } : undefined;
+    return { kin: k.id, name: k.name, at: k.created_at, today, pair: { ...C.pair(mine.dm, kc.dm), best: pairBest(mine, kc) } };
+  }
+  function kinOf(u) {
+    if (!u.birth_date) return [];
+    const mine = chartOf(u);
+    return db.all('SELECT * FROM kin WHERE user_id = ? ORDER BY id DESC LIMIT ?', u.id, KIN_CAP).map((k) => kinOut(mine, k));
+  }
+  route('GET', '/api/friends', async ({ req, q }) => { const u = requireUser(req), brief = q.get('brief') === '1'; return brief ? { list: friendsOf(u, true) } : { list: friendsOf(u), opened: openedOf(u), kin: kinOf(u), canKin: paidPlus(u) }; });
+  route('POST', '/api/kin', async ({ req, body }) => {
+    const u = requireUser(req);
+    if (!paidPlus(u)) throw new HttpError(402, '合拍档案是专属会员功能');
+    if (!u.birth_date) throw bad('先填好你自己的生日');
+    const name = String(body.name || '').trim().slice(0, 20), date = String(body.date || '');
+    if (!name) throw bad('给 TA 起个名字');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '1901-01-01' || date > bjDay() || isNaN(Date.parse(date + 'T12:00:00Z'))) throw bad('生日不对');
+    if (db.get('SELECT COUNT(*) n FROM kin WHERE user_id = ?', u.id).n >= KIN_CAP) throw bad(`最多录 ${KIN_CAP} 位`);
+    const id = Number(db.run('INSERT INTO kin(user_id, name, birth_date, created_at) VALUES(?,?,?,?)', u.id, name, date, nowIso()).lastInsertRowid);
+    return kinOut(chartOf(u), db.get('SELECT * FROM kin WHERE id = ?', id));
+  });
+  route('DELETE', '/api/kin/:id', async ({ req, params }) => {
+    const u = requireUser(req);
+    db.run('DELETE FROM kin WHERE id = ? AND user_id = ?', +params.id, u.id);
+    return { ok: true };
+  });
   // 已经注册的人打开朋友的邀请链接：两人连上，互相看到你们俩的画（不算邀请奖励）
   route('POST', '/api/friends/link', async ({ req, body }) => {
     const u = requireUser(req);

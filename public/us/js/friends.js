@@ -4,6 +4,7 @@ import { mid } from './artsize.js';
 import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen } from './core.js';
 import { sharePair } from './share.js';
 import { needAccount } from './onboard.js';
+import { dateField, pickDate } from './pickers.js';
 
 const view = () => $('#view');
 // a pair share sends my invite link (the friend sees our painting once they add a birthday); without an account, my sign
@@ -23,8 +24,8 @@ export function pairEn(pr, mine, name) {
   const step = (EL.indexOf(B.element) - EL.indexOf(A.element) + 5) % 5, [X, Y] = [t(A.element), t(B.element)];
   const rel = [t('You are both {a}', { a: X }), t('{a} nourishes {b}', { a: X, b: Y }), t('{a} shapes {b}', { a: X, b: Y }), t('{a} shapes {b}', { a: Y, b: X }), t('{a} nourishes {b}', { a: Y, b: X })][step];
   const why = [`${rel}${zh ? '，' : ', '}${A.polarity === B.polarity ? t('and both are {p}.', { p: t(A.polarity) }) : t('and yin meets yang.')}`,
-    ten === back ? t('In BaZi, that makes you two {a}.', { a: both }) : put(t('In BaZi, that makes {n} your {a}, and you {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' })),
-    pr.kind === '合' ? t('You are also one of BaZi’s five natural matches: being together feels easy.') : ''].filter(Boolean).join(zh ? '' : ' ');
+    ten === back ? t('Read from your birthdays, you two are {a}.', { a: both }) : put(t('Read from your birthdays, {n} is your {a}, and you are {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' })),
+    pr.kind === '合' ? t('You are also one of the five most natural matches: being together feels easy.') : ''].filter(Boolean).join(zh ? '' : ' ');
   return { name: c.name || '', friend: name, art: mid(`art/nature-pairs/${file}`), me, them, meLeft: c.left === me, mutual: ten === back, role: ten === back ? both : R[ten].role, backRole: R[back].role, why,
     title: put(R[ten].title), toYou: put(R[ten].toYou), toThem: put(R[back].toThem || ''), tryIt: put(R[ten].try),
     share: R[ten].share, sub: `${A.image} + ${B.image}`, shareBody: ten === back ? t('We are {a}.', { a: both }) : putName(t('{n} is my {a}. I’m {n}’s {b}.', { a: R[ten].role, b: R[back].role, n: '{n}' }), name || (zh ? '' : lang === 'en' ? 'my friend' : t('my friend'))).replace(/^my/, 'My') };
@@ -52,13 +53,20 @@ export async function pageFriends() {
       <div class="phead"><p class="eyebrow">${t('Friends')}</p><h1 class="h1">${t('You and your friends')}</h1>
       <p class="sub">${t('Send a friend your link. Once they add their birthday, you’ll both see the painting you make together, how each other’s day is going, and good days to meet up.')}</p></div>
       <button class="btn block" id="invite">${t('Invite a friend')}</button>
+      <button class="btn ghost block kin-add" id="addKin">${t('Add by birthday')}<span class="kin-tag">✦ ${t('Members')}</span></button>
+      <p class="hint kin-note">${t('No invite needed: enter their birthday and see how you two fit.')}</p>
       <div id="reach"></div>
     </div>
     <div id="flist">${S.me ? loading(160) : ''}</div></div></div>`;
   $('#invite').addEventListener('click', inviteSheet);
+  let canKin = false;
+  $('#addKin').addEventListener('click', () => (needAccount(t('Create a free account to save Match Profiles.')) ? null : canKin ? kinSheet() : kinLockedSheet()));
   if (!S.me) { $('#flist').innerHTML = emptyHtml(); return; }
   try {
-    const { list, opened = [] } = await api('GET', 'friends');
+    const { list: real, opened = [], kin = [], canKin: ck } = await api('GET', 'friends');
+    canKin = !!ck;
+    if (canKin && $('#addKin')) $('#addKin .kin-tag').textContent = `✦ ${t('Unlocked')}`;
+    const list = [...kin, ...real]; // Match Profiles you added first, newest on top
     const ok = list.filter((f) => f.pair);
     if (!$('#flist')) return;
     if (!ok.length && !opened.length) { $('#flist').innerHTML = emptyHtml(); return; }
@@ -71,7 +79,7 @@ export async function pageFriends() {
     }
     $('#flist').innerHTML = (ok.length ? `<div class="card"><div class="sec-h"><h2 class="h3">${t(ok.length === 1 ? '{n} friend' : '{n} friends', { n: ok.length })}</h2><span class="small">${t('Today')}</span></div>${ok.map((f) => { const e = pairEn(f.pair, p.stem, realName(f.name)); return `
       <button class="friend" data-f="${list.indexOf(f)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;padding-left:0;padding-right:0${f === ok[0] ? ';border-top:0' : ''}">
-        <img src="${e.art}" alt="" width="56" height="56"><div><h3>${esc(nameOf(f))}</h3><p>${esc(e.title)}</p>
+        <img src="${e.art}" alt="" width="56" height="56"><div><h3>${esc(nameOf(f))}<span class="kin-badge${f.kin ? '' : ' inv'}">${f.kin ? t('By birthday') : t('Joined by invite')}</span></h3><p>${esc(e.title)}</p>
         ${f.today ? `<p class="today2"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(nameOf(f)), level: level(f.today.them.k).word })}</span></p>` : ''}</div><span class="go">›</span></button>`; }).join('')}</div>` : '') + openedHtml(opened, p, ok.length);
     $$('[data-f]').forEach((b) => b.addEventListener('click', () => friendSheet(list[+b.dataset.f])));
     $$('[data-o]').forEach((b) => b.addEventListener('click', () => friendSheet({ name: '', pair: opened[+b.dataset.o].pair, opened: true })));
@@ -127,7 +135,12 @@ function friendSheet(f) {
     <div class="card" style="margin-top:12px${f.opened ? ';display:none' : ''}">${f.today ? `<p class="today2" style="margin:0 0 10px"><span class="lv${f.today.me.k}"><i class="lvdot"></i>${t('You today: {level}', { level: level(f.today.me.k).word })}</span><span class="lv${f.today.them.k}"><i class="lvdot"></i>${t('{name}: {level}', { name: esc(name), level: level(f.today.them.k).word })}</span></p>` : ''}
       ${f.pair.best ? `<p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:2px">${fmt(bestDate(f.pair.best), 'full')}</h3><p class="small" style="margin:2px 0 0">${t('The day in the next two weeks that is strongest for both of you.')}</p>` : ''}</div>
     ${f.pair.best ? `<button class="btn block" id="fBest" style="margin-top:12px">${t('Send {name} our best day', { name: esc(name) })}</button>` : ''}
-    <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share')}</button>`);
+    <button class="btn ghost block" id="fShare" style="margin-top:12px">${t('Share')}</button>
+    ${f.kin ? `<button class="linkbtn kin-del" id="fDel">${t('Remove this profile')}</button>` : ''}`);
+  $('#fDel')?.addEventListener('click', async () => {
+    if (!confirm(t('Remove {name} from your Match Profiles?', { name }))) return;
+    try { await api('DELETE', `kin/${f.kin}`); closeSheet(); pageFriends(); } catch (x) { toast(x.message); }
+  });
   $('#fBest')?.addEventListener('click', () => {
     const d = bestDate(f.pair.best);
     sharePair({ art: e.art, el: elOf(p), kicker: t('Our best day'), title: fmt(d, 'md'), sub: WEEK_LONG[new Date(d + 'T12:00:00').getDay()], meta: e.sub,
@@ -136,6 +149,37 @@ function friendSheet(f) {
         text: t('Our best day together in the next two weeks: {date}. Shall we do something?', { date: fmt(d, 'full') }) });
   });
   $('#fShare').addEventListener('click', () => sharePair({ art: e.art, el: elOf(p), kicker: t('Me & {name}', { name }), title: e.share, sub: e.sub, meta: signName(p), body: e.shareBody, cta: t('What do you two make?') }, pairShare()));
+}
+
+// Match Profiles (members): add anyone by name and birthday. It stays in your account; they get no message
+function kinSheet(name = '', date = '') {
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">✦ ${t('Match Profiles')}</p><h2 class="h1">${t('Who do you want to check?')}</h2>
+    <p class="muted" style="margin:0 0 12px">${t('Just their birthday. They won’t be told, and only you can see it.')}</p>
+    <form id="kinForm"><input class="input" name="n" maxlength="20" placeholder="${t('Their name or a nickname')}" value="${esc(name)}" required>
+      <div style="margin-top:10px">${dateField('kinDate', date)}</div><p class="err"></p>
+      <button class="btn block" type="submit" style="margin-top:10px">${t('See how we fit')}</button></form>`);
+  if (!date) $('#kinDate').textContent = t('Select their birthday');
+  // the birthday wheel is its own sheet: come back here with what was typed
+  $('#kinDate').addEventListener('click', async () => {
+    const n = $('#kinForm').n.value, v = await pickDate(date || null, { title: t('Their birthday') });
+    kinSheet(n, v || date);
+  });
+  $('#kinForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = e.target.querySelector('.err'), date = $('#kinDate').dataset.v;
+    if (!date) { err.textContent = t('Pick their birthday'); return; }
+    try { const f = await api('POST', 'kin', { name: e.target.n.value.trim(), date }); track('us_kin_add'); closeSheet(); await pageFriends(); friendSheet(f); }
+    catch (x) { err.textContent = x.message; }
+  });
+}
+function kinLockedSheet() {
+  track('us_kin_locked');
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">✦ ${t('Flow Day Signature')}</p><h2 class="h1">${t('Match Profiles are for members')}</h2>
+    <p class="muted">${t('No invite needed: enter anyone’s birthday and see the painting you make, what you are to each other, how their day is going, and your best day together.')}</p>
+    <ul class="perks"><li>${t('A crush, a coworker, family: anyone')}</li><li>${t('Up to 50 people, only you can see them')}</li><li>${t('Free: invite a friend and see your match together')}</li></ul>
+    <a class="btn block" href="#/plus" style="margin-top:12px">${t('See {brand}', { brand: t('Flow Day Signature') })}</a>
+    <button class="btn ghost block" id="kinInvite" style="margin-top:10px">${t('Invite a friend instead')}</button>`);
+  $('#kinInvite').addEventListener('click', () => { closeSheet(); inviteSheet(); });
 }
 
 // ---------- a pair painting: #/pair/CODE (after opening an invite) ----------

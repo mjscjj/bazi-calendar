@@ -108,6 +108,15 @@ CREATE TABLE IF NOT EXISTS invite_views (
   created_at TEXT NOT NULL,
   PRIMARY KEY (inviter_id, anon_id)
 );
+-- 合拍档案：会员不用邀请，按生日直接录入的人。只在录入者自己的账号里，对方不知道、也不是用户
+CREATE TABLE IF NOT EXISTS kin (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  birth_date TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS kin_user ON kin(user_id);
 CREATE TABLE IF NOT EXISTS usage_days (
   user_id INTEGER NOT NULL,
   day TEXT NOT NULL,

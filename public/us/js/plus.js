@@ -108,7 +108,7 @@ function showcase(member, mine) {
     ['song', t('Soul Music'), t('Music written from your birthday, new every month.'), mine ? t('Plays in the {mode}', { mode: modeName(mine.dm) }) : '', null, true],
     ['compass', t('Lucky Map'), t('Where to travel and when, starting from your city.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', null, true],
     ['oracle', t('Deep Reading'), t('Bring three matters a day. Each one gets a deep look, just for you.'), t('3 readings a day'), '#/oracle'],
-    ['kindred', t('Match Profiles'), t('Add anyone by their birthday and see how you fit. No invite needed.'), '', '#/friends', true],
+    ['kindred', t('Match Profiles'), t('Add anyone by their birthday and see how you fit. No invite needed.'), '', '#/friends'],
     ['home', t('Home Harmony'), t('Your best directions at home, room by room, with a matching wallpaper.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', null, true],
     ...(zh ? [] : [['name', t('Your Chinese Name'), t('A real name made from your birthday, brushed and sealed, with a matching avatar.'), '', '#/name']]),
   ];
