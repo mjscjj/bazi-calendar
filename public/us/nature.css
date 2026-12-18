@@ -1184,7 +1184,30 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .sg-tile b { font-size:17px; line-height:1.3; } .sg-tile span { position:relative; font-size:12.5px; line-height:1.4; opacity:.92; }
 .sg-tile .sg-new { display:inline-block; margin-left:6px; background:#fff; color:#1d1a16; font-size:10.5px; padding:0 6px; letter-spacing:0; text-transform:none; vertical-align:1px; }
 .sg-sign { text-align:center; padding:24px; } .sg-sign p { margin:0 0 14px; }
-.me-song > span { display:inline-flex; align-items:center; } .me-song .sg-mark { background:var(--el, #607455); font-family:inherit; transform:none; vertical-align:0; }
+/* the way into Soul Music on You: this month's song as a small player, in the song's three colours (your own until they load) */
+.me-song { --y:var(--el, #607455); --s:var(--y); --m:color-mix(in srgb, var(--y) 55%, #2f5d8a); position:relative; overflow:hidden; display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:13px; margin-top:14px; padding:14px 15px 14px 14px; border-radius:18px; color:#fff; text-decoration:none; -webkit-tap-highlight-color:transparent;
+  background:linear-gradient(115deg, rgba(255,255,255,.16), rgba(255,255,255,0) 42%), linear-gradient(rgba(28,20,10,.07), rgba(28,20,10,.07)), radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--y) 85%, #000 10%), transparent 60%), radial-gradient(70% 120% at 62% 0%, color-mix(in srgb, var(--s) 80%, #000 10%), transparent 62%), radial-gradient(90% 150% at 100% 100%, color-mix(in srgb, var(--m) 85%, #000 10%), transparent 65%), color-mix(in srgb, var(--y) 55%, var(--m) 45%);
+  box-shadow:0 10px 22px color-mix(in srgb, var(--m) 28%, transparent); transition:transform .2s var(--ease), box-shadow .2s var(--ease); }
+.me-song:hover { transform:translateY(-1px); box-shadow:0 14px 28px color-mix(in srgb, var(--m) 34%, transparent); } .me-song:active { transform:scale(.985); }
+.me-song::before { content:''; position:absolute; left:44px; top:50%; width:104px; height:104px; margin:-52px 0 0 -52px; border-radius:50%; border:1px solid rgba(255,255,255,.26); box-shadow:0 0 0 22px rgba(255,255,255,.05), 0 0 0 23px rgba(255,255,255,.16), 0 0 0 48px rgba(255,255,255,.04), 0 0 0 49px rgba(255,255,255,.1); pointer-events:none; } /* sound, spreading from the disc */
+.ms-disc { position:relative; width:60px; height:60px; padding:3px; border-radius:50%; background:rgba(255,255,255,.3); box-shadow:0 6px 16px rgba(0,0,0,.26); }
+.ms-disc img { display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; animation:sgspin 28s linear infinite; animation-play-state:paused; }
+.song-on .ms-disc img { animation-play-state:running; }
+.ms-text { position:relative; min-width:0; display:grid; gap:1px; text-shadow:0 1px 2px rgba(0,0,0,.22), 0 1px 10px rgba(0,0,0,.2); }
+.ms-text small { display:flex; flex-wrap:wrap; column-gap:7px; font-size:11.5px; line-height:1.35; font-weight:800; letter-spacing:.06em; text-transform:uppercase; } .ms-text small span + span { font-weight:600; opacity:.88; } /* the month drops to its own line when the two don't fit */
+.ms-text b { font:800 21px/1.2 var(--sans); margin:1px 0; }
+.ms-disc em { position:absolute; z-index:1; top:-5px; right:-9px; font:800 11px/1.65 var(--sans); background:#fff; color:#1d1a16; padding:0 7px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.22); white-space:nowrap; } /* a new song, not played yet */
+.ms-text i { font-style:normal; font-size:13px; line-height:1.4; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; text-wrap:balance; }
+:lang(zh) .ms-text i { letter-spacing:.08em; }
+.ms-go { position:relative; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:#fff; color:color-mix(in srgb, var(--m) 80%, #000); box-shadow:0 6px 16px rgba(0,0,0,.22); }
+.ms-go svg { margin-left:2px; } .ms-go svg:only-child { margin:0; color:#4a443b; } /* the lock, for those who aren't members */
+.me-song.fresh .ms-go::after { content:''; position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 0 rgba(255,255,255,.6); animation:mspulse 2.4s ease-out infinite; }
+@keyframes mspulse { to { box-shadow:0 0 0 14px rgba(255,255,255,0); } }
+.ms-bars { display:none; align-items:flex-end; gap:3px; height:16px; } .ms-bars u { width:3.5px; height:100%; border-radius:2px; background:currentColor; transform-origin:bottom; animation:msbar 1s ease-in-out infinite; } .ms-bars u:nth-child(2) { animation-delay:-.35s; } .ms-bars u:nth-child(3) { animation-delay:-.7s; }
+@keyframes msbar { 0%, 100% { transform:scaleY(.35); } 50% { transform:scaleY(1); } }
+.song-on .ms-go svg { display:none; } .song-on .ms-bars { display:flex; } .song-on .me-song.fresh .ms-go::after { animation:none; }
+@media (max-width: 360px) { .me-song { gap:11px; padding:12px 12px 12px 12px; } .ms-disc { width:52px; height:52px; } .me-song::before { left:38px; } .ms-go { width:40px; height:40px; } .ms-text b { font-size:19px; } }
+@media (prefers-reduced-motion: reduce) { .ms-disc img, .me-song.fresh .ms-go::after, .ms-bars u { animation:none !important; } }
 .sg-new { font-style:normal; font-weight:700; color:#fff; background:#d0532e; padding:2px 8px; border-radius:10px; font-size:12px; }
 @media (min-width: 760px) { .music .sg-player { padding:36px 28px 22px; } .sg-wall { grid-template-columns:repeat(3, 1fr); } .sg-why { padding:22px 22px 18px; } .sg-me > b { width:68px; height:68px; font-size:34px; } }
 @media (max-width: 360px) { .sg-me { gap:10px; } .sg-me > b { width:52px; height:52px; font-size:26px; } .sg-orb { min-width:48px; } .sg-grp > div { gap:6px; } .sg-grp.mo { margin-left:6px; padding-left:6px; } }

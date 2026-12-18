@@ -9,9 +9,34 @@ import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
+import { seasonOf, poemOf, songColors } from './songname.js';
 
 const view = () => $('#view');
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
+
+// The way into Soul Music: this month's song as a small player, in the song's own colours (the same three as on its page),
+// with its name. The season is known at once; the line of verse and the colours need the song's recipe (/api/music), which is
+// kept on this device per account and month so the card doesn't change under the eye on the next visit.
+// Members who haven't played this month's song yet see "New" and a ring pulsing round the play button; a song that is
+// playing spins the disc (music.js marks <html> with .song-on). Everyone else sees a lock: the page shows them how it's made.
+const PLAY = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>';
+function songEntry(p) {
+  const month = localDay().slice(0, 7), member = !!S.me.access?.memberUntil, fresh = member && store.get('songHeard') !== month;
+  const had = store.get('songCard'), r = had?.key === `${S.me.user.id}|${month}` ? had.r : null;
+  return `<a class="me-song${fresh ? ' fresh' : ''}" id="meSong" href="#/music"${r ? ` style="${songColors(r)}"` : ''}>
+        <span class="ms-disc"><img src="${art(p)}" alt="">${fresh ? `<em>${t('New')}</em>` : ''}</span>
+        <span class="ms-text"><small><span>${t('Soul Music')}</span><span>${MONTHS[Number(month.slice(5)) - 1]}</span></small><b>${esc(seasonOf(month))}</b><i>${r ? esc(poemOf(month, r)) : t('Written only for {name}', { name: esc(p.name) })}</i></span>
+        <span class="ms-go" aria-hidden="true">${member ? `${PLAY}<span class="ms-bars"><u></u><u></u><u></u></span>` : LOCK}</span>
+      </a>`;
+}
+async function songEntryFill() {
+  let m; try { m = await api('GET', 'music'); } catch { return; }
+  const a = $('#meSong'), month = localDay().slice(0, 7); if (!a || m.month !== month) return;
+  const { lead, second, third, guest } = m.recipe, r = { lead, second, third, guest };
+  store.set('songCard', { key: `${S.me.user.id}|${month}`, r });
+  a.style.cssText = songColors(r); $('i', a).textContent = poemOf(month, r);
+}
 
 // ---------- You ----------
 export async function pageMe(want) {
@@ -23,13 +48,14 @@ export async function pageMe(want) {
       <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
       ${S.me ? (() => { const until = S.me.access?.memberUntil; // membership, easy to find: becoming a member, or until when
         return `<a class="div me-plus" href="#/plus"><span>✦ ${until ? t('Member until {date}', { date: fmt(until.slice(0, 10), 'long') }) : t('Become a member')}</span><small>${until ? t('Add more time') : t('Support Flow Day')} ›</small></a>`; })() : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
-      ${S.me ? `<a class="div me-plus me-name me-song" href="#/music"><span><b class="nm-mark sg-mark" aria-hidden="true">♪</b>${t('Soul Music')}</span><small>${S.me.access?.memberUntil ? (store.get('songHeard') === localDay().slice(0, 7) ? t('Your song for {month}', { month: MONTHS[new Date().getMonth()] }) : `<em class="sg-new">${t('New song')}</em>`) : t('See your song')} ›</small></a>` : ''}
       ${!zh ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
+      ${S.me ? songEntry(p) : ''}
     </div>
     <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')], ['trail', t('Footprints')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
     <div id="meBody"></div>
     </div>`;
   $('#meSave')?.addEventListener('click', () => needAccount());
+  if (S.me) songEntryFill();
   $$('.me-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.tab === 'trail' && needAccount(t('Create a free account to keep your footprints.'))) return;
     tab = b.dataset.tab; store.set('meTab', tab); $$('.me-tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); track('us_me_tab', { tab }); drawTab();

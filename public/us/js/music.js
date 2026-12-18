@@ -12,23 +12,12 @@ import { $, esc, S, api, t, you, art, elOf, stemOf, signName, elStyle, loading, 
 import { needAccount } from './onboard.js';
 import { BRAND, elName } from './plus.js';
 import { renderSong, writeSong, wavBlob, players } from './song.js';
+import { elColor, seasonOf, whereOf, poemOf, songColors, SCENE_IN } from './songname.js';
 
 const view = () => $('#view');
-const EL_KEYS = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
-const elColor = (e) => S.C.elements[EL_KEYS[e]].color;
-const SEASONS = () => [t('Deep Winter'), t('First Thaw'), t('Spring Rain'), t('Clear Bright'), t('Early Summer'), t('Long Days'), t('Summer Night'), t('Late Summer'), t('Autumn Wind'), t('Clear Autumn'), t('First Frost'), t('First Snow')];
 const INSTS = { east: () => [t('Bamboo Flute'), t('Plucked Strings'), t('Clay Flute'), t('Bells'), t('Qin')], west: () => [t('Flute'), t('Violin'), t('Cello'), t('Celesta'), t('Felt Piano')] };
 const inst = (style, e) => INSTS[style]()[e], play = ([style, e]) => inst(style, e);
 const SOUNDS = { element: () => [t('Birdsong'), t('Campfire'), t('Valley wind'), t('Wind chimes'), t('Stream')], season: () => [t('Winter wind'), t('Soft rain'), t('Summer insects'), t('Falling leaves')] };
-// the song's name: the season, then a line made of the elements in it. Each lucky element is a picture (the first form opens
-// the line, the second sits inside it); each month's own element, yin or yang, is a picture of that time of year
-const SCENE = () => [t('Bamboo'), t('Lantern light'), t('A stone bridge'), t('Distant bells'), t('Running water')];
-const SCENE_IN = () => [t('bamboo'), t('lantern light'), t('a stone bridge'), t('distant bells'), t('running water')];
-const WHERE = () => [t('on bare fields'), t('in pine wind'), t('under blossoms'), t('by green hills'), t('in warm sun'), t('among fireflies'), t('on field paths'), t('in golden wind'), t('in jade dew'), t('past far peaks'), t('on a cold river'), t('in thin mist')];
-const seasonOf = (month) => SEASONS()[Number(month.slice(5)) - 1], whereOf = (month) => WHERE()[Number(month.slice(5)) - 1];
-const poemOf = (month, r) => (r.third === null
-  ? t('{a} and {b} {where}', { a: SCENE()[r.lead], b: SCENE_IN()[r.second], where: whereOf(month) })
-  : t('{a}, {b} and {c} {where}', { a: SCENE()[r.lead], b: SCENE_IN()[r.second], c: SCENE_IN()[r.third], where: whereOf(month) }));
 const polName = (yang, e) => (yang ? t('Yang {el}', { el: elName(e) }) : t('Yin {el}', { el: elName(e) }));
 const listed = (a) => { try { return new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(a).replace(', and ', ' and '); } catch { return a.join(', '); } }; // no comma before "and", like the song's name
 const monthName = (month) => MONTHS[Number(month.slice(5)) - 1];
@@ -79,7 +68,7 @@ export async function pageMusic(want) {
         <a class="btn block sg-reveal" href="#/plus">${t('Unlock {brand} to reveal the rest', { brand: BRAND() })}</a>`;
   }
   $('#sgBody').innerHTML = `
-    <div class="card sg-player" style="--y:${elColor(r.lead)};--s:${elColor(r.second)};--m:${elColor(mg)}">
+    <div class="card sg-player" style="${songColors(r)}">
       <div class="sg-aura" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="sg-disc"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" class="sg-track"/><circle cx="60" cy="60" r="56" class="sg-ring" pathLength="100"/></svg><img src="${art(p)}" alt=""></div>
       <p class="sg-month">${t('Your song for {month}', { month: mo })}</p>
@@ -119,6 +108,8 @@ export async function pageMusic(want) {
     if (mine()) return;
     if (!audio) {
       audio = new Audio(); audio.preload = 'auto';
+      // the rest of the app can show that a song is on (the way in on You spins its disc)
+      ['play', 'playing', 'pause', 'ended', 'emptied'].forEach((e) => audio.addEventListener(e, () => document.documentElement.classList.toggle('song-on', !audio.paused && !!audio.dataset.key)));
       audio.addEventListener('ended', () => { if (audio.dataset.partial) { audio.dataset.waiting = '1'; const s = $('#sgStatus'); if (s) s.textContent = t('Almost there…'); } }); // the rest is still being written
     }
     audio.pause(); audio.dataset.key = '';
