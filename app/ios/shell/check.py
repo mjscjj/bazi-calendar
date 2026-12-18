@@ -3,6 +3,9 @@ app=pathlib.Path(sys.argv[1])
 config=json.loads((app/'capacitor.config.json').read_text())
 info=plistlib.loads((app/'Info.plist').read_bytes())
 assert config['appId']==info['CFBundleIdentifier'] and config['appName']==info['CFBundleDisplayName']
+assert info['GIDClientID'] != info['GIDServerClientID']
+assert info['GIDClientID'].endswith('.apps.googleusercontent.com')
+assert '.'.join(reversed(info['GIDClientID'].split('.'))) in info['CFBundleURLTypes'][0]['CFBundleURLSchemes']
 for f in app.rglob('*'):
     if f.is_file():
         assert not re.search(rb'/fleet/|/Users/',f.name.encode()+f.read_bytes(),re.I), f

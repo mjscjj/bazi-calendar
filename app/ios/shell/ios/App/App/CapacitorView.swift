@@ -1,5 +1,6 @@
 import SwiftUI
 import Capacitor
+import GoogleSignIn
 
 public struct CapacitorView: UIViewControllerRepresentable {
     let onLoaded: () -> Void
@@ -45,6 +46,7 @@ private final class FlowDayController: CAPBridgeViewController, UIGestureRecogni
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        bridge?.registerPluginInstance(FlowDayGoogle())
         let back = UIPanGestureRecognizer(target: self, action: #selector(navigateBack(_:)))
         back.delegate = self
         webView?.addGestureRecognizer(back)
@@ -66,5 +68,43 @@ private final class FlowDayController: CAPBridgeViewController, UIGestureRecogni
         guard gesture.state == .ended, gesture.translation(in: view).x > 48,
               let webView, webView.canGoBack else { return }
         webView.goBack()
+    }
+}
+
+@objc(FlowDayGoogle)
+final class FlowDayGoogle: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "FlowDayGoogle"
+    let jsName = "FlowDayGoogle"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "signIn", returnType: CAPPluginReturnPromise)]
+    private var signingIn = false
+
+    private var onSite: Bool {
+        guard let bridge, let page = bridge.webView?.url else { return false }
+        return page.scheme == "https" && page.host == bridge.config.serverURL.host && page.port == nil
+    }
+
+    @objc func signIn(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let presenter = self.bridge?.viewController, self.onSite, !self.signingIn,
+                  let nonce = call.getString("nonce"), !nonce.isEmpty else {
+                call.reject("Invalid Google sign-in request")
+                return
+            }
+            self.signingIn = true
+            GIDSignIn.sharedInstance.signIn(withPresenting: presenter, hint: nil,
+                                             additionalScopes: nil, nonce: nonce) { result, error in
+                self.signingIn = false
+                if let error = error as NSError?, error.domain == kGIDSignInErrorDomain,
+                   error.code == GIDSignInError.canceled.rawValue {
+                    call.resolve(["canceled": true])
+                    return
+                }
+                guard self.onSite, let token = result?.user.idToken?.tokenString else {
+                    call.reject("Google sign-in unavailable")
+                    return
+                }
+                call.resolve(["idToken": token])
+            }
+        }
     }
 }

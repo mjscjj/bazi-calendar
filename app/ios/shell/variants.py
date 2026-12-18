@@ -16,6 +16,8 @@ shutil.copytree(base, dest, dirs_exist_ok=True, symlinks=True,
 info = dest/"App/Info.plist"
 plist = plistlib.loads(info.read_bytes())
 plist["CFBundleDisplayName"] = config["appName"]
+plist["GIDClientID"] = "63077910385-21cv3hk93nmvpshsi7rev420ungojqdd.apps.googleusercontent.com"
+plist["CFBundleURLTypes"][0]["CFBundleURLSchemes"] = [".".join(reversed(plist["GIDClientID"].split(".")))]
 info.write_bytes(plistlib.dumps(plist))
 project = dest/"App.xcodeproj/project.pbxproj"
 key = f"PRODUCT_BUNDLE_IDENTIFIER = {us_id};"

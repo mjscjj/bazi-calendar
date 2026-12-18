@@ -31,3 +31,9 @@ shell/build.sh
 用数据线将解锁的 iPhone 连接到 mac1，在手机确认信任电脑，等待 Xcode 配对。已配对的设备可以在同一 Wi-Fi 下无线连接。在「设置 → 隐私与安全性 → 开发者模式」打开开关，重启后确认。美国工程的 App target 选择个人团队和自动签名，选对应 iPhone 后运行。如提示不受信任，去「设置 → 通用 → VPN 与设备管理」信任开发者。免费描述文件从签发起 7 天过期，届时重新构建安装。
 
 参见 Apple [开发者模式](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)和[个人团队限制](https://developer.apple.com/support/compare-memberships/)。
+
+## Google 登录
+
+1.0.3 (5) 起由 GoogleSignIn-iOS 通过 Swift Package Manager 接入。App.swift 将登录回调交给 Google，其他 URL 保留 Capacitor 的处理。美国版的 Info.plist 提供对应 Bundle ID 的 GIDClientID、反向 URL scheme 和两站共用的 GIDServerClientID（Web 客户端 ID）。中文版由 variants.py 换成独立 iOS 客户端 ID 并重新生成 scheme。改完记得在 shell 下跑 python3 variants.py。
+
+测试时在登录页点 Google，先取消再重试。正式签名的包还要验证选中账号后回到原页面、旧账号资料不变。Google 授权需要系统界面，不能在 WebView 内打开网页登录。
