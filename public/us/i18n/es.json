@@ -1617,5 +1617,6 @@
  "Renewal price": "Precio de renovación",
  "Next plan": "Próximo plan",
  "Manage subscription": "Administrar suscripción",
- "Deleting your Flow Day account does not cancel your Apple subscription.": "Eliminar tu cuenta de Flow Day no cancela tu suscripción de Apple."
+ "Deleting your Flow Day account does not cancel your Apple subscription.": "Eliminar tu cuenta de Flow Day no cancela tu suscripción de Apple.",
+ "Verifying this email for the first time disables the old password. You can set a new one in Settings.": "Al verificar este correo por primera vez, se desactivará la contraseña anterior. Puedes crear otra en Ajustes."
 }

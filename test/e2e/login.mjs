@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
 const db = openDb(':memory:');
 let code;
 const server = createServer({ db, alipay: null,
-  env: { US_EDITION: '1', BASE_PATH: '/', COOKIE_SECURE: '0', RESEND_API_KEY: 'fake', GOOGLE_CLIENT_ID: 'google', GOOGLE_CLIENT_SECRET: 'test',
+  env: { GENDER_OPTIONAL: '1', US_EDITION: '1', BASE_PATH: '/', COOKIE_SECURE: '0', RESEND_API_KEY: 'fake', GOOGLE_CLIENT_ID: 'google', GOOGLE_CLIENT_SECRET: 'test',
     APPLE_TEAM_ID: 'team', APPLE_KEY_ID: 'kid', APPLE_BUNDLE_ID: 'test', APPLE_GRANT_KEY: '0'.repeat(64),
     APPLE_PRIVATE_KEY: crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' }) },
   fetch: async (url, opts) => {
@@ -59,6 +59,32 @@ try {
     await p.waitForFunction(() => !sessionStorage.getItem('fd.pendingEmail'));
     const me = await p.evaluate(async () => (await fetch('/api/me')).json());
     assert.equal(me.user.username, mode + '@example.com');
+    if (mode === 'ios') {
+      const email = 'bind-apple@example.com';
+      const created = await p.request.post(base.split('?')[0] + 'api/auth/register', {
+        data: { username: email, password: 'login-test', agree: true, birth: { date: '1994-06-02', cal: 'solar' } },
+      });
+      assert.ok(created.ok());
+      await p.goto(base + '#/settings');
+      await p.reload();
+      await p.click('[data-a=methods]');
+      await p.click('#verifyForApple');
+      assert.equal(await p.inputValue('#askCode [name=email]'), email);
+      assert.equal(await p.isEditable('#askCode [name=email]'), false);
+      await p.click('#askCode button[type=submit]');
+      await p.waitForSelector('[name=otp]');
+      await p.reload();
+      await p.waitForSelector('[name=otp]');
+      assert.equal(await p.locator('#changeEmail, #useLink').count(), 0);
+      await p.fill('[name=otp]', code);
+      await p.waitForFunction(() => window.calls === 1); // native prompt automatically follows verification
+      await p.click('[data-a=methods]');
+      await p.click('#linkApple'); // cancellation permits retry without a second verification
+      await p.waitForFunction(() => window.calls === 2);
+      const after = await p.evaluate(async () => (await fetch('/api/me')).json());
+      assert.equal(after.user.username, email);
+      assert.deepEqual(after.linked, ['email']);
+    }
     assert.deepEqual(errors, []);
     console.log(mode, lang, 'OK');
     await p.close();

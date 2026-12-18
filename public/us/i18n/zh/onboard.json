@@ -125,5 +125,6 @@
  "Apple Account linked": "已绑定 Apple 账户",
  "This Apple Account is already linked to a different account.": "这个 Apple 账户已绑定其他账号。",
  "Sign in with a password": "用密码登录",
- "Already use Flow Day? Sign in as usual, then link Apple in Settings to keep your history.": "已有账号？请先用原来的方式登录，再到设置里绑定 Apple 账户，保留历史记录。"
+ "Already use Flow Day? Sign in as usual, then link Apple in Settings to keep your history.": "已有账号？请先用原来的方式登录，再到设置里绑定 Apple 账户，保留历史记录。",
+ "Verifying this email for the first time disables the old password. You can set a new one in Settings.": "首次验证这个邮箱后，旧密码将停用。你可以在设置中重新设置密码。"
 }

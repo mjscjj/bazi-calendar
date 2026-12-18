@@ -170,7 +170,7 @@ function wireOAuth(next, onCancel) {
     const via = btn.dataset.oauth;
     if (via === 'email') {
       const email = $('#signin [name=email]')?.value || $('#signup [name=email]')?.value || '';
-      if (S.emailCode) emailCodeSheet(next, email, onCancel);
+      if (S.emailCode) emailCodeSheet(next, email, { onCancel });
       else emailLinkSheet(next, email, onCancel);
       return;
     }
@@ -204,25 +204,28 @@ const pendingKey = 'fd.pendingEmail';
 export function resumeEmailCode() {
   let saved;
   try { saved = JSON.parse(sessionStorage.getItem(pendingKey)); } catch {}
-  if (saved && saved.hash === location.hash && Date.now() - saved.at < 600000 && !S.me && !S.noBirth && S.emailCode)
-    emailCodeSheet(saved.next, saved.email, null, saved);
+  if (!saved || saved.hash !== location.hash || Date.now() - saved.at >= 600000 || !S.emailCode) return;
+  if (saved.linkUid ? saved.linkUid === S.me?.user.id && canLinkApple() : !S.me && !S.noBirth)
+    emailCodeSheet(saved.next, saved.email, { pending: saved, linkUid: saved.linkUid });
 }
-function emailCodeSheet(next, email, onCancel, pending = null) {
+function emailCodeSheet(next, email, { onCancel, pending, linkUid }) {
   let timer, busy = false;
   const forget = () => { try { sessionStorage.removeItem(pendingKey); } catch {} };
   const panel = openSheet(`<button class="x" aria-label="${t('Close')}">×</button>
-    <h2 class="h1">${t('Continue with Email')}</h2>
+    <h2 class="h1">${linkUid ? t('Verify email to link Apple') : t('Continue with Email')}</h2>
+    ${linkUid && S.me.user.hasPassword ? `<p class="hint">${t('Verifying this email for the first time disables the old password. You can set a new one in Settings.')}</p>` : ''}
     <form id="askCode"><label class="field"><span class="label">${t('Email')}</span>
-      <input class="input" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com" value="${esc(email)}"></label>
+      <input class="input" name="email" type="email" required maxlength="120" ${linkUid ? 'readonly' : 'autocomplete="email"'} placeholder="you@example.com" value="${esc(email)}"></label>
       <button class="btn block" type="submit">${t('Send verification code')}</button>
-      ${!isNative() && S.emailLink ? `<button type="button" id="useLink" class="linkbtn block">${t('Email me a sign-in link')}</button>` : ''}
+      ${!linkUid && !isNative() && S.emailLink ? `<button type="button" id="useLink" class="linkbtn block">${t('Email me a sign-in link')}</button>` : ''}
     </form>
     <form id="checkCode" hidden>
       <p class="muted" id="codeSent"></p>
       <label class="field"><span class="label">${t('6-digit code')}</span>
         <input name="otp" class="input" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
-      <button class="btn block" type="submit">${t('Sign in')}</button>
-      <div class="btnrow"><button class="linkbtn" type="button" id="resend"></button><button class="linkbtn" type="button" id="changeEmail">${t('Change email')}</button></div>
+      <button class="btn block" type="submit">${linkUid ? t('Link Apple Account') : t('Sign in')}</button>
+      <div class="btnrow"><button class="linkbtn" type="button" id="resend"></button>
+        ${linkUid ? '' : `<button class="linkbtn" type="button" id="changeEmail">${t('Change email')}</button>`}</div>
     </form><p class="err" role="alert"></p>`, 'email-code', () => { clearInterval(timer); forget(); onCancel?.(); });
   const ask = $('#askCode'), check = $('#checkCode'), resend = $('#resend'), err = panel.querySelector('.err');
   const input = check.elements.otp;
@@ -242,21 +245,21 @@ function emailCodeSheet(next, email, onCancel, pending = null) {
     e.preventDefault();
     if (busy) return;
     busy = true; err.textContent = '';
-    const to = ask.elements.email.value.trim();
+    const to = linkUid ? email : ask.elements.email.value.trim();
     ask.elements.email.readOnly = true;
     ask.querySelector('button').disabled = resend.disabled = true;
     try {
-      const r = await api('POST', 'auth/email-code', { email: to, ...signInContext(next) });
+      const r = await api('POST', 'auth/email-code', linkUid ? { email: to, linkUid } : { email: to, ...signInContext(next) });
       if (!panel.isConnected) return;
       if (!r.mail) { err.textContent = t("We can't send email right now. Please try again later."); return; }
-      pending = { email: to, next, request: r.request, at: Date.now(), hash: location.hash };
+      pending = { email: to, next, linkUid, request: r.request, at: Date.now(), hash: location.hash };
       try { sessionStorage.setItem(pendingKey, JSON.stringify(pending)); } catch {}
       showCode();
     } catch (x) { err.textContent = x.message; }
-    finally { busy = false; ask.elements.email.readOnly = false; ask.querySelector('button').disabled = false; if (pending) tick(); }
+    finally { busy = false; ask.elements.email.readOnly = !!linkUid; ask.querySelector('button').disabled = false; if (pending) tick(); }
   };
   ask.onsubmit = resend.onclick = send;
-  $('#changeEmail').onclick = () => {
+  if (!linkUid) $('#changeEmail').onclick = () => {
     if (busy) return;
     clearInterval(timer); forget(); pending = null;
     check.hidden = true; ask.hidden = false; err.textContent = ''; ask.elements.email.focus();
@@ -272,12 +275,20 @@ function emailCodeSheet(next, email, onCancel, pending = null) {
     if (busy || !pending) return;
     busy = true; err.textContent = ''; input.readOnly = true; check.querySelector('button').disabled = true;
     try {
-      const r = await api('POST', 'auth/email-code/finish', { email: pending.email, request: pending.request, code: input.value });
+      const r = await api('POST', 'auth/email-code/finish', { email: pending.email, request: pending.request, code: input.value, linkUid });
       if (r.auth === 'incorrect' || r.auth === 'expired') {
         err.textContent = r.auth === 'incorrect' ? t('Incorrect code. Try again.') : t('This code is no longer valid. Request a new code.');
         input.value = ''; input.focus(); return;
       }
-      forget(); authResult(r.auth, 'email', r.cleared);
+      forget();
+      if (linkUid && r.auth === 'ok') {
+        const active = panel.isConnected;
+        if (active) closeSheet();
+        if (active && S.me?.user.id === linkUid) await linkApple(linkUid);
+        signedIn('#/settings');
+        return;
+      }
+      authResult(r.auth, 'email', r.cleared);
       if (r.auth === 'new' || r.auth === 'ok') signedIn(r.next);
       else closeSheet();
     } catch (x) { err.textContent = x.message; }
@@ -287,7 +298,7 @@ function emailCodeSheet(next, email, onCancel, pending = null) {
 }
 
 export function loginMethods() {
-  const linked = S.me.linked || [], email = S.me.user.username;
+  const linked = S.me.linked || [], { id, username: email } = S.me.user;
   const verified = linked.some(k => ['apple', 'google', 'email'].includes(k));
   const row = (name, status) => `<div class="setrow"><span>${name}</span><small>${status}</small></div>`;
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Sign-in methods')}</h2>
@@ -302,20 +313,25 @@ export function loginMethods() {
       : `<button class="btn block" id="verifyForApple">${t('Verify email to link Apple')}</button>` : ''}
     <p class="err" role="alert"></p>`);
   $('#managePassword').onclick = () => passwordSheet(email);
-  $('#verifyForApple')?.addEventListener('click', () => emailCodeSheet('#/settings', email));
+  $('#verifyForApple')?.addEventListener('click', () => emailCodeSheet('#/settings', email, { linkUid: id }));
   $('#linkApple')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      const r = await api('POST', 'auth/apple/start', { native: true, link: true });
-      const result = await nativeSignIn('apple', nativeApple(), r);
-      if (result.auth === 'cancel') return;
-      if (result.auth === 'linked') { toast(t('Apple Account linked')); signedIn('#/settings'); return; }
-      if (result.auth === 'conflict') { toast(t('This Apple Account is already linked to a different account.')); return; }
-      authResult('fail', 'apple');
-    } catch (x) { toast(x.message); }
-    finally { btn.disabled = false; }
+      if (await linkApple(id)) signedIn('#/settings');
+    } finally { btn.disabled = false; }
   });
+}
+
+async function linkApple(linkUid) {
+  try {
+    const r = await api('POST', 'auth/apple/start', { native: true, link: true, linkUid });
+    const result = await nativeSignIn('apple', nativeApple(), r);
+    if (result.auth === 'cancel') return;
+    if (result.auth === 'linked') { toast(t('Apple Account linked')); return true; }
+    if (result.auth === 'conflict') { toast(t('This Apple Account is already linked to a different account.')); return; }
+    authResult('fail', 'apple');
+  } catch (x) { toast(x.message); }
 }
 
 // "Email me a sign-in link": the birthday on this phone goes along like with Google, so a new email gets an account when the link is tapped

@@ -85,6 +85,7 @@ export function registerOAuth({ route, requireUser, db, env, log, limit, HttpErr
     const state = token(), nonce = token(), now = Date.now();
     for (const [k, v] of pending) if (now - v.at > TTL) pending.delete(k);
     const linkUid = native && name === 'apple' && body.link === true ? requireUser(req).id : null;
+    if (body.linkUid !== undefined && body.linkUid !== linkUid) throw new HttpError(409, '账号已变更，请重新打开设置。');
     pending.set(state, { name, native, linkUid, nonce, at: now, birth, next, invite: body.invite, anonId: body.anonId, lang });
     if (native) {
       // The app gets a challenge for the native SDK. Only the initiating WebView holds the lookup key.

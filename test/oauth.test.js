@@ -370,6 +370,8 @@ test('link hidden Apple email from verified Google session, never transfer a lin
   const b = browser();
   await b.google({ sub: 'existing-for-apple', email: 'existing-apple@example.com' });
   const before = (await b.me()).user;
+  const stale = await b.req('POST', '/api/auth/apple/start', { native: true, link: true, linkUid: before.id + 1 });
+  assert.equal(stale.status, 409);
   assert.equal((await appleNative(b, who, true)).auth, 'linked');
   const next = browser();
   assert.equal((await appleNative(next, { sub: who.sub, email: null })).auth, 'ok');

@@ -98,11 +98,10 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
   // 信里的链接打开的是网页（#/mail/<token>），由网页再 POST 过来登录：邮箱的安全扫描会先打开信里的链接，
   // 打开网页不会用掉它。账号怎么匹配和 Google 登录一样（oauth.js settle）：点得开链接＝证明了邮箱归属
   const LINK_MIN = 30;
-  function emailRequest(req, body, ip) {
+  function emailRequest(req, body) {
     const lg = reqLang(req);
     const email = String(body.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) throw bad(say(lg, 'Please enter a valid email.', '请填写有效的邮箱。', 'Escribe un correo válido.'));
-    if (!limit('mlink:' + ip, 10, HOUR) || !limit('mlink:' + email, 5, HOUR)) throw new HttpError(429, say(lg, 'Too many tries. Please wait a moment.', '尝试太频繁，请稍后再试。', 'Demasiados intentos. Espera un momento.'));
     let birth = null;
     if (body.birth && body.agree) { try { birth = validBirth(body.birth); } catch { birth = null; } }
     const next = typeof body.next === 'string' && /^#\/[\w\-/?=&.%]{0,100}$/.test(body.next) ? body.next : '#/today';
@@ -111,14 +110,29 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
     return { email, lg, data, ml: u?.lang || data.lang || lg };
   }
 
+  function countMailRequest(ip, email, lg) {
+    if (!limit('mlink:' + ip, 10, HOUR) || !limit('mlink:' + email, 5, HOUR)) throw new HttpError(429, say(lg, 'Too many tries. Please wait a moment.', '尝试太频繁，请稍后再试。', 'Demasiados intentos. Espera un momento.'));
+  }
+  // Account binding must verify the current account, even if another tab changes the session.
+  function checkLinkAccount(req, email, uid) {
+    const user = requireUser(req);
+    if (user.id !== uid || user.username !== email)
+      throw bad(say(reqLang(req), 'Account changed. Reopen Settings.', '账号已变更，请重新打开设置。', 'La cuenta cambió. Vuelve a abrir Ajustes.'));
+  }
+
   // The browser holds a random request secret. A database dump alone cannot check six-digit guesses.
   const codeDigest = (request, code) => crypto.createHmac('sha256', request).update(code).digest();
   route('POST', '/api/auth/email-code', async ({ req, body, ip }) => {
-    const { email, lg, data, ml } = emailRequest(req, body, ip);
+    const { email, lg, data, ml } = emailRequest(req, body);
     if (!mailer.live) return { mail: false };
+    if (body.linkUid !== undefined) {
+      checkLinkAccount(req, email, body.linkUid);
+      data.linkUid = body.linkUid;
+    }
     const now = Date.now();
     const old = db.get('SELECT sent_at FROM email_codes WHERE email = ?', email);
     if (old && now - old.sent_at < 60000) throw new HttpError(429, say(lg, 'Wait a minute before requesting another code.', '请等待一分钟再获取验证码。', 'Espera un minuto antes de solicitar otro código.'));
+    countMailRequest(ip, email, lg);
     const request = crypto.randomBytes(32).toString('base64url');
     const code = String(crypto.randomInt(1000000)).padStart(6, '0');
     db.run('DELETE FROM email_codes WHERE sent_at <= ?', now - 600000);
@@ -142,18 +156,22 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
     if (typeof request !== 'string' || !/^[\w-]{43}$/.test(request)) return { auth: 'expired' };
     const r = db.get('SELECT * FROM email_codes WHERE email = ? AND request_hash = ?', email, sha(request));
     if (!r || r.attempts >= 5 || Date.now() - r.sent_at >= 600000) return { auth: 'expired' };
+    const data = JSON.parse(r.data);
+    if (data.linkUid !== body.linkUid) return { auth: 'expired' };
+    if (data.linkUid !== undefined) checkLinkAccount(req, email, data.linkUid);
     if (typeof code !== 'string' || !/^\d{6}$/.test(code) || !crypto.timingSafeEqual(codeDigest(request, code), Buffer.from(r.digest, 'hex'))) {
       db.run('UPDATE email_codes SET attempts = attempts + 1 WHERE email = ?', email);
       return { auth: r.attempts >= 4 ? 'expired' : 'incorrect' };
     }
     db.run('DELETE FROM email_codes WHERE email = ?', email);
     db.run('UPDATE email_logins SET used_at = ? WHERE email = ? AND used_at IS NULL', new Date().toISOString(), email);
-    return settle('email', JSON.parse(r.data), { sub: email, email, email_verified: true }, res);
+    return settle('email', data.linkUid ? { next: '#/settings' } : data, { sub: email, email, email_verified: true }, res);
   });
 
   route('POST', '/api/auth/email-link', async ({ req, body, ip }) => {
-    const { email, lg, data, ml } = emailRequest(req, body, ip);
+    const { email, lg, data, ml } = emailRequest(req, body);
     if (!mailer.live) return { ok: true, mail: false };
+    countMailRequest(ip, email, lg);
     const token = crypto.randomBytes(24).toString('base64url'), now = Date.now();
     db.run('DELETE FROM email_logins WHERE expires_at < ?', new Date(now - 24 * HOUR).toISOString()); // 顺手清掉一天前的
     db.run('INSERT INTO email_logins(token_hash, email, data, created_at, expires_at) VALUES(?,?,?,?,?)', sha(token), email, JSON.stringify(data), new Date(now).toISOString(), new Date(now + LINK_MIN * 60000).toISOString());

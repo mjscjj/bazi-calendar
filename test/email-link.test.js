@@ -167,7 +167,8 @@ test('resend cooldown, replacement, five attempts, expiry and email quota', asyn
   const first = await requestCode(b, email);
   assert.match(mails.at(-1).subject, /código/);
   const ask = () => b.req('POST', '/api/auth/email-code', { email });
-  assert.equal((await ask()).status, 429);
+  // Even enough early retries to exceed the IP cap must not consume the hourly budget.
+  for (let i = 0; i < 11; i++) assert.equal((await ask()).status, 429);
   const advance = ms => db.run('UPDATE email_codes SET sent_at=sent_at-? WHERE email=?', ms, email);
   advance(61000);
   const next = await requestCode(b, email);
@@ -183,6 +184,8 @@ test('resend cooldown, replacement, five attempts, expiry and email quota', asyn
   assert.equal(await verify(b, late), 'expired');
   await requestCode(b, email);
   advance(61000);
+  await requestCode(b, email); // fifth accepted send
+  advance(61000);
   assert.equal((await ask()).status, 429);
   assert.equal((await b.me()).user, null);
 });
@@ -195,4 +198,25 @@ test('email code reuses a verified account without changing its profile', async 
   assert.equal(await verify(other, await requestCode(other, email.toUpperCase())), 'ok');
   assert.equal((await other.me()).user.id, uid);
   assert.equal((await other.me()).user.birth.date, birth.date);
+});
+
+test('Apple verification is tied to the signed-in email and cannot change the account', async () => {
+  const b = browser(), email = 'bind-code@example.com', other = 'other-bind-code@example.com';
+  const register = username => b.req('POST', '/api/auth/register', { username, password: 'account-test', agree: true, birth });
+  await register(email);
+  const linkUid = (await b.me()).user.id, n = mails.length;
+  assert.equal((await b.req('POST', '/api/auth/email-code', { email: other, linkUid })).status, 400);
+  assert.equal(mails.length, n);
+  const data = await requestCode(b, email, { linkUid });
+  assert.equal(await verify(b, data), 'expired'); // a binding request cannot be redeemed as a normal login
+  assert.equal((await browser().req('POST', '/api/auth/email-code/finish', { ...data, linkUid })).status, 401);
+  await register(other); // another tab changed the session
+  assert.equal((await b.req('POST', '/api/auth/email-code/finish', { ...data, linkUid })).status, 400);
+  assert.equal((await b.me()).user.username, other);
+  await b.req('POST', '/api/auth/login', { username: email, password: 'account-test' });
+  assert.equal(await verify(b, { ...data, linkUid }), 'ok');
+  const after = await b.me();
+  assert.equal(after.user.id, linkUid);
+  assert.deepEqual(after.linked, ['email']);
+  assert.equal(await verify(b, { ...data, linkUid }), 'expired');
 });
