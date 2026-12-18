@@ -88,3 +88,12 @@ PLAYWRIGHT_MODULE=... CHROME=... node test/e2e/batch2.mjs http://127.0.0.1:3210/
 The US edition uses 60 standalone 1536 × 1024 watercolor portraits. `public/us/content.json` owns each portrait’s name, focus, description and `natureArt` path, and each stem’s yin/yang family copy. Family membership follows the existing day stem; birth-chart and daily calculations are unchanged.
 
 `public/us/js/portraits.js` renders the family path and six-member comparison on the birthday reveal and public portrait pages. `public/us/nature.css` styles the reveal, Today and the filterable 60-portrait atlas. Full-resolution WebP assets live in `public/us/art/nature/`; shared Chinese art is unchanged. See `design/nature-portraits.md` for the mapping and checks.
+
+## Flow Day iOS 内购
+
+美国站 `zone.mindflow.flowday` 使用 StoreKit 2。App Store Connect 的 Flow Day Plus 组用同一等级的 `zone.mindflow.flowday.plus.monthly` 和 `zone.mindflow.flowday.plus.yearly`，单独取名用非消耗型 `zone.mindflow.flowday.name`。页面只显示 StoreKit 的当地价格。iOS 旧包和未配置商品时均不提供网页收银台，网页和 Android 保留原有渠道。
+
+* 付费协议生效、商品和价格就绪后，在美国站 /etc/flowday.env 设 `APPLE_IAP_ENABLED=1` 并重启 flowday。此开关控制新购，关闭后仍能恢复和同步权益。全站 `PAY_OFF=1` 时不提供新购。新加坡站不接受美国包的交易。
+* 在 App Store Connect 为生产和沙盒分别配置 App Store Server Notifications **V2**，均指向 `https://flowday.mindflow.zone/api/pay/apple/notifications`。检查测试通知和沙盒交易。首次提交将订阅组和单买商品与新 App 版本一同送审。
+* 客户端使用登录账号的随机 UUID 购买。服务端通过 Apple 官方库验证 JWS、环境、应用和交易归属，使用 Apple PKI 的 [Apple Root CA G3](https://www.apple.com/certificateauthority/AppleRootCA-G3.cer) 证书。服务端确认后再 finish。前台恢复、启动、管理订阅返回和交易监听会同步。测试订单按环境分开，仅在同步过沙盒签名交易的登录会话可见，生产订单供同站点账号共享。网页到期日和 Apple 交易分开记录，按有效期合并。会员取名解锁保留至对应交易被撤销。
+* `node --test test/apple-iap.test.js` 检查签名拒绝和权益状态。设置 PLAYWRIGHT_MODULE、CHROME 后运行 `node test/e2e/storekit.mjs`，使用内存库和模拟 StoreKit。Xcode 本地测试交易不能发给线上服务器。TestFlight 要使用 Apple 签名的沙盒交易。

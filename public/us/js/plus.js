@@ -1,3 +1,4 @@
+import { membershipCard, bindCard, hasStore } from './storekit.js';
 import { iosApp } from './core.js';
 // Flow Day Plus: #/plus. During the beta every feature is open to everyone (the server's MEMBER_FOR_ALL), so membership is
 // a way to support Flow Day; the member time is real (users.member_until) and shown here. Two ways to pay, whichever this copy
@@ -32,7 +33,7 @@ export async function pagePlus() {
   }
   if (iosApp()) m.pay = null;
   const a = m.access || {}, g = m.pay?.gumroad, ali = m.pay?.alipay;
-  const member = !!a.memberUntil, mine = m.mine, p = you();
+  const member = Date.parse(a.memberUntil) > Date.now(), mine = m.mine, p = you();
   // what a month costs on the yearly plan, in the currency this reader will most likely pay in
   const cny = zh && ali, perMonth = cny ? money(Math.round(ali.yearly.cents / 12), 'CNY') : g ? money(Math.round(g.yearly / 12), 'USD') : null;
   const teasers = mine ? [[t('Lucky element'), elName(mine.luck)], [t('Lucky direction'), dirName(mine.luck)], [t('Your mode'), modeName(mine.luck)]] : [];
@@ -53,17 +54,19 @@ export async function pagePlus() {
   const paid = (m.orders || []).filter((o) => o.status === 'paid' || o.status === 'refunded' || o.status === 'test');
   view().innerHTML = `<div class="page plus" style="${p ? elStyle(elOf(p)) : ''}">
     <div class="sec">${hero}</div>
+    ${iosApp() || m.apple?.active ? membershipCard(m) : ''}
     <div class="sec"><div class="sec-h"><h2 class="h3">${member ? t('Open to you') : t('What {brand} opens', { brand: BRAND() })}</h2></div>${showcase(member, mine)}</div>
     ${plans ? `<div class="sec" id="plusPlans"><div class="sec-h"><h2 class="h3">${member ? t('Add more time') : t('Choose your plan')}</h2></div>${!S.me ? `<p class="hint">${t('Sign in to become a member.')}</p>` : ''}<div class="plans">${plans}</div>
       <ul class="nat-trust"><li>${t('Cancel any time')}</li><li>${t('Secure checkout')}</li><li>${t('Readings you get stay yours')}</li></ul>
       ${g ? currencyHelp() : ''}
       ${g ? `<p class="hint">${t('Card and PayPal payments are handled by Gumroad. To stop renewing, use “Manage membership” in your Gumroad receipt email.')}</p>` : ''}</div>`
-      : `<div class="sec"><p class="hint">${t('Payments are not open yet.')}</p></div>`}
+      : iosApp() || m.apple?.active ? '' : `<div class="sec"><p class="hint">${t('Payments are not open yet.')}</p></div>`}
     <div class="sec"><details class="pcmp-wrap"><summary>${t('Compare Free and {brand}', { brand: BRAND() })}</summary>${compare(member)}</details></div>
     ${onceSec(member, g, ali)}
     ${paid.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Payments')}</h2></div><div class="card linklist">${paid.map((o) => `<div class="setrow"><span>${day(o.paidAt || o.createdAt)} · ${o.provider === 'gumroad' ? 'Gumroad' : t('Alipay')}</span><small>${money(o.amountCents, o.currency)} · ${o.product === 'name' ? t('Chinese name') : o.days >= 365 ? t('1 year') : t('{n} days', { n: o.days })}${o.status === 'refunded' ? ' · ' + t('Refunded') : o.status === 'test' ? ' · ' + t('Test purchase') : ''}</small></div>`).join('')}</div></div>` : ''}
     ${S.me ? `<div class="sec"><p class="hint">${t('Questions about a payment? {link}', { link: `<button class="linkbtn" id="plusFeedback">${t('Send us feedback')}</button>` })}</p></div>` : ''}
   </div>`;
+  bindCard(pagePlus);
   $('.nat-cta')?.addEventListener('click', (e) => { e.preventDefault(); $('#plusPlans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); track('us_plus_cta'); });
   $('#plusFeedback')?.addEventListener('click', feedbackSheet);
   // Mark the previous choice, but leave checkout to a fresh tap after sign-in.
@@ -83,7 +86,7 @@ export async function pagePlus() {
 }
 
 // The membership's name, and the names of what it opens. One place, so the page, the badge and the table agree.
-export const BRAND = () => t('Flow Day Signature');
+export const BRAND = () => hasStore() ? 'Flow Day Plus' : t('Flow Day Signature');
 const ELS = () => [t('Wood'), t('Fire'), t('Earth'), t('Metal'), t('Water')];
 export const elName = (i) => ELS()[i] ?? '';
 // a lucky direction from the first favorable element (wood east, fire south, metal west, water north, earth the two corners)

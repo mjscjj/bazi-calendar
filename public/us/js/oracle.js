@@ -1,3 +1,4 @@
+import { hasStore, offer } from './storekit.js';
 import { iosApp } from './core.js';
 // Luck: two tabs, Ask the Oracle (this file) and Grow your luck (luck.js), with the progress strip under them.
 // Ask the Oracle: the Daily Oracle (the English Guanyin oracle), in three steps. Same rules as the Chinese edition's 每日一签:
@@ -289,13 +290,22 @@ function burnedView() {
 // Follow-up questions go to Ask Flow Day, which reads this too. Others don't see the row (the Plus offer mentions it), except
 // on a lot that already has its reading: that stays readable after membership ends.
 function deepHtml(d) {
-  if (!S.me || !(info().plus || d.deep)) return '';
+  if (!S.me || !(info().plus || d.deep || hasStore())) return '';
   return `<section class="deep" aria-live="polite"><button type="button" class="deep-row"><span class="deep-ic" aria-hidden="true">解</span>
     <span><b>${t("The lot master's reading")}</b><small>${d.deep ? t('Your lot, read line by line. Tap to open.') : t('Your lot read line by line, for your question and your day.')}</small></span><i aria-hidden="true">›</i></button></section>`;
 }
 function bindDeep(root, d, day) {
   const box = root.querySelector('.deep'); if (!box) return;
   box.querySelector('.deep-row').addEventListener('click', async () => {
+    if (!d.deep && !info().plus && hasStore()) {
+      const inSheet = root.classList.contains('lotsheet');
+      return offer(async () => {
+        await refreshOracle();
+        if (!$('#orc') || !info().plus) return;
+        if (inSheet) openLot(d); else render(d);
+        $(inSheet ? '.lotsheet .deep-row' : '#orc .deep-row')?.click();
+      });
+    }
     buzz(4); track('us_oracle_deep', { no: d.no, cached: !!d.deep });
     box.innerHTML = `<div class="deep-wait"><span class="deep-ic" aria-hidden="true">解</span><p>${t('The lot master is reading your lot…')}</p><div class="chat-wait"><i></i><i></i><i></i></div></div>`;
     let r;
@@ -322,7 +332,18 @@ function bindDeep(root, d, day) {
 
 // ---- for everyone who isn't a paid member: what the custom is, and what Plus adds (prices from the server) ----
 const money = (cents, cur) => (cur === 'USD' ? 'US$' : '¥') + (cents / 100).toFixed(2).replace(/\.00$/, '');
+async function refreshOracle() {
+  try { S.today = await data.today(localDay()); }
+  catch (e) { toast(e.message); }
+}
 async function plusOffer(from) {
+  if (hasStore()) return offer(async () => {
+    await refreshOracle();
+    if (!$('#orc')) return;
+    render(S.today?.draw);
+    if (from === 'more') $('#moreGo')?.click();
+    else if (info().plus) $('#orc .deep-row')?.click();
+  });
   track('us_oracle_more_offer', { from });
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="moreoffer">
     <img src="${TUBE}" alt="" width="72" height="72">

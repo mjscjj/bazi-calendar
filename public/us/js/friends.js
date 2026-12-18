@@ -1,3 +1,4 @@
+import { hasStore, offer } from './storekit.js';
 // Friends: your people, how each of you is doing today, and who to reach; the painting each pair makes;
 // inviting; and the pair page after opening a friend's link.
 import { mid } from './artsize.js';
@@ -201,6 +202,7 @@ function kinSheet(name = '', date = '') {
   });
 }
 function kinLockedSheet() {
+  if (hasStore()) return offer(async () => { await pageFriends(); if (location.hash.startsWith('#/friends')) kinSheet(); });
   track('us_kin_locked');
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">✦ ${t('Flow Day Signature')}</p><h2 class="h1">${t('Match Profiles are for members')}</h2>
     <p class="muted">${t('No invite needed: enter anyone’s birthday and see the painting you make, what you are to each other, how their day is going, and your best day together.')}</p>

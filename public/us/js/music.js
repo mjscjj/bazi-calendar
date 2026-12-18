@@ -10,6 +10,7 @@
 // Finished songs are kept on this device (IndexedDB), so they open at once next time.
 import { $, esc, S, api, t, you, art, elOf, stemOf, signName, elStyle, loading, MONTHS, LOCALE, track, store } from './core.js';
 import { needAccount } from './onboard.js';
+import { hasStore, offer } from './storekit.js';
 import { BRAND, elName } from './plus.js';
 import { renderSong, writeSong, wavBlob, players } from './song.js';
 import { elColor, seasonOf, whereOf, poemOf, songColors, SCENE_IN } from './songname.js';
@@ -108,6 +109,12 @@ export async function pageMusic(want) {
       <p class="hint">${t('A new song arrives on the 1st of every month. Your lucky elements stay, but each month’s melody is written fresh, with its own instruments and pace.')}</p>
     </div>
     ${full ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Your songs')}</h2></div><div class="sg-wall">${wall}</div></div>` : ''}`;
+  if (!full && hasStore()) {
+    for (const link of document.querySelectorAll('#sgBody a[href="#/plus"]')) link.onclick = e => {
+      e.preventDefault();
+      offer(() => pageMusic(want));
+    };
+  }
   if (!full) return; // nothing to play
   $('#sgBreathe').addEventListener('click', () => { store.set('calm', 'song'); store.set('calmSong', m.month); track('us_music_breathe'); }); // Breathe opens with this song chosen
   const page = $('.page.music'), btn = $('#sgPlay'), status = $('#sgStatus'), bar = $('#sgBar');

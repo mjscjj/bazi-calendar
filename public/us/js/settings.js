@@ -112,6 +112,7 @@ export function feedbackSheet() {
 }
 function deleteSheet() {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Delete your account')}</h2>
+    ${S.me?.appleSubscription ? `<p class="hint">${t('Deleting your Flow Day account does not cancel your Apple subscription.')}</p>` : ''}
     <p class="muted" style="margin:0 0 12px">${t("This permanently deletes your account, birth details, plans, friends and history. It can't be undone.")}</p>
     <form id="delForm">${S.me.user.hasPassword ? `<label class="field"><span class="label">${t('Type your password to confirm')}</span><input class="input" name="pw" type="password" autocomplete="current-password" required></label>`
       : `<label class="field"><span class="label">${t('Type your email to confirm')}</span><input class="input" name="email" type="email" autocomplete="off" required placeholder="${esc(S.me.user.username)}"></label>`}

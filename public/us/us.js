@@ -9,6 +9,7 @@ import { pageMe, pageSign, pageSixty, applyTheme, pageLegal, pageHow, pageRecap,
 import { pageFriends, pagePair } from './js/friends.js';
 import { pageSettings } from './js/settings.js';
 import { pageOracle } from './js/oracle.js';
+import { hasStore, syncStore } from './js/storekit.js';
 import { pagePlus } from './js/plus.js';
 import { pageName } from './js/name.js';
 import { t, lang, chosen, loadLang, save as saveLang } from './js/i18n.js';
@@ -33,7 +34,7 @@ async function loadMe() {
   S.today = null; S.noBirth = false; S.guest = null;
   try {
     const m = await api('GET', 'me');
-    S.guestPay = m.pay; S.oauth = m.oauth || []; S.emailLink = !!m.emailLink; S.emailCode = !!m.emailCode; S.appleNative = !!m.appleNative;
+    S.applePurchases = m.applePurchases; S.guestPay = m.pay; S.oauth = m.oauth || []; S.emailLink = !!m.emailLink; S.emailCode = !!m.emailCode; S.appleNative = !!m.appleNative;
     const date = m.user?.birth?.date;
     if (m.user && !date) { S.me = null; S.noBirth = true; return; }
     S.me = date ? { ...m, p: pillarOf(date) } : null;
@@ -41,6 +42,7 @@ async function loadMe() {
     // the real day pillar can differ from the date when birth time and place move it past midnight (true solar time)
     if (S.me && m.user.birth.time) { try { const { card } = await api('GET', 'me/card'); S.me.p = byGz(card.pillar.gz) || S.me.p; } catch {} }
   } catch { S.me = null; }
+  if (S.me) void syncStore();
   if (!S.me) { const g = store.get('guest'); if (g?.gz && byGz(g.gz)) S.guest = { ...g, p: byGz(g.gz) }; }
 }
 
@@ -104,12 +106,18 @@ function render() {
 // top right: your avatar (opens You); "Sign in" for anyone without an account (not on needbirth: they're signed in, the birthday is missing)
 function topRight(page) {
   const p = you(), mine = ['me', 'settings', 'collection', 'recap', 'lockscreen'].includes(page);
-  const paid = !!S.me?.access?.memberUntil; // a real paid member (the beta's everyone-is-a-member doesn't count)
+  const badge = hasStore() ? 'Plus' : t('Signature member');
+  const paid = Date.parse(S.me?.access?.memberUntil) > Date.now(); // a real paid member (the beta's everyone-is-a-member doesn't count)
   $('#topRight').innerHTML = `<button class="toplang" id="langBtn" aria-label="${esc(t('Language'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>${langShort()}</span></button>${!S.me && !['signin', 'reveal', 'needbirth'].includes(page) ? `<a class="toplink" href="#/signin${['plus', 'name'].includes(page) ? '?next=' + page : ''}">${t('Sign in')}</a>` : ''}
-    ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip${paid ? ' paid' : ''}" href="#/me" aria-label="${esc(t('You · {name} — your energy card', { name: p.name }))}${paid ? ' · ' + esc(t('Signature member')) : ''}"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>${paid ? `<i aria-hidden="true">✦</i> ${t('Signature member')}` : t('You')}</small>${esc(p.name)}</span></a>` : ''}`;
+    ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip${paid ? ' paid' : ''}" href="#/me" aria-label="${esc(t('You · {name} — your energy card', { name: p.name }))}${paid ? ' · ' + esc(badge) : ''}"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>${paid ? `<i aria-hidden="true">✦</i> ${badge}` : t('You')}</small>${esc(p.name)}</span></a>` : ''}`;
 }
 $('#topRight').addEventListener('click', (e) => { if (e.target.closest('#langBtn')) langSheet(); });
 addEventListener('hashchange', render);
+addEventListener('flowday:badge', () => topRight(location.hash.split('/')[1]));
+addEventListener('flowday:membership', () => {
+  if (S.me) topRight(location.hash.split('/')[1]);
+  if ($('#sheet').hidden && /^#\/(plus|music|name|friends|oracle|me|settings)\b/.test(location.hash)) render();
+});
 // tapping the tab you're already on refreshes it (back to today on Today)
 $$('.tabs a').forEach((a) => a.addEventListener('click', () => { if (location.hash === a.getAttribute('href')) render(); }));
 // coming back to an app left open overnight: move to the new day

@@ -928,3 +928,21 @@ a.card.act { display: grid; }
 .nm-theater .nm-after .btn { background: #F2EDE4; color: #16130F; border-color: #F2EDE4; min-width: 150px; }
 @media (min-width: 700px) { .nm-tease .nm-cell, .nm-tease .nm-lock { width: 124px; height: 124px; font-size: 124px; } }
 @media (prefers-reduced-motion: reduce) { .nm-sheet, .nm-after, .nm-stamp, .nm-status { transition: none !important; } .nm-bloom { display: none; } .nm-play.on, .btn.on svg { animation: none; } }
+
+/* StoreKit uses storefront prices. Keep full billing amounts visible even at larger text sizes. */
+.iap { display:grid; gap:12px; margin:16px 0; }
+.iap:empty { display:none; }
+.iap p, .iap-panel p { margin:0; }
+.iap .linkbtn, .iap-panel .linkbtn { min-height:44px; }
+.iap summary { cursor:pointer; font-weight:700; }
+#sheet .iap-panel { position:relative; }
+#sheet .iap-panel .x { position:absolute; right:var(--pad); top:18px; }
+.iap-panel .h1 { padding-right:40px; font-size:26px; }
+.iap-content { display:grid; gap:12px; }
+.iap-content fieldset { display:grid; min-width:0; border:none; padding:0; margin:4px 0; gap:8px; }
+.iap-content label { display:flex; align-items:center; gap:10px; padding:15px 12px; border:1px solid var(--line); border-radius:14px; font-weight:700; flex-wrap:wrap; }
+.iap-content label:has(:checked) { border-color:var(--good); background:var(--good-bg); }
+.iap-content input { accent-color:var(--good); width:19px; height:19px; margin:0; }
+.iap-content strong { margin-left:auto; }
+.iap-content .hint { text-align:center; }
+.iap-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 14px; font-size:13px; color:var(--ink-2); }

@@ -22,6 +22,22 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TEXT NOT NULL,
   last_seen_at TEXT
 );
+CREATE TABLE IF NOT EXISTS iap_accounts (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  token TEXT NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS iap_transactions (
+  env TEXT NOT NULL, id TEXT NOT NULL, original TEXT NOT NULL,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  plan TEXT NOT NULL, purchased INTEGER NOT NULL, expires INTEGER, revoked INTEGER NOT NULL,
+  signed INTEGER NOT NULL, price INTEGER, currency TEXT, name_claimed INTEGER DEFAULT 0, PRIMARY KEY(env,id)
+);
+CREATE INDEX IF NOT EXISTS iap_owner ON iap_transactions(user_id,purchased);
+CREATE INDEX IF NOT EXISTS iap_chain ON iap_transactions(env,original);
+CREATE TABLE IF NOT EXISTS iap_renewal (
+  env TEXT NOT NULL, original TEXT NOT NULL, auto INTEGER NOT NULL, grace INTEGER NOT NULL,
+  signed INTEGER NOT NULL, next_plan TEXT, retry INTEGER, renewal_price INTEGER, renewal_currency TEXT, PRIMARY KEY(env,original)
+);
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   kind TEXT NOT NULL DEFAULT 'user',
@@ -372,6 +388,7 @@ CREATE TABLE IF NOT EXISTS admin_logs (
 
 // 老库补字段：表已存在时 CREATE TABLE 不会加新列，这里逐个补上
 const COLUMNS = [
+  ['sessions', 'iap_test', 'INTEGER NOT NULL DEFAULT 0'],
   ['users', 'birth_cal', "TEXT NOT NULL DEFAULT 'solar'"],
   ['users', 'birth_city', 'TEXT'],
   ['users', 'birth_lng', 'REAL'],

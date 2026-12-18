@@ -19,6 +19,7 @@ import { visitorStats, testIps, purgeVisitLogs } from './visitors.js';
 import { makeMeihua, momentOf } from './meihua.js';
 import { makeAi, checkReading, checkFollow, checkLines, makeLinesWriter } from './ai.js';
 import { makeChat, usContent } from './chat.js';
+import { appleIAP } from './apple-iap.js';
 import { registerNames } from './names.js';
 import { makeLotReader } from './lot-reading.js';
 import { parseIcs, fetchIcs, normalizeUrl, makeUrlBox } from './extcal.js';
@@ -118,13 +119,17 @@ const str = (v, max, name) => {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 
 // ---------- 应用 ----------
-export function createApp({ db, alipay, gumroad = null, env = process.env, log = console, content, ai, fetch: fetchImpl = globalThis.fetch }) {
+export function createApp({ db, verifyApple, alipay, gumroad = null, env = process.env, log = console, content, ai, fetch: fetchImpl = globalThis.fetch }) {
   const settings = makeSettings(db);
   const C = content || makeContent(loadContent());
   const M = makeMeihua(C.ask);
   const AI = ai || makeAi(env, log);
   const BASE = (env.BASE_PATH || '/bazi').replace(/\/$/, '');
   const US_ROOT = !BASE && env.US_EDITION === '1';
+  // Only this site owns the App Store record. Never accept US receipts on the separate SG database.
+  const apple = US_ROOT && env.PUBLIC_URL?.replace(/\/$/, '') === 'https://flowday.mindflow.zone'
+    ? appleIAP({ db, HttpError, verifyApple }) : null;
+  const applePurchases = !!apple && env.PAY_OFF !== '1' && env.APPLE_IAP_ENABLED === '1';
   const COOKIE_SECURE = env.COOKIE_SECURE !== '0';
   const limit = rateLimiter();
   const chatOn = env.CHAT_AI === 'fake' || (env.CHAT_AI === 'openai' && !!env.OPENAI_API_KEY);
@@ -155,7 +160,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     if (!s) return null;
     const u = db.get('SELECT * FROM users WHERE id = ?', s.user_id);
     if (!u || u.status !== 'active') return null;
-    return u;
+    return apple ? apple.attach(u, s) : u;
   }
   function requireUser(req) {
     const u = currentUser(req);
@@ -190,10 +195,10 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     };
   }
   // ----- 付费功能（中文名，以及以后的朋友深读、多问的签、节气画）-----
-  // 这些功能不看公测期的 MEMBER_FOR_ALL：要真付费的会员（users.member_until 在未来），或者单买过一次（unlocks 表）
+  // 这些功能需要实付会员或单买。currentUser 在请求内合并 Apple 权益，原有网页购买的到期日独立保留。
   const GAN_ORDER = '甲乙丙丁戊己庚辛壬癸';
   const paidPlus = (u) => !!(u?.member_until && u.member_until > nowIso());
-  const unlocked = (u, kind) => !!db.get('SELECT 1 x FROM unlocks WHERE user_id = ? AND kind = ?', u.id, kind);
+  const unlocked = (u, kind) => (kind === 'name' && u.iap?.name) || !!db.get('SELECT 1 x FROM unlocks WHERE user_id = ? AND kind = ?', u.id, kind);
   // source：member（会员含的）/ order（单买，orderNo 是订单号）。单买的解锁不收回
   function grantUnlock(userId, kind, source, orderNo) {
     if (db.get('SELECT 1 x FROM unlocks WHERE user_id = ? AND kind = ?', userId, kind)) return false;
@@ -676,6 +681,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', uid);
       db.run("UPDATE orders SET status = 'closed', closed_at = ? WHERE user_id = ? AND status = 'pending'", nowIso(), uid);
       db.run('UPDATE orders SET user_id = 0, buyer = NULL, notify_raw = NULL, qr_code = NULL WHERE user_id = ?', uid);
+      db.run('DELETE FROM iap_renewal WHERE (env,original) IN (SELECT env,original FROM iap_transactions WHERE user_id=?)',uid);
       db.run('DELETE FROM users WHERE id = ?', uid);
     });
     for (const grant of grants) void oauth.revoke(grant);
@@ -755,11 +761,11 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('GET', '/api/me', async ({ req }) => {
     const u = currentUser(req);
     const email = env.US_EDITION === '1' && mailer.live;
-    const methods = { oauth: oauth.list, appleNative: oauth.appleNative, emailLink: email, emailCode: email };
+    const methods = { applePurchases, oauth: oauth.list, appleNative: oauth.appleNative, emailLink: email, emailCode: email };
     if (!u) return { user: null, pay: paymentOptions(), ...methods, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);
-    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), ...methods, linked: oauth.linked(u.id), access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), ...methods, linked: oauth.linked(u.id), appleSubscription: !!u.iap?.active, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
   });
   route('PUT', '/api/me/profile', async ({ req, res, body }) => {
     const u = requireUser(req);
@@ -986,7 +992,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
     recordUse(u);
     activateInvite(u);
     const drawn = drawsOn(u, date);
-    const t = todayFor(birthOf(u), xiOf(u), date, { access: access(db.get('SELECT * FROM users WHERE id = ?', u.id)), name: u.nickname });
+    const t = todayFor(birthOf(u), xiOf(u), date, { access: access(requireUser(req)), name: u.nickname });
     t.plans = plansOf(u, t.chart);
     // 待办：还没做完、没定日子的；分了类的里面，今天正适合办的挑一件提出来
     const todo = t.plans.filter((p) => !p.date && !p.done);
@@ -2089,19 +2095,23 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   });
 
   // 会员与支付
+  apple?.register({ route, requireUser, sessionOf, limit, enabled: applePurchases });
   route('GET', '/api/membership', async ({ req }) => {
     const u = requireUser(req);
     const orders = db.all("SELECT * FROM orders WHERE user_id = ? AND status != 'closed' ORDER BY id DESC LIMIT 50", u.id).map((o) => orderOut(o, false));
     // 会员页上「已经为你准备好」的几样预告都从第一喜用来（幸运元素、吉方位、心灵音乐的调式）；没填生日就不给
     const c = u.birth_date ? chartOf(u) : null;
     const mine = c ? { luck: c.xi[0] } : null;
-    return { access: access(u), orders, pay: paymentOptions(), mine, ...priceInfo() };
+    const pay = paymentOptions();
+    if (u.iap?.active) { pay.alipay = false; pay.gumroad = null; }
+    return { access: access(u), orders, pay, mine, apple: u.iap, userId: u.id, nameUnlocked: unlocked(u, 'name'), ...priceInfo() };
   });
   route('POST', '/api/pay/orders', async ({ req, ip, body }) => {
     if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');
     const u = requireUser(req);
     if (body.product === 'ask') throw bad('问事已经包含在会员里，开通会员就能问');
     const P = product(body.product, body.plan === 'yearly' ? 'yearly' : 'monthly');
+    if (P.kind === 'member' && u.iap?.active) throw bad('Already subscribed through Apple.');
     if (ONCE.includes(P.kind) && unlocked(u, P.kind)) throw bad('Already unlocked.');
     const intl = P.kind === 'member' ? gumroadInfo() : ONCE.includes(P.kind) && gumroad?.once?.[P.kind] ? { [P.kind]: gumroad.once[P.kind].cents } : null;
     if (!alipay) { if (intl) return { order: null, intl }; throw new HttpError(503, '支付暂时不可用，请稍后再试'); }
@@ -2124,8 +2134,9 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   route('POST', '/api/pay/gumroad', async ({ req, body }) => {
     if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');
     const u = requireUser(req);
-    if (!gumroad) throw new HttpError(503, '海外付款暂时不可用');
     const plan = body.plan === 'yearly' ? 'yearly' : 'monthly', kind = ONCE.includes(body.product) ? body.product : 'member';
+    if (kind === 'member' && u.iap?.active) throw bad('Already subscribed through Apple.');
+    if (!gumroad) throw new HttpError(503, '海外付款暂时不可用');
     if (kind !== 'member' && !gumroad.once[kind]) throw new HttpError(503, '海外付款暂时不可用');
     if (kind !== 'member' && unlocked(u, kind)) throw bad('Already unlocked.');
     if (!limit('order:' + u.id, 10, 3600000)) throw new HttpError(429, '下单太频繁，请稍后再试');

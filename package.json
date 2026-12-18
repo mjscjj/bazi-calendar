@@ -12,6 +12,7 @@
     "node": ">=22.13"
   },
   "dependencies": {
+    "@apple/app-store-server-library": "3.1.0",
     "@napi-rs/canvas": "1.2.1",
     "alipay-sdk": "4.14.0",
     "hanzi-writer": "3.7.3",

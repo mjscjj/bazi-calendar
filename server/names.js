@@ -244,7 +244,9 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
     if (!rowOf(u)) throw bad('Make your name first.');
     if (!unlocked(u, 'name')) {
       if (!paidPlus(u)) throw new HttpError(402, 'Unlock your name to see it.', { error: 'need_pay', offer: nameOffer(u) });
-      grantUnlock(u.id, 'name', 'member', null);
+      // TestFlight must not create a permanent unlock on the website.
+      if (u.claimAppleName) { u.claimAppleName(); u.iap.name = true; }
+      else grantUnlock(u.id, 'name', 'member', null);
     }
     db.run('UPDATE names SET unlocked_at = COALESCE(unlocked_at, ?) WHERE user_id = ?', nowIso(), u.id);
     return out(u, req);
