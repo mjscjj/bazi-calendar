@@ -9,5 +9,6 @@
 	"ios": {
 		"contentInset": "never"
 	},
-	"packageClassList": []
+	"packageClassList": [],
+	"loggingBehavior": "none"
 }

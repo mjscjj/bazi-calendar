@@ -37,3 +37,9 @@ shell/build.sh
 1.0.3 (5) 起由 GoogleSignIn-iOS 通过 Swift Package Manager 接入。App.swift 将登录回调交给 Google，其他 URL 保留 Capacitor 的处理。美国版的 Info.plist 提供对应 Bundle ID 的 GIDClientID、反向 URL scheme 和两站共用的 GIDServerClientID（Web 客户端 ID）。中文版由 variants.py 换成独立 iOS 客户端 ID 并重新生成 scheme。改完记得在 shell 下跑 python3 variants.py。
 
 测试时在登录页点 Google，先取消再重试。正式签名的包还要验证选中账号后回到原页面、旧账号资料不变。Google 授权需要系统界面，不能在 WebView 内打开网页登录。
+
+## Apple 登录
+
+美国版 1.0.4 (6) 起注册 Capacitor 插件 `FlowDayApple`。网页调用 `Capacitor.Plugins.FlowDayApple.signIn({nonce})`，nonce 使用服务端给出的原样字符串，原生端不再哈希。插件通过 ASAuthorizationAppleIDProvider 请求 email，返回 `{idToken, authorizationCode}` 或取消时的 `{canceled:true}`；失败会 reject，完成后可重试。只允许美国 App 内的 `https://flowday.mindflow.zone` 调用，返回凭据前再次检查站点，不记录凭据或系统错误详情。
+
+美国 App target 使用 `App/App.entitlements` 的 Sign in with Apple entitlement 和团队 `8342344NJF` 自动签名。开发者后台只为 `zone.mindflow.flowday` 开通 primary App ID，添加能力后需重新生成签名描述文件。后端专用 .p8 密钥只保存在私有目录，不进入工程或仓库。中文版由 variants.py 生成时移除 Apple entitlement，保留 Google 登录，不为中文版开通 Apple 后台能力。

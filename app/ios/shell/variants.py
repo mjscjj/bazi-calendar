@@ -23,4 +23,7 @@ project = dest/"App.xcodeproj/project.pbxproj"
 key = f"PRODUCT_BUNDLE_IDENTIFIER = {us_id};"
 data = project.read_text()
 assert data.count(key) == 2
+# Sign in with Apple is enabled only for the US App ID; do not provision the CN App.
+data = data.replace("\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n", "")
+(dest/"App/App.entitlements").unlink(missing_ok=True)
 project.write_text(data.replace(key, f"PRODUCT_BUNDLE_IDENTIFIER = {config['appId']};"))

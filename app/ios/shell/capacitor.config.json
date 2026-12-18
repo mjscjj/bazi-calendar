@@ -4,5 +4,6 @@
   "webDir": "www",
   "backgroundColor": "#FBF4EA",
   "server": { "url": "https://flowday.mindflow.zone/" },
-  "ios": { "contentInset": "never" }
+  "ios": { "contentInset": "never" },
+  "loggingBehavior": "none"
 }
