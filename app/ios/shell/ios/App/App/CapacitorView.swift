@@ -51,6 +51,12 @@ private final class FlowDayController: CAPBridgeViewController, UIGestureRecogni
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(FlowDayGoogle())
         bridge?.registerPluginInstance(FlowDayApple())
+        if Bundle.main.bundleIdentifier == "zone.mindflow.flowday",
+           bridge?.config.serverURL.scheme == "https",
+           bridge?.config.serverURL.host == "flowday.mindflow.zone",
+           bridge?.config.serverURL.port == nil || bridge?.config.serverURL.port == 443 {
+            bridge?.registerPluginInstance(FlowDayPurchase())
+        }
         let back = UIPanGestureRecognizer(target: self, action: #selector(navigateBack(_:)))
         back.delegate = self
         webView?.addGestureRecognizer(back)

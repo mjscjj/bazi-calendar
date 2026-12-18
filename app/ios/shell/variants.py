@@ -1,8 +1,13 @@
 """Generate the Chinese Xcode project from the US shell. Run after cap sync ios."""
-import json, plistlib, shutil
+import json, plistlib, shutil, re
 from pathlib import Path
 base = Path("ios/App")
 dest = Path("ios-cn/App")
+# The retired CN shell keeps its version; purchases exist only in the US shell.
+cn_project = dest/"App.xcodeproj/project.pbxproj"
+cn_data = cn_project.read_text() if cn_project.exists() else ""
+cn_version = re.search(r"MARKETING_VERSION = ([^;]+);", cn_data)
+cn_build = re.search(r"CURRENT_PROJECT_VERSION = ([^;]+);", cn_data)
 config = json.loads((base/"App/capacitor.config.json").read_text())
 us_id = config["appId"]
 config.update(appId=us_id+".cn", appName="Flow Day 中文")
@@ -26,4 +31,13 @@ assert data.count(key) == 2
 # Sign in with Apple is enabled only for the US App ID; do not provision the CN App.
 data = data.replace("\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n", "")
 (dest/"App/App.entitlements").unlink(missing_ok=True)
-project.write_text(data.replace(key, f"PRODUCT_BUNDLE_IDENTIFIER = {config['appId']};"))
+data = data.replace(key, f"PRODUCT_BUNDLE_IDENTIFIER = {config['appId']};")
+if cn_version and cn_build:
+    data = re.sub(r"MARKETING_VERSION = [^;]+;", f"MARKETING_VERSION = {cn_version[1]};", data)
+    data = re.sub(r"CURRENT_PROJECT_VERSION = [^;]+;", f"CURRENT_PROJECT_VERSION = {cn_build[1]};", data)
+# Do not compile or register the purchase plugin in the CN shell.
+data = "\n".join(line for line in data.split("\n") if "FD139200000000000000000" not in line)
+project.write_text(data)
+(dest/"App/FlowDayPurchase.swift").unlink(missing_ok=True)
+controller = dest/"App/CapacitorView.swift"
+controller.write_text(re.sub(r'        if Bundle.main.bundleIdentifier == "zone.mindflow.flowday",\n.*?        }\n', '', controller.read_text(), count=1, flags=re.S))

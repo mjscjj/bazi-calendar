@@ -43,3 +43,17 @@ shell/build.sh
 美国版 1.0.4 (6) 起注册 Capacitor 插件 `FlowDayApple`。网页调用 `Capacitor.Plugins.FlowDayApple.signIn({nonce})`，nonce 使用服务端给出的原样字符串，原生端不再哈希。插件通过 ASAuthorizationAppleIDProvider 请求 email，返回 `{idToken, authorizationCode}` 或取消时的 `{canceled:true}`；失败会 reject，完成后可重试。只允许美国 App 内的 `https://flowday.mindflow.zone` 调用，返回凭据前再次检查站点，不记录凭据或系统错误详情。
 
 美国 App target 使用 `App/App.entitlements` 的 Sign in with Apple entitlement 和团队 `8342344NJF` 自动签名。开发者后台只为 `zone.mindflow.flowday` 开通 primary App ID，添加能力后需重新生成签名描述文件。后端专用 .p8 密钥只保存在私有目录，不进入工程或仓库。中文版由 variants.py 生成时移除 Apple entitlement，保留 Google 登录，不为中文版开通 Apple 后台能力。
+
+## Apple 内购
+
+美国版 1.0.5 (7) 添加 StoreKit 2 插件 `Capacitor.Plugins.FlowDayPurchase`，仅注册于 `zone.mindflow.flowday`、美国 HTTPS 站点。中文版生成时移除插件，保持原版本及已有登录功能。
+
+- `products()` 返回 `{products:[{id,displayPrice}]}`；使用 StoreKit 的本地价格。
+- `purchase({productId,appAccountToken})` 的 token 必须为服务端提供的 UUID。返回 `{status:"success",jws,transactionId}`、`{status:"canceled"}` 或 `{status:"pending"}`。
+- 成功购买、`transactions({restore:false})` 和 `transaction` 事件只返回 verified 交易；**网页将 JWS 交给服务端确认后，才调用 `finish({transactionId})`**。重复 finish 可重试。
+- `transactions({restore:true})` 才调用 `AppStore.sync()`；未完成交易与当前权益按 ID 去重，冷启动可用该接口补领未完成交易。
+- `manage()` 关闭系统订阅管理后 resolve；随后调用 `renewal()` 刷新已验证的当期 `renewalInfo.jwsRepresentation`。有订阅时返回 `{jws}`，没有时返回 `{}`；网络或验证不可用时可能 reject，网页应保留上次状态并提供重试。
+
+本地测试工程在 `tests/storekit/StoreKitHarness.xcodeproj`，复用生产插件源码，不包含 Google、网页或服务端。`FlowDay.storekit` 配置美国月费 $4.99、年费 $29.99（同组同级），取名为非消耗品 $9.99，无试用。Xcode 打开共享 scheme `StoreKitHarness` 可运行测试；命令行使用 `SIM=<专用模拟器 UDID> tests/storekit/run.sh`。先在 shell 下 `npm ci` 安装 Capacitor 依赖。测试会话关闭付款弹窗，实际调用本地 StoreKit 购买 API，测试 JWS、账号 token、未完成交易、finish、恢复去重、续费签名及取消自动续费、Transaction.updates、取消、pending、未验证交易和站点隔离。测试配置只打包进 harness，不进入 Release App。
+
+Xcode 本地交易不能交给生产服务开通权益；上线还需 Apple sandbox/真机与服务端签名验证联调。本地测试不需要 Apple 账号，不修改 App Store Connect 商品或审核状态。
