@@ -4,6 +4,7 @@ import GoogleSignIn
 import AuthenticationServices
 
 public struct CapacitorView: UIViewControllerRepresentable {
+    let attempt: Int
     let onLoaded: () -> Void
 
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -12,12 +13,17 @@ public struct CapacitorView: UIViewControllerRepresentable {
         return controller
     }
 
-    public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {}
+    public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {
+        (vc as? FlowDayController)?.retryIfNeeded(attempt)
+    }
 }
 
 private final class FlowDayController: CAPBridgeViewController, UIGestureRecognizerDelegate {
     var onLoaded: (() -> Void)?
-    private var initialLoad: NSKeyValueObservation?
+    private var attempt = 0
+    private var startup: Task<Void, Never>?
+
+    deinit { startup?.cancel() }
 
     // The US site otherwise starts in the device language. It saves ?lang once.
     override func instanceDescriptor() -> InstanceDescriptor {
@@ -33,17 +39,37 @@ private final class FlowDayController: CAPBridgeViewController, UIGestureRecogni
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        guard let webView, webView.isLoading else {
-            onLoaded?()
-            return
-        }
-        initialLoad = webView.observe(\.isLoading, options: [.new]) { [weak self] page, _ in
-            guard !page.isLoading else { return }
-            if page.url?.host == "flowday.mindflow.zone", page.title != nil {
-                UserDefaults.standard.set(true, forKey: "hasOpenedUS")
+        waitForFirstRender()
+    }
+
+    func retryIfNeeded(_ next: Int) {
+        guard next > attempt else { return }
+        attempt = next
+        loadWebView()
+        waitForFirstRender()
+    }
+
+    // isLoading can turn false before us.js renders, even on a network error.
+    // Only the initial screen is gated. Never reload a page the user is interacting with.
+    private func waitForFirstRender() {
+        startup?.cancel()
+        startup = Task { @MainActor [weak self] in
+            for _ in 0..<100 {
+                do { try await Task.sleep(nanoseconds: 120_000_000) } catch { return }
+                guard let page = self?.webView, let host = page.url?.host,
+                      host == self?.bridge?.config.serverURL.host else { continue }
+                let ready = try? await page.evaluateJavaScript(
+                    "!!document.querySelector('#topRight #langBtn') && !!document.querySelector('#view > *')"
+                )
+                guard !Task.isCancelled else { return }
+                if ready as? Bool == true {
+                    if host == "flowday.mindflow.zone" {
+                        UserDefaults.standard.set(true, forKey: "hasOpenedUS")
+                    }
+                    self?.onLoaded?()
+                    return
+                }
             }
-            self?.onLoaded?()
-            self?.initialLoad = nil
         }
     }
 

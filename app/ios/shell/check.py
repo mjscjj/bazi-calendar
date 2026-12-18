@@ -6,6 +6,9 @@ assert config['appId']==info['CFBundleIdentifier'] and config['appName']==info['
 assert info['GIDClientID'] != info['GIDServerClientID']
 assert info['GIDClientID'].endswith('.apps.googleusercontent.com')
 assert '.'.join(reversed(info['GIDClientID'].split('.'))) in info['CFBundleURLTypes'][0]['CFBundleURLSchemes']
+access = plistlib.loads((app/'PrivacyInfo.xcprivacy').read_bytes())['NSPrivacyAccessedAPITypes']
+assert any(item['NSPrivacyAccessedAPIType']=='NSPrivacyAccessedAPICategoryUserDefaults'
+           and 'CA92.1' in item['NSPrivacyAccessedAPITypeReasons'] for item in access)
 for f in app.rglob('*'):
     if f.is_file():
         assert not re.search(rb'/fleet/|/Users/',f.name.encode()+f.read_bytes(),re.I), f

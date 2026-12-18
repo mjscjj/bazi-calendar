@@ -57,3 +57,13 @@ shell/build.sh
 本地测试工程在 `tests/storekit/StoreKitHarness.xcodeproj`，复用生产插件源码，不包含 Google、网页或服务端。`FlowDay.storekit` 配置美国月费 $4.99、年费 $29.99（同组同级），取名为非消耗品 $9.99，无试用。Xcode 打开共享 scheme `StoreKitHarness` 可运行测试；命令行使用 `SIM=<专用模拟器 UDID> tests/storekit/run.sh`。先在 shell 下 `npm ci` 安装 Capacitor 依赖。测试会话关闭付款弹窗，实际调用本地 StoreKit 购买 API，测试 JWS、账号 token、未完成交易、finish、当前权益去重、续费签名及取消自动续费、Transaction.updates、取消、pending、未验证交易和站点隔离。`restore:true` 与系统订阅管理关闭需要另行验收。StoreKitTest 的续费状态变化可能异步传播，网页刷新应允许重试。测试配置只打包进 harness，不进入 Release App。
 
 Xcode 本地交易不能交给生产服务开通权益；上线还需 Apple sandbox/真机与服务端签名验证联调。本地测试不需要 Apple 账号，不修改 App Store Connect 商品或审核状态。
+
+## 正式分发准备
+
+[美国版上架检查表](release-checklist.md) 包含英文商店文案、隐私问卷草稿、AI 数据流和分级核查项。
+
+启动时保留原生背景，直到网页完成首次渲染。正常情况下淡出 0.25 秒，开启“减弱动态效果”时直接切换。首次加载 12 秒仍未就绪会显示本地重试按钮，按设备语言显示英文、西语、简体或繁体中文。重试沿用原控制器和插件。网页调整 `#topRight #langBtn` 或 `#view` 时需同步验证新老 App 启动兼容性。
+
+App 自有的首次打开标记 `hasOpenedUS` 使用 UserDefaults。两版的 `PrivacyInfo.xcprivacy` 在 App target 的 Resources 中声明 [CA92.1](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype)。构建检查会校验包内包含该声明。
+
+在本地美国版服务器上运行 `node app/ios/tests/startup.mjs http://127.0.0.1:3299/`，环境变量 `PLAYWRIGHT_MODULE` 和 `CHROME` 与 `test/e2e/us.mjs` 相同。该测试覆盖四种语言下入口脚本失败、重试后的首屏和登录页。另在模拟器检查首次启动、超时按钮和恢复网络后重试。
