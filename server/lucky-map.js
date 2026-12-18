@@ -166,20 +166,23 @@ export function teaser(bands) {
   };
 }
 // 城市指南：大家都知道的城市里，哪几座最合这个人（适合长住、旅行），哪几座最耗他（去了要多留意）。
-// 只看城市本身的元素，不算方位（搬去住就不是「从这里往哪走」的事了）；每个国家最多两座，免得一国占满
+// 只看城市本身的元素，不算方位（搬去住就不是「从这里往哪走」的事了）
 const FAMOUS = PLACES.filter((p) => p.f >= 120 && p.pop >= 1000000);
 export function cityGuide(home, xi, ji, lang = '') {
   const zh = String(lang).startsWith('zh');
   // 分数为主，名气和人口为辅：同样合的城市里，先说大家更熟的大城市
   const known = (p) => Math.min(p.f, 250) * 0.14 + 10 * Math.log10(p.pop / 1e6);
   const all = FAMOUS.filter((p) => p.id !== home.id && (!zh || p.zh)).map((p) => { const score = fitOf(ELS.get(p.id).els, null, xi, ji); return { p, score, up: score + known(p), down: score - known(p) }; });
-  // 本国的先挑（搬家、常去的多半在国内），再挑国外的；国外每个国家最多一座
-  const take = (list, near, n) => {
-    const out = list.filter((x) => x.p.cc === home.cc).slice(0, near), per = {};
-    for (const x of list) { if (out.length >= n) break; if (x.p.cc === home.cc || per[x.p.cc]) continue; per[x.p.cc] = 1; out.push(x); }
-    return out.map((x) => cityMatch(x.p, home, xi, ji, [])).sort((a, b) => (list[0].score >= 68 ? b.score - a.score : a.score - b.score));
-  };
-  return { live: take(all.filter((x) => x.score >= 68).sort((a, b) => b.up - a.up), 2, 5), care: take(all.filter((x) => x.score < 50).sort((a, b) => a.down - b.down), 1, 3) };
+  // 适合的：幸运元素第一、第二、第三位各推荐一座，挑以这个元素为主的城市里最合、大家又最熟的；每座带上是冲哪个元素来的（el）
+  const top = (p) => { const e = ELS.get(p.id).els; return e.indexOf(Math.max(...e)); }, live = [];
+  for (const el of xi.slice(0, 3)) {
+    const x = all.filter((a) => top(a.p) === el && a.score >= 52 && !live.some((l) => l.id === a.p.id)).sort((a, b) => b.up - a.up)[0];
+    if (x) live.push({ ...cityMatch(x.p, home, xi, ji, []), el });
+  }
+  // 要留意的三座：本国先挑一座（常去的多半在国内），国外每个国家最多一座，最耗人的排前面
+  const worst = all.filter((x) => x.score < 50).sort((a, b) => a.down - b.down), care = worst.filter((x) => x.p.cc === home.cc).slice(0, 1), per = {};
+  for (const x of worst) { if (care.length >= 3) break; if (x.p.cc === home.cc || per[x.p.cc]) continue; per[x.p.cc] = 1; care.push(x); }
+  return { live, care: care.map((x) => cityMatch(x.p, home, xi, ji, [])).sort((a, b) => a.score - b.score) };
 }
 
 // 选出发城市时的搜索：英文、中文、西语名都认，不分大小写和重音；名字开头对上的排前面，再按名气

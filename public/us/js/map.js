@@ -273,9 +273,13 @@ function findCity(title, note, pick) {
 const CARE_TIPS = () => [t('Windy and restless for you. Keep a steady routine and sleep early.'), t('Hot and bright for you. Drink plenty, rest at midday, and don’t overfill your days.'), t('Heavy and damp for you. Eat light and keep moving.'), t('Dry and sharp for you. Keep warm drinks close, and go easy on yourself.'), t('Cold and damp for you. Dress warm and get into the sun when you can.')];
 function guideRow(a, i, good) {
   if (a.locked) return `<li class="veil" style="--i:${i}"><span class="bp sm lk">${passStub(null)}<span class="bp-mn"><span class="bp-rt"><span>${t('For members')}</span></span><b class="bp-nm"></b><small></small></span>${passTear(null, t('match'))}</span></li>`;
-  const why = good ? (a.good?.[0] ? t('Rich in {el}, which lifts you', { el: elName(a.good[0][0]) }) : verdict(a.score)[2]) : (a.bad?.[0] ? CARE_TIPS()[a.bad[0][0]] : verdict(a.score)[2]);
+  const why = good ? (a.el !== undefined ? t('Rich in {el}, which lifts you', { el: elName(a.el) }) : a.good?.[0] ? t('Rich in {el}, which lifts you', { el: elName(a.good[0][0]) }) : verdict(a.score)[2]) : (a.bad?.[0] ? CARE_TIPS()[a.bad[0][0]] : verdict(a.score)[2]);
   return `<li style="--i:${i}"><button type="button" class="bp sm" data-id="${a.id}">${passStub(a, elName(topEl(a.els)))}<span class="bp-mn"><span class="bp-rt"><span>${esc([country(a.cc), a.km >= 40 ? `${dir8(a.deg)} · ${far(a.km)}` : ''].filter(Boolean).join(' · '))}</span></span><b class="bp-nm"><span>${esc(nameOf(a))}</span></b><small>${esc(why)}</small></span>${tear(a)}</button></li>`;
 }
+
+// a list in the guide shows its first city; the rest open on a tap
+const guideList = (list, good) => `<ul class="gd-list${list.length > 1 ? ' fold' : ''}">${list.map((a, i) => guideRow(a, i, good)).join('')}</ul>${list.length > 1 ? `<button type="button" class="gd-more" aria-expanded="false" data-n="${list.length - 1}">${moreWord(list.length - 1)}</button>` : ''}`;
+const moreWord = (n) => (n === 1 ? t('Show 1 more city') : t('Show {n} more cities', { n }));
 
 // ---------- the page ----------
 export async function pageMap() {
@@ -298,8 +302,8 @@ export async function pageMap() {
     <div class="mp-hero" style="--c:${elColor(el)}">
       <div class="mp-stage">
         <div class="mp-map" id="mpMap"></div>
-        <div class="mp-headline"><p>${t('Your lucky direction')}</p><h2${both(main).length > 9 ? ' class="long"' : ''}>${esc(both(main))}</h2>
-          <span class="mp-el"><b>${glyph(el)}</b>${t('{el}, your first lucky element', { el: elName(el) })}</span></div>
+        <button type="button" class="mp-headline" id="mpWhy" aria-label="${t('Why this direction')}"><p>${t('Your lucky direction')}</p><h2${both(main).length > 9 ? ' class="long"' : ''}>${esc(both(main))}</h2>
+          <span class="mp-el"><b>${glyph(el)}</b>${t('{el}, your first lucky element', { el: elName(el) })}<i aria-hidden="true">?</i></span></button>
         <button type="button" class="mp-from" id="mpFrom">${PIN}<span>${t('From {city}', { city: `<b>${esc(nameOf(m.home))}</b>` })}</span><i>${t('Change')}</i></button>
       </div>
       <div class="mp-bands" role="tablist" aria-label="${t('How far')}">${BAND_NAMES().map((n, i) => `<button type="button" role="tab" data-b="${i}" aria-selected="${i === st.band}"><b>${n}</b><small>${reachOf(i)}</small></button>`).join('')}</div>
@@ -308,8 +312,8 @@ export async function pageMap() {
     ${m.home.guessed ? `<p class="mp-guess">${t('We guessed {city} from your time zone.', { city: esc(nameOf(m.home)) })} <button type="button" class="mp-link" id="mpFrom2">${t('Not where you live? Change it')}</button></p>` : ''}
     </div><div class="mp-right">
     <div class="sec gd-sec"><div class="sec-h"><h2 class="h3">${t('Where life flows for you')}</h2></div>
-      <p class="gd-h good"><i>♥</i>${t('Good to live in, good to visit')}</p><ul class="gd-list">${m.guide.live.map((a, i) => guideRow(a, i, true)).join('')}</ul>
-      ${m.guide.care.length ? `<p class="gd-h care"><i>!</i>${t('Take more care here')}</p><ul class="gd-list">${m.guide.care.map((a, i) => guideRow(a, i, false)).join('')}</ul>` : ''}
+      ${m.guide.live.length ? `<p class="gd-h good"><i>♥</i>${t('Good to live in, good to visit')}</p>${guideList(m.guide.live, true)}` : ''}
+      ${m.guide.care.length ? `<p class="gd-h care"><i>!</i>${t('Take more care here')}</p>${guideList(m.guide.care, false)}` : ''}
       ${m.full ? '' : `<a class="btn block gd-unlock" href="#/plus" id="gdUnlock">${t('Unlock {brand} for your full city guide', { brand: BRAND() })}</a>`}</div>
     <div class="sec mc-sec"><div class="sec-h"><h2 class="h3">${t('Does a city suit you?')}</h2></div>
       <p class="mc-lede">${t('Every city has its own elements: from the life people lead there first, then its climate, greenery, land and water. See how they sit with yours.')}</p>
@@ -318,16 +322,17 @@ export async function pageMap() {
       <div class="mc-grid" id="mcGrid"></div>
       ${m.full ? '' : `<p class="mc-free">${LOCK}<span>${t('Your own city is on us. Members see the match for any city.')}</span></p>`}</div>
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('When to set off')}</h2></div>${whenHtml(m)}</div>
-    <div class="sec"><div class="sec-h"><h2 class="h3">${t('Why this direction')}</h2></div>
-      <div class="card mp-why">
+    <p class="mp-credit">${t('Map outline from Natural Earth. Cities from GeoNames (CC BY 4.0) and Wikidata. Climate zones from Beck et al. 2018 (CC BY 4.0).')}</p>
+    </div></div>`;
+  // why this direction: on a tap of the headline
+  $('#mpWhy').addEventListener('click', () => { openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="mp-pick"><h2 class="h3">${t('Why this direction')}</h2><div class="mp-why">
         <div class="mp-rose" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/>${m.dirs.map((d) => `<path style="--c:${elColor(d.el)}" class="${d.rank ? 'second' : ''}" d="M40 40L${(40 + 34 * Math.sin((d.deg - HALF) * RAD)).toFixed(1)} ${(40 - 34 * Math.cos((d.deg - HALF) * RAD)).toFixed(1)}A34 34 0 0 1 ${(40 + 34 * Math.sin((d.deg + HALF) * RAD)).toFixed(1)} ${(40 - 34 * Math.cos((d.deg + HALF) * RAD)).toFixed(1)}Z"/>`).join('')}<text x="40" y="12" text-anchor="middle">${zh ? hz('北') : 'N'}</text></svg></div>
         <div><p><strong>${t('{el} is your first lucky element, and {el} belongs to the {dir}.', { el: elName(el), dir: both(main) })}</strong> ${t('Travelling that way from where you live brings you more of it.')}</p>
         ${second.length ? `<p>${t('Your second direction is {dir}, from {el}.', { dir: both(second), el: elName(m.lucky[1]) })}</p>` : ''}
         <p>${t('Not travelling? The same direction works close to home: walk or drive that way, or meet friends on that side of town.')}</p>
         <p class="muted">${t('A direction covers everything within 22.5° either side of it, measured from {city}. Distances are in a straight line.', { city: esc(nameOf(m.home)) })}</p></div>
-      </div></div>
-    <p class="mp-credit">${t('Map outline from Natural Earth. Cities from GeoNames (CC BY 4.0) and Wikidata. Climate zones from Beck et al. 2018 (CC BY 4.0).')}</p>
-    </div></div>`;
+      </div></div>`, 'mp-sheet'); track('us_map_why'); });
+  $('.gd-sec').addEventListener('click', (e) => { const b = e.target.closest('.gd-more'); if (!b) return; const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(open)); b.previousElementSibling.classList.toggle('fold', !open); b.textContent = open ? t('Show fewer') : moreWord(Number(b.dataset.n)); });
   const again = () => pageMap();
   for (const id of ['#mpFrom', '#mpFrom2']) $(id)?.addEventListener('click', () => findCity(t('Where do you set off from?'), t('Usually the city you live in. The map is drawn from there.'), async (id2) => { await api('PUT', 'map/home', { id: id2 }); track('us_map_home'); closeSheet(); again(); }));
 
