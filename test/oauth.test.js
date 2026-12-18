@@ -12,7 +12,8 @@ const apples = new Map(); // 授权码 → Apple 账号
 const fbs = new Map(); // 授权码 → Facebook 账号（Facebook 先换访问令牌，再用令牌查本人）
 const FB = { FACEBOOK_APP_ID: '1234567890', FACEBOOK_APP_SECRET: 'fb-secret' };
 const appleKey = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
-const APPLE = { APPLE_SERVICES_ID: 'zone.example.web', APPLE_TEAM_ID: 'TEAM123456', APPLE_KEY_ID: 'KEY1234567', APPLE_PRIVATE_KEY: appleKey.privateKey.export({ type: 'pkcs8', format: 'pem' }).replace(/\n/g, '\\n') };
+const revoked = [];
+const APPLE = { APPLE_BUNDLE_ID: 'zone.example.app', APPLE_GRANT_KEY: crypto.randomBytes(32).toString('hex'), APPLE_SERVICES_ID: 'zone.example.web', APPLE_TEAM_ID: 'TEAM123456', APPLE_KEY_ID: 'KEY1234567', APPLE_PRIVATE_KEY: appleKey.privateKey.export({ type: 'pkcs8', format: 'pem' }).replace(/\n/g, '\\n') };
 const idToken = (c) => ['x', Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: CLIENT, exp: Date.now() / 1000 + 600, email_verified: true, ...c })).toString('base64url'), 'sig'].join('.');
 const googleKey = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 function nativeToken(nonce, claims = {}, key = googleKey.privateKey) {
@@ -25,7 +26,11 @@ function nativeToken(nonce, claims = {}, key = googleKey.privateKey) {
   return jwt + '.' + crypto.sign('sha256', Buffer.from(jwt), key).toString('base64url');
 }
 const fakeFetch = async (url, opts) => {
-  if (String(url) === 'https://www.googleapis.com/oauth2/v3/certs') {
+  if (String(url) === 'https://appleid.apple.com/auth/revoke') {
+    revoked.push(new URLSearchParams(opts.body).get('token'));
+    return new Response('');
+  }
+  if (String(url) === 'https://appleid.apple.com/auth/keys' || String(url) === 'https://www.googleapis.com/oauth2/v3/certs') {
     return Response.json({ keys: [{ ...googleKey.publicKey.export({ format: 'jwk' }), kid: 'test-key' }] });
   }
   const u = new URL(String(url));
@@ -44,10 +49,10 @@ const fakeFetch = async (url, opts) => {
     // the client secret must be a JWT signed with our Apple key, for our team and Services ID
     const f = new URLSearchParams(opts.body), [h, b, sig] = f.get('client_secret').split('.'), cl = JSON.parse(Buffer.from(b, 'base64url'));
     const good = crypto.verify('sha256', Buffer.from(`${h}.${b}`), { key: appleKey.publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url'))
-      && cl.iss === APPLE.APPLE_TEAM_ID && cl.sub === APPLE.APPLE_SERVICES_ID && JSON.parse(Buffer.from(h, 'base64url')).kid === APPLE.APPLE_KEY_ID;
+      && cl.iss === APPLE.APPLE_TEAM_ID && cl.sub === f.get('client_id') && [APPLE.APPLE_SERVICES_ID, APPLE.APPLE_BUNDLE_ID].includes(cl.sub) && JSON.parse(Buffer.from(h, 'base64url')).kid === APPLE.APPLE_KEY_ID;
     const who = good && apples.get(f.get('code'));
-    const tok = who && ['x', Buffer.from(JSON.stringify({ iss: 'https://appleid.apple.com', aud: APPLE.APPLE_SERVICES_ID, exp: Date.now() / 1000 + 600, email_verified: 'true', ...who })).toString('base64url'), 'sig'].join('.');
-    return new Response(JSON.stringify(tok ? { id_token: tok } : { error: 'invalid_client' }), { status: tok ? 200 : 400 });
+    const tok = who && ['x', Buffer.from(JSON.stringify({ iss: 'https://appleid.apple.com', aud: cl.sub, exp: Date.now() / 1000 + 600, email_verified: 'true', ...who })).toString('base64url'), 'sig'].join('.');
+    return new Response(JSON.stringify(tok ? { id_token: tok, refresh_token: `grant-${who.sub}` } : { error: 'invalid_client' }), { status: tok ? 200 : 400 });
   }
   if (!String(url).startsWith('https://oauth2.googleapis.com/token')) return globalThis.fetch(url, opts);
   const code = new URLSearchParams(opts.body).get('code'), who = people.get(code);
@@ -333,4 +338,45 @@ test('native Google rejects unsigned, forged, expired, wrong audience/issuer and
   await app.start();
   assert.equal((await app.finish(nativeToken(canceled.nonce))).auth, 'fail');
   assert.equal((await app.me()).user, null);
+});
+
+async function appleNative(b, who, link = false, override = {}) {
+  const start = await b.req('POST', '/api/auth/apple/start', { native: true, link });
+  const { nonce } = await start.json();
+  const authorizationCode = crypto.randomUUID();
+  apples.set(authorizationCode, who);
+  const idToken = nativeToken(nonce, { iss: 'https://appleid.apple.com', aud: APPLE.APPLE_BUNDLE_ID, ...who, ...override });
+  const finish = async () => (await (await b.req('POST', '/api/auth/apple/native', { idToken, authorizationCode })).json()).auth;
+  return { finish, auth: await finish() };
+}
+test('native Apple requires app audience, matching nonce and exchange subject, rejects replay', async () => {
+  const b = browser(), who = { sub: 'native-apple', email: 'native-apple@example.com' };
+  assert.equal((await b.me()).appleNative, true);
+  for (const bad of [{ nonce: 'wrong' }, { aud: APPLE.APPLE_SERVICES_ID }, { sub: 'different' }, { exp: 0 }])
+    assert.equal((await appleNative(b, who, false, bad)).auth, 'fail');
+  assert.equal((await b.me()).user, null);
+  const r = await appleNative(b, who);
+  assert.equal(r.auth, 'new');
+  assert.equal(await r.finish(), 'fail');
+  assert.deepEqual((await b.me()).linked, ['apple']);
+  assert.ok(!db.get('SELECT sealed FROM apple_grants WHERE sub=?', who.sub).sealed.includes('grant-'));
+  assert.equal((await b.req('POST', '/api/me/delete', { email: who.email })).status, 200);
+  assert.ok(revoked.includes('grant-' + who.sub));
+  assert.ok(!db.get('SELECT * FROM apple_grants WHERE sub=?', who.sub));
+});
+
+test('link hidden Apple email from verified Google session, never transfer a linked identity', async () => {
+  const who = { sub: 'relay-sub', email: 'hidden@privaterelay.appleid.com' };
+  const b = browser();
+  await b.google({ sub: 'existing-for-apple', email: 'existing-apple@example.com' });
+  const before = (await b.me()).user;
+  assert.equal((await appleNative(b, who, true)).auth, 'linked');
+  const next = browser();
+  assert.equal((await appleNative(next, { sub: who.sub, email: null })).auth, 'ok');
+  assert.equal((await next.me()).user.id, before.id);
+  assert.equal((await next.me()).user.username, before.username);
+  const other = browser();
+  await other.google({ sub: 'conflict-for-apple', email: 'conflict-apple@example.com' });
+  assert.equal((await appleNative(other, who, true)).auth, 'conflict');
+  assert.notEqual((await other.me()).user.id, before.id);
 });

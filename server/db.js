@@ -44,6 +44,15 @@ CREATE TABLE IF NOT EXISTS password_resets (
   expires_at TEXT NOT NULL,
   used_at TEXT
 );
+-- 验证码请求只保存随机凭证的哈希、验证码摘要和登录上下文。
+CREATE TABLE IF NOT EXISTS email_codes (
+  email TEXT PRIMARY KEY,
+  request_hash TEXT NOT NULL,
+  digest TEXT NOT NULL,
+  sent_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  data TEXT NOT NULL
+);
 -- 美国版的邮件登录链接：token 只存哈希，30 分钟有效、用一次作废；data 是发起时带来的生日、邀请等（没账号时点链接就用它建号）
 CREATE TABLE IF NOT EXISTS email_logins (
   token_hash TEXT PRIMARY KEY,
@@ -52,6 +61,10 @@ CREATE TABLE IF NOT EXISTS email_logins (
   created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL,
   used_at TEXT
+);
+-- 用于注销时撤销 Apple 授权的加密 refresh token。
+CREATE TABLE IF NOT EXISTS apple_grants (
+  sub TEXT PRIMARY KEY, user_id INTEGER NOT NULL, client TEXT NOT NULL, sealed TEXT NOT NULL
 );
 -- 第三方登录（Google / Apple / Facebook）和邮件登录链接（provider = 'email'）：哪个平台的哪个人对应哪个账号
 CREATE TABLE IF NOT EXISTS oauth_links (

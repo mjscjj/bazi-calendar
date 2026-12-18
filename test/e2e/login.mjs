@@ -1,0 +1,70 @@
+// PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs CHROME=/path/to/chrome node test/e2e/login.mjs
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import { openDb } from '../../server/db.js';
+import { createServer } from '../../server/app.js';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
+const db = openDb(':memory:');
+let code;
+const server = createServer({ db, alipay: null,
+  env: { US_EDITION: '1', BASE_PATH: '/', COOKIE_SECURE: '0', RESEND_API_KEY: 'fake', GOOGLE_CLIENT_ID: 'google', GOOGLE_CLIENT_SECRET: 'test',
+    APPLE_TEAM_ID: 'team', APPLE_KEY_ID: 'kid', APPLE_BUNDLE_ID: 'test', APPLE_GRANT_KEY: '0'.repeat(64),
+    APPLE_PRIVATE_KEY: crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' }) },
+  fetch: async (url, opts) => {
+    assert.equal(String(url), 'https://api.resend.com/emails');
+    code = JSON.parse(opts.body).text.match(/^\d{6}$/m)[0];
+    return Response.json({ id: 'fake' });
+  } });
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const browser = await chromium.launch({ executablePath: process.env.CHROME });
+try {
+  for (const [mode, lang] of [['web', 'en'], ['ios', 'zh'], ['old', 'es'], ['android', 'zh-Hant']]) {
+    const p = await browser.newPage({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+    const errors = [];
+    p.setDefaultTimeout(6000);
+    p.on('pageerror', e => errors.push(e.message));
+    if (mode !== 'web') await p.addInitScript(mode => {
+      const plugin = { signIn: async () => { window.calls = (window.calls || 0) + 1; return { canceled: true }; } };
+      window.Capacitor = { isNativePlatform: () => true, Plugins: {
+        FlowDayGoogle: mode !== 'old' && plugin, FlowDayApple: mode === 'ios' && plugin,
+      } };
+    }, mode);
+    const base = 'http://127.0.0.1:' + server.address().port + '/?lang=' + lang;
+    await p.goto(base + '#/signin');
+    await p.waitForSelector('[data-oauth=email]');
+    const ids = await p.locator('[data-oauth]').evaluateAll(bs => bs.map(b => b.dataset.oauth));
+    assert.deepEqual(ids, mode === 'ios' ? ['apple', 'google', 'email'] : mode === 'old' ? ['email'] : ['google', 'email']);
+    if (mode === 'ios') {
+      for (const via of ['apple', 'apple', 'google']) {
+        await p.click('[data-oauth=' + via + ']');
+        await p.waitForSelector('[data-oauth=' + via + ']:enabled');
+      }
+      assert.equal(await p.evaluate(() => window.calls), 3);
+    }
+    await p.click('summary');
+    assert.ok(await p.isVisible('#signin [name=pw]'));
+    await p.click('[data-oauth=email]');
+    assert.equal(await p.isVisible('#useLink'), mode === 'web');
+    await p.fill('#askCode [name=email]', mode + '@example.com');
+    await p.click('#askCode button[type=submit]');
+    await p.waitForSelector('[name=otp]');
+    assert.ok(await p.isDisabled('#resend'));
+    await p.reload();
+    await p.waitForSelector('[name=otp]');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/' + mode + '.png' });
+    await p.fill('[name=otp]', code === '123456' ? '012345' : '123456');
+    await p.waitForSelector('.email-code .err:not(:empty)');
+    await p.fill('[name=otp]', code.slice(0, 3) + ' ' + code.slice(3));
+    await p.waitForFunction(() => !sessionStorage.getItem('fd.pendingEmail'));
+    const me = await p.evaluate(async () => (await fetch('/api/me')).json());
+    assert.equal(me.user.username, mode + '@example.com');
+    assert.deepEqual(errors, []);
+    console.log(mode, lang, 'OK');
+    await p.close();
+  }
+} finally {
+  await browser.close();
+  await new Promise(r => server.close(r));
+  db.close();
+}

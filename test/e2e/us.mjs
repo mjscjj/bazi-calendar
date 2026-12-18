@@ -191,7 +191,7 @@ await q.click('.friend'); await q.waitForSelector('#fShare'); await shot(q, 'g5-
 await q.goto(base + '#/today'); await q.waitForSelector('.people .face'); await shot(q, 'g6-people', true); console.log('people today:', (await q.textContent('.people .small')).trim());
 step('sign out'); await q.goto(base + '#/settings'); await q.click('[data-a=out]'); await q.waitForTimeout(1500);
 check(await q.evaluate(async () => (await fetch('../api/me')).status === 401 || !(await (await fetch('../api/me')).json()).user), 'signed out on the server'); check(!!(await q.$('#birthForm')), 'back on the landing page');
-await q.goto(base + '#/signin'); await q.fill('#signin [name=email]', ALEX); await q.fill('#signin [name=pw]', 'password123'); await q.click('#signin button[type=submit]'); await q.waitForSelector('#daycard .scoreline');
+await q.goto(base + '#/signin'); if (await q.isVisible('#signin summary')) await q.click('#signin summary'); await q.fill('#signin [name=email]', ALEX); await q.fill('#signin [name=pw]', 'password123'); await q.click('#signin button[type=submit]'); await q.waitForSelector('#daycard .scoreline');
 step('dark'); await p.evaluate(() => localStorage.setItem('sixty.theme', '"dark"')); await p.goto(base + '#/today'); await p.reload(); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900); await shot(p, 'h3-dark');
 for (const pg of [p, q]) console.log('delete:', await pg.evaluate(async () => (await fetch('../api/me/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: 'password123' }) })).status));
 step('terms'); await p.goto(base + '#/terms'); await p.waitForSelector('.legal h3'); check((await p.textContent('.legal h1')) === tx('Terms of Use'), 'terms page');

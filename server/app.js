@@ -663,8 +663,14 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   }
   // 删掉一个账号和它的全部数据（订单只解除关联，留作账目）：注销，以及刚建的号补生日时发现不满 13 岁
   function removeUser(uid) {
+    const grants = db.all('SELECT * FROM apple_grants WHERE user_id = ?', uid);
     db.tx(() => {
-      for (const t of ['sessions', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks', 'kin']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
+      const email = db.get('SELECT username FROM users WHERE id = ?', uid)?.username;
+      if (email) {
+        db.run('DELETE FROM email_codes WHERE email = ?', email);
+        db.run('DELETE FROM email_logins WHERE email = ?', email);
+      }
+      for (const t of ['sessions', 'apple_grants', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks', 'kin']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', uid, uid);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', uid, uid);
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', uid);
@@ -672,6 +678,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
       db.run('UPDATE orders SET user_id = 0, buyer = NULL, notify_raw = NULL, qr_code = NULL WHERE user_id = ?', uid);
       db.run('DELETE FROM users WHERE id = ?', uid);
     });
+    for (const grant of grants) void oauth.revoke(grant);
   }
   route('POST', '/api/auth/login', async ({ res, body, ip }) => {
     if (!limit('login:' + ip, 50, 15 * 60000)) throw new HttpError(429, '尝试太频繁，请稍后再试');
@@ -747,10 +754,12 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
   // 我
   route('GET', '/api/me', async ({ req }) => {
     const u = currentUser(req);
-    if (!u) return { user: null, pay: paymentOptions(), oauth: oauth.list, emailLink: env.US_EDITION === '1' && mailer.live, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    const email = env.US_EDITION === '1' && mailer.live;
+    const methods = { oauth: oauth.list, appleNative: oauth.appleNative, emailLink: email, emailCode: email };
+    if (!u) return { user: null, pay: paymentOptions(), ...methods, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);
-    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), oauth: oauth.list, emailLink: env.US_EDITION === '1' && mailer.live, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), ...methods, linked: oauth.linked(u.id), access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
   });
   route('PUT', '/api/me/profile', async ({ req, res, body }) => {
     const u = requireUser(req);
@@ -2457,7 +2466,7 @@ export function createApp({ db, alipay, gumroad = null, env = process.env, log =
 
   // 美国版：分享链接预览页、邮件重设密码
   const mailer = makeMailer(env, log, fetchImpl); // 发信（重设密码、邮件登录链接），配了 RESEND_API_KEY 才真发
-  const oauth = registerOAuth({ route, db, env, log, limit, HttpError, publicBase, home: `${BASE}${US_ROOT ? '/' : '/us/'}`, cookies: parseCookies, setCookie, signIn: (res, uid) => newSession(res, 'user', uid), createUser, connectFriend, validBirth, ageOf, nowIso, fetch: fetchImpl });
+  const oauth = registerOAuth({ route, requireUser, db, env, log, limit, HttpError, publicBase, home: `${BASE}${US_ROOT ? '/' : '/us/'}`, cookies: parseCookies, setCookie, signIn: (res, uid) => newSession(res, 'user', uid), createUser, connectFriend, validBirth, ageOf, nowIso, fetch: fetchImpl });
   const usSite = env.US_EDITION === '1' ? registerUsSite({ route, db, env, log, limit, bad, HttpError, hashPassword, chartOf, publicBase, requireUser, access, pair: C.pair, homePath: US_ROOT ? '/' : '/us/', mailer, settle: oauth.settle, validBirth }) : null;
 
   // ---------- 静态文件 ----------

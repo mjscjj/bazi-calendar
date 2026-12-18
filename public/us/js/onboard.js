@@ -134,11 +134,8 @@ async function forYou(p) {
 }
 
 // ---------- accounts ----------
-// "Continue with Google / Apple / Facebook": the server sends us there and back to /?auth=… (handled in us.js). The birthday kept on
-// this phone goes along, so a new Google, Apple or Facebook account becomes a Flow Day account with it (no birthday yet: the account is
-// made anyway and asks for it next, on the needbirth page). Only the ones the server
-// has set up show (S.oauth, from /api/me). "Email me a sign-in link" (S.emailLink: the server can send email) works the same way:
-// the email holds a link to #/mail/TOKEN (pageMail), which signs in, or makes the account with the birthday sent along.
+// Native sign-in needs both the site capability and a plugin in this build.
+// Web OAuth and the optional email link stay in the browser.
 const G_LOGO = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
 const A_LOGO = '<svg width="16" height="18" viewBox="0 0 17 20" aria-hidden="true" fill="currentColor"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.8-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>';
 const F_LOGO = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
@@ -147,38 +144,180 @@ const PROVIDERS = { google: [G_LOGO, 'Continue with Google'], apple: [A_LOGO, 'C
 // New shells expose this plugin before the document loads. Old shells must not start OAuth in a WebView.
 const nativeGoogle = () => window.Capacitor?.Plugins?.FlowDayGoogle;
 const canUseGoogle = () => typeof nativeGoogle()?.signIn === 'function' || !window.Capacitor?.isNativePlatform?.();
-const ways = () => [...(S.oauth || []).filter((k) => PROVIDERS[k] && (k !== 'google' || canUseGoogle())), ...(S.emailLink ? ['email'] : [])];
-const oauthHtml = (note) => ways().length ? `${ways().map((k) => `<button class="btn ghost block oauth ${k}" type="button" data-oauth="${k}">${PROVIDERS[k][0]}<span>${t(PROVIDERS[k][1])}</span></button>`).join('')}
-  ${note ? `<p class="hint" style="text-align:center;margin:8px 0 0">${note}</p>` : ''}<div class="or"><span>${t('or with email')}</span></div>` : '';
+const isNative = () => !!window.Capacitor?.isNativePlatform?.();
+const nativeApple = () => S.appleNative && window.Capacitor?.Plugins?.FlowDayApple;
+const canLinkApple = () => typeof nativeApple()?.signIn === 'function';
+function ways() {
+  const ids = (S.oauth || []).filter(k => PROVIDERS[k] && (k !== 'google' || canUseGoogle()) && (!isNative() || k === 'google'));
+  if (canLinkApple() && !ids.includes('apple')) ids.unshift('apple');
+  if (S.emailCode || (S.emailLink && !isNative())) ids.push('email');
+  return ids;
+}
+const oauthHtml = (note) => ways().length ? `${ways().map((k) => `<button class="btn ghost block oauth ${k}" type="button" data-oauth="${k}">${PROVIDERS[k][0]}<span>${k === 'email' && S.emailCode ? t('Continue with Email') : t(PROVIDERS[k][1])}</span></button>`).join('')}
+  ${canLinkApple() ? `<p class="hint">${t('Already use Flow Day? Sign in as usual, then link Apple in Settings to keep your history.')}</p>` : ''}
+  ${note ? `<p class="hint" style="text-align:center">${note}</p>` : ''}<div class="or">${t('or')}</div>` : '';
+function signInContext(next) {
+  const g = store.get('guest');
+  return { birth: g?.birth, agree: !!g?.birth, invite: g?.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined, next };
+}
+async function nativeSignIn(via, plugin, start) {
+  const { idToken, authorizationCode, canceled } = await plugin.signIn({ nonce: start.nonce });
+  if (canceled) return { auth: 'cancel' };
+  return api('POST', 'auth/' + via + '/native', { idToken, authorizationCode });
+}
 function wireOAuth(next, onCancel) {
   document.querySelectorAll('[data-oauth]').forEach((btn) => btn.addEventListener('click', async () => {
     const via = btn.dataset.oauth;
-    if (via === 'email') { emailLinkSheet(next, $('#signin [name=email]')?.value || $('#signup [name=email]')?.value || '', onCancel); return; }
-    const plugin = via === 'google' && nativeGoogle();
+    if (via === 'email') {
+      const email = $('#signin [name=email]')?.value || $('#signup [name=email]')?.value || '';
+      if (S.emailCode) emailCodeSheet(next, email, onCancel);
+      else emailLinkSheet(next, email, onCancel);
+      return;
+    }
+    const plugin = via === 'google' ? nativeGoogle() : via === 'apple' && nativeApple();
     if (via === 'google' && !plugin && IN_APP) { toast(t("Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.", { app: IN_APP_NAME || t('this app') })); return; }
-    const g = store.get('guest'); btn.disabled = true;
-    track('us_oauth_start', { via, guest: !!g?.birth });
+    btn.disabled = true;
+    track('us_oauth_start', { via, guest: !!store.get('guest')?.birth });
     try {
-      const r = await api('POST', `auth/${via}/start`, { birth: g?.birth, agree: !!g?.birth, invite: g?.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined, next, pick: store.get('signedOut') ? true : undefined, native: plugin ? true : undefined });
+      const r = await api('POST', `auth/${via}/start`, { ...signInContext(next), pick: store.get('signedOut') ? true : undefined, native: plugin ? true : undefined });
       if (!plugin) {
         window.addEventListener('pageshow', () => { btn.disabled = false; }, { once: true });
         location.href = r.url;
         return;
       }
-      const { idToken, canceled } = await plugin.signIn({ nonce: r.nonce });
-      if (canceled) return;
-      const result = await api('POST', 'auth/google/native', { idToken });
+      const result = await nativeSignIn(via, plugin, r);
+      if (result.auth === 'cancel') return;
       authResult(result.auth, via, result.cleared);
       if (result.auth === 'ok' || result.auth === 'new') signedIn(result.next);
       else if (result.next) location.replace(result.next);
     } catch (x) {
       if (plugin) authResult('fail', via);
-      else { btn.disabled = false; toast(x.message); }
+      else { toast(x.message); btn.disabled = false; }
     } finally {
       if (plugin) btn.disabled = false;
     }
   }));
 }
+
+// Keep the challenge in this tab across a WebView reload. Never persist the code.
+const pendingKey = 'fd.pendingEmail';
+export function resumeEmailCode() {
+  let saved;
+  try { saved = JSON.parse(sessionStorage.getItem(pendingKey)); } catch {}
+  if (saved && saved.hash === location.hash && Date.now() - saved.at < 600000 && !S.me && !S.noBirth && S.emailCode)
+    emailCodeSheet(saved.next, saved.email, null, saved);
+}
+function emailCodeSheet(next, email, onCancel, pending = null) {
+  let timer, busy = false;
+  const forget = () => { try { sessionStorage.removeItem(pendingKey); } catch {} };
+  const panel = openSheet(`<button class="x" aria-label="${t('Close')}">×</button>
+    <h2 class="h1">${t('Continue with Email')}</h2>
+    <form id="askCode"><label class="field"><span class="label">${t('Email')}</span>
+      <input class="input" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com" value="${esc(email)}"></label>
+      <button class="btn block" type="submit">${t('Send verification code')}</button>
+      ${!isNative() && S.emailLink ? `<button type="button" id="useLink" class="linkbtn block">${t('Email me a sign-in link')}</button>` : ''}
+    </form>
+    <form id="checkCode" hidden>
+      <p class="muted" id="codeSent"></p>
+      <label class="field"><span class="label">${t('6-digit code')}</span>
+        <input name="otp" class="input" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
+      <button class="btn block" type="submit">${t('Sign in')}</button>
+      <div class="btnrow"><button class="linkbtn" type="button" id="resend"></button><button class="linkbtn" type="button" id="changeEmail">${t('Change email')}</button></div>
+    </form><p class="err" role="alert"></p>`, 'email-code', () => { clearInterval(timer); forget(); onCancel?.(); });
+  const ask = $('#askCode'), check = $('#checkCode'), resend = $('#resend'), err = panel.querySelector('.err');
+  const input = check.elements.otp;
+  const tick = () => {
+    const seconds = Math.ceil((pending.at + 60000 - Date.now()) / 1000);
+    resend.disabled = busy || seconds > 0;
+    resend.textContent = seconds > 0 ? t('Resend in {s}s', { s: seconds }) : t('Resend code');
+    if (seconds <= 0) clearInterval(timer);
+  };
+  const showCode = () => {
+    ask.hidden = true; check.hidden = false;
+    $('#codeSent').textContent = t('We sent a code to {email}. It expires in 10 minutes.', { email: pending.email });
+    input.value = ''; input.focus();
+    clearInterval(timer); timer = setInterval(tick, 1000); tick();
+  };
+  const send = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    busy = true; err.textContent = '';
+    const to = ask.elements.email.value.trim();
+    ask.elements.email.readOnly = true;
+    ask.querySelector('button').disabled = resend.disabled = true;
+    try {
+      const r = await api('POST', 'auth/email-code', { email: to, ...signInContext(next) });
+      if (!panel.isConnected) return;
+      if (!r.mail) { err.textContent = t("We can't send email right now. Please try again later."); return; }
+      pending = { email: to, next, request: r.request, at: Date.now(), hash: location.hash };
+      try { sessionStorage.setItem(pendingKey, JSON.stringify(pending)); } catch {}
+      showCode();
+    } catch (x) { err.textContent = x.message; }
+    finally { busy = false; ask.elements.email.readOnly = false; ask.querySelector('button').disabled = false; if (pending) tick(); }
+  };
+  ask.onsubmit = resend.onclick = send;
+  $('#changeEmail').onclick = () => {
+    if (busy) return;
+    clearInterval(timer); forget(); pending = null;
+    check.hidden = true; ask.hidden = false; err.textContent = ''; ask.elements.email.focus();
+  };
+  $('#useLink')?.addEventListener('click', () => { if (!busy) emailLinkSheet(next, ask.elements.email.value, onCancel); });
+  input.oninput = () => {
+    err.textContent = '';
+    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    if (input.value.length === 6) check.requestSubmit();
+  };
+  check.onsubmit = async (e) => {
+    e.preventDefault();
+    if (busy || !pending) return;
+    busy = true; err.textContent = ''; input.readOnly = true; check.querySelector('button').disabled = true;
+    try {
+      const r = await api('POST', 'auth/email-code/finish', { email: pending.email, request: pending.request, code: input.value });
+      if (r.auth === 'incorrect' || r.auth === 'expired') {
+        err.textContent = r.auth === 'incorrect' ? t('Incorrect code. Try again.') : t('This code is no longer valid. Request a new code.');
+        input.value = ''; input.focus(); return;
+      }
+      forget(); authResult(r.auth, 'email', r.cleared);
+      if (r.auth === 'new' || r.auth === 'ok') signedIn(r.next);
+      else closeSheet();
+    } catch (x) { err.textContent = x.message; }
+    finally { busy = false; input.readOnly = false; check.querySelector('button').disabled = false; tick(); }
+  };
+  if (pending) showCode();
+}
+
+export function loginMethods() {
+  const linked = S.me.linked || [], email = S.me.user.username;
+  const verified = linked.some(k => ['apple', 'google', 'email'].includes(k));
+  const row = (name, status) => `<div class="setrow"><span>${name}</span><small>${status}</small></div>`;
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Sign-in methods')}</h2>
+    <div class="linklist">
+      ${linked.includes('google') ? row('Google', t('Linked')) : ''}
+      ${linked.includes('apple') ? row('Apple', t('Linked')) : ''}
+      ${row(t('Email'), esc(email))}
+      <button id="managePassword"><span>${t('Password')}</span><small>${S.me.user.hasPassword ? t('Reset your password') : t('Set a password')} ›</small></button>
+    </div>
+    ${canLinkApple() && !linked.includes('apple') && (verified || S.emailCode) ? verified
+      ? `<button class="btn block oauth apple" id="linkApple">${A_LOGO}${t('Link Apple Account')}</button>`
+      : `<button class="btn block" id="verifyForApple">${t('Verify email to link Apple')}</button>` : ''}
+    <p class="err" role="alert"></p>`);
+  $('#managePassword').onclick = () => passwordSheet(email);
+  $('#verifyForApple')?.addEventListener('click', () => emailCodeSheet('#/settings', email));
+  $('#linkApple')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const r = await api('POST', 'auth/apple/start', { native: true, link: true });
+      const result = await nativeSignIn('apple', nativeApple(), r);
+      if (result.auth === 'cancel') return;
+      if (result.auth === 'linked') { toast(t('Apple Account linked')); signedIn('#/settings'); return; }
+      if (result.auth === 'conflict') { toast(t('This Apple Account is already linked to a different account.')); return; }
+      authResult('fail', 'apple');
+    } catch (x) { toast(x.message); }
+    finally { btn.disabled = false; }
+  });
+}
+
 // "Email me a sign-in link": the birthday on this phone goes along like with Google, so a new email gets an account when the link is tapped
 function emailLinkSheet(next, email, onCancel) {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Sign in with an email link')}</h2>
@@ -308,10 +447,12 @@ export function pageSignin(page) {
   view().innerHTML = `<div class="page"><h1 class="display" style="margin-top:8px">${t('Welcome back')}</h1>
     <form class="card" id="signin" style="margin-top:18px">
       ${oauthHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
+      ${S.emailCode ? `<details class="password-login"><summary>${t('Sign in with a password')}</summary>` : ''}
       <label class="field"><span class="label">${t('Email')}</span><input class="input" name="email" type="email" autocomplete="username" required></label>
       <label class="field"><span class="label">${t('Password')}</span><input class="input" name="pw" type="password" autocomplete="current-password" required></label>
       <p class="err"></p><button class="btn block" type="submit" style="margin-top:12px">${t('Sign in')}</button>
       <button class="linkbtn" type="button" id="forgot" style="display:block;margin:6px auto 0">${t('Forgot your password?')}</button>
+      ${S.emailCode ? '</details>' : ''}
     </form><p class="hint" style="text-align:center">${t('New here?')} <a href="#/">${t('Find your sign')}</a></p></div>`;
   wireOAuth(next);
   $('#signin').addEventListener('submit', async (e) => {
@@ -321,18 +462,19 @@ export function pageSignin(page) {
     try { await api('POST', 'auth/login', { username: f.email.value.trim(), password: f.pw.value, invite: g?.invite || undefined, anonId: anonId() }); track('us_signin'); store.del('guest'); S.guest = null; signedIn(next); }
     catch (x) { err.textContent = x.message; }
   });
-  $('#forgot').addEventListener('click', () => {
-    openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Reset your password')}</h2><p class="muted" style="margin:0 0 14px">${t("Enter your account email and we'll send you a link to choose a new password.")}</p>
-      <form id="forgotForm"><input class="input" name="email" type="email" required placeholder="you@example.com" value="${esc($('#signin [name=email]').value)}"><p class="err"></p><button class="btn block" type="submit" style="margin-top:10px">${t('Send the link')}</button></form>`);
-    $('#forgotForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const r = await api('POST', 'auth/reset-request', { email: e.target.email.value.trim() }); track('us_reset_request');
-        if (r.mail === false) { e.target.querySelector('.err').textContent = t("We can't send email right now. Please try again later."); return; }
-        closeSheet(); toast(t('Check your email for the link'));
-      }
-      catch (x) { e.target.querySelector('.err').textContent = x.message; }
-    });
+  $('#forgot').addEventListener('click', () => passwordSheet($('#signin [name=email]').value));
+}
+function passwordSheet(email) {
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Reset your password')}</h2><p class="muted" style="margin:0 0 14px">${t("Enter your account email and we'll send you a link to choose a new password.")}</p>
+    <form id="forgotForm"><input class="input" name="email" type="email" required placeholder="you@example.com" value="${esc(email)}"><p class="err"></p><button class="btn block" type="submit" style="margin-top:10px">${t('Send the link')}</button></form>`);
+  $('#forgotForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const r = await api('POST', 'auth/reset-request', { email: e.target.email.value.trim() }); track('us_reset_request');
+      if (r.mail === false) { e.target.querySelector('.err').textContent = t("We can't send email right now. Please try again later."); return; }
+      closeSheet(); toast(t('Check your email for the link'));
+    }
+    catch (x) { e.target.querySelector('.err').textContent = x.message; }
   });
 }
 // the link from the reset email: #/reset/TOKEN

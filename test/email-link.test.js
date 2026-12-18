@@ -134,3 +134,65 @@ test('too many links for one address are refused', async () => {
   for (let i = 0; i < 5; i++) await b.ask('spam@example.com');
   assert.equal((await browser().req('POST', '/api/auth/email-link', { email: 'spam@example.com' })).status, 429);
 });
+
+async function requestCode(b, email, extra = {}) {
+  const { data, status } = await b.req('POST', '/api/auth/email-code', { email, ...extra });
+  assert.equal(status, 200);
+  assert.equal(data.mail, true);
+  const code = mails.at(-1).text.match(/^\d{6}$/m)[0];
+  assert.ok(mails.at(-1).html.includes(code));
+  const row = db.get('SELECT * FROM email_codes WHERE email=?', email.toLowerCase());
+  assert.notEqual(row.request_hash, data.request);
+  assert.equal(row.digest.length, 64);
+  return { code, email, request: data.request };
+}
+const verify = async (b, data) => (await b.req('POST', '/api/auth/email-code/finish', data)).data.auth;
+
+test('code signs up with guest details, is single-use and invalidates old links', async () => {
+  const b = browser('zh-Hant'), email = 'code@example.com';
+  assert.equal((await b.me()).emailCode, true);
+  const link = await b.ask(email);
+  const data = await requestCode(b, email, { birth, agree: true, next: '#/calendar' });
+  assert.match(mails.at(-1).subject, /驗證碼/);
+  assert.equal(await verify(b, { ...data, email: 'someone@example.com' }), 'expired');
+  const r = await b.req('POST', '/api/auth/email-code/finish', data);
+  assert.deepEqual(r.data, { auth: 'new', next: '#/calendar', cleared: false });
+  assert.equal((await b.me()).user.birth.date, birth.date);
+  assert.equal(await verify(browser(), data), 'expired');
+  assert.equal((await b.finish(link)).auth, 'expired');
+});
+
+test('resend cooldown, replacement, five attempts, expiry and email quota', async () => {
+  const b = browser('es'), email = 'limited-code@example.com';
+  const first = await requestCode(b, email);
+  assert.match(mails.at(-1).subject, /código/);
+  const ask = () => b.req('POST', '/api/auth/email-code', { email });
+  assert.equal((await ask()).status, 429);
+  const advance = ms => db.run('UPDATE email_codes SET sent_at=sent_at-? WHERE email=?', ms, email);
+  advance(61000);
+  const next = await requestCode(b, email);
+  assert.equal(await verify(b, first), 'expired');
+  for (let i = 1; i <= 5; i++) {
+    const code = next.code === '000000' ? '000001' : '000000';
+    assert.equal(await verify(b, { ...next, code }), i === 5 ? 'expired' : 'incorrect');
+  }
+  assert.equal(await verify(b, next), 'expired');
+  advance(61000);
+  const late = await requestCode(b, email);
+  advance(600001);
+  assert.equal(await verify(b, late), 'expired');
+  await requestCode(b, email);
+  advance(61000);
+  assert.equal((await ask()).status, 429);
+  assert.equal((await b.me()).user, null);
+});
+
+test('email code reuses a verified account without changing its profile', async () => {
+  const b = browser(), email = 'reuse-code@example.com';
+  await b.finish(await b.ask(email, { birth, agree: true }));
+  const uid = (await b.me()).user.id;
+  const other = browser();
+  assert.equal(await verify(other, await requestCode(other, email.toUpperCase())), 'ok');
+  assert.equal((await other.me()).user.id, uid);
+  assert.equal((await other.me()).user.birth.date, birth.date);
+});

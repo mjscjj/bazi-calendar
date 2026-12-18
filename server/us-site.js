@@ -98,22 +98,66 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
   // 信里的链接打开的是网页（#/mail/<token>），由网页再 POST 过来登录：邮箱的安全扫描会先打开信里的链接，
   // 打开网页不会用掉它。账号怎么匹配和 Google 登录一样（oauth.js settle）：点得开链接＝证明了邮箱归属
   const LINK_MIN = 30;
-  route('POST', '/api/auth/email-link', async ({ req, body, ip }) => {
+  function emailRequest(req, body, ip) {
     const lg = reqLang(req);
     const email = String(body.email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) throw bad(say(lg, 'Please enter a valid email.', '请填写有效的邮箱。', 'Escribe un correo válido.'));
     if (!limit('mlink:' + ip, 10, HOUR) || !limit('mlink:' + email, 5, HOUR)) throw new HttpError(429, say(lg, 'Too many tries. Please wait a moment.', '尝试太频繁，请稍后再试。', 'Demasiados intentos. Espera un momento.'));
-    if (!mailer.live) return { ok: true, mail: false };
     let birth = null;
     if (body.birth && body.agree) { try { birth = validBirth(body.birth); } catch { birth = null; } }
     const next = typeof body.next === 'string' && /^#\/[\w\-/?=&.%]{0,100}$/.test(body.next) ? body.next : '#/today';
     const data = { birth, next, invite: typeof body.invite === 'string' ? body.invite.slice(0, 40) : undefined, anonId: typeof body.anonId === 'string' ? body.anonId.slice(0, 64) : undefined, lang: LANG_CODES.includes(body.lang) ? body.lang : null };
+    const u = db.get('SELECT lang FROM users WHERE username = ?', email);
+    return { email, lg, data, ml: u?.lang || data.lang || lg };
+  }
+
+  // The browser holds a random request secret. A database dump alone cannot check six-digit guesses.
+  const codeDigest = (request, code) => crypto.createHmac('sha256', request).update(code).digest();
+  route('POST', '/api/auth/email-code', async ({ req, body, ip }) => {
+    const { email, lg, data, ml } = emailRequest(req, body, ip);
+    if (!mailer.live) return { mail: false };
+    const now = Date.now();
+    const old = db.get('SELECT sent_at FROM email_codes WHERE email = ?', email);
+    if (old && now - old.sent_at < 60000) throw new HttpError(429, say(lg, 'Wait a minute before requesting another code.', '请等待一分钟再获取验证码。', 'Espera un minuto antes de solicitar otro código.'));
+    const request = crypto.randomBytes(32).toString('base64url');
+    const code = String(crypto.randomInt(1000000)).padStart(6, '0');
+    db.run('DELETE FROM email_codes WHERE sent_at <= ?', now - 600000);
+    db.run('INSERT OR REPLACE INTO email_codes(email, request_hash, digest, sent_at, data) VALUES(?,?,?,?,?)',
+      email, sha(request), codeDigest(request, code).toString('hex'), now, JSON.stringify(data));
+    const title = say(ml, 'Your Flow Day verification code', '你的 Flow Day 验证码', 'Tu código de verificación de Flow Day');
+    const note = say(ml, 'This code expires in 10 minutes. Never share it. If you didn’t request it, ignore this email.',
+      '验证码 10 分钟内有效。请勿告诉他人。如非本人操作，请忽略这封邮件。', 'El código vence en 10 minutos. No lo compartas. Si no lo solicitaste, ignora este correo.');
+    try {
+      await mailer.send(email, title, `<p>${title}</p><p style="font: bold 32px monospace;letter-spacing:5px">${code}</p><p>${note}</p>`, `${title}\n\n${code}\n\n${note}`);
+    } catch {
+      db.run('DELETE FROM email_codes WHERE email = ? AND request_hash = ?', email, sha(request));
+      throw new HttpError(502, say(lg, "We couldn't send the email. Please try again.", '邮件没发出去，请再试一次。', 'No pudimos enviar el correo. Inténtalo de nuevo.'));
+    }
+    return { mail: true, request };
+  });
+  route('POST', '/api/auth/email-code/finish', async ({ body, ip, req, res }) => {
+    if (!limit('mcode:' + ip, 30, HOUR)) throw new HttpError(429, say(reqLang(req), 'Too many tries. Please wait a moment.', '尝试太频繁，请稍后再试。', 'Demasiados intentos. Espera un momento.'));
+    const { code, request } = body;
+    const email = String(body.email || '').trim().toLowerCase();
+    if (typeof request !== 'string' || !/^[\w-]{43}$/.test(request)) return { auth: 'expired' };
+    const r = db.get('SELECT * FROM email_codes WHERE email = ? AND request_hash = ?', email, sha(request));
+    if (!r || r.attempts >= 5 || Date.now() - r.sent_at >= 600000) return { auth: 'expired' };
+    if (typeof code !== 'string' || !/^\d{6}$/.test(code) || !crypto.timingSafeEqual(codeDigest(request, code), Buffer.from(r.digest, 'hex'))) {
+      db.run('UPDATE email_codes SET attempts = attempts + 1 WHERE email = ?', email);
+      return { auth: r.attempts >= 4 ? 'expired' : 'incorrect' };
+    }
+    db.run('DELETE FROM email_codes WHERE email = ?', email);
+    db.run('UPDATE email_logins SET used_at = ? WHERE email = ? AND used_at IS NULL', new Date().toISOString(), email);
+    return settle('email', JSON.parse(r.data), { sub: email, email, email_verified: true }, res);
+  });
+
+  route('POST', '/api/auth/email-link', async ({ req, body, ip }) => {
+    const { email, lg, data, ml } = emailRequest(req, body, ip);
+    if (!mailer.live) return { ok: true, mail: false };
     const token = crypto.randomBytes(24).toString('base64url'), now = Date.now();
     db.run('DELETE FROM email_logins WHERE expires_at < ?', new Date(now - 24 * HOUR).toISOString()); // 顺手清掉一天前的
     db.run('INSERT INTO email_logins(token_hash, email, data, created_at, expires_at) VALUES(?,?,?,?,?)', sha(token), email, JSON.stringify(data), new Date(now).toISOString(), new Date(now + LINK_MIN * 60000).toISOString());
     const link = `${publicBase(req)}${homePath}#/mail/${token}`;
-    const u = db.get('SELECT lang FROM users WHERE username = ?', email);
-    const ml = u?.lang || data.lang || lg; // 账号选过的语言，否则就是这个人此刻页面上的语言（网页每个请求都带 X-Lang）
     const button = (label) => `<p style="margin:22px 0"><a href="${link}" style="background:#1f1d1a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;display:inline-block;font-weight:600">${label}</a></p>`;
     // 不管这个邮箱有没有账号都发同一封信、回同样的话：不让人试出谁注册过
     const [subject, html, text] = isZh(ml)
@@ -130,6 +174,7 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
     const r = db.get('SELECT * FROM email_logins WHERE token_hash = ?', sha(String(body.token || '')));
     if (!r || r.used_at || r.expires_at < new Date().toISOString()) return { auth: 'expired', next: '#/signin' };
     db.run('UPDATE email_logins SET used_at = ? WHERE email = ? AND used_at IS NULL', new Date().toISOString(), r.email); // 用掉这封，同一邮箱其他没用的链接也作废
+    db.run('DELETE FROM email_codes WHERE email = ?', r.email);
     let data = {}; try { data = JSON.parse(r.data); } catch {}
     return settle('email', data, { sub: r.email, email: r.email, email_verified: true }, res);
   });

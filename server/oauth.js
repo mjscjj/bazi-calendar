@@ -28,16 +28,16 @@ function providers(env) {
     authUrl: (q, lang) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ ...q, response_type: 'code', scope: 'openid email profile', hl: { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es-419' }[lang] || 'en' }),
     secret: () => env.GOOGLE_CLIENT_SECRET,
   };
-  if (env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY) {
+  if ((env.APPLE_SERVICES_ID || env.APPLE_BUNDLE_ID) && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY) {
     const key = crypto.createPrivateKey(env.APPLE_PRIVATE_KEY.replace(/\\n/g, '\n'));
     list.apple = {
       method: 'POST', issuers: ['https://appleid.apple.com'], clientId: env.APPLE_SERVICES_ID, tokenUrl: 'https://appleid.apple.com/auth/token',
       // 要姓名或邮箱时 Apple 只肯用表单 POST 跳回来
       authUrl: (q, lang) => 'https://appleid.apple.com/auth/authorize?' + new URLSearchParams({ ...q, response_type: 'code', response_mode: 'form_post', scope: 'email', locale: { zh: 'zh_CN', 'zh-Hant': 'zh_TW', es: 'es_US' }[lang] || 'en_US' }),
       // client_secret 是我们用 Apple 给的私钥签的短期 JWT（ES256）
-      secret: () => {
+      secret: (client = env.APPLE_SERVICES_ID) => {
         const now = Math.floor(Date.now() / 1000), head = b64({ alg: 'ES256', kid: env.APPLE_KEY_ID });
-        const body = b64({ iss: env.APPLE_TEAM_ID, iat: now, exp: now + 300, aud: 'https://appleid.apple.com', sub: env.APPLE_SERVICES_ID });
+        const body = b64({ iss: env.APPLE_TEAM_ID, iat: now, exp: now + 300, aud: 'https://appleid.apple.com', sub: client });
         return `${head}.${body}.${crypto.sign('sha256', Buffer.from(`${head}.${body}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
       },
     };
@@ -61,8 +61,10 @@ function providers(env) {
   return list;
 }
 
-export function registerOAuth({ route, db, env, log, limit, HttpError, publicBase, home, cookies, setCookie, signIn, createUser, connectFriend, validBirth, ageOf, nowIso, fetch: get = globalThis.fetch }) {
+export function registerOAuth({ route, requireUser, db, env, log, limit, HttpError, publicBase, home, cookies, setCookie, signIn, createUser, connectFriend, validBirth, ageOf, nowIso, fetch: get = globalThis.fetch }) {
   const P = providers(env);
+  const appleNative = !!(P.apple && env.APPLE_BUNDLE_ID && /^[a-f0-9]{64}$/i.test(env.APPLE_GRANT_KEY || ''));
+  const linked = (uid) => db.all('SELECT DISTINCT provider FROM oauth_links WHERE user_id = ?', uid).map(r => r.provider);
   const pending = new Map(); // state → 发起时带来的资料，10 分钟内用一次
   const callbackUrl = (req, name) => `${publicBase(req)}/api/auth/${name}/callback`;
   const token = () => crypto.randomBytes(24).toString('base64url');
@@ -72,7 +74,9 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
 
   route('POST', '/api/auth/:provider/start', async ({ req, res, body, ip, params }) => {
     const name = params.provider, p = P[name];
-    if (!p) throw new HttpError(404, '没有开这种登录');
+    const native = body.native === true && (name === 'google' || name === 'apple');
+    const available = native && name === 'apple' ? appleNative : p?.clientId;
+    if (!available) throw new HttpError(404, '没有开这种登录');
     if (!limit('oauth:' + ip, 30, 15 * 60000)) throw new HttpError(429, '尝试太频繁，请稍后再试');
     let birth = null;
     if (body.birth && body.agree) { try { birth = validBirth(body.birth); } catch { birth = null; } }
@@ -80,11 +84,11 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     const lang = LANG_CODES.includes(body.lang) ? body.lang : null;
     const state = token(), nonce = token(), now = Date.now();
     for (const [k, v] of pending) if (now - v.at > TTL) pending.delete(k);
-    const native = name === 'google' && body.native === true;
-    pending.set(state, { name, native, nonce, at: now, birth, next, invite: body.invite, anonId: body.anonId, lang });
+    const linkUid = native && name === 'apple' && body.link === true ? requireUser(req).id : null;
+    pending.set(state, { name, native, linkUid, nonce, at: now, birth, next, invite: body.invite, anonId: body.anonId, lang });
     if (native) {
-      // The app gets a challenge for the Google SDK. Only the initiating WebView holds the lookup key.
-      setCookie(res, 'lrl_g_native', state, TTL / 1000);
+      // The app gets a challenge for the native SDK. Only the initiating WebView holds the lookup key.
+      setCookie(res, cookieOf(name) + '_native', state, TTL / 1000);
       return { nonce };
     }
     setCookie(res, cookieOf(name), nonce, TTL / 1000, sameSite(p)); // 跳回来时核对是同一个浏览器发起的
@@ -93,27 +97,89 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     return { url: p.authUrl({ client_id: p.clientId, redirect_uri: callbackUrl(req, name), state, ...pick }, lang || req.headers['x-lang']) };
   });
 
-  // Unlike the web code exchange, this token came from the client. Verify it with Google's rotating keys.
-  const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'), { [customFetch]: get });
-  route('POST', '/api/auth/google/native', async ({ req, res, body }) => {
-    const state = cookies(req).lrl_g_native, st = pending.get(state);
-    if (!st?.native || st.name !== 'google' || Date.now() - st.at > TTL) return { auth: 'fail' };
-    pending.delete(state);
-    setCookie(res, 'lrl_g_native', '', 0);
-    let claims;
+  // Require a signed credential bound to this WebView's single-use request.
+  const keys = {
+    google: createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'), { [customFetch]: get }),
+    apple: createRemoteJWKSet(new URL('https://appleid.apple.com/auth/keys'), { [customFetch]: get }),
+  };
+  for (const name of ['google', 'apple']) {
+    route('POST', '/api/auth/' + name + '/native', async ({ req, res, body }) => {
+      const cookie = cookieOf(name) + '_native';
+      const state = cookies(req)[cookie], st = pending.get(state);
+      if (!st?.native || st.name !== name || Date.now() - st.at > TTL) return { auth: 'fail' };
+      pending.delete(state);
+      setCookie(res, cookie, '', 0);
+      const apple = name === 'apple', client = apple ? env.APPLE_BUNDLE_ID : P.google.clientId;
+      let payload, grant;
+      try {
+        ({ payload } = await jwtVerify(body.idToken, keys[name], {
+          algorithms: ['RS256'], issuer: P[name].issuers, audience: client,
+          requiredClaims: ['exp', 'sub', 'iat', 'nonce'],
+        }));
+        if (payload.nonce !== st.nonce || typeof payload.sub !== 'string' || !payload.sub) return { auth: 'fail' };
+        if (apple) {
+          if (!body.authorizationCode) return { auth: 'fail' };
+          const tokens = await applePost('token', client, { code: body.authorizationCode, grant_type: 'authorization_code' });
+          const proof = claims(tokens.id_token);
+          if (proof.sub !== payload.sub || proof.aud !== client || proof.iss !== payload.iss ||
+              !(proof.exp * 1000 > Date.now()) || !tokens.refresh_token) return { auth: 'fail' };
+          grant = seal(payload.sub, tokens.refresh_token);
+        }
+      } catch (e) {
+        log.error(`[oauth:${name}-native] ${e.code || 'verification failed'}`);
+        return { auth: 'fail' };
+      }
+      if (!apple) return settle(name, st, payload, res);
+      const sub = payload.sub;
+      let result;
+      if (st.linkUid) {
+        const u = requireUser(req);
+        if (u.id !== st.linkUid) return { auth: 'fail' };
+        const providers = linked(u.id);
+        if (!providers.some(k => VERIFIED.includes(k))) return { auth: 'verify' };
+        if (providers.includes('apple') || db.get("SELECT 1 FROM oauth_links WHERE provider='apple' AND sub=?", sub))
+          return { auth: 'conflict' };
+        const email = String(payload.email || '').trim().toLowerCase();
+        if (email && db.get('SELECT 1 FROM users WHERE username=? AND id<>?', email, u.id)) return { auth: 'conflict' };
+        db.run("INSERT INTO oauth_links(provider,sub,user_id,email,created_at) VALUES('apple',?,?,?,?)", sub, u.id, email, nowIso());
+        result = { auth: 'linked' };
+      } else {
+        result = settle(name, st, payload, res);
+      }
+      if (['ok', 'new', 'linked'].includes(result.auth)) {
+        db.run(`INSERT OR REPLACE INTO apple_grants(sub,user_id,client,sealed)
+          SELECT sub,user_id,?,? FROM oauth_links WHERE provider='apple' AND sub=?`, client, grant, sub);
+      }
+      return result;
+    });
+  }
+
+  async function applePost(action, client, params) {
+    const r = await get('https://appleid.apple.com/auth/' + action, {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: client, client_secret: P.apple.secret(client), ...params }).toString(),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!r.ok) throw new Error('Apple ' + action + ' failed');
+    if (action === 'token') return r.json();
+  }
+  // Separate key so rotating Apple's signing key doesn't invalidate existing grants.
+  function seal(sub, token) {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', Buffer.from(env.APPLE_GRANT_KEY, 'hex'), iv);
+    cipher.setAAD(Buffer.from(sub));
+    return Buffer.concat([iv, cipher.update(token), cipher.final(), cipher.getAuthTag()]).toString('base64');
+  }
+  async function revoke({ sub, client, sealed }) {
     try {
-      const { payload } = await jwtVerify(body.idToken, googleKeys, {
-        algorithms: ['RS256'], issuer: P.google.issuers, audience: P.google.clientId,
-        requiredClaims: ['exp', 'sub', 'iat', 'nonce'],
-      });
-      if (payload.nonce !== st.nonce || typeof payload.sub !== 'string' || !payload.sub) return { auth: 'fail' };
-      claims = payload;
-    } catch (e) {
-      log.error(`[oauth:google-native] ${e.code || 'verification failed'}`);
-      return { auth: 'fail' };
-    }
-    return settle('google', st, claims, res);
-  });
+      const buf = Buffer.from(sealed, 'base64');
+      const cipher = crypto.createDecipheriv('aes-256-gcm', Buffer.from(env.APPLE_GRANT_KEY, 'hex'), buf.subarray(0, 12));
+      cipher.setAAD(Buffer.from(sub));
+      cipher.setAuthTag(buf.subarray(-16));
+      const token = Buffer.concat([cipher.update(buf.subarray(12, -16)), cipher.final()]).toString();
+      await applePost('revoke', client, { token, token_type_hint: 'refresh_token' });
+    } catch { log.error('[oauth:apple] Could not revoke grant on account deletion'); }
+  }
 
   // 授权码直接向对方换 id_token（HTTPS、带密钥），按 OpenID 规范不用再验签，只核对签给谁、谁签的、过没过期
   async function identity(p, code, redirectUri) {
@@ -134,7 +200,7 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
   async function callback(name, req, res, q) {
     const go = (auth, hash = '#/signin') => ({ __redirect: `${home}?auth=${auth}&via=${name}${hash}` });
     const p = P[name];
-    if (!p) throw new HttpError(404, '没有开这种登录');
+    if (!p?.clientId) throw new HttpError(404, '没有开这种登录');
     const state = q.get('state') || '', st = pending.get(state);
     pending.delete(state);
     const sameBrowser = st && !st.native && st.name === name && cookies(req)[cookieOf(name)] === st.nonce;
@@ -193,5 +259,5 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
   route('GET', '/api/auth/:provider/callback', async ({ req, res, q, params }) => callback(params.provider, req, res, q));
   route('POST', '/api/auth/:provider/callback', async ({ req, res, rawBody, params }) => callback(params.provider, req, res, new URLSearchParams(rawBody)));
 
-  return { list: Object.keys(P), settle };
+  return { list: Object.keys(P).filter(k => P[k].clientId), settle, appleNative, linked, revoke };
 }

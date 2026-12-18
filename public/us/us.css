@@ -101,6 +101,12 @@ a.card, button.card { display: block; width: 100%; text-align: left; text-decora
 .btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line); }
 .btn.sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 11px; }
 .btn.block { width: 100%; }
+.password-login summary { cursor: pointer; text-align: center; padding: 12px 0; font-weight: 600; }
+.email-code .field { margin-bottom: 14px; }
+.email-code .btnrow { justify-content: space-between; margin-top: 8px; }
+.email-code .muted { overflow-wrap: anywhere; }
+.email-code input[name=otp] { text-align: center; font-size: 25px; font-variant-numeric: tabular-nums; letter-spacing: .32em; }
+.email-code #useLink { margin-top: 12px; }
 .btn.oauth { font-weight: 600; }
 .btn.oauth + .btn.oauth { margin-top: 10px; }
 .btn.oauth.apple { background: #000; border-color: #000; color: #fff; }
