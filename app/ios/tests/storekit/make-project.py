@@ -34,7 +34,7 @@ def configs(name,settings):
     for cfg in ['Debug','Release']:
         ids.append(add(name+cfg,'XCBuildConfiguration',name=cfg,buildSettings={**common,**settings}))
     return add(name+'_CONFIGS','XCConfigurationList',buildConfigurations=ids,defaultConfigurationIsVisible=0,defaultConfigurationName='Debug')
-hconfigs=configs('HC',{'PRODUCT_BUNDLE_IDENTIFIER':'zone.mindflow.flowday','PRODUCT_NAME':'StoreKitHarness','INFOPLIST_KEY_CFBundleDisplayName':'Flow Day StoreKit Test','INFOPLIST_KEY_UILaunchScreen_Generation':'YES','TARGETED_DEVICE_FAMILY':'1,2','LD_RUNPATH_SEARCH_PATHS':'$(inherited) @executable_path/Frameworks'})
+hconfigs=configs('HC',{'PRODUCT_BUNDLE_IDENTIFIER':'zone.mindflow.flowday','PRODUCT_NAME':'StoreKitHarness','INFOPLIST_KEY_CFBundleDisplayName':'Flow Day StoreKit Test','INFOPLIST_KEY_UILaunchScreen_Generation':'YES','INFOPLIST_KEY_UIApplicationSceneManifest_Generation':'YES','TARGETED_DEVICE_FAMILY':'1,2','LD_RUNPATH_SEARCH_PATHS':'$(inherited) @executable_path/Frameworks'})
 tconfigs=configs('TC',{'PRODUCT_BUNDLE_IDENTIFIER':'zone.mindflow.flowday.PurchaseTests','PRODUCT_NAME':'PurchaseTests','TEST_HOST':'$(BUILT_PRODUCTS_DIR)/StoreKitHarness.app/StoreKitHarness','BUNDLE_LOADER':'$(TEST_HOST)','LD_RUNPATH_SEARCH_PATHS':'$(inherited) @executable_path/Frameworks @loader_path/Frameworks'})
 proxy=add('PROXY','PBXContainerItemProxy',containerPortal='PROJECT',proxyType=1,remoteGlobalIDString='HOST',remoteInfo='StoreKitHarness')
 dep=add('DEP','PBXTargetDependency',target='HOST',targetProxy=proxy)
