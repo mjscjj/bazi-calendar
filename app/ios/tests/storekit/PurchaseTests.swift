@@ -5,7 +5,15 @@ import Capacitor
 import WebKit
 @testable import StoreKitHarness
 
+private final class SiteWebView: WKWebView {
+    var testURL: URL?
+    override var url: URL? { testURL ?? super.url }
+}
+
 private final class LocalController: CAPBridgeViewController {
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        SiteWebView(frame: frame, configuration: configuration)
+    }
     override func viewDidLoad() {} // Tests only: no network requests or production service calls.
     override func instanceDescriptor() -> InstanceDescriptor {
         let descriptor = super.instanceDescriptor()
@@ -101,12 +109,13 @@ final class PurchaseTests: XCTestCase {
         let restored = try await invoke(plugin, "transactions", ["restore": false])["transactions"] as? [[String: String]] ?? []
         XCTAssertEqual(Set(restored.compactMap { $0["transactionId"] }), Set(purchasedIDs))
 
+        session.clearTransactions()
         let update = expectation(description: "verified Transaction.updates event")
         let listener = CAPPluginCall(callbackId: "update", methodName: "addListener", options: ["eventName": "transaction"], success: { result, _ in
             if let data = result?.data, data["jws"] is String, data["transactionId"] is String { update.fulfill() }
         }, error: { _ in XCTFail("Listener error") })!
         plugin.addListener(listener)
-        try await session.buyProduct(identifier: "zone.mindflow.flowday.plus.yearly")
+        try await session.buyProduct(identifier: "zone.mindflow.flowday.name")
         await fulfillment(of: [update], timeout: 15)
         plugin.removeEventListener("transaction", listener: listener)
 
@@ -133,6 +142,7 @@ final class PurchaseTests: XCTestCase {
             if web.url?.host == "flowday-sg.mindflow.zone" && !web.isLoading { break }
             try await Task.sleep(nanoseconds: 50_000_000)
         }
+        (web as? SiteWebView)?.testURL = URL(string: "https://flowday-sg.mindflow.zone/")
         do { _ = try await invoke(plugin, "products"); XCTFail("Untrusted site accepted") } catch {}
     }
 }
