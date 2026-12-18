@@ -1130,8 +1130,8 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .music.on .sg-disc img { animation-play-state:running; } .music.writing .sg-disc img { animation:sgspin 3s linear infinite; opacity:.85; }
 @keyframes sgspin { to { transform:rotate(360deg); } }
 .sg-month { position:relative; margin:0; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
-.sg-title { position:relative; margin:6px 0 0; font:600 30px/1.2 var(--serif, Georgia, serif); text-shadow:0 1px 10px rgba(0,0,0,.15); }
-.sg-poem { position:relative; margin:6px auto 8px; max-width:19em; font:500 18px/1.45 var(--serif, Georgia, serif); text-wrap:balance; opacity:.96; }
+.sg-title { position:relative; margin:6px 0 0; font:800 30px/1.2 var(--sans); text-shadow:0 1px 10px rgba(0,0,0,.15); }
+.sg-poem { position:relative; margin:6px auto 8px; max-width:20em; font:600 17px/1.5 var(--sans); text-wrap:balance; opacity:.96; }
 :lang(zh) .sg-poem { letter-spacing:.14em; padding-left:.14em; } /* the spacing trails the last character; this keeps the line centred */
 .sg-for { position:relative; margin:0; font-size:14px; opacity:.9; }
 .sg-ctl { position:relative; display:flex; justify-content:center; margin:18px 0 14px; }
