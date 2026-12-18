@@ -1,3 +1,4 @@
+import { iosApp } from './core.js';
 // Your Chinese name: #/name, in English and Spanish only (Chinese readers don't need one; the page and its entries are
 // hidden in 中文). Write your name as you write it and pick a feel; the server makes the whole name at once but only tells
 // the surname (picked by sound) and the elements the name will carry. Unlocking (real paid membership includes one, or a
@@ -164,6 +165,7 @@ async function writeOnce(el, c) {
 // how to unlock: included with real membership, or bought once (Gumroad and/or Alipay, prices from the server)
 function ways(o) {
   const box = $('#nmWays');
+  if (iosApp()) o = { member: o.member };
   const once = [o.gumroad != null && { key: 'gumroad', label: t('Card or PayPal'), price: money(o.gumroad, 'USD'), note: t('One payment, yours to keep') },
     o.alipay != null && { key: 'alipay', label: t('Alipay'), price: money(o.alipay, 'CNY'), note: t('One payment, yours to keep') }].filter(Boolean);
   if (o.member) {

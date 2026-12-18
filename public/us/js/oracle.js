@@ -1,3 +1,4 @@
+import { iosApp } from './core.js';
 // Luck: two tabs, Ask the Oracle (this file) and Grow your luck (luck.js), with the progress strip under them.
 // Ask the Oracle: the Daily Oracle (the English Guanyin oracle), in three steps. Same rules as the Chinese edition's 每日一签:
 // 1. write what's on your mind (the server works out what it's about) → 2. a full-screen ritual: hold to shake the tube, a lot jumps out,
@@ -333,6 +334,7 @@ async function plusOffer(from) {
     <a class="btn block" href="#/plus" id="moPlus">${t('See Flow Day Plus')}</a>
     <p class="hint">${t("Today's lot stays yours.")}</p></div>`, 'morepanel');
   $('#moPlus').addEventListener('click', () => closeSheet());
+  if (iosApp()) { $('#moPrice').remove(); return; }
   try {
     const m = await api('GET', 'membership'), g = m.pay?.gumroad, ali = m.pay?.alipay;
     const usd = g?.monthly && money(g.monthly, 'USD'), cny = ali?.monthly && money(ali.monthly.cents, 'CNY'), price = (zh ? cny || usd : usd || cny) || null;

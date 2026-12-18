@@ -1,3 +1,4 @@
+import { iosApp } from './core.js';
 // Flow Day Plus: #/plus. During the beta every feature is open to everyone (the server's MEMBER_FOR_ALL), so membership is
 // a way to support Flow Day; the member time is real (users.member_until) and shown here. Two ways to pay, whichever this copy
 // of the site has (/api/membership → pay). The page offers two plans, yearly and monthly; picking one asks how to pay when
@@ -29,6 +30,7 @@ export async function pagePlus() {
     }
     if (!skeleton.isConnected) return;
   }
+  if (iosApp()) m.pay = null;
   const a = m.access || {}, g = m.pay?.gumroad, ali = m.pay?.alipay;
   const member = !!a.memberUntil, mine = m.mine, p = you();
   // what a month costs on the yearly plan, in the currency this reader will most likely pay in
@@ -217,6 +219,7 @@ const waitingSheet = (title, body) => {
 // a one-time purchase (kind 'name'): way = { key: 'gumroad' | 'alipay', label, price, note }; onPaid runs once it's paid
 export const buyOnce = (kind, way, onPaid) => pay(null, way, kind, onPaid);
 async function pay(plan, way, kind = 'member', onPaid = null) {
+  if (iosApp()) return toast(t('Payments are not open yet.'));
   if ($('#sheet .preparing')) return;
   const card = way.key === 'gumroad', once = kind !== 'member';
   if (!card && IN_APP) { toast(t("Alipay can't open inside {app}. Open this page in your phone's browser first.", { app: IN_APP_NAME || t('this app') })); return; }

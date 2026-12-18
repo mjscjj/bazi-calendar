@@ -184,6 +184,8 @@ export const SITE = shareBase().replace(/^https?:\/\//, '').replace(/\/$/, '');
 export const shareLink = (path, content = 'link') => { const q = new URLSearchParams({ utm_source: 'share', utm_content: content }); if (lang !== 'en') q.set('lang', lang); return shareBase() + path + (path.includes('?') ? '&' : '?') + q; };
 // opened inside an app's own browser (Instagram, TikTok, Facebook, WeChat…): sharing files and downloads often don't work there
 const UA = navigator.userAgent || '';
+// All iOS shells, including those that predate StoreKit. Safari keeps web checkout.
+export const iosApp = () => window.Capacitor?.getPlatform?.() === 'ios' || !!window.webkit?.messageHandlers?.bridge;
 export const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|MicroMessenger|Line\/|Snapchat|Pinterest|Twitter|; wv\)/.test(UA);
 export const IN_APP_NAME = (() => { const m = UA.match(/Instagram|TikTok|musical_ly|FBAN|FBAV|FB_IAB|MicroMessenger|Snapchat|Pinterest|Twitter|Line\//); return m ? ({ musical_ly: 'TikTok', FBAN: 'Facebook', FBAV: 'Facebook', FB_IAB: 'Facebook', MicroMessenger: 'WeChat', Twitter: 'X', 'Line/': 'LINE' })[m[0]] || m[0] : ''; })();
 export const ageOf = (date) => { const [y, m, d] = date.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
