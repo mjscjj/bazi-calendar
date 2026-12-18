@@ -14,7 +14,20 @@ const FB = { FACEBOOK_APP_ID: '1234567890', FACEBOOK_APP_SECRET: 'fb-secret' };
 const appleKey = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const APPLE = { APPLE_SERVICES_ID: 'zone.example.web', APPLE_TEAM_ID: 'TEAM123456', APPLE_KEY_ID: 'KEY1234567', APPLE_PRIVATE_KEY: appleKey.privateKey.export({ type: 'pkcs8', format: 'pem' }).replace(/\n/g, '\\n') };
 const idToken = (c) => ['x', Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: CLIENT, exp: Date.now() / 1000 + 600, email_verified: true, ...c })).toString('base64url'), 'sig'].join('.');
+const googleKey = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+function nativeToken(nonce, claims = {}, key = googleKey.privateKey) {
+  const encode = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const header = encode({ alg: 'RS256', kid: 'test-key' });
+  const body = encode({ iss: 'https://accounts.google.com', aud: CLIENT, iat: now, exp: now + 300,
+    sub: 'native-user', email: 'native@gmail.com', email_verified: true, nonce, ...claims });
+  const jwt = `${header}.${body}`;
+  return jwt + '.' + crypto.sign('sha256', Buffer.from(jwt), key).toString('base64url');
+}
 const fakeFetch = async (url, opts) => {
+  if (String(url) === 'https://www.googleapis.com/oauth2/v3/certs') {
+    return Response.json({ keys: [{ ...googleKey.publicKey.export({ format: 'jwk' }), kid: 'test-key' }] });
+  }
   const u = new URL(String(url));
   if (u.origin === 'https://graph.facebook.com') {
     const q = u.searchParams, json = (o, ok = true) => new Response(JSON.stringify(o), { status: ok ? 200 : 400 });
@@ -88,7 +101,9 @@ function browser() {
     return r.headers.get('location');
   };
   const me = async () => (await (await req('GET', '/api/me')).json());
-  return { req, google, apple, facebook, me };
+  const start = async (args = {}) => (await req('POST', '/api/auth/google/start', { ...args, native: true })).json();
+  const finish = async (idToken) => (await req('POST', '/api/auth/google/native', { idToken })).json();
+  return { req, google, apple, facebook, me, start, finish };
 }
 const birth = { date: '1994-06-02', cal: 'solar' };
 
@@ -281,4 +296,41 @@ test('an existing account that signs in with Google from a friend\'s invite link
   assert.equal(await bob.google({ sub: 'g-friend', email: 'friend@gmail.com' }, { invite: code, anonId: 'bob-phone' }), '/?auth=ok&via=google#/today');
   const names = (await (await alice.req('GET', '/api/friends')).json()).list.map((x) => x.name);
   assert.equal(names.length, 1);
+});
+
+
+test('native Google and browser OAuth share the same account, birth, language and destination', async () => {
+  const app = browser(), web = browser();
+  const { nonce, url } = await app.start({ birth, agree: true, lang: 'es', next: '#/friends' });
+  assert.equal(url, undefined);
+  assert.ok(nonce);
+  const jwt = nativeToken(nonce);
+  assert.equal((await web.finish(jwt)).auth, 'fail'); // different cookie jar
+  assert.deepEqual(await app.finish(jwt), { auth: 'new', next: '#/friends', cleared: false });
+  assert.equal((await app.finish(jwt)).auth, 'fail');
+  const user = (await app.me()).user;
+  assert.equal(user.birth.date, birth.date);
+  assert.equal(user.lang, 'es');
+  assert.equal(await web.google({ sub: 'native-user', email: 'native@gmail.com' }), '/?auth=ok&via=google#/today');
+  assert.equal((await web.me()).user.username, user.username);
+  const app2 = browser();
+  assert.equal((await app2.finish(nativeToken((await app2.start()).nonce))).auth, 'ok');
+  assert.equal((await app2.me()).user.birth.date, birth.date);
+});
+
+test('native Google rejects unsigned, forged, expired, wrong audience/issuer and mismatched challenges', async () => {
+  const app = browser();
+  const badKey = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+  for (const claims of [{ aud: 'other' }, { iss: 'other' }, { exp: 1 }, { nonce: 'other' }, { sub: '' }]) {
+    const { nonce } = await app.start();
+    assert.equal((await app.finish(nativeToken(nonce, claims))).auth, 'fail');
+  }
+  const { nonce } = await app.start();
+  assert.equal((await app.finish(nativeToken(nonce, {}, badKey))).auth, 'fail');
+  await app.start();
+  assert.equal((await app.finish(idToken({ sub: 'native-user' }))).auth, 'fail');
+  const canceled = await app.start();
+  await app.start();
+  assert.equal((await app.finish(nativeToken(canceled.nonce))).auth, 'fail');
+  assert.equal((await app.me()).user, null);
 });

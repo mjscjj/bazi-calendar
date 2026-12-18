@@ -11,3 +11,11 @@
 - 图标原图：`android/assets/flow-day-sticker.png`、`ios/shell/assets/logo.png`（同一张 1024×1024，网站 `public/us/icon-512.png` 是它的缩小版）。
 - 安装包放 https://files.mindflow.zone/ 下的随机目录给人下载。
 - 这个目录不随网站发布（`.gitattributes` 里 `app/ export-ignore`）。
+
+## Google 登录
+
+浏览器沿用 Google 网页授权和服务端回调。1.0.3 起，两个 App 在页面加载时注册 Capacitor 插件 `FlowDayGoogle`，同一个按钮调用 Android Credential Manager 或 iOS Google Sign-In。旧版壳没有插件，只提供可用的其他登录方式。首次启用时要同时更新站点和安装包。
+
+原生流程由 WebView 向 `/api/auth/google/start` 发送 `native: true`，获取单次 nonce。SDK 把 nonce 带给 Google，页面将返回的 ID token 通过 POST 交给同一站点的 `/api/auth/google/native`。服务端通过 HttpOnly cookie 找到本次请求，校验 Google 签名、签发者、Web 客户端受众、有效期和 nonce，再复用网页登录的账号匹配、生日、邀请和会话逻辑。不要把 token 写进 URL、日志或本地存储。两站各自有独立的账号库。
+
+本地启动带 GOOGLE_CLIENT_ID 和 GOOGLE_CLIENT_SECRET 的测试服务（可用占位值），运行 `node --test test/oauth.test.js` 和 `node test/e2e/google.mjs http://127.0.0.1:端口/`（同 us.mjs 配置 PLAYWRIGHT_MODULE、CHROME）。后者模拟系统选择器。发布前还要在签名包点按 Google，检查取消、重试、同站点老账号登录以及退出换号。

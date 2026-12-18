@@ -8,6 +8,7 @@
 //    按「绑过的这个账号 → 同邮箱的老账号 → 新建」登录
 // 3. 跳回首页，地址里的 ?auth= 告诉前端结果（ok / new / young / disabled / fail / cancel / exists / noemail）
 import crypto from 'node:crypto';
+import { createRemoteJWKSet, customFetch, jwtVerify } from 'jose';
 import { LANG_CODES } from './us-site.js';
 
 const TTL = 10 * 60000;
@@ -79,11 +80,39 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     const lang = LANG_CODES.includes(body.lang) ? body.lang : null;
     const state = token(), nonce = token(), now = Date.now();
     for (const [k, v] of pending) if (now - v.at > TTL) pending.delete(k);
-    pending.set(state, { name, nonce, at: now, birth, next, invite: body.invite, anonId: body.anonId, lang });
+    const native = name === 'google' && body.native === true;
+    pending.set(state, { name, native, nonce, at: now, birth, next, invite: body.invite, anonId: body.anonId, lang });
+    if (native) {
+      // The app gets a challenge for the Google SDK. Only the initiating WebView holds the lookup key.
+      setCookie(res, 'lrl_g_native', state, TTL / 1000);
+      return { nonce };
+    }
     setCookie(res, cookieOf(name), nonce, TTL / 1000, sameSite(p)); // 跳回来时核对是同一个浏览器发起的
     // pick: this browser signed out before (often to switch accounts): Google shows its account picker this once
     const pick = name === 'google' && body.pick === true ? { prompt: 'select_account' } : {};
     return { url: p.authUrl({ client_id: p.clientId, redirect_uri: callbackUrl(req, name), state, ...pick }, lang || req.headers['x-lang']) };
+  });
+
+  // Unlike the web code exchange, this token came from the client. Verify it with Google's rotating keys.
+  const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'), { [customFetch]: get });
+  route('POST', '/api/auth/google/native', async ({ req, res, body }) => {
+    const state = cookies(req).lrl_g_native, st = pending.get(state);
+    if (!st?.native || st.name !== 'google' || Date.now() - st.at > TTL) return { auth: 'fail' };
+    pending.delete(state);
+    setCookie(res, 'lrl_g_native', '', 0);
+    let claims;
+    try {
+      const { payload } = await jwtVerify(body.idToken, googleKeys, {
+        algorithms: ['RS256'], issuer: P.google.issuers, audience: P.google.clientId,
+        requiredClaims: ['exp', 'sub', 'iat', 'nonce'],
+      });
+      if (payload.nonce !== st.nonce || typeof payload.sub !== 'string' || !payload.sub) return { auth: 'fail' };
+      claims = payload;
+    } catch (e) {
+      log.error(`[oauth:google-native] ${e.code || 'verification failed'}`);
+      return { auth: 'fail' };
+    }
+    return settle('google', st, claims, res);
   });
 
   // 授权码直接向对方换 id_token（HTTPS、带密钥），按 OpenID 规范不用再验签，只核对签给谁、谁签的、过没过期
@@ -108,7 +137,7 @@ export function registerOAuth({ route, db, env, log, limit, HttpError, publicBas
     if (!p) throw new HttpError(404, '没有开这种登录');
     const state = q.get('state') || '', st = pending.get(state);
     pending.delete(state);
-    const sameBrowser = st && st.name === name && cookies(req)[cookieOf(name)] === st.nonce;
+    const sameBrowser = st && !st.native && st.name === name && cookies(req)[cookieOf(name)] === st.nonce;
     setCookie(res, cookieOf(name), '', 0, sameSite(p));
     if (q.get('error')) return go('cancel', sameBrowser && (st.birth || st.next === '#/plus') ? st.next : '#/signin'); // 在对方页面上点了取消
     if (!st || Date.now() - st.at > TTL || !sameBrowser) return go('fail');

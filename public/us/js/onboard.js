@@ -144,21 +144,39 @@ const A_LOGO = '<svg width="16" height="18" viewBox="0 0 17 20" aria-hidden="tru
 const F_LOGO = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>';
 const M_LOGO = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>';
 const PROVIDERS = { google: [G_LOGO, 'Continue with Google'], apple: [A_LOGO, 'Continue with Apple'], facebook: [F_LOGO, 'Continue with Facebook'], email: [M_LOGO, 'Email me a sign-in link'] };
-const ways = () => [...(S.oauth || []).filter((k) => PROVIDERS[k]), ...(S.emailLink ? ['email'] : [])];
+// New shells expose this plugin before the document loads. Old shells must not start OAuth in a WebView.
+const nativeGoogle = () => window.Capacitor?.Plugins?.FlowDayGoogle;
+const canUseGoogle = () => typeof nativeGoogle()?.signIn === 'function' || !window.Capacitor?.isNativePlatform?.();
+const ways = () => [...(S.oauth || []).filter((k) => PROVIDERS[k] && (k !== 'google' || canUseGoogle())), ...(S.emailLink ? ['email'] : [])];
 const oauthHtml = (note) => ways().length ? `${ways().map((k) => `<button class="btn ghost block oauth ${k}" type="button" data-oauth="${k}">${PROVIDERS[k][0]}<span>${t(PROVIDERS[k][1])}</span></button>`).join('')}
   ${note ? `<p class="hint" style="text-align:center;margin:8px 0 0">${note}</p>` : ''}<div class="or"><span>${t('or with email')}</span></div>` : '';
 function wireOAuth(next, onCancel) {
   document.querySelectorAll('[data-oauth]').forEach((btn) => btn.addEventListener('click', async () => {
     const via = btn.dataset.oauth;
     if (via === 'email') { emailLinkSheet(next, $('#signin [name=email]')?.value || $('#signup [name=email]')?.value || '', onCancel); return; }
-    // Google refuses to sign in inside app browsers (TikTok, Instagram…)
-    if (via === 'google' && IN_APP) { toast(t("Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.", { app: IN_APP_NAME || t('this app') })); return; }
+    const plugin = via === 'google' && nativeGoogle();
+    if (via === 'google' && !plugin && IN_APP) { toast(t("Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.", { app: IN_APP_NAME || t('this app') })); return; }
     const g = store.get('guest'); btn.disabled = true;
     track('us_oauth_start', { via, guest: !!g?.birth });
     try {
-      const r = await api('POST', `auth/${via}/start`, { birth: g?.birth, agree: !!g?.birth, invite: g?.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined, next, pick: store.get('signedOut') ? true : undefined });
-      location.href = r.url;
-    } catch (x) { btn.disabled = false; toast(x.message); }
+      const r = await api('POST', `auth/${via}/start`, { birth: g?.birth, agree: !!g?.birth, invite: g?.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined, next, pick: store.get('signedOut') ? true : undefined, native: plugin ? true : undefined });
+      if (!plugin) {
+        window.addEventListener('pageshow', () => { btn.disabled = false; }, { once: true });
+        location.href = r.url;
+        return;
+      }
+      const { idToken, canceled } = await plugin.signIn({ nonce: r.nonce });
+      if (canceled) return;
+      const result = await api('POST', 'auth/google/native', { idToken });
+      authResult(result.auth, via, result.cleared);
+      if (result.auth === 'ok' || result.auth === 'new') signedIn(result.next);
+      else if (result.next) location.replace(result.next);
+    } catch (x) {
+      if (plugin) authResult('fail', via);
+      else { btn.disabled = false; toast(x.message); }
+    } finally {
+      if (plugin) btn.disabled = false;
+    }
   }));
 }
 // "Email me a sign-in link": the birthday on this phone goes along like with Google, so a new email gets an account when the link is tapped
@@ -201,7 +219,7 @@ export function authResult(a, via, cleared = false) {
     return;
   }
   const by = (m) => t(m[via] || m.google);
-  const on = (S.oauth || []).filter((k) => k === 'google' || k === 'apple');
+  const on = ways().filter((k) => k === 'google' || k === 'apple');
   const names = on.length === 2 ? t('Google or Apple') : on.length ? { google: 'Google', apple: 'Apple' }[on[0]] : '';
   const say = { young: t('Flow Day accounts are for ages 13 and up.'), disabled: t('This account has been turned off. Contact us if this is a mistake.'),
     fail: by({ google: "Google sign-in didn't go through. Please try again.", apple: "Apple sign-in didn't go through. Please try again.", facebook: "Facebook sign-in didn't go through. Please try again.", email: "That sign-in link didn't work. Please ask for a new one." }),
