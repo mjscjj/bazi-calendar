@@ -97,11 +97,23 @@ const ELS = new Map(PLACES.map((p) => [p.id, cityElements(p)]));
 export const dirsOf = (els) => els.flatMap((el, rank) => DIRS[el].map((deg) => ({ el, rank, deg })));
 // 合不合一个人（0–100）：城市里每个元素的占比，对上幸运元素加分（第一个算足、第二个七成、第三个五成），对上不利的元素减七成；
 // 落在旺运方位上再加几分（主方位 10、次方位 6）。全是第一幸运元素的城市接近满分，全是不利元素的垫底
+// 每个元素在分数里的分量：第一幸运元素 1，第二 0.7，其余幸运的 0.5，不利的 -0.7，别的不算
+const weightOf = (e, xi, ji) => { const i = xi.indexOf(e); return i === 0 ? 1 : i === 1 ? 0.7 : i >= 2 ? 0.5 : ji.includes(e) ? -0.7 : 0; };
+const BASE = 52, SPAN = 75, dirBonus = (dir) => (dir ? (dir.rank ? 6 : 10) : 0);
 const fitOf = (els, dir, xi, ji) => {
   let raw = 0;
-  els.forEach((pct, e) => { const i = xi.indexOf(e); raw += (pct / 100) * (i === 0 ? 1 : i === 1 ? 0.7 : i >= 2 ? 0.5 : ji.includes(e) ? -0.7 : 0); });
-  return Math.max(18, Math.min(99, Math.round(52 + 75 * raw + (dir ? (dir.rank ? 6 : 10) : 0))));
+  els.forEach((pct, e) => { raw += (pct / 100) * weightOf(e, xi, ji); });
+  return Math.max(18, Math.min(99, Math.round(BASE + SPAN * raw + dirBonus(dir))));
 };
+// 分数是怎么加出来的，给页面一行行列出来：{ base 起步分, parts: [元素, 占比, 第几幸运元素（不利的是 -1）, 加减几分], dir 方位加分, total 加起来（封顶封底之前） }
+// 各行取整后要正好加到 total，差的一两分补在分量最大的那一行
+function fitSum(els, dir, xi, ji) {
+  const rows = els.map((pct, e) => [e, pct, ji.includes(e) && !xi.includes(e) ? -1 : xi.indexOf(e), SPAN * (pct / 100) * weightOf(e, xi, ji)]).filter((r) => r[1] > 0 && r[3] !== 0).sort((a, b) => b[3] - a[3]);
+  const bonus = dirBonus(dir), total = Math.round(BASE + rows.reduce((n, r) => n + r[3], 0) + bonus), parts = rows.map((r) => [r[0], r[1], r[2], Math.round(r[3])]);
+  const off = total - BASE - bonus - parts.reduce((n, r) => n + r[3], 0);
+  if (off && parts.length) parts.reduce((a, b) => (Math.abs(b[3]) > Math.abs(a[3]) ? b : a))[3] += off;
+  return { base: BASE, parts, dir: bonus, total };
+}
 // 一座城市对一个人的完整分析。home：出发城市；xi：幸运元素（按重要程度）；ji：不利的元素；dirs：旺运方位（dirsOf 给的）
 export function cityMatch(p, home, xi, ji, dirs) {
   const { els, why, icon } = ELS.get(p.id), away = home.id !== p.id, km = away ? distance(home, p) : 0, deg = away ? bearing(home, p) : 0;
@@ -109,14 +121,14 @@ export function cityMatch(p, home, xi, ji, dirs) {
   // 占 15% 以上的元素里，哪些对这个人是幸运的（带上是第几幸运元素）、哪些是不利的：页面用来说明分数怎么来的
   const big = els.map((pct, e) => [e, pct]).filter((x) => x[1] >= 15).sort((a, b) => b[1] - a[1]);
   return {
-    ...brief(p), els, icon, why, km: Math.round(km), deg: Math.round(deg), dir, score: fitOf(els, dir, xi, ji),
+    ...brief(p), els, icon, why, km: Math.round(km), deg: Math.round(deg), dir, score: fitOf(els, dir, xi, ji), sum: fitSum(els, dir, xi, ji),
     good: big.filter((x) => xi.includes(x[0])).map((x) => [...x, xi.indexOf(x[0])]), bad: big.filter((x) => ji.includes(x[0])),
   };
 }
 // 页面上「试试这些」的城市：大家都知道、气候水土又各不相同的几座
 export const IDEAS = [1850147, 2988507, 5128581, 2643743, 1880252, 2147714, 292223, 3413829, 1609350, 5368361, 3128760, 1819729].map((id) => BY_ID.get(id)).filter(Boolean);
 // 没开通的人看别的城市：元素和理由照给，合不合（分数、哪些幸运哪些不利）不给
-export const matchTeaser = ({ score, good, bad, ...rest }) => ({ ...rest, locked: true });
+export const matchTeaser = ({ score, sum, good, bad, ...rest }) => ({ ...rest, locked: true });
 
 // els：幸运元素，按重要程度排（第一个是主方位，第二个是次方位）。
 // 挑地方。每一档里主方位挑 4 个、次方位挑 3 个；元素有两个方位的（土）两头轮着挑。挑的时候彼此隔开、远行每个国家最多两个，免得挤在一处。

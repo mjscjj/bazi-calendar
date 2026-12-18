@@ -136,5 +136,16 @@
   "Every city has its own elements: from the life people lead there first, then its climate, greenery, land and water. See how they sit with yours.": "每座城市都有自己的元素：先看在那里过的是什么日子，再看气候、草木、地势和水。输入城市，看看它和你合不合。",
   "Show 1 more city": "展开另外 1 座",
   "Show {n} more cities": "展开另外 {n} 座",
-  "Show fewer": "收起"
+  "Show fewer": "收起",
+  "How the score adds up": "分数怎么来的",
+  "Where everyone starts": "起步分",
+  "your first lucky element": "第一幸运元素",
+  "your second lucky element": "第二幸运元素",
+  "a lucky element": "幸运元素",
+  "drains you a little": "会消耗你一些",
+  "In your second lucky direction": "落在你的次旺运方位",
+  "In your main lucky direction": "落在你的主旺运方位",
+  "The more of your lucky elements a city holds, the higher it scores, the first one most of all. Elements that drain you take points away.": "城市里你的幸运元素占得越多，分数越高，第一幸运元素分量最重；会消耗你的元素则扣分。",
+  "Scores stop at 99.": "最高记 99 分。",
+  "Scores stop at 18.": "最低记 18 分。"
 }

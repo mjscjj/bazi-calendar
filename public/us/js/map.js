@@ -77,6 +77,16 @@ function fitNotes(a, home) {
   else if (a.km >= 40) lines.push(['flat', t('From {home} it is not in one of your lucky directions.', { home: esc(nameOf(home)) })]);
   return `<ul class="mc-notes">${lines.map(([k, s]) => `<li class="${k}">${s}</li>`).join('')}</ul>`;
 }
+// how the score adds up, kept folded until asked for (a tap on the line under the notes, or on the score itself), line by line: where everyone starts, what each element adds or takes, the direction, and the total
+function sumRows(a) {
+  const s = a.sum, signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : '0'), el = (e, pct) => `<i style="--c:${elColor(e)}">${glyph(e)}</i>${elName(e)} ${pct}%`;
+  const kind = (rank) => (rank === 0 ? t('your first lucky element') : rank === 1 ? t('your second lucky element') : rank > 1 ? t('a lucky element') : t('drains you a little'));
+  return `<button type="button" class="mc-sumtog" id="mcSumTog" aria-expanded="false"><i aria-hidden="true">?</i>${t('How the score adds up')}</button><div id="mcSum" hidden><ul class="mc-sum"><li><span>${t('Where everyone starts')}</span><b>${s.base}</b></li>
+    ${s.parts.map(([e, pct, rank, n]) => `<li class="${n < 0 ? 'down' : 'up'}"><span>${el(e, pct)}<small>${kind(rank)}</small></span><b>${signed(n)}</b></li>`).join('')}
+    ${s.dir ? `<li class="up"><span>${a.dir.rank ? t('In your second lucky direction') : t('In your main lucky direction')}</span><b>${signed(s.dir)}</b></li>` : ''}
+    <li class="total"><span>${t('match')}</span><b>${a.score}</b></li></ul>
+    <p class="mc-sumnote">${t('The more of your lucky elements a city holds, the higher it scores, the first one most of all. Elements that drain you take points away.')}${s.total > 99 ? ` ${t('Scores stop at 99.')}` : s.total < 18 ? ` ${t('Scores stop at 18.')}` : ''}</p></div>`;
+}
 // a city's sheet: its pass writ large, how it sits with you, and its elements with the reasons. `on`: { home, saved, save, drop }
 function citySheet(a, on) {
   const home = on.home, mine = a.id === home.id, v = a.locked ? null : verdict(a.score);
@@ -84,15 +94,18 @@ function citySheet(a, on) {
       <span class="mc-mark" aria-hidden="true">${passStub(a)}</span>
       ${mine ? `<span class="bp-rt"><span>${t('Where you live')}</span></span>` : wayTo(a, home)}
       <h2>${esc(nameOf(a))}</h2><p>${esc(mine ? whereOf(a, { cc: '' }) : whereOf(a, home))}</p>
-      <div class="mc-score"><small>${t('match')}</small>${a.locked ? `<b class="q">${LOCK}</b>` : `<b>${a.score}</b><i>${esc(v[1])}</i>`}</div></div>
+      ${a.locked ? `<div class="mc-score"><small>${t('match')}</small><b class="q">${LOCK}</b></div>` : `<button type="button" class="mc-score" id="mcScore" aria-label="${t('How the score adds up')}"><small>${t('match')}<u aria-hidden="true">?</u></small><b>${a.score}</b><i>${esc(v[1])}</i></button>`}</div>
     <div class="mc-tear">${barcode(a, 64)}</div>
     <div class="mc-body">
-      ${a.locked ? `<p class="mc-advice">${t('How well it suits you is for members')}</p><a class="btn block" href="#/plus" id="mcUnlock">${t('Unlock {brand} to see your match', { brand: BRAND() })}</a>` : `<p class="mc-advice">${esc(v[2])}</p>${fitNotes(a, home)}`}
+      ${a.locked ? `<p class="mc-advice">${t('How well it suits you is for members')}</p><a class="btn block" href="#/plus" id="mcUnlock">${t('Unlock {brand} to see your match', { brand: BRAND() })}</a>` : `<p class="mc-advice">${esc(v[2])}</p>${fitNotes(a, home)}${a.sum ? sumRows(a) : ''}`}
       <h3>${t('This city’s elements')}</h3>${meters(a.els)}
       <ul class="mc-why">${a.why.map(reasonRow).join('')}</ul>
       ${mine ? '' : `<button type="button" class="btn ghost block" id="mcKeep">${on.saved ? t('Remove from my cities') : t('Keep in my cities')}</button>`}
     </div>`, 'mc-sheet');
   if (!a.locked) countUp($('.mc-score b', panel), a.score, 1000);
+  const sumShow = (open, from) => { const box = $('#mcSum', panel), tog = $('#mcSumTog', panel); if (!box) return; box.hidden = !open; tog.setAttribute('aria-expanded', String(open)); if (open) { track('us_map_sum', { from }); tog.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); } };
+  $('#mcSumTog', panel)?.addEventListener('click', (e) => sumShow(e.currentTarget.getAttribute('aria-expanded') !== 'true', 'line'));
+  $('#mcScore', panel)?.addEventListener('click', () => sumShow(true, 'score'));
   $('#mcUnlock', panel)?.addEventListener('click', () => { track('us_map_unlock', { from: 'city' }); closeSheet(); });
   $('#mcKeep', panel)?.addEventListener('click', async (e) => { e.target.disabled = true; try { await (on.saved ? on.drop(a) : on.save(a)); closeSheet(); } catch (x) { e.target.disabled = false; toast(x.message); } });
 }

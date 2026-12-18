@@ -1759,5 +1759,15 @@
  "Every city has its own elements: from the life people lead there first, then its climate, greenery, land and water. See how they sit with yours.": "Cada ciudad tiene sus propios elementos: primero por la vida que se lleva allí, luego por su clima, su vegetación, su relieve y su agua. Mira cómo se llevan con los tuyos.",
  "Show 1 more city": "Ver 1 ciudad más",
  "Show {n} more cities": "Ver {n} ciudades más",
- "Show fewer": "Ver menos"
+ "Show fewer": "Ver menos",
+ "How the score adds up": "Cómo se suma la afinidad",
+ "Where everyone starts": "Punto de partida",
+ "your first lucky element": "tu primer elemento de la suerte",
+ "your second lucky element": "tu segundo elemento de la suerte",
+ "a lucky element": "un elemento de la suerte",
+ "In your second lucky direction": "En tu segunda dirección de la suerte",
+ "In your main lucky direction": "En tu dirección principal de la suerte",
+ "The more of your lucky elements a city holds, the higher it scores, the first one most of all. Elements that drain you take points away.": "Cuanto más tiene una ciudad de tus elementos de la suerte, más sube, sobre todo con el primero. Los elementos que te desgastan restan puntos.",
+ "Scores stop at 99.": "El máximo es 99.",
+ "Scores stop at 18.": "El mínimo es 18."
 }

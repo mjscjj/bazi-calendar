@@ -1396,6 +1396,19 @@ button.bp, a.bp { cursor:pointer; } button.bp:hover, a.bp:hover { transform:tran
 .mc-notes li::before { content:'+'; position:absolute; left:11px; top:11px; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#3f8f63; color:#fff; font:800 14px/1 var(--sans); }
 .mc-notes li.down::before { content:'\2212'; background:#c4573a; } .mc-notes li.flat::before { content:'\00b7'; background:var(--ink-3); }
 .mc-notes b { font-weight:800; color:var(--ink); }
+.mc-sumtog { display:flex; align-items:center; gap:8px; width:100%; margin-top:10px; padding:11px 12px; border:1.5px dashed color-mix(in srgb, var(--ink-3) 55%, transparent); border-radius:14px; background:none; color:var(--ink-2); font:700 14px/1.2 var(--sans); text-align:left; cursor:pointer; scroll-margin-top:12px; }
+.mc-sumtog i { flex:none; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--ink); color:var(--card); font:800 12px/1 var(--sans); font-style:normal; }
+.mc-sumtog::after { content:'▾'; margin-left:auto; } .mc-sumtog[aria-expanded=true]::after { content:'▴'; }
+#mcSum { margin-top:10px; }
+button.mc-score { border:0; font-family:var(--sans); cursor:pointer; -webkit-tap-highlight-color:transparent; } button.mc-score:active { transform:scale(.97); }
+.mc-score small u { display:inline-grid; place-items:center; width:13px; height:13px; margin-left:4px; border-radius:50%; background:var(--soft); color:var(--ink-2); font:800 9px/1 var(--sans); text-decoration:none; letter-spacing:0; vertical-align:1px; }
+.mc-sum { list-style:none; margin:0; padding:4px 14px; border-radius:18px; background:var(--card); box-shadow:0 0 0 1px var(--line); }
+.mc-sum li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px dashed var(--line); font-size:14.5px; line-height:1.35; color:var(--ink); } .mc-sum li:first-child { border-top:0; }
+.mc-sum span { display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px; min-width:0; font-weight:700; } .mc-sum small { font-size:12.5px; font-weight:500; color:var(--ink-3); }
+.mc-sum span i { flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--c); color:#fff; font:600 12.5px/1 var(--cjk, serif); font-style:normal; }
+.mc-sum b { flex:none; font:800 16px/1 var(--sans); font-variant-numeric:tabular-nums; } .mc-sum .up b { color:#2f7d54; } .mc-sum .down b { color:#c4573a; }
+.mc-sum .total { border-top:2px solid var(--ink); } .mc-sum .total span { font-weight:800; } .mc-sum .total b { font-size:22px; }
+.mc-sumnote { margin:8px 2px 0; font-size:12.5px; line-height:1.5; color:var(--ink-3); }
 .mc-body h3 { margin:20px 0 10px; font:800 15px/1.3 var(--sans); color:var(--ink); }
 .mc-meters { list-style:none; margin:0; padding:14px; display:grid; gap:10px; border-radius:18px; background:var(--card); box-shadow:0 0 0 1px var(--line); }
 .mc-meters li { display:flex; align-items:center; gap:9px; }

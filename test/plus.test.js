@@ -167,6 +167,9 @@ test('Lucky Map: a city has its own elements (climate, land, water) and a match 
   assert.ok(cityMatch(chengdu, sh, [2, 1], [4, 3], dirsOf([2, 1])).score > cityMatch(harbin, sh, [2, 1], [4, 3], dirsOf([2, 1])).score + 20);
   assert.deepEqual(a.dir, { el: 4, rank: 0, deg: 0 }); assert.equal(a.score, cityMatch(harbin, sh, [4, 3], [2, 1], []).score + 10);
   assert.ok(a.good.some((x) => x[0] === 4)); assert.ok(a.good.every((x) => [4, 3].includes(x[0]))); assert.ok(b.bad.some((x) => x[0] === 1)); assert.ok(b.bad.every((x) => [2, 1].includes(x[0])));
+  // the score comes with its sum, line by line, and the lines add up to it
+  for (const x of [a, b]) { assert.equal(x.sum.base + x.sum.parts.reduce((n, r) => n + r[3], 0) + x.sum.dir, x.sum.total); assert.equal(x.score, Math.max(18, Math.min(99, x.sum.total))); }
+  assert.equal(a.sum.dir, 10);
   assert.equal(cityMatch(sh, sh, [4, 3], [2, 1], dirs).km, 0); assert.equal(cityMatch(sh, sh, [4, 3], [2, 1], dirs).dir, null);
 
   const c = client(usBase);
@@ -175,7 +178,7 @@ test('Lucky Map: a city has its own elements (climate, land, water) and a match 
   assert.equal((await c('POST', '/api/map/cities', { id: 1 })).status, 400);
   // not a member: your own city in full, another city without its score
   const t1 = (await c('POST', '/api/map/cities', { id: harbin.id })).data.city;
-  assert.equal(t1.locked, true); assert.equal(t1.score, undefined); assert.equal(t1.good, undefined); assert.equal(t1.els.reduce((x, y) => x + y, 0), 100);
+  assert.equal(t1.locked, true); assert.equal(t1.score, undefined); assert.equal(t1.sum, undefined); assert.equal(t1.good, undefined); assert.equal(t1.els.reduce((x, y) => x + y, 0), 100);
   assert.equal((await c('GET', `/api/map/city?id=${chengdu.id}`)).data.city.locked, true); assert.ok((await c('GET', `/api/map/city?id=${sh.id}`)).data.city.score >= 18); // looking doesn't add it
   const free = (await c('GET', '/api/map')).data;
   assert.equal(free.mine.id, sh.id); assert.ok(free.mine.score >= 18); assert.deepEqual(free.cities.map((x) => [x.id, x.locked, x.score]), [[harbin.id, true, undefined]]);
