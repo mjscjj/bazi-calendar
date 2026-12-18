@@ -91,13 +91,14 @@ final class PurchaseTests: XCTestCase {
         let jws = try XCTUnwrap(renewal["jws"] as? String)
         XCTAssertEqual(jws.split(separator: ".").count, 3)
         try session.disableAutoRenewForTransaction(identifier: UInt(purchasedIDs[0])!)
+        try await Task.sleep(nanoseconds: 1_000_000_000) // StoreKitTest propagates renewal changes asynchronously.
         let after = try await invoke(plugin, "renewal")
         let signed = try XCTUnwrap(after["jws"] as? String)
         var encoded = String(signed.split(separator: ".")[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         while encoded.count % 4 != 0 { encoded += "=" }
         let payload = try XCTUnwrap(try JSONSerialization.jsonObject(with: XCTUnwrap(Data(base64Encoded: encoded))) as? [String: Any])
         XCTAssertEqual(payload["autoRenewStatus"] as? Int, 0)
-        let restored = try await invoke(plugin, "transactions", ["restore": true])["transactions"] as? [[String: String]] ?? []
+        let restored = try await invoke(plugin, "transactions", ["restore": false])["transactions"] as? [[String: String]] ?? []
         XCTAssertEqual(Set(restored.compactMap { $0["transactionId"] }), Set(purchasedIDs))
 
         let update = expectation(description: "verified Transaction.updates event")

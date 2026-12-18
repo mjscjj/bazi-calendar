@@ -54,6 +54,6 @@ shell/build.sh
 - `transactions({restore:true})` 才调用 `AppStore.sync()`；未完成交易与当前权益按 ID 去重，冷启动可用该接口补领未完成交易。
 - `manage()` 关闭系统订阅管理后 resolve；随后调用 `renewal()` 刷新已验证的当期 `renewalInfo.jwsRepresentation`。有订阅时返回 `{jws}`，没有时返回 `{}`；网络或验证不可用时可能 reject，网页应保留上次状态并提供重试。
 
-本地测试工程在 `tests/storekit/StoreKitHarness.xcodeproj`，复用生产插件源码，不包含 Google、网页或服务端。`FlowDay.storekit` 配置美国月费 $4.99、年费 $29.99（同组同级），取名为非消耗品 $9.99，无试用。Xcode 打开共享 scheme `StoreKitHarness` 可运行测试；命令行使用 `SIM=<专用模拟器 UDID> tests/storekit/run.sh`。先在 shell 下 `npm ci` 安装 Capacitor 依赖。测试会话关闭付款弹窗，实际调用本地 StoreKit 购买 API，测试 JWS、账号 token、未完成交易、finish、恢复去重、续费签名及取消自动续费、Transaction.updates、取消、pending、未验证交易和站点隔离。测试配置只打包进 harness，不进入 Release App。
+本地测试工程在 `tests/storekit/StoreKitHarness.xcodeproj`，复用生产插件源码，不包含 Google、网页或服务端。`FlowDay.storekit` 配置美国月费 $4.99、年费 $29.99（同组同级），取名为非消耗品 $9.99，无试用。Xcode 打开共享 scheme `StoreKitHarness` 可运行测试；命令行使用 `SIM=<专用模拟器 UDID> tests/storekit/run.sh`。先在 shell 下 `npm ci` 安装 Capacitor 依赖。测试会话关闭付款弹窗，实际调用本地 StoreKit 购买 API，测试 JWS、账号 token、未完成交易、finish、当前权益去重、续费签名及取消自动续费、Transaction.updates、取消、pending、未验证交易和站点隔离。`restore:true` 与系统订阅管理关闭需要另行验收。StoreKitTest 的续费状态变化可能异步传播，网页刷新应允许重试。测试配置只打包进 harness，不进入 Release App。
 
 Xcode 本地交易不能交给生产服务开通权益；上线还需 Apple sandbox/真机与服务端签名验证联调。本地测试不需要 Apple 账号，不修改 App Store Connect 商品或审核状态。
