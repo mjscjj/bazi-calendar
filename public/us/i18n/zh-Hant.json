@@ -1003,7 +1003,7 @@
  "The name takes {yours} from your lucky elements and “{where}” from {month}.": "歌名裡的{yours}來自你的幸運元素，「{where}」來自{month}。",
  "{month}’s {el} is one of your lucky elements.": "{month}的{el}正好是你的幸運元素。",
  "{month}’s {el} isn’t your best match, so it only gets {n}%.": "{month}的{el}和你不太合拍，所以只佔 {n}%。",
- "A new song arrives on the 1st of every month. Your lucky elements stay; the month’s element changes.": "每月 1 號換一首新歌。你的幸運元素不變，當月的元素每月都換。",
+ "A new song arrives on the 1st of every month. Your lucky elements stay, but each month’s melody is written fresh, with its own instruments and pace.": "每月 1 號換一首新歌。你的幸運元素不變，但旋律每個月都重新寫，樂器和節奏也會跟著換，所以每首都不一樣。",
  "Unlock {brand} to hear it": "開通{brand}，聽這首歌",
  "The recipe only": "只看配方",
  "See your song": "看看你的歌",

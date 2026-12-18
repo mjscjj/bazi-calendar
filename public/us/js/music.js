@@ -101,7 +101,7 @@ export async function pageMusic(want) {
         </div>
         ${notes}
       </div>
-      <p class="hint">${t('A new song arrives on the 1st of every month. Your lucky elements stay; the month’s element changes.')}</p>
+      <p class="hint">${t('A new song arrives on the 1st of every month. Your lucky elements stay, but each month’s melody is written fresh, with its own instruments and pace.')}</p>
     </div>
     ${full ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Your songs')}</h2></div><div class="sg-wall">${wall}</div></div>` : ''}`;
   if (!full) return; // nothing to play
