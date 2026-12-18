@@ -94,14 +94,17 @@ try {
             },
             async manage() {
               counts.manage++;
+              window.stale = true;
             },
             async renewal() {
+              const autoRenewStatus = counts.manage && !window.stale ? 0 : 1;
+              window.stale = false;
               return window.tx && tx.jws.includes('.plus.')
                 ? {
                     jws: JSON.stringify({
                       environment: 'Sandbox',
                       originalTransactionId: tx.transactionId,
-                      autoRenewStatus: counts.manage ? 0 : 1,
+                      autoRenewStatus,
                       signedDate: Date.now(),
                     }),
                   }

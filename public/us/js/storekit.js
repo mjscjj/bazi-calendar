@@ -91,6 +91,7 @@ async function reconcile(uid, restore) {
   await updateRenewal().catch(() => {});
   const old = S.me?.access?.memberUntil;
   const m = await membership(uid);
+  m.unresolved = failed ? waiting() : other ? wrongAccount() : null;
   if (failed) retry();
   else retryCount = 0;
   const resumed = resume(m);
@@ -156,6 +157,10 @@ export function offer(done, name = false) {
     if (active(m) || (name && m.nameUnlocked)) {
       closeSheet();
       done();
+      return;
+    }
+    if (m.unresolved) {
+      root.innerHTML = `<p role="status">${esc(m.unresolved)}</p>`;
       return;
     }
     if (pending?.uid === uid) {
@@ -312,9 +317,15 @@ export function bindCard(refresh) {
     const button = e.currentTarget;
     button.disabled = true;
     try {
+      const uid = owner();
       await plugin().manage();
+      if (!button.isConnected || owner() !== uid) return;
       await syncStore();
-      if (button.isConnected) refresh();
+      // The first signed renewal after dismissal can still describe the previous plan.
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      if (!button.isConnected || owner() !== uid) return;
+      await updateRenewal();
+      if (button.isConnected && owner() === uid) refresh();
     } catch {
       toast(unavailable());
     } finally {
