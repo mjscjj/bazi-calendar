@@ -45,6 +45,88 @@ final class PurchaseTests: XCTestCase {
         }
     }
 
+    @MainActor func testAnnualPurchaseWithFreshSession() async throws {
+        let config = try XCTUnwrap(Bundle.main.url(forResource: "FlowDay", withExtension: "storekit"))
+        let session = try SKTestSession(contentsOf: config)
+        session.resetToDefaultState()
+        session.clearTransactions()
+        session.disableDialogs = true
+        defer { session.clearTransactions() }
+        XCTAssertTrue(session.allTransactions().isEmpty)
+
+        let controller = LocalController()
+        controller.loadViewIfNeeded()
+        let bridge = try XCTUnwrap(controller.bridge)
+        let plugin = FlowDayPurchase()
+        bridge.registerPluginInstance(plugin)
+        let web = try XCTUnwrap(controller.webView)
+        web.loadHTMLString("<html><title>Annual local purchase</title></html>",
+                           baseURL: URL(string: "https://flowday.mindflow.zone/"))
+        for _ in 0..<100 {
+            if web.url?.host == "flowday.mindflow.zone" && !web.isLoading { break }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTAssertEqual(web.url?.host, "flowday.mindflow.zone")
+        let empty = try await invoke(plugin, "transactions", ["restore": false])["transactions"] as? [[String: String]] ?? []
+        XCTAssertTrue(empty.isEmpty)
+        let productID = "zone.mindflow.flowday.plus.yearly"
+        let products = try await Product.products(for: [productID])
+        let product = try XCTUnwrap(products.first)
+        XCTAssertEqual(product.displayPrice, "$29.99")
+        XCTAssertEqual(product.subscription?.subscriptionPeriod.unit, .year)
+        XCTAssertEqual(product.subscription?.subscriptionPeriod.value, 1)
+        let token = UUID()
+        let purchase = try await invoke(plugin, "purchase", ["productId": productID, "appAccountToken": token.uuidString])
+        XCTAssertEqual(purchase["status"] as? String, "success")
+        let jws = try XCTUnwrap(purchase["jws"] as? String)
+        XCTAssertEqual(jws.split(separator: ".").count, 3)
+        let transactionID = try XCTUnwrap(purchase["transactionId"] as? String)
+        var unfinished: [Transaction] = []
+        for await result in Transaction.unfinished {
+            guard case .verified(let transaction) = result else { XCTFail("Unverified annual transaction"); continue }
+            unfinished.append(transaction)
+        }
+        XCTAssertEqual(unfinished.count, 1)
+        let transaction = try XCTUnwrap(unfinished.first)
+        XCTAssertEqual(String(transaction.id), transactionID)
+        XCTAssertEqual(transaction.productID, productID)
+        XCTAssertEqual(transaction.appAccountToken, token)
+        let expiration = try XCTUnwrap(transaction.expirationDate)
+        let days = expiration.timeIntervalSince(transaction.purchaseDate) / 86400
+        XCTAssertGreaterThanOrEqual(days, 360)
+        XCTAssertLessThanOrEqual(days, 367)
+        let scan = try await invoke(plugin, "transactions", ["restore": false])["transactions"] as? [[String: String]] ?? []
+        XCTAssertEqual(scan.count, 1)
+        XCTAssertEqual(scan.first?["transactionId"], transactionID)
+        let scannedJWS = try XCTUnwrap(scan.first?["jws"])
+        XCTAssertEqual(scannedJWS.split(separator: ".").count, 3)
+        // StoreKit may re-sign a transaction with a new signedDate/device nonce.
+        // Compare the transaction facts instead of signature bytes.
+        func signedPayload(_ signature: String) throws -> [String: Any] {
+            var encoded = String(signature.split(separator: ".")[1])
+                .replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+            while encoded.count % 4 != 0 { encoded += "=" }
+            let data = try XCTUnwrap(Data(base64Encoded: encoded))
+            return try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        }
+        let purchaseFacts = try signedPayload(jws)
+        let scannedFacts = try signedPayload(scannedJWS)
+        for key in ["transactionId", "productId", "appAccountToken", "expiresDate", "price"] {
+            XCTAssertEqual(String(describing: scannedFacts[key]), String(describing: purchaseFacts[key]), key)
+        }
+        XCTAssertEqual(scannedFacts["environment"] as? String, "Xcode")
+        XCTAssertEqual(scannedFacts["productId"] as? String, productID)
+        let renewal = try await invoke(plugin, "renewal")
+        XCTAssertEqual((renewal["jws"] as? String)?.split(separator: ".").count, 3)
+        _ = try await invoke(plugin, "finish", ["transactionId": transactionID])
+        for await result in Transaction.unfinished {
+            if case .verified(let transaction) = result { XCTAssertNotEqual(String(transaction.id), transactionID) }
+        }
+        let entitlement = try await invoke(plugin, "transactions", ["restore": false])["transactions"] as? [[String: String]] ?? []
+        XCTAssertEqual(entitlement.count, 1)
+        XCTAssertEqual(entitlement.first?["transactionId"], transactionID)
+    }
+
     @MainActor func testRealLocalStoreKitPurchaseLifecycle() async throws {
         let config = try XCTUnwrap(Bundle.main.url(forResource: "FlowDay", withExtension: "storekit"))
         let session = try SKTestSession(contentsOf: config)

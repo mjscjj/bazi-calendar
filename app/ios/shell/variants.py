@@ -3,7 +3,7 @@ import json, plistlib, shutil, re
 from pathlib import Path
 base = Path("ios/App")
 dest = Path("ios-cn/App")
-# The retired CN shell keeps its version; purchases exist only in the US shell.
+# The CN shell keeps its version; purchases exist only in the US shell.
 cn_project = dest/"App.xcodeproj/project.pbxproj"
 cn_data = cn_project.read_text() if cn_project.exists() else ""
 cn_version = re.search(r"MARKETING_VERSION = ([^;]+);", cn_data)
