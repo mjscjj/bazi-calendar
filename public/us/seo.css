@@ -19,3 +19,12 @@
 @media (min-width: 720px) {
   .public-sign-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
 }
+.support { max-width: 640px; margin-inline: auto; }
+.support .card { margin-top: 24px; padding: clamp(16px, 4vw, 24px); }
+.support .card a { display: inline-block; padding: 8px 0; color: var(--good); font-size: clamp(19px, 5vw, 26px); font-weight: 800; overflow-wrap: anywhere; max-width: 100%; }
+.support .card p, .support details p { color: var(--ink-2); margin: 0; }
+.support .h2 { margin-bottom: 8px; }
+.support details { border-bottom: 1px solid var(--line); }
+.support summary { cursor: pointer; font-size: 16px; font-weight: 700; padding: 14px 0; }
+.support details p { padding-bottom: 16px; }
+@media (max-width: 359px) { .top .brand .word { font-size: 22px; } }

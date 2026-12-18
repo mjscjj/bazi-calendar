@@ -29,8 +29,8 @@ function schema(html) {
 test('Flow Day renders every canonical page, with all 60 signs linked from the sign directory', async () => {
   const sitemap = await (await fetch(base + '/sitemap.xml')).text();
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, 89);
-  assert.equal(new Set(urls).size, 89);
+  assert.equal(urls.length, 90);
+  assert.equal(new Set(urls).size, 90);
   assert.deepEqual(urls.slice(0, 3), [origin + '/', origin + '/signs', origin + '/faq']);
   assert.ok(urls.slice(3, 63).every((url) => url.startsWith(origin + '/signs/')));
   // guide pages: the ten Day Masters, then the 2027 zodiac year and its twelve animals
@@ -38,7 +38,7 @@ test('Flow Day renders every canonical page, with all 60 signs linked from the s
   assert.ok(urls.slice(64, 74).every((url) => url.startsWith(origin + '/day-masters/')));
   assert.equal(urls[74], origin + '/chinese-zodiac-2027');
   assert.ok(urls.slice(75, 87).every((url) => url.startsWith(origin + '/chinese-zodiac-2027/')));
-  assert.deepEqual(urls.slice(87), [origin + '/terms', origin + '/privacy']);
+  assert.deepEqual(urls.slice(87), [origin + '/terms', origin + '/privacy', origin + '/support']);
   const ox = await (await fetch(base + '/chinese-zodiac-2027/ox')).text();
   assert.match(ox, /<h1 class="display">The Ox in 2027<\/h1>/);
   assert.match(ox, /丑未相冲/);
@@ -104,6 +104,18 @@ test('Flow Day renders every canonical page, with all 60 signs linked from the s
   }
   assert.equal(titles.size, urls.length);
   assert.equal(summaries.size, urls.length);
+});
+
+test('Support is available without signing in and uses the public contact address', async () => {
+  const privacy = await (await fetch(base + '/privacy')).text();
+  assert.ok(privacy.includes('href="/support"'));
+  const res = await fetch(base + '/support', { redirect: 'manual' });
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.ok(schema(html).some((node) => node['@type'] === 'ContactPage' && node.url === origin + '/support'));
+  assert.ok(html.includes('href="mailto:support@mindflow.zone?subject=Flow%20Day%20support">support@mindflow.zone</a>'));
+  assert.doesNotMatch(html, /@(gmail|outlook)\.com/i);
+  for (const path of ['/privacy', '/terms']) assert.ok(html.includes(`href="${path}"`));
 });
 
 test('Crawler files exclude private routes and list only the public host', async () => {

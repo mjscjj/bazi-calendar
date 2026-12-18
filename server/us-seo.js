@@ -151,7 +151,7 @@ ${head({ path, title, summary, image, graph: [website, entity] })}
 <header class="top"><a class="brand" href="/"><img class="logo" src="/logo-96.png" width="24" height="24" alt=""><span class="word">flow day</span></a>
 <nav class="topright" aria-label="Explore"><a class="toplink" href="/signs">Day signs</a><a class="toplink" href="${yearPath}">${YEAR.year}</a><a class="toplink" href="/faq">FAQ</a></nav></header>
 <main class="page wide public-page">${body}</main>
-<footer class="foot"><p>${disclaimer}</p><p><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a></p></footer>
+<footer class="foot"><p>${disclaimer}</p><p><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a>${path === '/support' ? '' : ' · <a href="/support">Support</a>'}</p></footer>
 </body>
 </html>` });
   }
@@ -297,6 +297,30 @@ ${questions.map(([q, a]) => `<section class="public-section"><h2 class="h2">${es
 ${parts.map(([h, para]) => `<section class="public-section">${h ? `<h2 class="h2">${esc(h)}</h2>` : ''}<p>${esc(para)}</p></section>`).join('\n')}`,
     pageEntity('WebPage', '/' + kind, title, summary));
   }
+
+  const supportSummary = 'Contact Flow Day support and get help with signing in, finding saved plans, loading your calendar and managing your account.';
+  addPage('/support', 'Flow Day Support', supportSummary, `<article class="support">
+<h1 class="display">How can we help?</h1>
+<p class="lede">In Flow Day, open <strong>Settings → Help → Send feedback</strong>. You can also email us without signing in.</p>
+<section class="card">
+<h2 class="h3">Email Flow Day support</h2>
+<a href="mailto:support@mindflow.zone?subject=Flow%20Day%20support">support@mindflow.zone</a>
+<p>Tell us your device, app version and what happened. Leave out passwords, verification codes, payment details and private calendar links.</p>
+</section>
+<section class="public-section">
+<h2 class="h2">Common questions</h2>
+<details><summary>Where are my saved plans?</summary>
+<p>Sign in with the same account and sign-in method you used to save them. If you switched between the US and Singapore sites, return to the one you used originally. Each site keeps its own records.</p></details>
+<details><summary>How do I reset my password?</summary>
+<p>On the sign-in screen, expand <strong>Sign in with a password</strong> if it’s collapsed. Tap <strong>Forgot your password?</strong> and enter your account email. Check your inbox and spam folder for the reset link.</p></details>
+<details><summary>Why won’t my calendar load?</summary>
+<p>Flow Day needs an internet connection. Reconnect and reopen the app. If the screen stays blank, let us know which screen you opened and whether it loads on a different network.</p></details>
+<details><summary>How do I stop a subscription from renewing?</summary>
+<p>For an Apple subscription, open Settings on your iPhone, tap your name, then tap <strong>Subscriptions</strong> and select Flow Day. For a Gumroad subscription, use <strong>Manage membership</strong> in your receipt email.</p></details>
+<details><summary>How do I delete my account?</summary>
+<p>In Flow Day, sign in and open <strong>Settings → Delete my account</strong>. Follow the confirmation steps to delete your profile and saved history. This cannot be undone. If you have a subscription, cancel it separately to stop renewals.</p></details>
+</section>
+</article>`, pageEntity('ContactPage', '/support', 'Flow Day Support', supportSummary));
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
