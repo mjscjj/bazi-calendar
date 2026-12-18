@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
+        registerPlugin(FlowDayGoogle.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         getWindow().getDecorView().setBackgroundColor(getColor(R.color.flow_day_background));

@@ -34,3 +34,7 @@ npx cap sync android
 The asset script regenerates the launcher and splash PNGs from `assets/flow-day-sticker.png`. The launcher adaptive background is `#FEBB02`, and the splash background is `#FBF4EA`.
 
 The US settings are in `capacitor.config.json`. The Singapore flavor supplies its own `android/app/src/sg/assets/capacitor.config.json` and app label. Find the signed APKs under `android/app/build/outputs/apk/{us,sg}/release/`.
+
+## Google sign-in
+
+The Google button uses Android Credential Manager via the local Capacitor plugin `FlowDayGoogle`. Both flavors request ID tokens for the same Web client ID as the server. Google Auth Platform must have one Android client for each application ID and release SHA-1 (for Play distribution, register the Play app signing certificate too). Debug signatures do not match release clients. Verify with `apksigner verify --print-certs` and use a device with Google Play services. Test cancel, retry, and signing in with an existing web account. Email login remains available independently.
