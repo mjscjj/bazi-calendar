@@ -13,7 +13,7 @@
 import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, you, data, openSheet, closeSheet, t, zh, lang, shareLink } from './core.js';
 import { needAccount, takeDraft } from './onboard.js';
 import { shareImage } from './share.js';
-import { growHtml, bindGrow, loadLuck, pouchReady, openPouch } from './luck.js';
+import { growHtml, bindGrow, loadLuck, pouchReady, openPouch, breatheSheet } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
 
 const TUBE = 'art/luck/oracle-tube.webp', BLOCKS = 'art/luck/moon-blocks.webp';
@@ -43,7 +43,7 @@ const gcls = (g) => (g === '上签' ? 1 : g === LOWER ? 3 : 2);
 // the lot number on its own ("No. 12"); Chinese reads it as 第 12 签 ("No. {n}" is taken by another screen)
 const lotNo = (n) => (lang === 'en' ? `No. ${n}` : t('Lot No. {n}', { n }));
 
-export async function pageOracle(tab) {
+export async function pageOracle(tab, act) { // act 'breathe': open Breathe at once (the way in from a song)
   const grow = tab === 'grow';
   view().innerHTML = `<div class="page oracle oracle2 luckpage" style="${elStyle(elOf(you()))}">
     <div class="orc-col">
@@ -65,6 +65,7 @@ export async function pageOracle(tab) {
   $('#tabAsk').addEventListener('click', () => pick(false));
   $('#tabGrow').addEventListener('click', () => pick(true));
   bindGrow(); loadLuck();
+  if (act === 'breathe') { history.replaceState(null, '', '#/oracle?tab=grow'); breatheSheet(); }
   try {
     const td = S.today && S.today.date === localDay() ? S.today : await data.today(localDay());
     if (!$('#orc')) return;

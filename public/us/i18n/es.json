@@ -1572,5 +1572,8 @@
  "Hidden": "Oculto",
  "One more element is hidden. It makes up {n}% of your song, and it’s in its name too.": "Queda un elemento oculto. Ocupa el {n}% de tu canción y también está en su nombre.",
  "Two more elements are hidden. Together they make up {n}% of your song, and they’re in its name too.": "Quedan dos elementos ocultos. Juntos ocupan el {n}% de tu canción y también están en su nombre.",
- "Unlock {brand} to reveal the rest": "Desbloquea {brand} para descubrir el resto"
+ "Unlock {brand} to reveal the rest": "Desbloquea {brand} para descubrir el resto",
+ "Breathe with this song": "Respira con esta canción",
+ "A song written from your birthday. {brand} members can breathe to theirs.": "Una canción escrita a partir de tu cumpleaños. Los miembros de {brand} pueden respirar con la suya.",
+ "See your song": "Ver tu canción"
 }

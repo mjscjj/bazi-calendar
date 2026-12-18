@@ -24,6 +24,20 @@ const monthName = (month) => MONTHS[Number(month.slice(5)) - 1];
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const HEAD = 30;
 let audio = null, url = null; // one player for the whole app, so leaving the page doesn't cut the song
+addEventListener('flowday:hush', () => audio?.pause()); // Breathe is starting with its own sound
+
+// For Breathe (luck.js): a member's song as sound in the AudioContext a. r is the song's recipe (/api/music).
+// first: what to start with, the whole song when this device has it, else its first 30 seconds; whole: in that case a promise
+// of the whole song, kept on this device like any other; bells: four notes of the song's key (re mi sol la, around the octave
+// Breathe's own bell uses: a fifth below each one is in the key too), to mark each breath in.
+export async function songSound(a, month, r) {
+  const key = `${month}|${r.seed}`, s = writeSong(r); let k = s.key; while (k < 63) k += 12; while (k > 74) k -= 12;
+  const bells = [2, 4, 7, 9].map((d) => 440 * 2 ** ((k + d - 69) / 12));
+  const cached = await cacheGet(key);
+  if (cached) try { const bytes = await cached.arrayBuffer(); return { first: await new Promise((ok, no) => a.decodeAudioData(bytes, ok, no)), whole: null, bells }; } catch {}
+  const first = await renderSong(r, { sec: Math.min(HEAD, s.length), fadeOut: false });
+  return { first, whole: renderSong(r).then((buf) => { cacheSet(key, wavBlob(buf)); return buf; }), bells };
+}
 
 const GLYPH = '木火土金水';
 // the label inside a coloured block: white or near-black, whichever reads better on that colour
@@ -77,7 +91,8 @@ export async function pageMusic(want) {
       <p class="sg-for">${t('Written only for {name}', { name: esc(p.name) })}</p>
       ${full ? `<div class="sg-ctl"><button class="sg-play" id="sgPlay" aria-label="${t('Play')}"><svg viewBox="0 0 24 24" width="28" height="28"><path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></g></svg></button></div>
       <div class="sg-bar" id="sgBar" role="slider" tabindex="0" aria-label="${t('Position')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="sgFill"></i></div>
-      <div class="sg-times"><span id="sgNow">0:00</span><span id="sgStatus"></span><span id="sgAll">${clock(total)}</span></div>` : `<a class="sg-unlock" href="#/plus"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>${t('Unlock {brand} to hear it', { brand: BRAND() })}</a>
+      <div class="sg-times"><span id="sgNow">0:00</span><span id="sgStatus"></span><span id="sgAll">${clock(total)}</span></div>
+      <a class="sg-breathe" id="sgBreathe" href="#/oracle?tab=grow&do=breathe"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.6" opacity=".55"/></svg>${t('Breathe with this song')}<i aria-hidden="true">›</i></a>` : `<a class="sg-unlock" href="#/plus"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>${t('Unlock {brand} to hear it', { brand: BRAND() })}</a>
       <p class="sg-unlock-note">${t('Written from your birthday alone, about two minutes long, and a new one every month.')}</p>`}
     </div>
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('Why this song is yours')}</h2></div>
@@ -94,6 +109,7 @@ export async function pageMusic(want) {
     </div>
     ${full ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Your songs')}</h2></div><div class="sg-wall">${wall}</div></div>` : ''}`;
   if (!full) return; // nothing to play
+  $('#sgBreathe').addEventListener('click', () => { store.set('calm', 'song'); store.set('calmSong', m.month); track('us_music_breathe'); }); // Breathe opens with this song chosen
   const page = $('.page.music'), btn = $('#sgPlay'), status = $('#sgStatus'), bar = $('#sgBar');
   const mine = () => audio?.dataset.key === key;
   const show = () => {

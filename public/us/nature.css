@@ -545,6 +545,22 @@ button.lk-hrow { cursor:pointer; } .lk-hday + .lk-hrow { border-top:0; }
 .lk-timer { text-align:center; font:800 28px/1 var(--sans); margin:4px 0; }
 .lk-sound { display:flex; gap:4px; width:max-content; max-width:100%; margin:16px auto 0; padding:4px; border-radius:99px; background:var(--soft); }
 .lk-sound button { height:32px; padding:0 14px; border:0; border-radius:99px; background:none; color:var(--ink-2); font:700 13px/1 var(--sans); cursor:pointer; } .lk-sound button[aria-pressed=true] { background:var(--card); color:var(--ink); box-shadow:0 1px 4px #0000001a; }
+.lk-sound button svg { margin-right:4px; vertical-align:-1px; opacity:.7; }
+.lk-sound button { white-space:nowrap; }
+/* four sounds don't fit in one row on a small phone, nor in Spanish: two by two */
+@media (max-width: 360px) { .lk-sound { display:grid; grid-template-columns:1fr 1fr; border-radius:22px; } }
+:lang(es) .lk-sound { display:grid; grid-template-columns:1fr 1fr; border-radius:22px; }
+@media (max-height: 700px) { .lkpanel .lk-breath { width:150px; height:150px; margin:8px auto; } }
+/* Breathe to your Soul Music: which song (a row that scrolls sideways), and its line of verse under it */
+.lk-songs { margin:12px -6px 0; } .lk-songs[hidden] { display:none; }
+.lk-songrow { display:flex; gap:8px; padding:5px 6px; overflow-x:auto; scrollbar-width:none; justify-content:safe center; } .lk-songrow::-webkit-scrollbar { display:none; }
+.lk-song { flex:none; display:flex; align-items:center; gap:9px; padding:8px 14px 8px 11px; border:0; border-radius:14px; background:var(--soft); color:var(--ink); text-align:left; cursor:pointer; transition:background .2s var(--ease), color .2s var(--ease); }
+.lk-song i { width:10px; height:10px; border-radius:50%; background:var(--m); } .lk-song span { display:grid; gap:1px; }
+.lk-song small { font:700 11px/1.3 var(--sans); letter-spacing:.04em; color:var(--ink-2); white-space:nowrap; } .lk-song b { font:800 14.5px/1.25 var(--sans); white-space:nowrap; }
+.lk-song[aria-pressed=true] { background:linear-gradient(135deg, color-mix(in srgb, var(--m) 90%, #fff), color-mix(in srgb, var(--m) 86%, #000)); color:#fff; box-shadow:0 6px 14px color-mix(in srgb, var(--m) 30%, transparent); }
+.lk-song[aria-pressed=true] small { color:#fff; opacity:.92; } .lk-song[aria-pressed=true] i { background:#fff; }
+.lk-songnote { margin:8px 6px 0; text-align:center; font-size:13px; line-height:1.5; color:var(--ink-2); text-wrap:balance; } .lk-songnote a { color:var(--ink); font-weight:700; white-space:nowrap; }
+:lang(zh) #bSongNote { letter-spacing:.08em; }
 .lk-big { font:800 40px/1 var(--sans); text-align:center; margin:8px 0; }
 .lk-range { width:100%; accent-color:#8d78b8; } .lk-scale { display:flex; justify-content:space-between; font-size:11px; color:var(--ink-3); }
 .lk-stepn { margin:12px 0 6px; }
@@ -1141,6 +1157,8 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .sg-bar { position:relative; height:5px; max-width:340px; margin:0 auto; border-radius:3px; background:rgba(255,255,255,.3); cursor:pointer; }
 .sg-bar i { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:3px; background:#fff; }
 .sg-times { position:relative; display:flex; justify-content:space-between; max-width:340px; margin:6px auto 0; font-size:12px; opacity:.85; font-variant-numeric:tabular-nums; }
+.sg-breathe { position:relative; display:inline-flex; align-items:center; gap:7px; margin:16px auto 0; padding:9px 15px; border-radius:99px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.38); color:#fff; font:700 13.5px/1.2 var(--sans); text-decoration:none; transition:background .2s var(--ease); } /* the way from a song to Breathe */
+.sg-breathe:hover { background:rgba(255,255,255,.26); } .sg-breathe i { font-style:normal; opacity:.8; }
 .sg-unlock { position:relative; display:inline-flex; align-items:center; gap:8px; margin:18px 0 0; padding:13px 22px; border-radius:30px; background:#fff; color:#1d1a16; font-size:15.5px; font-weight:700; text-decoration:none; box-shadow:0 10px 26px rgba(0,0,0,.22); }
 .sg-unlock svg { flex:none; opacity:.8; }
 .sg-unlock-note { position:relative; margin:12px auto 4px; max-width:24em; font-size:13px; line-height:1.5; opacity:.9; }

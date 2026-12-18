@@ -7,9 +7,11 @@
 // an everyday color, this solar term's, or very rarely the Lucky Clover. Holiday pouches hang themselves on Today on the day.
 // Hang one on Today for 24 hours, once; then it turns grey on the shelf. Earned only, never sold. The server decides everything.
 // The counts come from the server (content/luck.json); the English text lives in content.json → luck.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, helpButton, openHelp, t, zh, LOCALE, shareLink, store, soundOn, ac } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, helpButton, openHelp, t, zh, LOCALE, shareLink, store, soundOn, ac, MONTHS } from './core.js';
 import { calmSound, BREATH } from './calm.js';
 import { needAccount } from './onboard.js';
+import { BRAND } from './plus.js';
+import { seasonOf as songSeason, poemOf, elColor } from './songname.js';
 
 const CLOVER = 'art/luck/clover-full.webp';
 const T = () => S.C.luck;
@@ -252,28 +254,73 @@ async function calmHistory() {
 }
 
 // ---- Breathe ----
-function breatheSheet() {
+// The sound: music, ocean, your Soul Music, or none. Soul Music is for members: this month's song or any earlier one of
+// theirs, chosen in a row under the sound buttons (the same songs as on the song's page; the choice is kept). The song's
+// sound comes from music.js, loaded only when it is needed, and starts being made the moment a song is chosen, so Start
+// doesn't wait for it. Anyone else who taps Soul Music is told what it is, with the way to their song's page.
+const LOCK = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>';
+export function breatheSheet() {
   let m = T().breatheMinutes[0], timer = 0, began = 0, sound = null, awake = null;
-  const KINDS = [['music', t('Music')], ['ocean', t('Ocean')], ['off', t('No sound')]];
+  const KINDS = [['music', t('Music')], ['ocean', t('Ocean')], ['song', t('Soul Music')], ['off', t('No sound')]];
   let kind = store.get('calm') || (soundOn() ? 'music' : 'off');
+  // mine: /api/music (your songs, and whether you are a member); pick: the month chosen; making: that song's sound on its
+  // way; fed: the month now playing in `sound`; locked: a non-member tapped Soul Music
+  let mine = null, pick = null, making = null, fed = null, locked = false;
+  const asked = S.me ? api('GET', 'music').then((x) => { mine = x; }).catch(() => {}) : Promise.resolve();
   // closing the sheet fades the sound quickly; finishing lets it ring out
-  const stop = (sec) => { clearInterval(timer); sound?.stop(sec > 0 ? sec : 0.6); sound = null; awake?.then((w) => w.release()).catch(() => {}); awake = null; };
+  const stop = (sec) => { clearInterval(timer); sound?.stop(sec > 0 ? sec : 0.6); sound = null; fed = null; awake?.then((w) => w.release()).catch(() => {}); awake = null; };
+  const note = () => { const n = $('#bSongNote'); if (n) n.textContent = making?.month === pick && !making.done ? t('Writing your song…') : poemOf(pick, mine.recipe); };
+  const make = () => {
+    if (making?.month === pick) return making.p;
+    const month = pick, p = (async () => { const M = await import('./music.js'); return M.songSound(ac(), month, month === mine.month ? mine.recipe : (await api('GET', 'music?m=' + month)).recipe); })();
+    const mk = making = { month, p, done: false };
+    p.then((x) => { mk.done = true; mk.x = x; note(); }, () => { if (making === mk) making = null; note(); });
+    return p;
+  };
+  const feed = () => { // the chosen song into the sound that is running
+    const s = sound, month = pick; if (!s || !month || fed === month) return;
+    make().then((x) => { if (sound === s && kind === 'song' && pick === month && fed !== month) { fed = month; s.song(x.first, x.whole, x.bells); } }).catch(() => {});
+  };
   const play = () => { // a browser without Web Audio just breathes in silence
     if (kind === 'off' || sound) return;
-    try { const a = ac(); a.resume().catch(() => {}); const past = (Date.now() - began) / 1000 % (2 * BREATH); sound = calmSound(a, kind, past > 0.5 ? 2 * BREATH - past : 0); } catch {}
+    try { const a = ac(); a.resume().catch(() => {}); dispatchEvent(new Event('flowday:hush')); const past = (Date.now() - began) / 1000 % (2 * BREATH); sound = calmSound(a, kind, past > 0.5 ? 2 * BREATH - past : 0, making?.month === pick ? making.x?.bells : null); if (kind === 'song') feed(); } catch {}
+  };
+  const press = () => $$('.lk-sound button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.s === kind)));
+  const songs = () => {
+    const box = $('#bSongs'); if (!box) return;
+    box.innerHTML = locked ? `<p class="lk-songnote">${t('A song written from your birthday. {brand} members can breathe to theirs.', { brand: BRAND() })} <a href="#/music" id="bSongGo">${t('See your song')} ›</a></p>`
+      : kind === 'song' && mine?.full ? `<div class="lk-songrow" role="group" aria-label="${t('Your songs')}">${mine.months.map((x) => `<button type="button" class="lk-song" aria-pressed="${x.month === pick}" data-m="${x.month}" style="--m:${elColor(x.guest)}"><i aria-hidden="true"></i><span><small>${MONTHS[+x.month.slice(5) - 1]}</small><b>${esc(songSeason(x.month))}</b></span></button>`).join('')}</div><p class="lk-songnote" id="bSongNote"></p>` : '';
+    box.hidden = !box.innerHTML;
+    $('#bSongGo')?.addEventListener('click', () => closeSheet());
+    $$('.lk-song').forEach((b) => b.addEventListener('click', () => {
+      pick = b.dataset.m; store.set('calmSong', pick); $$('.lk-song').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); buzz(4);
+      make(); note(); if (timer) feed();
+    }));
+    if (!box.hidden && !locked) { note(); $('.lk-song[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+  };
+  const useSong = () => { // Soul Music is the sound: the song chosen before, else this month's
+    const kept = pick || store.get('calmSong'); pick = mine.months.some((x) => x.month === kept) ? kept : mine.month;
+    songs(); make(); if (timer) feed();
   };
   const draw = () => {
     openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Calm energy · Breathe')}</p>
       <div class="lk-mins">${T().breatheMinutes.map((x) => `<button type="button" aria-pressed="${x === m}" data-m="${x}">${t('{n} min', { n: x })}</button>`).join('')}</div>
       <div class="lk-breath" id="bc">${t('Breathe in')}</div><div class="lk-timer" id="bt">${m}:00</div>
-      <div class="lk-sound" role="group" aria-label="${t('Sound')}">${KINDS.map(([k, n]) => `<button type="button" aria-pressed="${k === kind}" data-s="${k}">${n}</button>`).join('')}</div>
+      <div class="lk-sound" role="group" aria-label="${t('Sound')}">${KINDS.map(([k, n]) => `<button type="button" aria-pressed="${k === kind}" data-s="${k}">${k === 'song' && !S.me?.access?.memberUntil ? LOCK : ''}${n}</button>`).join('')}</div>
+      <div class="lk-songs" id="bSongs" hidden></div>
       <button class="btn block lk-btn" id="bStart">${t('Start')}</button>`, 'lkpanel', stop);
     $$('.lk-mins button').forEach((b) => b.addEventListener('click', () => { m = +b.dataset.m; draw(); }));
-    $$('.lk-sound button').forEach((b) => b.addEventListener('click', () => {
-      kind = b.dataset.s; store.set('calm', kind); $$('.lk-sound button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); buzz(4);
-      if (timer) { if (sound) sound.set(kind); else play(); }
+    $$('.lk-sound button').forEach((b) => b.addEventListener('click', async () => {
+      if (b.dataset.s === 'song') { // members only: the server says who is one
+        await asked; if (!$('#bSongs')) return;
+        if (!mine?.full) { locked = true; songs(); buzz(4); return; }
+      }
+      locked = false; kind = b.dataset.s; store.set('calm', kind); press(); buzz(4);
+      if (kind === 'song') useSong(); else songs();
+      if (timer) { if (sound) { sound.set(kind); if (kind === 'song') feed(); } else play(); }
     }));
     $('#bStart').addEventListener('click', start);
+    if (mine) songs();
   };
   const start = () => {
     began = Date.now(); const end = began + m * 60000; let phase = 0;
@@ -287,17 +334,21 @@ function breatheSheet() {
       $('#bt').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       const ph = Math.floor((m * 60 - s) / BREATH) % 2;
       if (ph !== phase) { phase = ph; $('#bc').textContent = ph ? t('Breathe out') : t('Breathe in'); }
-      if (s <= 0) { stop(5); finishBreathe(m); }
+      if (s <= 0) { stop(5); finishBreathe(m, kind); }
     }, 250);
   };
   draw();
+  asked.then(() => { // Soul Music was the sound last time: still a member → the songs; not any more → an ordinary sound
+    if (kind !== 'song' || !$('#bSongs')) return;
+    if (mine?.full) useSong(); else { kind = soundOn() ? 'music' : 'off'; press(); if (sound) sound.set(kind); }
+  });
 }
-async function finishBreathe(m) {
+async function finishBreathe(m, sound) {
   sfx('chime'); buzz([20, 40, 20]);
   if (needAccount(t('Nice, {n} calm minutes. Create a free account to keep them and earn a lucky pouch.', { n: m }))) return;
   try {
     const r = await api('POST', 'practices', { kind: 'meditate', minutes: m }), got = took(r);
-    L = { ...L, practice: r.practice, pouch: r.pouch }; track('us_luck_breathe', { m });
+    L = { ...L, practice: r.practice, pouch: r.pouch }; track('us_luck_breathe', { m, sound });
     closeSheet(); toast(t('+{n} calm minutes', { n: m })); drawGrow();
     if (got) setTimeout(openPouch, 700);
   } catch (e) { toast(say(e, t("That's plenty of practice for today. Take a rest."))); }

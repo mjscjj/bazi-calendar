@@ -71,7 +71,7 @@ function render() {
   if (page === 'today') pageToday(q.get('d'));
   else if (page === 'calendar' || page === 'pick') { page = 'calendar'; pageCalendar(q.get('t')); }
   else if (page === 'friends') pageFriends();
-  else if (page === 'oracle' || page === 'luck') { page = 'oracle'; pageOracle(q.get('tab')); }
+  else if (page === 'oracle' || page === 'luck') { page = 'oracle'; pageOracle(q.get('tab'), q.get('do')); }
   else if (page === 'recap') pageRecap(q.get('m'));
   else if (page === 'lockscreen') pageLockscreen();
   else if (page === 'me') pageMe(q.get('tab'));
