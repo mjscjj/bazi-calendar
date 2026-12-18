@@ -13,6 +13,7 @@ import { makeSettings } from './settings.js';
 import { loadContent, makeContent } from './content.js';
 import { searchCities, cityByName, resolveBirth } from './solar.js';
 import { pickDays, fitsDay } from './pick.js';
+import { luckyPlaces, teaser, placeById, placeForZone, placeOut, searchPlaces, cityMatch, matchTeaser, dirsOf, IDEAS, cityGuide } from './lucky-map.js';
 import { buildIcs, dayEvent } from './ics.js';
 import { adminStats } from './stats.js';
 import { visitorStats, testIps, purgeVisitLogs } from './visitors.js';
@@ -1999,6 +2000,75 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       months: full ? months.map((m) => { const r = recipeOf(m); return { month: m, guest: r.guest, yang: r.yang }; }) : [],
     };
   });
+  // ----- 旺运地图（会员功能）-----
+  // 出发城市：选过的用选过的；没选过按浏览器时区猜一个，页面上会问对不对
+  const homeOf = (u, req) => {
+    const saved = placeById(u.home_place);
+    if (saved) return { ...placeOut(saved), guessed: false };
+    return { ...placeOut(placeForZone(String(req.headers['x-tz'] || '')) || placeForZone(env.DAY_TZ) || placeForZone('Asia/Singapore')), guessed: true };
+  };
+  const tripMonths = new Map(); // 同一张盘同一个月哪几天适合出行，算一次就够了
+  function tripMonth(c, key, ym) {
+    const k = key + '|' + ym;
+    if (tripMonths.has(k)) return tripMonths.get(k);
+    const [y, mo] = ym.split('-').map(Number), n = new Date(y, mo, 0).getDate(), type = C.pickType('出行'), days = [];
+    for (let d = 1; d <= n; d++) if (fitsDay(c, type, C.pick.all_ji, y, mo, d)) days.push(d);
+    if (tripMonths.size > 4000) tripMonths.clear();
+    tripMonths.set(k, days);
+    return days;
+  }
+  // 这个人的幸运元素（按重要程度，主方位跟第一个、次方位跟第二个）和不利的元素；自己改过、一个幸运元素都没留的，用自己的元素
+  const mapLuck = (c) => { const xi = c.xi.length ? c.xi : [GAN_ORDER.indexOf(c.dm) >> 1]; return { xi, lucky: xi.slice(0, 2), ji: c.ji.filter((e) => !xi.includes(e)) }; };
+  const MAX_CITIES = 12;
+  const citiesOf = (u) => { try { return JSON.parse(u.map_cities || '[]').map(placeById).filter(Boolean).slice(0, MAX_CITIES); } catch { return []; } };
+  route('GET', '/api/map', async ({ req }) => {
+    const u = requireUser(req);
+    if (!u.birth_date) throw bad('需要先填生日');
+    const c = chartOf(u), full = paidPlus(u), today = bjDay(), key = `${u.id}|${u.birth_date}|${u.birth_time || ''}|${c.xi.join('')}`;
+    const { xi, lucky, ji } = mapLuck(c), home = homeOf(u, req), { dirs, bands } = luckyPlaces(home, lucky, { lang: String(req.headers['x-lang'] || ''), xi, ji });
+    // 城市合不合：自己住的城市人人都能看全（给没开通的人尝一口）；另加的城市，没开通的只看到它的元素
+    const match = (p) => cityMatch(p, home, xi, ji, dirs);
+    const mine = match(placeById(home.id)), cities = citiesOf(u).filter((p) => p.id !== home.id).map((p) => (full ? match(p) : matchTeaser(match(p))));
+    // 城市指南：没开通的人只看到最合的那一座，其余的只有元素、没有名字和分数
+    const g = cityGuide(home, xi, ji, String(req.headers['x-lang'] || '')), veil = (x) => ({ els: x.els, icon: x.icon, locked: true });
+    const guide = full ? g : { live: g.live.map((x, i) => (i ? veil(x) : x)), care: g.care.map(veil) };
+    const ideas = IDEAS.filter((p) => p.id !== home.id && !cities.some((x) => x.id === p.id)).slice(0, 6).map(placeOut); // 还没加过的几座名城，点一下就能看
+    // 什么时候出发：接下来 12 个月里每个月哪几天适合出行（这个月只算今天以后的），和未来三个月里最好的三天
+    const months = [];
+    for (let i = 0, ym = today.slice(0, 7); i < 12; i++, ym = monthAdd(ym, 1)) months.push({ month: ym, days: tripMonth(c, key, ym).filter((d) => i > 0 || d > Number(today.slice(8))) });
+    // 没开通的人：方位照常给，地方只给个数、大概位置和一个例子，日子只给个数
+    if (!full) return { full, home, lucky, dirs, mine, cities, ideas, guide, ...teaser(bands), goodDays: months.slice(0, 3).reduce((n, m) => n + m.days.length, 0) };
+    const best = pickDays(c, C.pickType('出行'), C.pick.all_ji, today, '3m').picks.map((p) => ({ date: `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`, level: p.level, hours: p.hours }));
+    return { full, home, lucky, dirs, mine, cities, ideas, guide, bands, best, months };
+  });
+  route('PUT', '/api/map/home', async ({ req, body }) => {
+    const u = requireUser(req), p = placeById(body.id);
+    if (!p) throw bad('没有这个城市');
+    db.run('UPDATE users SET home_place = ? WHERE id = ?', p.id, u.id);
+    return { ok: true };
+  });
+  // 一座城市对这个人的分析。没开通的人只有自己住的城市能看到合不合，别的城市只看到它的元素
+  const cityFor = (u, req, id) => {
+    const p = placeById(id);
+    if (!u.birth_date) throw bad('需要先填生日');
+    if (!p) throw bad('没有这个城市');
+    const { xi, lucky, ji } = mapLuck(chartOf(u)), home = homeOf(u, req), city = cityMatch(p, home, xi, ji, dirsOf(lucky));
+    return paidPlus(u) || p.id === home.id ? city : matchTeaser(city);
+  };
+  // 只看不存（点地图上推荐的地方时用）
+  route('GET', '/api/map/city', async ({ req, q }) => ({ city: cityFor(requireUser(req), req, q.get('id')) }));
+  // 加一座想看的城市（新加的排最前，重复加的挪到最前，超出的挤掉最旧的），回这座城市的分析
+  route('POST', '/api/map/cities', async ({ req, body }) => {
+    const u = requireUser(req), city = cityFor(u, req, body.id);
+    db.run('UPDATE users SET map_cities = ? WHERE id = ?', JSON.stringify([city.id, ...citiesOf(u).map((x) => x.id).filter((id) => id !== city.id)].slice(0, MAX_CITIES)), u.id);
+    return { city };
+  });
+  route('DELETE', '/api/map/cities/:id', async ({ req, params }) => {
+    const u = requireUser(req);
+    db.run('UPDATE users SET map_cities = ? WHERE id = ?', JSON.stringify(citiesOf(u).map((x) => x.id).filter((id) => id !== Number(params.id))), u.id);
+    return { ok: true };
+  });
+  route('GET', '/api/places', async ({ req, q }) => { requireUser(req); return { list: searchPlaces(q.get('q')) }; });
   route('GET', '/api/friends', async ({ req, q }) => { const u = requireUser(req), brief = q.get('brief') === '1'; return brief ? { list: friendsOf(u, true) } : { list: friendsOf(u), opened: openedOf(u), kin: kinOf(u), canKin: paidPlus(u) }; });
   route('POST', '/api/kin', async ({ req, body }) => {
     const u = requireUser(req);

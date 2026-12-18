@@ -9,7 +9,8 @@ import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
-import { seasonOf, poemOf, songColors } from './songname.js';
+import { seasonOf, poemOf, songColors, elColor } from './songname.js';
+import { dirsText, placeName, passStub, passTear, PLANE, topEl } from './mapname.js';
 
 const view = () => $('#view');
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
@@ -38,6 +39,29 @@ async function songEntryFill() {
   a.style.cssText = songColors(r); $('i', a).textContent = poemOf(month, r);
 }
 
+// The way into the Lucky Map: a boarding pass to the city that suits you best, with the way to head and how many cities to
+// take care in. What it says is kept from the last visit so it's there at once; a fresh answer replaces it.
+const mapWords = (d) => (d
+  ? [t('Your best city'), esc(d.top), [t('Head {dir}', { dir: esc(dirsText(d.dirs)) }), d.care ? (d.care === 1 ? t('1 city to take care in') : t('{n} cities to take care in', { n: d.care })) : ''].filter(Boolean).join(' · ')]
+  : ['', t('Where life flows for you'), t('The cities to live in and visit, and the ones to take care in')]);
+function mapPass(d) {
+  const [eye, head, line] = mapWords(d);
+  return `<a class="bp me-map" id="meMap" href="#/map">${d ? passStub(d) : `<span class="bp-st blank">${PLANE}</span>`}
+        <span class="bp-mn"><span class="bp-rt one">${PLANE}<span>${t('Lucky Map')}${eye ? ` · ${eye}` : ''}</span></span><b class="bp-nm"><span>${head}</span></b><small>${line}</small></span>
+        ${d?.score ? passTear(d.score, t('match'), '', elColor(topEl(d.els))) : '<span class="bp-tr"><b class="go" aria-hidden="true">›</b></span>'}</a>`;
+}
+function mapEntry() {
+  const had = store.get('mapCard');
+  return `<div class="me-mapw">${mapPass(had?.key === String(S.me.user.id) && had.top && had.icon ? had : null)}</div>`;
+}
+async function mapEntryFill() {
+  let m; try { m = await api('GET', 'map'); } catch { return; }
+  const a = $('#meMap'), best = m.guide.live[0] || m.mine; if (!a) return;
+  const d = { key: String(S.me.user.id), dirs: m.dirs, top: placeName(best), id: best.id, els: best.els, icon: best.icon, score: best.locked ? 0 : best.score, care: m.guide.care.length };
+  store.set('mapCard', d);
+  a.outerHTML = mapPass(d);
+}
+
 // ---------- You ----------
 export async function pageMe(want) {
   const p = you(), u = S.me?.user;
@@ -50,12 +74,13 @@ export async function pageMe(want) {
         return `<a class="div me-plus" href="#/plus"><span>✦ ${until ? t('Member until {date}', { date: fmt(until.slice(0, 10), 'long') }) : t('Become a member')}</span><small>${until ? t('Add more time') : t('Support Flow Day')} ›</small></a>`; })() : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
       ${!zh ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
       ${S.me ? songEntry(p) : ''}
+      ${S.me ? mapEntry() : ''}
     </div>
     <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')], ['trail', t('Footprints')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
     <div id="meBody"></div>
     </div>`;
   $('#meSave')?.addEventListener('click', () => needAccount());
-  if (S.me) songEntryFill();
+  if (S.me) { songEntryFill(); mapEntryFill(); }
   $$('.me-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.tab === 'trail' && needAccount(t('Create a free account to keep your footprints.'))) return;
     tab = b.dataset.tab; store.set('meTab', tab); $$('.me-tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); track('us_me_tab', { tab }); drawTab();

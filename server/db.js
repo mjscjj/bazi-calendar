@@ -432,6 +432,8 @@ const COLUMNS = [
   ['users', 'lang', 'TEXT'], // 界面语言 en / zh，跟账号走
   ['events', 'ip', 'TEXT'], // 访问来源 IP 和浏览器 UA：后台分真实用户和测试；90 天后清空
   ['events', 'ua', 'TEXT'],
+  ['users', 'home_place', 'INTEGER'], // 旺运地图的出发城市（server/places.json 里的编号）；没选过是空的，按时区猜
+  ['users', 'map_cities', 'TEXT'], // 旺运地图里自己加的、想看合不合的城市：编号的 JSON 数组，新加的在前，最多 12 个
 ];
 
 export function openDb(file) {

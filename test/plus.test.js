@@ -8,6 +8,7 @@ import http from 'node:http';
 import { openDb } from '../server/db.js';
 import { createServer } from '../server/app.js';
 import { makeGumroad } from '../server/gumroad.js';
+import { bearing, distance, placeForZone, searchPlaces, PLACES, cityElements, cityMatch, dirsOf } from '../server/lucky-map.js';
 
 const SECRET = 'test-secret', PRODUCT = 'PROD==';
 const quiet = { info() {}, error() {} };
@@ -102,6 +103,92 @@ test('Soul Music: members get a song from their lucky elements (the month gets 1
   mine.months.forEach((x, i) => { assert.equal(past[i].month, x.month); assert.equal(past[i].recipe.shares[3], mine.lucky.includes(x.guest) ? 10 : 5, x.month); }); // the month: 10, or 5 when it works against this person
   assert.notEqual(past[1].recipe.seed, r.seed);
   assert.equal((await c('GET', '/api/music?m=1999-01')).data.month, mine.month); // months outside the wall fall back to this month
+});
+
+test('Lucky Map: places lie in the lucky directions from the home city; members get names and days, others a teaser', async () => {
+  // directions are compass ones (a constant heading), so due east stays east across the date line; distances are great-circle
+  assert.equal(Math.round(bearing({ lat: 0, lng: 0 }, { lat: 0, lng: 10 })), 90);
+  assert.equal(Math.round(bearing({ lat: 0, lng: 170 }, { lat: 0, lng: -170 })), 90);
+  assert.equal(Math.round(bearing({ lat: 10, lng: 0 }, { lat: 20, lng: 0 })), 0);
+  const sh = placeForZone('Asia/Shanghai'), tokyo = searchPlaces('tokyo')[0];
+  assert.equal(sh.n, 'Shanghai'); assert.equal(placeForZone('Nowhere/At_All'), null); assert.equal(placeForZone('constructor'), null);
+  assert.ok(Math.abs(distance(sh, tokyo) - 1760) < 30); assert.ok(Math.abs(bearing(sh, tokyo) - 74) < 3);
+  assert.equal(searchPlaces('上海')[0].id, sh.id); assert.equal(searchPlaces('são paulo')[0].n, searchPlaces('sao paulo')[0].n); assert.deepEqual(searchPlaces('   '), []);
+
+  const c = client(usBase);
+  await c('POST', '/api/auth/register', { username: 'map@example.com', password: 'map-pass1', agree: true, birth });
+  assert.equal((await c('GET', '/api/map')).data.home.guessed, true);
+  // choosing where you set off from
+  const hits = (await c('GET', '/api/places?q=shangh')).data.list;
+  assert.equal(hits[0].id, sh.id);
+  assert.equal((await c('PUT', '/api/map/home', { id: 1 })).status, 400);
+  assert.equal((await c('PUT', '/api/map/home', { id: sh.id })).status, 200);
+  // open-to-all beta or not, an unpaid account gets a teaser: the directions, how many places and roughly where (no names
+  // but one example, without its score), and how many good days, not which
+  const free = (await c('GET', '/api/map')).data;
+  assert.equal(free.full, false); assert.equal(free.home.id, sh.id); assert.equal(free.home.guessed, false); assert.equal(free.dirs[0].rank, 0);
+  assert.equal(free.best, undefined); assert.equal(free.months, undefined); assert.equal(typeof free.goodDays, 'number');
+  for (const b of free.bands) { assert.equal(b.places, undefined); assert.equal(typeof b.count, 'number'); assert.equal(b.dots, undefined); for (const h of b.hidden) assert.deepEqual(Object.keys(h).sort(), ['deg', 'n']); } // how many per direction, never where
+  assert.ok(free.guide.live[0].n && free.guide.live[0].score >= 68); assert.ok(free.guide.live.slice(1).concat(free.guide.care).every((x) => x.locked && !x.n && !x.id && x.score === undefined));
+  assert.ok(free.sample.n); assert.equal(free.sample.score, undefined);
+  usDb.run("UPDATE users SET member_until = '2999-01-01T00:00:00.000Z' WHERE username = 'map@example.com'");
+  const mine = (await c('GET', '/api/map')).data;
+  assert.equal(mine.full, true); assert.equal(mine.home.id, sh.id);
+  // every place is inside one of the directions (22.5° either side), inside its band, named, scored, and never the home city or a repeat
+  const seen = new Set();
+  for (const b of mine.bands) for (const p of b.places) {
+    assert.ok(mine.dirs.some((d) => d.deg === p.dir && d.el === p.el && d.rank === p.rank && Math.abs(((p.deg - d.deg + 540) % 360) - 180) <= 23), `${p.n} at ${p.deg}°`);
+    assert.ok(p.km >= b.min - 1 && p.km <= b.max, `${p.n} at ${p.km} km`); assert.ok(p.n); assert.notEqual(p.id, sh.id);
+    assert.ok(p.score >= 18 && p.score <= 99); assert.equal(p.els.reduce((x, y) => x + y, 0), 100);
+    assert.ok(!seen.has(p.id)); seen.add(p.id);
+  }
+  assert.ok(seen.size >= 4);
+  // the teaser counted the same places, and its example is one of them
+  assert.equal(free.bands.reduce((n, b) => n + b.count, 0), seen.size); assert.ok(seen.has(free.sample.id));
+  assert.equal(mine.months.length, 12); assert.ok(mine.best.length >= 1 && mine.best.length <= 3);
+  for (const d of mine.best) assert.match(d.date, /^\d{4}-\d{2}-\d{2}$/);
+  for (const m of mine.months) for (const d of m.days) assert.ok(d >= 1 && d <= 31);
+});
+
+test('Lucky Map: a city has its own elements (climate, land, water) and a match with you; only members see the match for other cities', async () => {
+  const of = (q) => PLACES.find((p) => p.id === searchPlaces(q)[0].id), top = (p) => { const e = cityElements(p).els; return e.indexOf(Math.max(...e)); };
+  // elements: 0 wood, 1 fire, 2 earth, 3 metal, 4 water. Each city's shares add up to 100
+  for (const p of PLACES) assert.equal(cityElements(p).els.reduce((a, b) => a + b, 0), 100, p.n);
+  assert.equal(top(of('singapore')), 1); assert.equal(top(of('lhasa')), 3); assert.equal(top(of('harbin')), 4); assert.equal(top(of('chengdu')), 2); assert.equal(top(of('phoenix')), 3);
+  assert.deepEqual(['shanghai', 'lhasa', 'singapore', 'harbin', 'phoenix'].map((q) => cityElements(of(q)).icon), ['wave', 'mountain', 'palm', 'river', 'desert']);
+  assert.deepEqual(cityElements(of('shanghai')).why.map((w) => `${w[0]}:${w[1]}`), ['climate:humid', 'water:sea+river']);
+  assert.deepEqual(cityElements(of('lhasa')).why.at(-1), ['land', 'plateau', [3, 2], 3651]);
+  // the match: someone lucky in water and metal and drained by earth and fire fits Harbin (water) far better than Chengdu (earth and fire);
+  // swap the lists and it turns around. A city in the main lucky direction gets a little more than the same city would elsewhere
+  const sh = of('shanghai'), harbin = of('harbin'), chengdu = of('chengdu'), dirs = dirsOf([4, 3]);
+  const a = cityMatch(harbin, sh, [4, 3], [2, 1], dirs), b = cityMatch(chengdu, sh, [4, 3], [2, 1], dirs);
+  assert.ok(a.score >= b.score + 30, `${a.score} vs ${b.score}`);
+  assert.ok(cityMatch(chengdu, sh, [2, 1], [4, 3], dirsOf([2, 1])).score > cityMatch(harbin, sh, [2, 1], [4, 3], dirsOf([2, 1])).score + 20);
+  assert.deepEqual(a.dir, { el: 4, rank: 0, deg: 0 }); assert.equal(a.score, cityMatch(harbin, sh, [4, 3], [2, 1], []).score + 10);
+  assert.deepEqual(a.good.map((x) => x[0]), [4]); assert.deepEqual(b.bad.map((x) => x[0]), [2, 1]);
+  assert.equal(cityMatch(sh, sh, [4, 3], [2, 1], dirs).km, 0); assert.equal(cityMatch(sh, sh, [4, 3], [2, 1], dirs).dir, null);
+
+  const c = client(usBase);
+  await c('POST', '/api/auth/register', { username: 'city@example.com', password: 'city-pass1', agree: true, birth });
+  await c('PUT', '/api/map/home', { id: sh.id });
+  assert.equal((await c('POST', '/api/map/cities', { id: 1 })).status, 400);
+  // not a member: your own city in full, another city without its score
+  const t1 = (await c('POST', '/api/map/cities', { id: harbin.id })).data.city;
+  assert.equal(t1.locked, true); assert.equal(t1.score, undefined); assert.equal(t1.good, undefined); assert.equal(t1.els.reduce((x, y) => x + y, 0), 100);
+  assert.equal((await c('GET', `/api/map/city?id=${chengdu.id}`)).data.city.locked, true); assert.ok((await c('GET', `/api/map/city?id=${sh.id}`)).data.city.score >= 18); // looking doesn't add it
+  const free = (await c('GET', '/api/map')).data;
+  assert.equal(free.mine.id, sh.id); assert.ok(free.mine.score >= 18); assert.deepEqual(free.cities.map((x) => [x.id, x.locked, x.score]), [[harbin.id, true, undefined]]);
+  // a few well-known cities to try: named, and never the home city or one already kept
+  assert.ok(free.ideas.length >= 4 && free.ideas.every((x) => x.n && x.id !== sh.id && x.id !== harbin.id));
+  usDb.run("UPDATE users SET member_until = '2999-01-01T00:00:00.000Z' WHERE username = 'city@example.com'");
+  // a member: scores for all; the newest first, adding one again moves it to the front, the home city isn't listed twice, and at most 12 are kept
+  assert.ok((await c('POST', '/api/map/cities', { id: chengdu.id })).data.city.score >= 18);
+  await c('POST', '/api/map/cities', { id: harbin.id }); await c('POST', '/api/map/cities', { id: sh.id });
+  assert.deepEqual((await c('GET', '/api/map')).data.cities.map((x) => x.id), [harbin.id, chengdu.id]);
+  assert.equal((await c('DELETE', `/api/map/cities/${harbin.id}`)).status, 200); await c('DELETE', `/api/map/cities/${sh.id}`);
+  assert.deepEqual((await c('GET', '/api/map')).data.cities.map((x) => x.id), [chengdu.id]);
+  for (const p of PLACES.slice(100, 115)) await c('POST', '/api/map/cities', { id: p.id });
+  assert.equal((await c('GET', '/api/map')).data.cities.length, 12);
 });
 
 test('the Singapore copy offers Alipay too, and its Gumroad orders (SXS) reach it through the US copy', async () => {
