@@ -51,11 +51,15 @@ const CLIMATES = () => ({
   spring: t('Mild like spring all year'), humid: t('Hot humid summers, mild winters'), oceanic: t('Mild and green, with rain all year'),
   conthot: t('Hot summers, freezing winters'), cont: t('Cold winters, mild summers'), subarctic: t('Long, bitter winters'), polar: t('Cold all year'),
 });
+// what life in a well-known city is like now (server/city-life.json), which counts for more than its climate
+const LIVES = () => ({ finance: t('A financial centre'), trade: t('A port and trading city'), tech: t('A technology hub'), industry: t('A city that makes things'), energy: t('Built on oil and energy'), culture: t('A city of arts and learning'),
+  capital: t('A seat of government'), heritage: t('An old city, steeped in history'), green: t('A green, easy-going city'), show: t('Entertainment, fashion and nightlife'), resort: t('A place people come to rest'), faith: t('A holy city') });
 const WATERS = () => ({ sea: t('By the sea'), nearsea: t('Not far from the sea'), lake: t('On a great lake'), river: t('On a great river') });
 // one line per reason: what kind it is, what it says, and which elements it adds
 function reasonRow([kind, key, els, n]) {
-  const label = { climate: t('Climate'), sun: t('Sunshine'), land: t('Land'), water: t('Waters') }[kind];
-  const text = kind === 'climate' ? CLIMATES()[key]
+  const label = { life: t('City life'), climate: t('Climate'), green: t('Greenery'), sun: t('Sunshine'), land: t('Land'), water: t('Waters') }[kind];
+  const text = kind === 'life' ? LIVES()[key] : kind === 'climate' ? CLIMATES()[key]
+    : kind === 'green' ? { lush: t('Lush and green all year'), leafy: t('Plenty of trees and green'), some: t('Green in season') }[key]
     : kind === 'sun' ? (key === 'tropic' ? t('In the tropics, with strong sun all year') : t('Low latitude, with plenty of sun'))
     : kind === 'land' ? { plateau: t('A high plateau, {h} up', { h: high(n) }), highland: t('Up in the highlands, at {h}', { h: high(n) }), hills: t('Among hills, at {h}', { h: high(n) }), plain: t('An inland plain') }[key]
     : key.split('+').map((k) => WATERS()[k]).join(' · ');
@@ -308,7 +312,7 @@ export async function pageMap() {
       ${m.guide.care.length ? `<p class="gd-h care"><i>!</i>${t('Take more care here')}</p><ul class="gd-list">${m.guide.care.map((a, i) => guideRow(a, i, false)).join('')}</ul>` : ''}
       ${m.full ? '' : `<a class="btn block gd-unlock" href="#/plus" id="gdUnlock">${t('Unlock {brand} for your full city guide', { brand: BRAND() })}</a>`}</div>
     <div class="sec mc-sec"><div class="sec-h"><h2 class="h3">${t('Does a city suit you?')}</h2></div>
-      <p class="mc-lede">${t('Every city has its own elements, from its climate, its land and its water. See how they sit with yours.')}</p>
+      <p class="mc-lede">${t('Every city has its own elements: from the life people lead there first, then its climate, greenery, land and water. See how they sit with yours.')}</p>
       <button type="button" class="mc-find" id="mcFind">${FIND}<span>${t('Type a city: Tokyo, Paris, Chengdu…')}</span></button>
       <div class="mc-ideas" id="mcIdeas"></div>
       <div class="mc-grid" id="mcGrid"></div>

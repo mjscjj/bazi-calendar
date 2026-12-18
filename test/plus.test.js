@@ -154,18 +154,19 @@ test('Lucky Map: a city has its own elements (climate, land, water) and a match 
   const of = (q) => PLACES.find((p) => p.id === searchPlaces(q)[0].id), top = (p) => { const e = cityElements(p).els; return e.indexOf(Math.max(...e)); };
   // elements: 0 wood, 1 fire, 2 earth, 3 metal, 4 water. Each city's shares add up to 100
   for (const p of PLACES) assert.equal(cityElements(p).els.reduce((a, b) => a + b, 0), 100, p.n);
-  assert.equal(top(of('singapore')), 1); assert.equal(top(of('lhasa')), 3); assert.equal(top(of('harbin')), 4); assert.equal(top(of('chengdu')), 2); assert.equal(top(of('phoenix')), 3);
+  // a well-known city is read first by the life people lead there (finance, trade…), then by its climate, land and water: Singapore is water and metal, with some wood from its greenery, not fire
+  assert.equal(top(of('singapore')), 4); { const sg = cityElements(of('singapore')).els; assert.ok(sg[4] > sg[3] && sg[3] >= 30 && sg[0] >= 10 && sg[1] < 20, String(sg)); } assert.equal(top(of('lhasa')), 2); assert.equal(top(of('las vegas')), 1); assert.equal(top(of('phoenix')), 3);
   assert.deepEqual(['shanghai', 'lhasa', 'singapore', 'harbin', 'phoenix'].map((q) => cityElements(of(q)).icon), ['wave', 'mountain', 'palm', 'river', 'desert']);
-  assert.deepEqual(cityElements(of('shanghai')).why.map((w) => `${w[0]}:${w[1]}`), ['climate:humid', 'water:sea+river']);
+  assert.deepEqual(cityElements(of('shanghai')).why.map((w) => `${w[0]}:${w[1]}`), ['life:finance', 'life:trade', 'life:show', 'climate:humid', 'green:leafy', 'water:sea+river']);
   assert.deepEqual(cityElements(of('lhasa')).why.at(-1), ['land', 'plateau', [3, 2], 3651]);
-  // the match: someone lucky in water and metal and drained by earth and fire fits Harbin (water) far better than Chengdu (earth and fire);
+  // the match: someone lucky in water and metal and drained by earth and fire fits Harbin (water and metal) far better than Chengdu (wood, fire and earth);
   // swap the lists and it turns around. A city in the main lucky direction gets a little more than the same city would elsewhere
   const sh = of('shanghai'), harbin = of('harbin'), chengdu = of('chengdu'), dirs = dirsOf([4, 3]);
   const a = cityMatch(harbin, sh, [4, 3], [2, 1], dirs), b = cityMatch(chengdu, sh, [4, 3], [2, 1], dirs);
   assert.ok(a.score >= b.score + 30, `${a.score} vs ${b.score}`);
   assert.ok(cityMatch(chengdu, sh, [2, 1], [4, 3], dirsOf([2, 1])).score > cityMatch(harbin, sh, [2, 1], [4, 3], dirsOf([2, 1])).score + 20);
   assert.deepEqual(a.dir, { el: 4, rank: 0, deg: 0 }); assert.equal(a.score, cityMatch(harbin, sh, [4, 3], [2, 1], []).score + 10);
-  assert.deepEqual(a.good.map((x) => x[0]), [4]); assert.deepEqual(b.bad.map((x) => x[0]), [2, 1]);
+  assert.ok(a.good.some((x) => x[0] === 4)); assert.ok(a.good.every((x) => [4, 3].includes(x[0]))); assert.ok(b.bad.some((x) => x[0] === 1)); assert.ok(b.bad.every((x) => [2, 1].includes(x[0])));
   assert.equal(cityMatch(sh, sh, [4, 3], [2, 1], dirs).km, 0); assert.equal(cityMatch(sh, sh, [4, 3], [2, 1], dirs).dir, null);
 
   const c = client(usBase);

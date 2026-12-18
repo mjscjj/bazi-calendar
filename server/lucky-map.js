@@ -7,6 +7,8 @@ import fs from 'node:fs';
 
 const DATA = JSON.parse(fs.readFileSync(new URL('./places.json', import.meta.url), 'utf8'));
 export const PLACES = DATA.places;
+// 知名城市的「气质」：人在那里过的是什么日子（city-life.json，人工标注：城市 id → [名字, 气质…]）
+const LIFE = JSON.parse(fs.readFileSync(new URL('./city-life.json', import.meta.url), 'utf8'));
 const BY_ID = new Map(PLACES.map((p) => [p.id, p]));
 export const placeById = (id) => BY_ID.get(Number(id)) || null;
 // 没选过出发城市的人：按浏览器时区猜（这个时区里人最多的城市）
@@ -32,7 +34,16 @@ const brief = (p) => ({ id: p.id, n: p.n, ...(p.zh ? { zh: p.zh } : {}), ...(p.e
 export const placeOut = brief;
 
 // ---------- 一座城市的元素 ----------
-// 城市偏哪几个元素，看三样实在的东西：气候、地势、水（数据在 places.json 里：k 气候分区、h 海拔、sea / lake / river）。
+// 城市偏哪几个元素，先看它的气质，再看水土。
+// 气质：现在在那里生活是什么样（金融、贸易、科技、文化…），只有知名城市标了（city-life.json）。标了的城市，气质占六成、水土占四成；
+// 没标的只看水土。下面是每种气质 → 木火土金水各几分：钱和规则属金，流通往来属水，电与光、热闹属火，生长和学问属木，厚重安稳属土
+const TRAITS = {
+  finance: [0, 0, 0, 4, 1], trade: [0, 0, 0, 1, 3], tech: [0, 3, 0, 1, 0], industry: [0, 1, 0, 3, 0], energy: [0, 3, 0, 0, 0], culture: [3, 1, 0, 0, 0],
+  capital: [0, 0, 3, 1, 0], heritage: [0, 0, 3, 0, 0], green: [3, 0, 0, 0, 1], show: [0, 3, 0, 0, 0], resort: [0, 1, 0, 0, 3], faith: [0, 2, 2, 0, 0],
+};
+const LIFE_SHARE = 0.6;
+const GREEN = { rain: 3, monsoon: 2, humid: 2, oceanic: 2, spring: 2, savanna: 1, med: 1, conthot: 1, cont: 1, subarctic: 1 };
+// 水土看四样实在的东西：气候、草木、地势、水（数据在 places.json 里：k 气候分区、h 海拔、sea / lake / river）。
 // 气候按「五气」对：温润多绿属木、热属火、湿属土、燥属金、寒属水。下面是柯本 30 类气候 → [页面上说的那一类, 木火土金水各几分]
 const CLIMATE = [null,
   ['rain', [2, 3, 2, 0, 1]], ['rain', [2, 3, 2, 0, 1]], ['savanna', [1, 4, 1, 1, 0]],
@@ -44,22 +55,29 @@ const CLIMATE = [null,
   ['conthot', [1, 1, 2, 1, 2]], ['cont', [2, 0, 1, 1, 3]], ['subarctic', [1, 0, 0, 1, 5]], ['subarctic', [1, 0, 0, 1, 5]],
   ['conthot', [2, 1, 2, 0, 2]], ['cont', [3, 0, 1, 0, 3]], ['subarctic', [2, 0, 0, 0, 5]], ['subarctic', [2, 0, 0, 0, 5]],
   ['polar', [0, 0, 0, 1, 5]], ['polar', [0, 0, 0, 1, 6]]];
-// 返回 { els: 五个元素各占百分之几（加起来 100）, why: 每条理由 [哪一类, 具体是什么, 它添了哪几个元素（多的在前）, 海拔（只有地势带）] }
+// 返回 { els: 五个元素各占百分之几（加起来 100）, why: 每条理由 [哪一类, 具体是什么, 它添了哪几个元素（多的在前）, 海拔（只有地势带）] }，气质的理由（life）排在前面
 export function cityElements(p) {
   const pts = [0, 0, 0, 0, 0], why = [];
   const add = (kind, key, give, n) => { give.forEach((v, e) => { pts[e] += v; }); why.push([kind, key, give.map((v, e) => [v, e]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1]), ...(n === undefined ? [] : [n])]); };
   // 气候分量最重（乘 1.5）；南北回归线之间日照足，再添两分火，纬度 30 以内添一分
   if (CLIMATE[p.k]) add('climate', CLIMATE[p.k][0], CLIMATE[p.k][1].map((v) => v * 1.5));
   if (Math.abs(p.lat) <= 23.5) add('sun', 'tropic', [0, 2, 0, 0, 0]); else if (Math.abs(p.lat) <= 30) add('sun', 'warm', [0, 1, 0, 0, 0]);
+  // 草木：气候养得出多少绿（没有逐城的植被数据，按气候类型估）。雨林四季常绿添三分木，湿润温和的添两分，有旱季或寒冬的一分，荒漠、草原、极地没有
+  const green = GREEN[CLIMATE[p.k]?.[0]] || 0;
+  if (green) add('green', ['', 'some', 'leafy', 'lush'][green], [green, 0, 0, 0, 0]);
   // 水：海边（25 公里内）3 分、近海 1 分，大湖边、大河边各 2 分，合起来最多 4 分
   const sea = p.sea <= 25 ? 'sea' : p.sea <= 60 ? 'nearsea' : '', wet = (sea === 'sea' ? 3 : sea ? 1 : 0) + (p.lake ? 2 : 0) + (p.river ? 2 : 0);
   // 地势：高原（2500 米以上）金石气重，山城属土；不高也不靠水的内陆平原算一分土
   if (p.h >= 2500) add('land', 'plateau', [0, 0, 2, 3, 0], p.h); else if (p.h >= 1200) add('land', 'highland', [0, 0, 3, 1, 0], p.h); else if (p.h >= 400) add('land', 'hills', [0, 0, 2, 0, 0], p.h); else if (!wet) add('land', 'plain', [0, 0, 1, 0, 0]);
   if (wet) add('water', [sea, p.lake ? 'lake' : '', p.river ? 'river' : ''].filter(Boolean).join('+'), [0, 0, 0, 0, Math.min(wet, 4)]);
+  // 气质：各项相加，和水土各自折成一份，再按六四合起来
+  const traits = (LIFE[p.id] || []).slice(1).filter((k) => TRAITS[k]), life = [0, 0, 0, 0, 0], lifeWhy = [];
+  for (const k of traits) { TRAITS[k].forEach((v, e) => { life[e] += v; }); lifeWhy.push(['life', k, TRAITS[k].map((v, e) => [v, e]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1])]); }
+  const sum = pts.reduce((a, b) => a + b, 0) || 1, lifeSum = life.reduce((a, b) => a + b, 0), share = lifeSum ? LIFE_SHARE : 0;
   // 折成百分比：先各自取整，差的几个点补给小数部分最大的
-  const sum = pts.reduce((a, b) => a + b, 0) || 1, exact = pts.map((v) => (v / sum) * 100), els = exact.map(Math.floor);
+  const exact = pts.map((v, e) => ((v / sum) * (1 - share) + (lifeSum ? (life[e] / lifeSum) * share : 0)) * 100), els = exact.map(Math.floor);
   for (const e of exact.map((v, i) => [v - els[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - els.reduce((a, b) => a + b, 0))) els[e[1]]++;
-  return { els, why, icon: iconOf(why) };
+  return { els, why: [...lifeWhy, ...why], icon: iconOf(why) };
 }
 // 城市的代表景物（页面上画成图标，填它主要元素的颜色）：高原山城画山，极寒画雪，沙漠画沙丘，热带画椰树，
 // 海边画浪，大河边画河，丘陵画丘，温润多绿的画树，其余画城
