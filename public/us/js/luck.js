@@ -7,7 +7,7 @@
 // an everyday color, this solar term's, or very rarely the Lucky Clover. Holiday pouches hang themselves on Today on the day.
 // Hang one on Today for 24 hours, once; then it turns grey on the shelf. Earned only, never sold. The server decides everything.
 // The counts come from the server (content/luck.json); the English text lives in content.json → luck.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, helpButton, openHelp, t, zh, LOCALE, shareLink, store, soundOn, ac, MONTHS } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, helpButton, openHelp, t, zh, LOCALE, shareLink, store, soundOn, ac, MONTHS, plusHidden } from './core.js';
 import { calmSound, BREATH } from './calm.js';
 import { needAccount } from './onboard.js';
 import { BRAND } from './plus.js';
@@ -262,8 +262,9 @@ async function calmHistory() {
 const LOCK = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>';
 export function breatheSheet() {
   let m = T().breatheMinutes[0], timer = 0, began = 0, sound = null, awake = null;
-  const KINDS = [['music', t('Music')], ['ocean', t('Ocean')], ['song', t('Soul Music')], ['off', t('No sound')]];
+  const KINDS = [['music', t('Music')], ['ocean', t('Ocean')], ['song', t('Soul Music')], ['off', t('No sound')]].filter(([k]) => k !== 'song' || !plusHidden());
   let kind = store.get('calm') || (soundOn() ? 'music' : 'off');
+  if (kind === 'song' && plusHidden()) kind = 'music';
   // mine: /api/music (your songs, and whether you are a member); pick: the month chosen; making: that song's sound on its
   // way; fed: the month now playing in `sound`; locked: a non-member tapped Soul Music
   let mine = null, pick = null, making = null, fed = null, locked = false;

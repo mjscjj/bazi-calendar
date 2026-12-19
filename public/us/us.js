@@ -1,7 +1,7 @@
 // Flow Day — entry and routing. Same backend and features as the Chinese edition (流日历), in English.
 // Tabs: Today / Calendar / Oracle / Friends; You and Settings open from the avatar. Without an account the app still
 // works on a birthday kept on this phone; saving things asks for a free account.
-import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords } from './js/core.js';
+import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords, plusHidden, PLUS_PAGES } from './js/core.js';
 import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth, pageMail, authResult, resumeEmailCode, clearUnrelatedDraft } from './js/onboard.js';
 import { pageToday } from './js/today.js';
 import { pageCalendar } from './js/calendar.js';
@@ -84,6 +84,7 @@ function render() {
   if (S.noBirth && !['terms', 'privacy'].includes(page)) page = 'needbirth';
   else if (APP.includes(page) && !you()) page = 'home';
   else if (ACCOUNT.includes(page) && !S.me) page = you() ? 'me' : 'home';
+  if (PLUS_PAGES.includes(page) && plusHidden()) { location.replace('#/me'); return; }
   clearUnrelatedDraft(page === 'pick' ? 'calendar' : page === 'luck' ? 'oracle' : page);
   let code = parts[1] || '';
   try { code = decodeURIComponent(code); } catch {}

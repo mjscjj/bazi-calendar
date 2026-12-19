@@ -5,7 +5,7 @@ import { phaseOf, PHASE_LEVEL } from './phases.js';
 // with what this one means. Also all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
 import { $, $$, esc, S, api, store, track, toast, openHelp, helpButton, reduced, buzz, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
-  WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
+  WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, plusHidden, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
@@ -125,14 +125,14 @@ export async function pageMe(want) {
     <div class="card me-top">
       <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
       ${S.me ? '' : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
-      ${!S.me && !zh ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
+      ${!S.me && !zh && !plusHidden() ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
     </div>
-    ${S.me ? signature() : ''}
+    ${S.me && !plusHidden() ? signature() : ''}
     <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')], ['trail', t('Footprints')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
     <div id="meBody"></div>
     </div>`;
   $('#meSave')?.addEventListener('click', () => needAccount());
-  if (S.me) sigFill();
+  if (S.me && !plusHidden()) sigFill();
   $$('.me-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.tab === 'trail' && needAccount(t('Create a free account to keep your footprints.'))) return;
     tab = b.dataset.tab; store.set('meTab', tab); $$('.me-tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); track('us_me_tab', { tab }); drawTab();
@@ -290,7 +290,7 @@ async function trailTab(box) {
   box.innerHTML = `<div class="trail">${f.since ? `<p class="small trail-since">${t('With Flow Day since {date}', { date: fmt(f.since, 'md') })}</p>` : ''}
     <div class="trailgrid">${tiles.map(([k, n, label, href, sub]) => `<a class="ttile" href="${href}" data-k="${k}"><b data-n="${n}">0</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</a>`).join('')}</div>
     <a class="card recap-link" href="#/recap"><span>✦</span><div><b>${t('Your month')}</b><p class="small">${t('Your days, moods and best moments this month')}</p></div><small>›</small></a>
-    <div class="card linklist me-links"><a href="#/lockscreen">${t('Living lock screen')} <small>›</small></a><a href="#/plus">${t('Membership')} <small>›</small></a></div></div>`;
+    <div class="card linklist me-links"><a href="#/lockscreen">${t('Living lock screen')} <small>›</small></a>${plusHidden() ? '' : `<a href="#/plus">${t('Membership')} <small>›</small></a>`}</div></div>`;
   $$('.ttile [data-n]').forEach((b) => countUp(b, +b.dataset.n, 600));
 }
 // the ten-year cycles: a row to scroll, this one in the middle, and a line on what it means
@@ -406,7 +406,9 @@ export function pageHow() {
 
 // ---------- terms and privacy (text in legal.js) ----------
 export function pageLegal(kind) {
-  const L = legal(t), [title, parts] = L[kind] || L.terms;
+  const L = legal(t), [title, all] = L[kind] || L.terms;
+  // the app with nothing for sale doesn't describe how to pay
+  const parts = plusHidden() ? all.filter(([h]) => h !== t('Flow Day Plus') && h !== t('App Store purchases')) : all;
   const body = parts.map(([h, p]) => `${h ? `<h3 class="h3">${h}</h3>` : ''}<p>${p}</p>`).join('\n    ');
   view().innerHTML = `<div class="page legal"><p class="label" style="margin-top:6px">${t('Last updated {date}', { date: fmt(LEGAL_UPDATED, 'long') })}</p><h1 class="display" style="font-size:clamp(36px,9vw,50px)">${title}</h1>${body}</div>`;
 }

@@ -2,7 +2,7 @@ import { hasStore, offer } from './storekit.js';
 // Friends: your people, how each of you is doing today, and who to reach; the painting each pair makes;
 // inviting; and the pair page after opening a friend's link.
 import { mid } from './artsize.js';
-import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen, plusHidden } from './core.js';
 import { sendPairCard, sendDayCard } from './share.js';
 import { needAccount } from './onboard.js';
 import { dateField, pickDate } from './pickers.js';
@@ -88,14 +88,14 @@ export async function pageFriends() {
       <div class="phead"><p class="eyebrow">${t('Friends')}</p><h1 class="h1">${t('You and your friends')}</h1>
       <p class="sub">${t('Send a friend your link. Once they add their birthday, you’ll both see the painting you make together, how each other’s day is going, and good days to meet up.')}</p></div>
       <button class="btn block" id="invite">${t('Invite a friend')}</button>
-      <button class="btn ghost block kin-add" id="addKin">${t('Add by birthday')}<span class="kin-tag">✦ ${t('Members')}</span></button>
-      <p class="hint kin-note">${t('No invite needed: enter their birthday and see how you two fit.')}</p>
+      ${plusHidden() ? '' : `<button class="btn ghost block kin-add" id="addKin">${t('Add by birthday')}<span class="kin-tag">✦ ${t('Members')}</span></button>
+      <p class="hint kin-note">${t('No invite needed: enter their birthday and see how you two fit.')}</p>`}
       <div id="reach"></div>
     </div>
     <div id="flist">${S.me ? loading(160) : ''}</div></div></div>`;
   $('#invite').addEventListener('click', inviteSheet);
   let canKin = false;
-  $('#addKin').addEventListener('click', () => (needAccount(t('Create a free account to save Match Profiles.')) ? null : canKin ? kinSheet() : kinLockedSheet()));
+  $('#addKin')?.addEventListener('click', () => (needAccount(t('Create a free account to save Match Profiles.')) ? null : canKin ? kinSheet() : kinLockedSheet()));
   if (!S.me) { $('#flist').innerHTML = emptyHtml(); return; }
   try {
     const { list: real, opened = [], kin = [], canKin: ck } = await api('GET', 'friends');

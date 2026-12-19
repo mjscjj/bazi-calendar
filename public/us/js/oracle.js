@@ -1,6 +1,6 @@
 import { allowAI } from './ai-permissions.js';
 import { hasStore, offer } from './storekit.js';
-import { iosApp } from './core.js';
+import { iosApp, plusHidden } from './core.js';
 // Luck: two tabs, Ask the Oracle (this file) and Grow your luck (luck.js), with the progress strip under them.
 // Ask the Oracle: the Daily Oracle (the English Guanyin oracle), in three steps. Same rules as the Chinese edition's 每日一签:
 // 1. write what's on your mind (the server works out what it's about) → 2. a full-screen ritual: hold to shake the tube, a lot jumps out,
@@ -100,7 +100,7 @@ function moreHtml() {
   if (!S.me) return '';
   const all = todayDraws(), I = info(), last = all.at(-1);
   if (!last || !['done', 'closed'].includes(last.status)) return '';
-  if (!I.plus) return `<button type="button" class="orc-more-link" id="moreOffer">${t('Ask about another matter')} <span aria-hidden="true">›</span></button>`;
+  if (!I.plus) return plusHidden() ? '' : `<button type="button" class="orc-more-link" id="moreOffer">${t('Ask about another matter')} <span aria-hidden="true">›</span></button>`;
   if (all.length >= I.max) return `<p class="hint orc-more-done">${t("You've asked about {n} matters today. Come back tomorrow for new lots.", { n: I.max })}</p>`;
   return `<div class="orc-more"><div><b>${t('Ask about another matter')}</b><small>${t('{n} of {max} matters today', { n: all.length, max: I.max })}</small></div><button class="btn sm" id="moreGo">${t('Begin ›')}</button></div>`;
 }
@@ -385,6 +385,7 @@ async function refreshOracle() {
   catch (e) { toast(e.message); }
 }
 async function plusOffer(from) {
+  if (plusHidden()) return;
   if (hasStore()) return offer(async () => {
     await refreshOracle();
     if (!$('#orc')) return;

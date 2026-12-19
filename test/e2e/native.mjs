@@ -1,6 +1,7 @@
 // Local only. Stub the iOS plugin FlowDayNative and check the website uses it:
 // Settings → Daily reminder (pick a time, turn off, permission denied) and the share sheet / invite going through the native sheet.
 // Without the plugin (a browser) the reminder row must not show.
+// In the app with in-app purchase off, someone who isn't a member sees nothing for sale: no locks, no membership page; a member still does.
 import assert from 'node:assert/strict';
 import { openDb } from '../../server/db.js';
 import { createServer } from '../../server/app.js';
@@ -78,6 +79,27 @@ try {
       assert.ok(inv.url.includes('/i/') && inv.text, 'invite shared natively');
     }
     if (!deny) {
+      // nothing for sale in the app while in-app purchase is off: no members' corner, no membership links, no locked buttons
+      await p.goto(base + '/#/me'); await p.waitForSelector('.me-top');
+      assert.equal(await p.locator('#sig').count(), 0, 'no members corner');
+      await p.goto(base + '/#/me?tab=trail'); await p.waitForSelector('.me-links');
+      assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership link on You');
+      await p.goto(base + '/#/settings'); await p.waitForSelector('[data-a=out]');
+      assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership row in Settings');
+      await p.goto(base + '/#/friends'); await p.waitForSelector('#invite');
+      assert.equal(await p.locator('#addKin').count(), 0, 'no members-only button on Friends');
+      for (const pg of ['plus', 'name', 'house', 'music', 'map']) {
+        await p.goto(base + '/#/' + pg); await p.waitForFunction(() => location.hash === '#/me');
+      }
+      await p.goto(base + '/#/terms'); await p.waitForSelector('#view h1');
+      assert.ok(!/Gumroad|App Store purchases/.test(await p.locator('#view').innerText()), 'terms do not describe paying');
+      assert.equal(await p.locator('#view').getByText(/For members|Become a member|Unlock Flow Day/).count(), 0);
+      // a membership bought on the website still opens everything in the app
+      db.run("UPDATE users SET member_until = ? WHERE username LIKE 'native-appfalse-%'", new Date(Date.now() + 30 * 864e5).toISOString());
+      await p.goto(base + '/#/me'); await p.reload(); await p.waitForSelector('#sig');
+      await p.goto(base + '/#/plus'); await p.getByText(/You're a .* member/).waitFor();
+      db.run("UPDATE users SET member_until = NULL WHERE username LIKE 'native-appfalse-%'");
+      await p.goto(base + '/#/settings'); await p.reload();
       // signing out wipes the widget right away
       await p.goto(base + '/#/settings'); await p.waitForSelector('[data-a=out]');
       await p.evaluate(() => { calls.length = 0; });
