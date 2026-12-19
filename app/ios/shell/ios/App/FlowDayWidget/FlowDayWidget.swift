@@ -76,9 +76,18 @@ struct Now {
     }
     var segIndex: Int { hour == 23 ? 0 : ((hour + 1) % 24) / 2 }
     var segHours: [WSeg] { (hour == 23 ? e.tomorrow?.hours : day?.hours) ?? [] }
-    var segEnd: Int { ((seg?.start ?? hour) + 2) % 24 }
-    var nextSeg: WSeg? { let h = segHours; return segIndex + 1 < h.count ? h[segIndex + 1] : e.tomorrow?.hours.first }
-    func w(_ k: String) -> String { e.data?.word(k) ?? k }
+    // Neighbouring segments with the same cup read as one stretch: "Full cup · until 3 PM", then what comes next
+    var runEnd: Int {
+        let h = segHours; guard segIndex < h.count else { return segIndex }
+        var i = segIndex
+        while i + 1 < h.count, h[i + 1].cup == h[segIndex].cup { i += 1 }
+        return i
+    }
+    var segEnd: Int { let h = segHours; return runEnd < h.count ? (h[runEnd].start + 2) % 24 : (hour + 2) % 24 }
+    var nextSeg: WSeg? { let h = segHours; return runEnd + 1 < h.count ? h[runEnd + 1] : nil }
+    var colon: String { lang.hasPrefix("zh") ? "：" : ": " }
+    func w(_ k: String) -> String { e.data?.word(k) ?? Now.fallback[k] ?? k }
+    static let fallback: [String: String] = ["now": Lang.t("Now", "现在", "現在", "Ahora")]
     func cupName(_ c: String) -> String { e.data?.cups[c] ?? c }
     var until: String { w("until").replacingOccurrences(of: "{t}", with: Lang.hour(segEnd, lang: lang)) }
     var signSlug: String { day?.sign.slug ?? Pillars.slug(e.date) }
@@ -155,7 +164,7 @@ struct TodayPageView: View {
     }
     private func tomorrowLine(_ n: Now) -> String {
         guard let t = e.tomorrow else { return n.signName }
-        return "\(n.w("tomorrow")): \(t.word) · \(t.score)"
+        return "\(n.w("tomorrow"))\(n.colon)\(t.word) · \(t.score)"
     }
 }
 
@@ -290,7 +299,7 @@ struct TearOffView: View {
                     Color.clear.overlay { Painting(slug: n.signSlug) }
                     if let d = n.day, let first = d.doList.first {
                         (Text("\(n.w("best")) \(d.best.label)").font(FD.font(10.5, .black)).foregroundColor(FD.ink)
-                         + Text(" · \(n.w("makeRoom")): \(first)").font(FD.font(10.5, .bold)).foregroundColor(FD.ink2))
+                         + Text(" · \(n.w("makeRoom"))\(n.colon)\(first)").font(FD.font(10.5, .bold)).foregroundColor(FD.ink2))
                             .lineLimit(2).minimumScaleFactor(0.85)
                             .padding(.horizontal, 9).padding(.vertical, 6)
                             .frame(maxWidth: .infinity, alignment: .leading)
