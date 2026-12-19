@@ -32,3 +32,8 @@ export async function pushWidget() {
     store.set('widgetKey', key);
   } catch {}
 }
+// Signing out or deleting the account: the widget forgets the person at once (the read-only token outlives the session)
+export async function clearWidget() {
+  store.del('widgetKey');
+  if (canWidget()) { try { await kit().setWidgetData({}); } catch {} }
+}

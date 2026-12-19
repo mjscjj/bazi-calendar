@@ -77,6 +77,15 @@ try {
       const inv = await p.evaluate(() => calls.find((c) => c[0] === 'share')[1]);
       assert.ok(inv.url.includes('/i/') && inv.text, 'invite shared natively');
     }
+    if (!deny) {
+      // signing out wipes the widget right away
+      await p.goto(base + '/#/settings'); await p.waitForSelector('[data-a=out]');
+      await p.evaluate(() => { calls.length = 0; });
+      await p.click('[data-a=out]');
+      await p.waitForFunction(() => calls.some((c) => c[0] === 'widget'));
+      const cleared = await p.evaluate(() => calls.find((c) => c[0] === 'widget')[1]);
+      assert.ok(!cleared.data && !cleared.token, 'widget cleared on sign-out');
+    }
     assert.deepEqual(errors, []);
     console.log(deny ? 'denied permission handled' : 'reminder, share and invite go native');
     await p.close();

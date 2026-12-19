@@ -7,7 +7,7 @@ import { needAccount, setGuest, loginMethods } from './onboard.js';
 import { applyTheme } from './me.js';
 import { langName } from './i18n.js';
 import { langSheet } from './langs.js';
-import { canReminder, reminderStatus, setReminder, cancelReminder } from './native.js';
+import { canReminder, reminderStatus, setReminder, cancelReminder, clearWidget } from './native.js';
 
 const view = () => $('#view');
 const FB_TYPE = '建议'; // the Chinese edition's feedback category; the US edition files everything as a suggestion
@@ -73,7 +73,7 @@ export function pageSettings() {
       return;
     }
     store.set('signedOut', 1); // show the account picker next time
-    store.del('widgetKey'); // the next Today sends the widget the guest view (or clears it)
+    clearWidget();
     S.me = null; location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth'));
   });
   $('[data-a=del]')?.addEventListener('click', deleteSheet);
@@ -139,7 +139,7 @@ function deleteSheet() {
     <p class="err"></p><button class="btn block danger-btn" type="submit" style="margin-top:10px">${t('Delete everything')}</button></form>`);
   $('#delForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try { await api('POST', 'me/delete', e.target.pw ? { password: e.target.pw.value } : { email: e.target.email.value }); closeSheet(); S.me = null; toast(t('Your account has been deleted')); location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); }
+    try { await api('POST', 'me/delete', e.target.pw ? { password: e.target.pw.value } : { email: e.target.email.value }); closeSheet(); S.me = null; clearWidget(); toast(t('Your account has been deleted')); location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); }
     catch (x) { e.target.querySelector('.err').textContent = x.message; }
   });
 }

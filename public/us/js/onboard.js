@@ -562,5 +562,5 @@ export function pageNeedBirth() {
   };
   wireDateField(field);
   f.addEventListener('submit', (e) => { e.preventDefault(); go(); });
-  $('#nbOut').addEventListener('click', async (e) => { e.preventDefault(); await api('POST', 'auth/logout').catch(() => {}); location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); });
+  $('#nbOut').addEventListener('click', async (e) => { e.preventDefault(); await api('POST', 'auth/logout').catch(() => {}); import('./native.js').then((m) => m.clearWidget()); location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); });
 }
