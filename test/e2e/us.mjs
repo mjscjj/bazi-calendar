@@ -182,7 +182,7 @@ check(!!(await p.$('.l3-keep .l3-gold')) && !(await p.$('.miniwall')), 'recap op
 await shot(p, 'f3-recap-letter', true);
 await p.goto(base + '#/collection'); await p.waitForFunction(() => location.hash === '#/recap'); await p.waitForSelector('.recap h1'); check(true, 'the old collection link lands on the month recap');
 await p.goto(base + '#/me'); await p.waitForSelector('.me-tabs'); await p.click('.me-tabs [data-tab=chart]'); await p.waitForSelector('#meBody .ychip'); await p.waitForTimeout(1000); await shot(p, 'f1-me', true);
-await p.click('.me-tabs [data-tab=life]'); await p.waitForSelector('#meBody a.hs-link[href="#/house"]'); await shot(p, 'f1-me-life', true);
+await p.click('.me-tabs [data-tab=life]'); await p.waitForSelector('#meBody .lrow'); check(!(await p.$('#meBody a.hs-link')), 'the living guide has no home card'); await shot(p, 'f1-me-life', true);
 await p.click('.me-tabs [data-tab=trail]'); await p.waitForSelector('#meBody .ttile'); await shot(p, 'f1-me-trail', true); check(true, 'Me tabs show chart, living guide and footprints');
 step('invite'); const code = await p.evaluate(async () => (await (await fetch('../api/me/invite')).json()).code);
 const q = await mk(); await q.goto(base + `#/i/${code}`); await q.waitForSelector('#pairForm'); await q.waitForTimeout(400); await shot(q, 'g1-invite');

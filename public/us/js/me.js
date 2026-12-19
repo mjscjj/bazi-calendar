@@ -268,8 +268,7 @@ function lifeTab(box, ch, card) {
       <p class="label">${t('Body')}</p><h3 class="h3">${t('Care and movement')}</h3>
       ${xi.map((e) => `<div class="lrow">${elDot(e)}<div><p>${esc(L.body[e])}</p><p class="small"><b>${t('Move')}</b> · ${esc(L.move[e])}</p></div></div>`).join('')}
       <p class="hint">${esc(L.disclaimer)}</p>
-    </div>
-    <a class="card life hs-link" href="#/house"><img src="art/luck/sig-home.webp" alt="" width="72" height="72"><div><p class="label">✦ ${t('Home Harmony')}</p><h3 class="h3">${t('Live in a home that lifts you')}</h3><p class="small">${t('A few changes to your layout, and life runs smoother.')}</p></div><span class="go">›</span></a></div>`;
+    </div></div>`;
 }
 
 // ---------- your footprints: what you've done in Flow Day, each opening its history ----------

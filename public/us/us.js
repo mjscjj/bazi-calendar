@@ -50,7 +50,23 @@ const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'me', 'se
 const ACCOUNT = ['collection', 'recap', 'lockscreen']; // these keep things, so they need an account
 const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'mail', 'needbirth'];
 const WITH_FOOT = ['home', 'terms', 'privacy', 'sign', 'sixty', 'how'];
-let lastPath = '', firstRender = false;
+let lastPath = '', firstRender = false, lastFd = 0, upFd = 0;
+// where Back goes when there is no in-app page to go back to (the page was opened from a link or a reload)
+const PARENT = { me: '#/today', settings: '#/me', recap: '#/me', lockscreen: '#/me', plus: '#/me', name: '#/me', house: '#/me', music: '#/me', map: '#/me', pair: '#/friends', how: '#/', sixty: '#/', terms: '#/', privacy: '#/', sign: '#/' };
+function backTo(page, q) {
+  if (page === 'today' && q.get('d')) return '#/today';
+  if (page === 'calendar' && q.get('t')) return '#/calendar';
+  return PARENT[page] || '';
+}
+// a back arrow at the top left of every page below the four tabs; it steps back through the app, or up to the parent page
+function topBack(page, q) {
+  const to = backTo(page, q);
+  let b = $('#topBack');
+  if (!b && to) { b = document.createElement('button'); b.id = 'topBack'; b.type = 'button'; b.className = 'topback'; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'; $('.top').prepend(b);
+    b.addEventListener('click', () => { if (history.state?.fd > 1) history.back(); else { upFd = history.state?.fd || 1; location.replace(b.dataset.to); } }); } // up to the parent in place, so Back never bounces between the two
+  if (b) { b.hidden = !to; b.dataset.to = to; b.setAttribute('aria-label', t('Back')); }
+  document.body.classList.toggle('has-back', !!to);
+}
 function render() {
   if (!S.C) return; // content still loading (a tap on the first paint): the boot renders the current hash once it arrives
   const h = location.hash.replace(/^#/, '') || '/', [path, qs] = h.split('?'), parts = path.split('/').filter(Boolean), q = new URLSearchParams(qs || '');
@@ -101,10 +117,12 @@ function render() {
   document.body.classList.toggle('has-tabs', !!you() && !NO_TABS.includes(page));
   document.body.classList.toggle('with-foot', WITH_FOOT.includes(page));
   topRight(page);
+  if (history.state?.fd) lastFd = history.state.fd; else { lastFd = upFd || lastFd + 1; upFd = 0; history.replaceState({ fd: lastFd }, ''); } // how deep into the app this entry is
+  topBack(page, q);
   const tab = page === 'pair' ? 'friends' : page;
   $$('.tabs a').forEach((a) => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (path !== lastPath) { scrollTo(0, 0); lastPath = path; track('us_visit', { page, guest: !S.me && !!S.guest }); }
-  if (q.get('r') === '1') { q.delete('r'); const rest = q.toString(); history.replaceState(null, '', `#${path}${rest ? '?' + rest : ''}`); }
+  if (q.get('r') === '1') { q.delete('r'); const rest = q.toString(); history.replaceState(history.state, '', `#${path}${rest ? '?' + rest : ''}`); }
 }
 // top right: your avatar (opens You); "Sign in" for anyone without an account (not on needbirth: they're signed in, the birthday is missing)
 function topRight(page) {
