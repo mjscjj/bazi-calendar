@@ -52,6 +52,7 @@ const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'mail', 'needbirth'];
 const WITH_FOOT = ['home', 'terms', 'privacy', 'sign', 'sixty', 'how'];
 let lastPath = '', firstRender = false;
 function render() {
+  if (!S.C) return; // content still loading (a tap on the first paint): the boot renders the current hash once it arrives
   const h = location.hash.replace(/^#/, '') || '/', [path, qs] = h.split('?'), parts = path.split('/').filter(Boolean), q = new URLSearchParams(qs || '');
   closeSheet();
   // a full-screen moment left by navigating away (e.g. Back during the name reveal): remove it and let the page scroll again

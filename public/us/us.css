@@ -15,6 +15,11 @@
   --ease: cubic-bezier(.22, .8, .24, 1);
   color-scheme: only light;
 }
+/* 繁體中文用繁体字形的字体：只写 SC 字体时，繁体字会按简体的字形画出来 */
+:root:lang(zh-TW) {
+  --sans: 'Nunito', ui-rounded, system-ui, 'PingFang TC', 'Hiragino Sans CNS', 'Microsoft JhengHei', 'Noto Sans CJK TC', 'Noto Sans TC', sans-serif;
+  --cjk: 'PingFang TC', 'Hiragino Sans CNS', 'Noto Sans CJK TC', 'Noto Sans TC', sans-serif;
+}
 [data-theme=dark] { --bg: #111114; --card: #1A1A1F; --line: #2A2A31; --ink: #F2F1EE; --ink-2: #B9B6B0; --ink-3: #85827C; --soft: #232329;
   --good: #8FD0A6; --good-bg: rgba(63, 143, 99, .18); --bad: #F0A08E; --bad-bg: rgba(224, 87, 62, .16); color-scheme: dark; }
 body.has-tabs { --tabs: calc(60px + env(safe-area-inset-bottom)); }
