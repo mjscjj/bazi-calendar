@@ -67,25 +67,18 @@ function reasonRow([kind, key, els, n]) {
 }
 // the city's five elements, one labelled bar each, always in the same order (the colour never has to carry the name alone)
 const meters = (els) => `<ul class="mc-meters">${els.map((v, e) => `<li style="--c:${elColor(e)};--i:${e}"><b>${glyph(e)}</b><small>${elName(e)}</small><span><i style="--w:${v}%"></i></span><em>${v}%</em></li>`).join('')}</ul>`;
-// what the score rests on, in words
-function fitNotes(a, home) {
-  const lines = [], el = (e) => `<b style="--c:${elColor(e)}">${elName(e)}</b>`;
-  for (const [e, pct, rank] of a.good || []) lines.push(['up', rank === 0 ? t('{el} makes up {n}% of this city. It is your first lucky element.', { el: el(e), n: pct }) : t('{el} makes up {n}% of this city. It is one of your lucky elements.', { el: el(e), n: pct })]);
-  for (const [e, pct] of a.bad || []) lines.push(['down', t('{el} makes up {n}% of this city. It is an element that drains you a little.', { el: el(e), n: pct })]);
-  if (!lines.length) lines.push(['flat', t('Its strongest elements neither lift nor drain you much.')]);
-  if (a.dir) lines.push(['up', a.dir.rank ? t('It lies {dir} of {home}, in your second lucky direction.', { dir: dirName(a.dir.deg).toLowerCase(), home: esc(nameOf(home)) }) : t('It lies {dir} of {home}, in your main lucky direction.', { dir: dirName(a.dir.deg).toLowerCase(), home: esc(nameOf(home)) })]);
-  else if (a.km >= 40) lines.push(['flat', t('From {home} it is not in one of your lucky directions.', { home: esc(nameOf(home)) })]);
-  return `<ul class="mc-notes">${lines.map(([k, s]) => `<li class="${k}">${s}</li>`).join('')}</ul>`;
-}
-// how the score adds up, kept folded until asked for (a tap on the line under the notes, or on the score itself), line by line: where everyone starts, what each element adds or takes, the direction, and the total
-function sumRows(a) {
-  const s = a.sum, signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : '0'), el = (e, pct) => `<i style="--c:${elColor(e)}">${glyph(e)}</i>${elName(e)} ${pct}%`;
-  const kind = (rank) => (rank === 0 ? t('your first lucky element') : rank === 1 ? t('your second lucky element') : rank > 1 ? t('a lucky element') : t('drains you a little'));
-  return `<button type="button" class="mc-sumtog" id="mcSumTog" aria-expanded="false"><i aria-hidden="true">?</i>${t('How the score adds up')}</button><div id="mcSum" hidden><ul class="mc-sum"><li><span>${t('Where everyone starts')}</span><b>${s.base}</b></li>
-    ${s.parts.map(([e, pct, rank, n]) => `<li class="${n < 0 ? 'down' : 'up'}"><span>${el(e, pct)}<small>${kind(rank)}</small></span><b>${signed(n)}</b></li>`).join('')}
-    ${s.dir ? `<li class="up"><span>${a.dir.rank ? t('In your second lucky direction') : t('In your main lucky direction')}</span><b>${signed(s.dir)}</b></li>` : ''}
-    <li class="total"><span>${t('match')}</span><b>${a.score}</b></li></ul>
-    <p class="mc-sumnote">${t('The more of your lucky elements a city holds, the higher it scores, the first one most of all. Elements that drain you take points away.')}${s.total > 99 ? ` ${t('Scores stop at 99.')}` : s.total < 18 ? ` ${t('Scores stop at 18.')}` : ''}</p></div>`;
+// the city's elements and what each does for this person, in one table: share, which kind of element it is for them, and the points it adds or takes; then the direction, and the total over where everyone starts
+function matchTable(a) {
+  const s = a.sum, signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : '0');
+  const kind = (rank) => [t('your first lucky element'), t('your second lucky element'), t('your third lucky element')][rank] || (rank > 2 ? t('a lucky element') : t('drains you a little'));
+  const pts = (e) => s.parts.find((r) => r[0] === e)?.[3] || 0;
+  // what adds comes first (the most first), then the direction, then what does nothing, then what takes away
+  const order = a.els.map((v, e) => [v, e]).sort((x, y) => pts(y[1]) - pts(x[1]) || y[0] - x[0]), ups = order.filter((x) => pts(x[1]) > 0), rest = order.filter((x) => pts(x[1]) <= 0);
+  const row = ([v, e], i) => { const part = s.parts.find((r) => r[0] === e), n = part ? part[3] : 0; return `<li class="${n > 0 ? 'up' : n < 0 ? 'down' : 'flat'}" style="--c:${elColor(e)};--i:${i}"><b>${glyph(e)}</b><div><p><strong>${elName(e)} ${v}%</strong><small>${part ? kind(part[2]) : t('neither lifts nor drains you')}</small></p><span><i style="--w:${v}%"></i></span></div><em>${part ? signed(n) : '\u2013'}</em></li>`; };
+  return `<ul class="mc-meters mc-match" id="mcSum">${ups.map(row).join('')}
+    ${s.dir ? `<li class="up line"><p>${a.dir.rank ? t('In your second lucky direction') : t('In your main lucky direction')}</p><em>${signed(s.dir)}</em></li>` : ''}
+    ${rest.map((x, i) => row(x, i + ups.length)).join('')}
+    <li class="total"><p>${t('match')}<small>${t('Where everyone starts')} ${s.base}${s.total > 99 ? ` \u00b7 ${t('Scores stop at 99.')}` : s.total < 18 ? ` \u00b7 ${t('Scores stop at 18.')}` : ''}</small></p><em>${a.score}</em></li></ul>`;
 }
 // a city's sheet: its pass writ large, how it sits with you, and its elements with the reasons. `on`: { home, saved, save, drop }
 function citySheet(a, on) {
@@ -97,15 +90,13 @@ function citySheet(a, on) {
       ${a.locked ? `<div class="mc-score"><small>${t('match')}</small><b class="q">${LOCK}</b></div>` : `<button type="button" class="mc-score" id="mcScore" aria-label="${t('How the score adds up')}"><small>${t('match')}<u aria-hidden="true">?</u></small><b>${a.score}</b><i>${esc(v[1])}</i></button>`}</div>
     <div class="mc-tear">${barcode(a, 64)}</div>
     <div class="mc-body">
-      ${a.locked ? `<p class="mc-advice">${t('How well it suits you is for members')}</p><a class="btn block" href="#/plus" id="mcUnlock">${t('Unlock {brand} to see your match', { brand: BRAND() })}</a>` : `<p class="mc-advice">${esc(v[2])}</p>${fitNotes(a, home)}${a.sum ? sumRows(a) : ''}`}
-      <h3>${t('This city’s elements')}</h3>${meters(a.els)}
+      ${a.locked ? `<p class="mc-advice">${t('How well it suits you is for members')}</p><a class="btn block" href="#/plus" id="mcUnlock">${t('Unlock {brand} to see your match', { brand: BRAND() })}</a>` : `<p class="mc-advice">${esc(v[2])}</p>`}
+      <h3>${a.sum ? t('This city’s elements, and what they do for you') : t('This city’s elements')}</h3>${a.sum ? matchTable(a) : meters(a.els)}
       <ul class="mc-why">${a.why.map(reasonRow).join('')}</ul>
       ${mine ? '' : `<button type="button" class="btn ghost block" id="mcKeep">${on.saved ? t('Remove from my cities') : t('Keep in my cities')}</button>`}
     </div>`, 'mc-sheet');
   if (!a.locked) countUp($('.mc-score b', panel), a.score, 1000);
-  const sumShow = (open, from) => { const box = $('#mcSum', panel), tog = $('#mcSumTog', panel); if (!box) return; box.hidden = !open; tog.setAttribute('aria-expanded', String(open)); if (open) { track('us_map_sum', { from }); tog.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }); } };
-  $('#mcSumTog', panel)?.addEventListener('click', (e) => sumShow(e.currentTarget.getAttribute('aria-expanded') !== 'true', 'line'));
-  $('#mcScore', panel)?.addEventListener('click', () => sumShow(true, 'score'));
+  $('#mcScore', panel)?.addEventListener('click', () => { track('us_map_sum', { from: 'score' }); $('#mcSum', panel)?.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); });
   $('#mcUnlock', panel)?.addEventListener('click', () => { track('us_map_unlock', { from: 'city' }); closeSheet(); });
   $('#mcKeep', panel)?.addEventListener('click', async (e) => { e.target.disabled = true; try { await (on.saved ? on.drop(a) : on.save(a)); closeSheet(); } catch (x) { e.target.disabled = false; toast(x.message); } });
 }

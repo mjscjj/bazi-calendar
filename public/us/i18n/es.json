@@ -1697,13 +1697,6 @@
  "Up in the highlands, at {h}": "Tierras altas, a {h}",
  "Among hills, at {h}": "Entre colinas, a {h}",
  "An inland plain": "Llanura interior",
- "{el} makes up {n}% of this city. It is your first lucky element.": "{el} es el {n} % de esta ciudad. Es tu primer elemento de la suerte.",
- "{el} makes up {n}% of this city. It is one of your lucky elements.": "{el} es el {n} % de esta ciudad. Es uno de tus elementos de suerte.",
- "{el} makes up {n}% of this city. It is an element that drains you a little.": "{el} es el {n} % de esta ciudad. Es un elemento que te desgasta un poco.",
- "Its strongest elements neither lift nor drain you much.": "Sus elementos más fuertes ni te dan ni te quitan mucho.",
- "It lies {dir} of {home}, in your second lucky direction.": "Queda al {dir} de {home}, en tu segunda dirección de la suerte.",
- "It lies {dir} of {home}, in your main lucky direction.": "Queda al {dir} de {home}, en tu dirección principal de la suerte.",
- "From {home} it is not in one of your lucky directions.": "Desde {home} no queda en ninguna de tus direcciones de la suerte.",
  "Where you live": "Donde vives",
  "{d} to the {dir}": "a {d} al {dir}",
  "How well it suits you is for members": "Qué tan bien te va es para miembros",
@@ -1767,7 +1760,9 @@
  "a lucky element": "un elemento de la suerte",
  "In your second lucky direction": "En tu segunda dirección de la suerte",
  "In your main lucky direction": "En tu dirección principal de la suerte",
- "The more of your lucky elements a city holds, the higher it scores, the first one most of all. Elements that drain you take points away.": "Cuanto más tiene una ciudad de tus elementos de la suerte, más sube, sobre todo con el primero. Los elementos que te desgastan restan puntos.",
  "Scores stop at 99.": "El máximo es 99.",
- "Scores stop at 18.": "El mínimo es 18."
+ "Scores stop at 18.": "El mínimo es 18.",
+ "This city’s elements, and what they do for you": "Los elementos de la ciudad y lo que te suman o restan",
+ "your third lucky element": "tu tercer elemento de la suerte",
+ "neither lifts nor drains you": "ni te suma ni te resta"
 }
