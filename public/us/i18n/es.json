@@ -2139,5 +2139,14 @@
  "Draw the bed, mirrors, sofa, desk and stove where they are.": "Dibuja la cama, los espejos, el sofá, el escritorio y la cocina donde están.",
  "Add an arrow for north if you know it, then take a photo.": "Añade una flecha al norte si lo sabes, y hazle una foto.",
  "Chinese Name": "Nombre chino",
- "Storage": "Trastero"
+ "Storage": "Trastero",
+ "Daily reminder": "Recordatorio diario",
+ "A quiet nudge to open your day. It is set on this iPhone only.": "Un aviso suave para abrir tu día. Solo se configura en este iPhone.",
+ "Turn off": "Desactivar",
+ "Your day is ready": "Tu día está listo",
+ "See today's best hours and what to make room for.": "Mira tus mejores horas de hoy y para qué hacer espacio.",
+ "Notifications are off for Flow Day. Turn them on in iPhone Settings.": "Las notificaciones de Flow Day están desactivadas. Actívalas en Ajustes del iPhone.",
+ "Reminder set for {time}": "Recordatorio a las {time}",
+ "Reminder off": "Recordatorio desactivado",
+ "Could not set the reminder. Please try again.": "No se pudo configurar el recordatorio. Inténtalo de nuevo."
 }

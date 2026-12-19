@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		FD1392000000000000000001 /* FlowDayPurchase.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD1392000000000000000002; };
+		FD1393000000000000000001 /* FlowDayNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD1393000000000000000002; };
 		BB0701010000000000000001 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = BB0701010000000000000002 /* GoogleSignIn */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
@@ -24,6 +25,7 @@
 
 /* Begin PBXFileReference section */
 		FD1392000000000000000002 /* FlowDayPurchase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDayPurchase.swift; sourceTree = "<group>"; };
+		FD1393000000000000000002 /* FlowDayNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDayNative.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -72,6 +74,7 @@
 			children = (
 				9575E846302683BC004C1ED7 /* CapacitorView.swift */,
 				FD1392000000000000000002 /* FlowDayPurchase.swift */,
+				FD1393000000000000000002 /* FlowDayNative.swift */,
 				9575E844302683A6004C1ED7 /* App.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -173,6 +176,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				FD1392000000000000000001 /* FlowDayPurchase.swift in Sources */,
+				FD1393000000000000000001 /* FlowDayNative.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -305,7 +309,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 8342344NJF;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -332,7 +336,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 8342344NJF;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;

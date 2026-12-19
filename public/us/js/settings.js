@@ -7,6 +7,7 @@ import { needAccount, setGuest, loginMethods } from './onboard.js';
 import { applyTheme } from './me.js';
 import { langName } from './i18n.js';
 import { langSheet } from './langs.js';
+import { canReminder, reminderStatus, setReminder, cancelReminder } from './native.js';
 
 const view = () => $('#view');
 const FB_TYPE = '建议'; // the Chinese edition's feedback category; the US edition files everything as a suggestion
@@ -34,6 +35,7 @@ export function pageSettings() {
       <button data-a="lang"><span>${t('Language')}</span><small>${langName()} ›</small></button>
       <div class="setrow"><span>${t('Appearance')}</span>${seg('data-theme', [['light', t('Light')], ['dark', t('Dark')], ['auto', t('Auto')]], store.get('theme') || 'auto')}</div>
       <div class="setrow"><span>${t('Sounds')}</span>${seg('data-sound', [['1', t('On')], ['0', t('Off')]], soundOn() ? '1' : '0')}</div>
+      ${canReminder() ? `<button data-a="remind"><span>${t('Daily reminder')}</span><small id="remindVal">›</small></button>` : ''}
       ${S.me ? `<a href="#/lockscreen"><span>${t('Living lock screen')}</span><small>${t('Repainted every morning')} ›</small></a>
       <div class="setrow"><span>${t('Phone calendar')}</span><div class="btnrow"><button class="btn sm ghost" data-feed="apple">Apple</button><button class="btn sm ghost" data-feed="google">Google</button></div></div>` : ''}
     </div>${S.me ? `<p class="hint">${t('The calendar feed adds a daily line with your level and best hours, plus your saved plans.')}</p>` : ''}</div>
@@ -58,6 +60,7 @@ export function pageSettings() {
   $('[data-a=methods]')?.addEventListener('click', loginMethods);
   $('[data-a=name]')?.addEventListener('click', nameSheet);
   $('[data-a=fb]').addEventListener('click', feedbackSheet);
+  if (canReminder()) { showReminder(); $('[data-a=remind]').addEventListener('click', reminderSheet); }
   $('[data-a=out]')?.addEventListener('click', async e => {
     const button = e.currentTarget;
     button.disabled = true;
@@ -146,4 +149,33 @@ async function addFeed(kind) {
     if (kind === 'google') window.open('https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(f.webcal), '_blank');
     else location.href = f.webcal;
   } catch (e) { toast(e.message); }
+}
+
+// Daily reminder (iOS app only): a local notification at a time they pick; nothing is sent to the server
+const REMIND_HOURS = [7, 8, 9, 12, 18, 21];
+async function showReminder() {
+  let r; try { r = await reminderStatus(); } catch { return; }
+  const el = $('#remindVal'); if (!el) return;
+  el.textContent = `${r.on ? timeLabel(`${String(r.hour).padStart(2, '0')}:${String(r.minute).padStart(2, '0')}`) : t('Off')} ›`;
+}
+async function reminderSheet() {
+  let r = {}; try { r = await reminderStatus(); } catch {}
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Daily reminder')}</h2>
+    <p class="muted" style="margin:0 0 14px">${t('A quiet nudge to open your day. It is set on this iPhone only.')}</p>
+    <div class="chips">${REMIND_HOURS.map((h) => `<button class="pill" data-h="${h}" aria-pressed="${!!r.on && r.hour === h && r.minute === 0}">${timeLabel(`${String(h).padStart(2, '0')}:00`)}</button>`).join('')}</div>
+    ${r.on ? `<button class="btn ghost block" id="remindOff" style="margin-top:16px">${t('Turn off')}</button>` : ''}`);
+  $$('#sheet [data-h]').forEach((b) => b.addEventListener('click', async () => {
+    const hour = +b.dataset.h;
+    try {
+      const res = await setReminder({ hour, minute: 0, title: t('Your day is ready'), body: t("See today's best hours and what to make room for.") });
+      if (!res.on) { toast(t('Notifications are off for Flow Day. Turn them on in iPhone Settings.')); return; }
+      track('us_reminder', { hour });
+      toast(t('Reminder set for {time}', { time: timeLabel(`${String(hour).padStart(2, '0')}:00`) }));
+      closeSheet(); showReminder();
+    } catch { toast(t('Could not set the reminder. Please try again.')); }
+  }));
+  $('#remindOff')?.addEventListener('click', async () => {
+    try { await cancelReminder(); } catch {}
+    track('us_reminder', { hour: null }); toast(t('Reminder off')); closeSheet(); showReminder();
+  });
 }

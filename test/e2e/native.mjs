@@ -1,0 +1,79 @@
+// Local only. Stub the iOS plugin FlowDayNative and check the website uses it:
+// Settings → Daily reminder (pick a time, turn off, permission denied) and the share sheet / invite going through the native sheet.
+// Without the plugin (a browser) the reminder row must not show.
+import assert from 'node:assert/strict';
+import { openDb } from '../../server/db.js';
+import { createServer } from '../../server/app.js';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
+const db = openDb(':memory:');
+const server = createServer({ db, env: { US_EDITION: '1', BASE_PATH: '/', PUBLIC_URL: 'https://flowday.mindflow.zone', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1', MEMBER_FOR_ALL: '1' } });
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = 'http://127.0.0.1:' + server.address().port;
+const browser = await chromium.launch({ executablePath: process.env.CHROME });
+const VP = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+const signUp = (p, tag) => p.evaluate(async (tag) => (await fetch('/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: `native-${tag}-${Date.now()}@example.com`, password: 'Passw0rd!x', agree: true, lang: 'en', nickname: 'Ana', birth: { date: '1990-02-03', cal: 'solar' } }) })).status, tag);
+try {
+  // in a browser: no reminder row
+  {
+    const p = await browser.newPage(VP);
+    await p.goto(base + '/?lang=en'); assert.equal(await signUp(p, 'web'), 200);
+    await p.goto(base + '/#/settings'); await p.reload(); await p.waitForSelector('[data-a=lang]');
+    assert.equal(await p.locator('[data-a=remind]').count(), 0, 'no reminder without the app');
+    await p.close();
+  }
+  for (const deny of [false, true]) {
+    const p = await browser.newPage(VP);
+    const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+    await p.addInitScript((deny) => {
+      window.calls = [];
+      let on = null;
+      window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { FlowDayNative: {
+        reminderStatus: async () => (calls.push(['status']), on ? { permission: 'granted', on: true, ...on } : { permission: 'prompt', on: false }),
+        setReminder: async (o) => { calls.push(['set', o]); if (deny) return { on: false, permission: 'denied' }; on = { hour: o.hour, minute: o.minute }; return { on: true, permission: 'granted', ...on }; },
+        cancelReminder: async () => { calls.push(['cancel']); on = null; return { on: false }; },
+        share: async (o) => { calls.push(['share', { ...o, image: o.image ? o.image.slice(0, 22) : undefined }]); return { completed: true, activity: 'x' }; },
+      } } };
+    }, deny);
+    await p.goto(base + '/?lang=en'); assert.equal(await signUp(p, 'app' + deny), 200);
+    await p.goto(base + '/#/settings'); await p.reload(); await p.waitForSelector('[data-a=remind]');
+    await p.waitForFunction(() => /Off/.test(document.querySelector('#remindVal')?.textContent || ''));
+    await p.click('[data-a=remind]'); await p.waitForSelector('#sheet [data-h="8"]');
+    assert.equal(await p.locator('#remindOff').count(), 0);
+    await p.click('#sheet [data-h="8"]');
+    if (deny) {
+      await p.getByText(/Turn them on in iPhone Settings/).waitFor();
+    } else {
+      await p.waitForFunction(() => /8:00/.test(document.querySelector('#remindVal')?.textContent || ''));
+      const set = await p.evaluate(() => calls.find((c) => c[0] === 'set')[1]);
+      assert.deepEqual([set.hour, set.minute], [8, 0]);
+      assert.ok(set.title && set.body);
+      await p.click('[data-a=remind]'); await p.waitForSelector('#remindOff');
+      assert.equal(await p.getAttribute('#sheet [data-h="8"]', 'aria-pressed'), 'true');
+      await p.click('#remindOff');
+      await p.waitForFunction(() => /Off/.test(document.querySelector('#remindVal')?.textContent || ''));
+      assert.ok(await p.evaluate(() => calls.some((c) => c[0] === 'cancel')));
+      // share from You: the image goes to the native sheet
+      await p.goto(base + '/#/me'); await p.waitForTimeout(1200);
+      const shareBtn = p.locator('button', { hasText: /^Share$/ }).first();
+      await shareBtn.scrollIntoViewIfNeeded(); await shareBtn.click();
+      await p.waitForSelector('#doShare'); await p.click('#doShare');
+      await p.waitForFunction(() => calls.some((c) => c[0] === 'share'));
+      const sh = await p.evaluate(() => calls.find((c) => c[0] === 'share')[1]);
+      assert.ok(sh.image.startsWith('data:image/jpeg'), 'image shared natively');
+      assert.equal(await p.locator('#doSave').count(), 0, 'no download link in the app');
+      // invite a friend: text and link go to the native sheet
+      await p.goto(base + '/#/friends'); await p.waitForSelector('#view');
+      await p.evaluate(() => { calls.length = 0; });
+      await p.locator('button', { hasText: /^Invite a friend$/ }).first().click();
+      await p.waitForFunction(() => calls.some((c) => c[0] === 'share'));
+      const inv = await p.evaluate(() => calls.find((c) => c[0] === 'share')[1]);
+      assert.ok(inv.url.includes('/i/') && inv.text, 'invite shared natively');
+    }
+    assert.deepEqual(errors, []);
+    console.log(deny ? 'denied permission handled' : 'reminder, share and invite go native');
+    await p.close();
+  }
+} finally {
+  await browser.close();
+  server.close();
+}

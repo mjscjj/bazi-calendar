@@ -77,6 +77,7 @@ private final class FlowDayController: CAPBridgeViewController, UIGestureRecogni
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(FlowDayGoogle())
         bridge?.registerPluginInstance(FlowDayApple())
+        bridge?.registerPluginInstance(FlowDayNative())
         if Bundle.main.bundleIdentifier == "zone.mindflow.flowday",
            bridge?.config.serverURL.scheme == "https",
            bridge?.config.serverURL.host == "flowday.mindflow.zone",

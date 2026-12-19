@@ -60,6 +60,14 @@ shell/build.sh
 
 Xcode 本地交易不能交给生产服务开通权益；上线还需 Apple sandbox/真机与服务端签名验证联调。本地测试不需要 Apple 账号，不修改 App Store Connect 商品或审核状态。
 
+## 每日提醒和系统分享
+
+1.0.5 (10) 起注册插件 `Capacitor.Plugins.FlowDayNative`（`shell/ios/App/App/FlowDayNative.swift`），两个版本都有，只认 App 自己的站点。
+
+- `reminderStatus()` → `{permission: granted|denied|prompt, on, hour?, minute?}`；`setReminder({hour, minute, title, body})` 第一次会弹系统通知授权，之后每天这个时间发本地通知（不经过服务器），返回 `{on, permission}`；`cancelReminder()`。点通知打开 Today。
+- `share({image?: data URL, text?, url?})` 打开 iOS 分享面板。选「存储图像」要 Info.plist 的 `NSPhotoLibraryAddUsageDescription`，已加。
+- 网页端在 `public/us/js/native.js`：设置 → App 里有「每日提醒」（只在有插件时显示）；分享图片和邀请朋友有插件时走它，没有就按原来的网页方式。走查 `node test/e2e/native.mjs`（同 us.mjs 配置 PLAYWRIGHT_MODULE、CHROME）。
+
 ## 正式分发准备
 
 [美国版上架检查表](release-checklist.md) 包含英文商店文案、隐私问卷草稿、AI 数据流和分级核查项。

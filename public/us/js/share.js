@@ -2,6 +2,7 @@
 import { full } from './artsize.js';
 import { $, $$, esc, S, SITE, track, toast, openSheet, signName, fullName, elOf, shareLink, shareBase, art, t, zh, lang, IN_APP, IN_APP_NAME, aSign } from './core.js';
 import { familyName } from './portraits.js';
+import { canNativeShare, nativeShare } from './native.js';
 
 // Nunito and Fraunces have no Chinese glyphs: every canvas font falls back to a CJK face
 export const CJK = ", 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif";
@@ -268,7 +269,8 @@ export async function shareImage(make, filename, kind, share = {}) {
   const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.9));
   const file = new File([blob], filename, { type: 'image/jpeg' });
   // app browsers (Instagram, TikTok…) usually can't share files or download: there, press-and-hold to save and copy the link
-  const canFiles = !IN_APP && navigator.canShare && navigator.canShare({ files: [file] });
+  const native = canNativeShare(); // inside the iOS app: the system share sheet
+  const canFiles = native || (!IN_APP && navigator.canShare && navigator.canShare({ files: [file] }));
   const touch = matchMedia('(pointer: coarse)').matches;
   // the image goes out alone (adding text makes iOS drop Instagram Stories / TikTok from the list); the line and link have their own button
   const enc = encodeURIComponent, pin = share.slug ? `${shareBase()}api/us/og/pin/${share.slug}.jpg${lang !== 'en' ? '?lang=' + lang : ''}` : '';
@@ -289,6 +291,7 @@ export async function shareImage(make, filename, kind, share = {}) {
       <button type="button" id="doLink">${ico('link')}<span>${t('Copy link')}</span></button></div>`, '', share.onClose || null);
   track('us_share', { sign: kind, slug: share.slug, step: 'open' });
   $('#doShare')?.addEventListener('click', async () => {
+    if (native) { if (await nativeShare(share.withText ? { image: url, text, url: link } : { image: url })) track('us_share', { sign: kind, slug: share.slug, step: 'shared' }); return; }
     try { await navigator.share(share.withText ? { files: [file], text: `${text} ${link}` } : { files: [file] }); track('us_share', { sign: kind, slug: share.slug, step: 'shared' }); } catch {}
   });
   $('#doSave')?.addEventListener('click', () => track('us_share', { sign: kind, slug: share.slug, step: 'saved' }));
