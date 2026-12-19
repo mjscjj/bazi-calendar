@@ -1,0 +1,201 @@
+<!doctype html>
+<!-- Flow Day 桌面小组件效果图：用真实的日柱画、杯子和字体摆在 iPhone 桌面上。
+     出图：在仓库根目录起一个静态服务或直接用 Playwright 打开本文件，截 #board。方案见 widget-plan.md -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Nunito'; src: url(../public/us/fonts/nunito.ttf); font-weight: 200 1000; }
+:root { --ink:#2b241d; --ink2:#6f6458; --paper:#fbf6ee; --gold:#e6b545; --cream:#efe1bd; --pink:#efc7c4; --line:#eadfcd; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #e9e4dc; font-family: 'Nunito', sans-serif; color: var(--ink); }
+#board { display: flex; gap: 46px; padding: 56px 60px 40px; align-items: flex-start; width: max-content; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.cap { font: 800 15px/1.3 'Nunito'; color: #5e5449; letter-spacing: .02em; text-align: center; max-width: 393px; }
+.cap small { display: block; font-weight: 600; color: #8a7f72; margin-top: 3px; }
+.phone { width: 393px; height: 852px; border-radius: 54px; padding: 64px 14px 0; position: relative; overflow: hidden;
+  box-shadow: 0 0 0 10px #1d1b19, 0 30px 60px rgba(0,0,0,.25); }
+.home { background: radial-gradient(120% 80% at 20% 0%, #f7d9b4 0%, #e9b9a0 40%, #b8a3c9 100%); }
+.home2 { background: radial-gradient(120% 80% at 80% 0%, #bfe0d8 0%, #9fc4d9 45%, #7c8fb9 100%); }
+.lock { background: linear-gradient(180deg, #3b4a63 0%, #6b6f8f 45%, #c79a8f 100%); padding-top: 0; }
+.status { position: absolute; top: 18px; left: 34px; right: 30px; display: flex; justify-content: space-between; font: 700 16px 'Nunito'; color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(2, 170px); gap: 22px 25px; justify-content: center; }
+.w { border-radius: 23px; overflow: hidden; position: relative; background: var(--paper); box-shadow: 0 6px 18px rgba(60,40,20,.18); }
+.s { width: 170px; height: 170px; } .m { width: 365px; height: 170px; grid-column: span 2; } .l { width: 365px; height: 382px; grid-column: span 2; }
+.icons { display: grid; grid-template-columns: repeat(4, 64px); gap: 26px 25px; justify-content: center; margin-top: 28px; }
+.icons i { width: 64px; height: 64px; border-radius: 15px; background: rgba(255,255,255,.55); display: block; }
+.icons i.fd { background: url(../public/us/icon-192.png) center/cover; }
+.dock { position: absolute; bottom: 16px; left: 14px; right: 14px; height: 92px; border-radius: 34px; background: rgba(255,255,255,.35); backdrop-filter: blur(10px); }
+
+/* 1 · Today page (small) */
+.page .art { position: absolute; inset: 0 0 52px; background-size: cover; background-position: center 40%; }
+.page .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; padding: 7px 12px; display: flex; align-items: center; gap: 8px; background: var(--paper); }
+.page .foot img { width: 30px; height: 30px; }
+.page .foot b { font: 900 17px/1 'Nunito'; display: block; } .page .foot span { font: 700 11px/1.2 'Nunito'; color: var(--ink2); }
+.page .date { position: absolute; top: 9px; left: 10px; background: rgba(255,255,255,.88); border-radius: 10px; padding: 4px 8px 5px; text-align: center; font: 800 9px/1 'Nunito'; letter-spacing: .08em; color: #a04a3a; }
+.page .date b { display: block; font: 900 20px/1 'Nunito'; color: var(--ink); letter-spacing: 0; margin-top: 2px; }
+
+/* 2 · Hour ring (small) */
+.ring { background: #fff8ec; display: grid; place-items: center; }
+.ring svg { position: absolute; inset: 8px; }
+.ring .mid { text-align: center; position: relative; margin-top: 4px; }
+.ring .mid img { width: 46px; height: 46px; display: block; margin: 0 auto 1px; }
+.ring .mid b { font: 900 15px/1.1 'Nunito'; display: block; } .ring .mid span { font: 700 10.5px/1.2 'Nunito'; color: var(--ink2); }
+
+/* 3 · Tear-off calendar (medium) */
+.tear { background: var(--paper); display: flex; }
+.tear::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: #c9533f; }
+.tear .holes { position: absolute; top: 4px; left: 0; right: 0; display: flex; justify-content: center; gap: 120px; }
+.tear .holes i { width: 7px; height: 7px; border-radius: 50%; background: #7d2f22; }
+.tear .perf { position: absolute; top: 14px; left: 0; right: 0; height: 6px; background: radial-gradient(circle at 4px 0, transparent 2.5px, var(--paper) 3px) 0 0/8px 6px; }
+.tear .left { width: 150px; padding: 26px 0 10px 16px; display: flex; flex-direction: column; }
+.tear .mo { font: 800 10.5px/1 'Nunito'; letter-spacing: .12em; color: #c9533f; }
+.tear .day { font: 900 64px/.95 'Nunito'; letter-spacing: -.03em; margin: 2px 0 0; }
+.tear .wk { font: 800 12px/1 'Nunito'; color: var(--ink2); }
+.tear .lv { margin-top: auto; display: flex; align-items: center; gap: 6px; font: 900 13px/1.15 'Nunito'; } .tear .lv img { width: 26px; height: 26px; }
+.tear .lv span { display: block; font: 700 10px 'Nunito'; color: var(--ink2); }
+.tear .right { flex: 1; position: relative; margin: 22px 10px 10px 0; border-radius: 14px; overflow: hidden; background-size: cover; background-position: center; }
+.tear .tag { position: absolute; left: 8px; bottom: 8px; right: 8px; background: rgba(251,246,238,.92); border-radius: 10px; padding: 6px 9px; font: 700 10.5px/1.3 'Nunito'; color: var(--ink2); }
+.tear .tag b { color: var(--ink); font-weight: 900; }
+
+/* 4 · Large today */
+.big .art { height: 146px; background-size: cover; background-position: center 45%; position: relative; }
+.big .art .chip { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,.9); border-radius: 99px; padding: 5px 10px; font: 800 11px 'Nunito'; }
+.big .body { padding: 12px 16px; }
+.big .hd { display: flex; align-items: center; gap: 12px; }
+.big .score { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font: 900 21px 'Nunito'; background: conic-gradient(var(--gold) 0 55%, #f1e8d6 0); position: relative; }
+.big .score::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--paper); }
+.big .score span { position: relative; z-index: 1; }
+.big .hd b { font: 900 20px/1.1 'Nunito'; display: block; } .big .hd small { font: 800 10px 'Nunito'; letter-spacing: .1em; color: #a08a5a; }
+.big .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 11px; }
+.big .two div { border-radius: 12px; padding: 7px 10px; background: #f6efdd; font: 800 9.5px/1.2 'Nunito'; letter-spacing: .06em; color: #8a7556; }
+.big .two div b { display: block; font: 900 14px/1.25 'Nunito'; color: var(--ink); letter-spacing: 0; margin-top: 2px; }
+.big .two div.soft { background: #f3ece8; }
+.big .week { display: flex; justify-content: space-between; margin-top: 11px; }
+.big .week div { width: 40px; text-align: center; font: 800 9px 'Nunito'; color: var(--ink2); border-radius: 10px; padding: 3px 0 4px; }
+.big .week div.on { background: #f1dfe0; box-shadow: inset 0 0 0 1.5px #b9868a; color: var(--ink); }
+.big .week img { width: 22px; height: 22px; display: block; margin: 1px auto 0; }
+
+/* 5 · Friend (medium) */
+.pal .art { position: absolute; inset: 0; background-size: cover; background-position: center 55%; }
+.pal .card { position: absolute; left: 10px; bottom: 10px; right: 120px; background: rgba(251,246,238,.93); border-radius: 14px; padding: 8px 11px; }
+.pal .card small { font: 800 9.5px 'Nunito'; letter-spacing: .1em; color: #a08a5a; } .pal .card b { display: block; font: 900 14px/1.2 'Nunito'; margin: 2px 0 1px; }
+.pal .card span { font: 700 10.5px/1.25 'Nunito'; color: var(--ink2); }
+
+/* 6 · Mood (small, interactive) */
+.mood { background: #fff8ec; padding: 13px 12px; }
+.mood p { font: 900 14px/1.2 'Nunito'; } .mood small { font: 700 10.5px 'Nunito'; color: var(--ink2); }
+.mood .btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+.mood .btns i { height: 62px; border-radius: 14px; background: #f4ecdc; display: grid; place-items: center; font: normal 28px/1 'Nunito'; }
+.mood .btns i span { display: block; font: 800 9px 'Nunito'; color: var(--ink2); margin-top: -10px; }
+.mood .streak { margin-top: 9px; font: 800 10px 'Nunito'; color: #8a7556; }
+
+/* 7 · Lock screen */
+.lock .clock { text-align: center; color: #fff; margin-top: 70px; } .lock .clock small { font: 700 18px 'Nunito'; opacity: .9; }
+.lock .clock b { display: block; font: 800 92px/1 'Nunito'; letter-spacing: -.02em; margin-top: 2px; }
+.lock .inline { color: #fff; font: 800 15px 'Nunito'; text-align: center; margin-top: 2px; opacity: .92; }
+.lock .acc { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
+.lock .circ { width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,.16); backdrop-filter: blur(8px); display: grid; place-items: center; color: #fff; position: relative; }
+.lock .circ svg { position: absolute; inset: 4px; } .lock .circ b { font: 900 18px/1 'Nunito'; } .lock .circ span { font: 700 9px/1 'Nunito'; display: block; text-align: center; }
+.lock .rect { width: 170px; height: 72px; border-radius: 18px; background: rgba(255,255,255,.16); backdrop-filter: blur(8px); color: #fff; padding: 9px 12px; }
+.lock .rect small { font: 800 10px 'Nunito'; letter-spacing: .1em; opacity: .85; } .lock .rect b { display: block; font: 900 17px/1.15 'Nunito'; margin-top: 2px; } .lock .rect span { font: 700 11px 'Nunito'; opacity: .9; }
+.lock .note { position: absolute; bottom: 120px; left: 26px; right: 26px; border-radius: 22px; background: rgba(255,255,255,.75); backdrop-filter: blur(12px); padding: 12px 14px; display: flex; gap: 11px; align-items: center; }
+.lock .note img { width: 38px; height: 38px; border-radius: 9px; } .lock .note b { font: 900 13.5px 'Nunito'; display: block; } .lock .note span { font: 700 12px/1.3 'Nunito'; color: var(--ink2); }
+
+/* tinted mode sample */
+.tint { filter: grayscale(1) sepia(.35) hue-rotate(170deg) saturate(1.6) brightness(1.02); }
+.dark { background: #221d19 !important; color: #f6ecd9; } .dark .foot { background: #221d19 !important; } .dark .foot span { color: #c9bba6 !important; }
+</style></head><body>
+<div id="board">
+
+  <div class="col">
+    <div class="phone home">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="grid">
+        <div class="w s page"><div class="art" style="background-image:url(../public/us/art/nature/m/dingmao-v1.webp)"></div>
+          <div class="date">SAT<b>19</b></div>
+          <div class="foot"><img src="../public/us/art/energy/cup-half.webp"><div><b>Steady · 55</b><span>Garden Lantern day</span></div></div></div>
+        <div class="w s ring">
+          <svg viewBox="0 0 154 154" id="ring1"></svg>
+          <div class="mid"><img src="../public/us/art/energy/cup-full.webp"><b>Full cup</b><span>now · until 1 PM</span></div></div>
+        <div class="w m tear"><div class="holes"><i></i><i></i></div><div class="perf"></div>
+          <div class="left"><div class="mo">DECEMBER</div><div class="day">19</div><div class="wk">Saturday</div>
+            <div class="lv"><img src="../public/us/art/energy/cup-half.webp"><div>Follow your curiosity<span>Steady · 55</span></div></div></div>
+          <div class="right" style="background-image:url(../public/us/art/nature/m/dingmao-v1.webp)">
+            <div class="tag"><b>Best 11 AM–1 PM</b> · Make room for two hours of focus</div></div></div>
+      </div>
+      <div class="icons"><i class="fd"></i><i></i><i></i><i></i></div>
+      <div class="dock"></div>
+    </div>
+    <p class="cap">首页 · 今天这一页、小时环、撕页日历<small>小号看画和分数；小时环每两小时转一格；中号像一页撕页日历</small></p>
+  </div>
+
+  <div class="col">
+    <div class="phone home2">
+      <div class="status"><span>9:41</span><span>●●●</span></div>
+      <div class="grid">
+        <div class="w l big"><div class="art" style="background-image:url(../public/us/art/nature/m/dingmao-v1.webp)"><span class="chip">Today × You · Fire feeds your Earth</span></div>
+          <div class="body">
+            <div class="hd"><div class="score"><span>55</span></div><div><small>TODAY'S FOCUS</small><b>Follow your curiosity</b></div></div>
+            <div class="two"><div>✦ BEST HOURS<b>11 AM–1 PM</b></div><div class="soft">~ GO EASY<b>7–9 AM</b></div>
+              <div>✓ MAKE ROOM FOR<b>Two hours of focus</b></div><div class="soft">~ GO GENTLY WITH<b>A packed calendar</b></div></div>
+            <div class="week" id="week"></div>
+          </div></div>
+        <div class="w m pal"><div class="art" style="background-image:url(../public/us/art/nature-pairs/m/ji-geng.webp)"></div>
+          <div class="card"><small>YOU & ALEX</small><b>Alex has a Full cup day</b><span>Good day to call · best 5–7 PM</span></div></div>
+      </div>
+    </div>
+    <p class="cap">第二屏 · 大号今天、朋友<small>大号把 Today 卡片搬上桌面；朋友组件用两人合画，提醒你今天该联系谁</small></p>
+  </div>
+
+  <div class="col">
+    <div class="phone lock">
+      <div class="clock"><small>Saturday, December 19</small><b>9:41</b></div>
+      <div class="inline">☕ Steady 55 · best 11–1</div>
+      <div class="acc">
+        <div class="circ"><svg viewBox="0 0 64 64" id="ring2"></svg><div><b>55</b><span>Steady</span></div></div>
+        <div class="rect"><small>FLOW DAY · NOW</small><b>Full cup · until 1</b><span>Then easy until 3 PM</span></div>
+      </div>
+      <div class="note"><img src="../public/us/icon-192.png"><div><b>Your day is ready</b><span>Garden Lantern · best 11 AM–1 PM. Make room for focus.</span></div></div>
+    </div>
+    <p class="cap">锁屏 · 圆形分数环、长条「现在」、一行字<small>锁屏组件只用单色；下面是已经做好的每日提醒通知</small></p>
+  </div>
+
+  <div class="col">
+    <div class="phone home" style="background: radial-gradient(120% 80% at 20% 0%, #4a4058 0%, #2f2a3a 60%, #1c1a22 100%)">
+      <div class="status"><span>21:30</span><span>●●●</span></div>
+      <div class="grid">
+        <div class="w s page dark"><div class="art" style="background-image:url(../public/us/art/nature/m/dingmao-v1.webp); filter: brightness(.82)"></div>
+          <div class="date" style="background:rgba(34,29,25,.85);color:#f2a08f">SAT<b style="color:#f6ecd9">19</b></div>
+          <div class="foot"><img src="../public/us/art/energy/cup-low.webp"><div><b>Wind down</b><span>tomorrow: Good · 71</span></div></div></div>
+        <div class="w s mood"><p>How was today?</p><small>Tap to check in</small>
+          <div class="btns"><i>☺<span>Good</span></i><i>◡<span>Calm</span></i><i>☁<span>Heavy</span></i></div>
+          <div class="streak">🍀 3 leaves this week</div></div>
+        <div class="w s page tint"><div class="art" style="background-image:url(../public/us/art/nature/m/dingmao-v1.webp)"></div>
+          <div class="date">SAT<b>19</b></div>
+          <div class="foot"><img src="../public/us/art/energy/cup-half.webp"><div><b>Steady · 55</b><span>Garden Lantern day</span></div></div></div>
+        <div class="w s ring tint"><svg viewBox="0 0 154 154" id="ring3"></svg>
+          <div class="mid"><img src="../public/us/art/energy/cup-full.webp"><b>Full cup</b><span>now · until 1 PM</span></div></div>
+      </div>
+    </div>
+    <p class="cap">晚上 · 心情打卡 · 着色模式<small>晚上自动换成「收尾」和明天预告；可直接在组件上打卡；下排是系统着色模式下的样子</small></p>
+  </div>
+</div>
+<script>
+// 12 two-hour segments from midnight: 0 refill, 1 half, 2 full (the day's real hours come from the server)
+const LV = [0, 0, 1, 1, 1, 2, 2, 1, 1, 2, 0, 0], NOW = 10.7;
+const COL = ['#efc7c4', '#efe1bd', '#e6b545'];
+function ring(svg, size, r, w, mono) {
+  const c = size / 2; let h = '';
+  LV.forEach((v, i) => {
+    const a0 = (i * 30 - 90 + 2) * Math.PI / 180, a1 = ((i + 1) * 30 - 90 - 2) * Math.PI / 180;
+    const p = (a) => `${c + r * Math.cos(a)} ${c + r * Math.sin(a)}`;
+    h += `<path d="M ${p(a0)} A ${r} ${r} 0 0 1 ${p(a1)}" stroke="${mono ? `rgba(255,255,255,${[.28, .55, 1][v]})` : COL[v]}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  });
+  const a = (NOW / 24 * 360 - 90) * Math.PI / 180;
+  h += `<circle cx="${c + r * Math.cos(a)}" cy="${c + r * Math.sin(a)}" r="${w * .62}" fill="${mono ? '#fff' : '#2b241d'}" stroke="${mono ? 'none' : '#fff8ec'}" stroke-width="2.5"/>`;
+  document.getElementById(svg).innerHTML = h;
+}
+ring('ring1', 154, 64, 13); ring('ring3', 154, 64, 13); ring('ring2', 64, 27, 5, true);
+const W = [['MON', 'cup-low'], ['TUE', 'cup-low'], ['WED', 'cup-half'], ['THU', 'cup-half'], ['FRI', 'cup-low'], ['SAT', 'cup-half'], ['SUN', 'cup-full']];
+document.getElementById('week').innerHTML = W.map(([d, c], i) => `<div class="${i === 5 ? 'on' : ''}">${d}<img src="../public/us/art/energy/${c}.webp"></div>`).join('');
+</script>
+</body></html>
