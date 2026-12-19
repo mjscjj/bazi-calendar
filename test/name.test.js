@@ -22,11 +22,11 @@ const AUDIO = fs.mkdtempSync(path.join(os.tmpdir(), 'name-audio-'));
 
 // what the fake model answers: a queue of answers per test; every prompt it got is kept
 const answers = [], prompts = [], speech = [];
-const good = { surname: { char: '史', sound: 'Shǐ sounds like the start of Smith.' }, element_note: 'Your chart asks for Water and Metal.',
+const good = { surnames: [{ char: '史', sound: 'Shǐ sounds like the start of Smith.' }, { char: '施', sound: 'Shī is softer.' }, { char: '石', sound: 'Shí means stone.' }], element_note: 'Your chart asks for Water and Metal.',
   names: [
-    { given: '雅琳', meaning: 'Graceful jade.', sound: 'Ya-lin echoes Emily.', chart: 'Carries Wood.', tattoo: 'Safe.' },
-    { given: '静', meaning: 'Calm.', sound: 'Loose echo.', chart: 'Carries Metal.', tattoo: 'Safe.' },
-    { given: '诗涵', meaning: 'Poetry and depth.', sound: 'Echoes the -ly.', chart: 'Carries Metal and Water.', tattoo: 'Safe.' }] };
+    { given: '雅琳', characters: ['Grace that needs no show.', 'Fine jade ringing.'], meaning: 'Graceful jade.', sound: 'Ya-lin echoes Emily.', chart: 'Carries Wood.', tattoo: 'Safe.' },
+    { given: '静', characters: ['Stillness after rain.'], meaning: 'Calm.', sound: 'Loose echo.', chart: 'Carries Metal.', tattoo: 'Safe.' },
+    { given: '诗涵', characters: ['A line of verse.', 'Deep water that holds much.'], meaning: 'Poetry and depth.', sound: 'Echoes the -ly.', chart: 'Carries Metal and Water.', tattoo: 'Safe.' }] };
 const fakeFetch = async (url, opts) => {
   const u = String(url);
   if (u === 'https://api.openai.com/v1/responses') {
@@ -95,7 +95,9 @@ test('the library loads, every character has strokes, and pinyin is written the 
   for (const c of '雅琳静诗涵') assert.ok(lib.chars.has(c), c);
   assert.equal(namePinyin('shǐ', ['yǎ', 'lín']), 'Shǐ Yǎlín');
   assert.equal(namePinyin('lǐ', ['xī', 'ān']), "Lǐ Xī'ān");
-  assert.throws(() => checkName({ ...good, surname: { char: '米勒', sound: 'x' } }, lib), /surname/);
+  assert.throws(() => checkName({ ...good, surnames: [{ char: '米勒', sound: 'x' }, good.surnames[1], good.surnames[2]] }, lib), /surname/);
+  assert.throws(() => checkName({ ...good, surnames: [good.surnames[0], good.surnames[0], good.surnames[2]] }, lib), /repeats another surname/);
+  assert.throws(() => checkName({ ...good, names: [{ ...good.names[0], characters: ['only one'] }, good.names[1], good.names[2]] }, lib), /one entry in "characters"/);
   assert.throws(() => checkName({ ...good, names: [good.names[0], good.names[0], good.names[2]] }, lib), /repeats/);
 });
 
@@ -135,7 +137,7 @@ test('a character outside the library is sent back with the reason, and the retr
   assert.match(prompts[0], /Latin American Spanish/);
   assert.match(prompts[1], /previous answer was rejected/); assert.match(prompts[1], /"龘", which is not in the given-name list/);
   // three bad answers in a row: the person is asked to try again and the earlier name is kept
-  answers.push({ ...good, surname: { char: '米勒', sound: 'x' } }, { ...good, surname: { char: '米勒', sound: 'x' } }, { ...good, surname: { char: '米勒', sound: 'x' } });
+  answers.push({ ...good, surnames: [{ char: '米勒', sound: 'x' }, good.surnames[1], good.surnames[2]] }, { ...good, surnames: [{ char: '米勒', sound: 'x' }, good.surnames[1], good.surnames[2]] }, { ...good, surnames: [{ char: '米勒', sound: 'x' }, good.surnames[1], good.surnames[2]] });
   const bad = await c('POST', '/api/name', { given: 'Carlos', family: 'Ramírez', vibe: 'poetic' });
   assert.equal(bad.status, 502); assert.equal(bad.data.error, 'name_failed');
   assert.equal((await c('GET', '/api/name')).data.name.input.vibe, 'steady', 'the earlier name is kept');
@@ -143,7 +145,7 @@ test('a character outside the library is sent back with the reason, and the retr
 
 test('every try counts against the daily limit, failed ones too, so the model is called a bounded number of times', async () => {
   const c = await person(us.base, 'fails@example.com');
-  const no = { ...good, surname: { char: '米勒', sound: 'x' } };
+  const no = { ...good, surnames: [{ char: '米勒', sound: 'x' }, good.surnames[1], good.surnames[2]] };
   prompts.length = 0;
   for (let k = 0; k < 3; k++) {
     answers.push(no, no, no);
@@ -196,14 +198,95 @@ test('real paid membership includes the name: three names, pick one, hear it onc
   assert.ok(JSON.parse(usDb.get('SELECT audio FROM names WHERE user_id = ?', uid(usDb, 'member@example.com')).audio)['史诗涵']);
   const card = await c('GET', '/api/name/card.jpg');
   assert.equal(card.status, 200); assert.equal(card.type, 'image/jpeg'); assert.ok(card.data.length > 50000);
+  // each character comes with what it wishes for them
+  assert.deepEqual(first.chars.map((x) => x.note), ['Grace that needs no show.', 'Fine jade ringing.']);
+  // chosen: the name, its surname and the three it came from are kept for 30 days
+  const mine = (await c('GET', '/api/name')).data;
+  assert.equal(mine.keepDays, 30);
+  assert.ok(Math.abs(Date.parse(mine.name.keptUntil) - Date.now() - 30 * 86400000) < 60000);
+  for (const [path, body] of [['/api/name', { given: 'Emilia', family: 'Smith', vibe: 'gentle' }], ['/api/name/choose', { i: 0 }], ['/api/name/surname', { c: '施' }], ['/api/name/surname', { c: '' }]]) {
+    const no = await c('POST', path, body);
+    assert.equal(no.status, 409, path); assert.equal(no.data.error, 'name_kept'); assert.equal(no.data.until, mine.name.keptUntil);
+  }
+  assert.equal((await c('POST', '/api/name/choose', { i: 2 })).data.name.keptUntil, mine.name.keptUntil, 'choosing the same one again does not restart the clock');
+  // after 30 days they may choose again: another of the three, another surname, or new names altogether
+  const id = uid(usDb, 'member@example.com');
+  usDb.run('UPDATE names SET chosen_at = ? WHERE user_id = ?', new Date(Date.now() - 31 * 86400000).toISOString(), id);
+  assert.equal((await c('GET', '/api/name')).data.name.keptUntil, null);
+  const other = await c('POST', '/api/name/choose', { i: 0 });
+  assert.equal(other.data.name.chosen, 0); assert.ok(other.data.name.keptUntil);
+  usDb.run('UPDATE names SET chosen_at = ? WHERE user_id = ?', new Date(Date.now() - 31 * 86400000).toISOString(), id);
   // a new spelling keeps the unlock (the membership's one name stays theirs) and asks to choose again
   const again = await c('POST', '/api/name', { given: 'Emilia', family: 'Smith', vibe: 'gentle' });
-  assert.equal(again.data.name.unlocked, true); assert.equal(again.data.name.chosen, null);
-  assert.equal(usDb.get("SELECT COUNT(*) n FROM unlocks WHERE kind = 'name' AND user_id = ?", uid(usDb, 'member@example.com')).n, 1);
+  assert.equal(again.data.name.unlocked, true); assert.equal(again.data.name.chosen, null); assert.equal(again.data.name.keptUntil, null);
+  assert.equal(usDb.get("SELECT COUNT(*) n FROM unlocks WHERE kind = 'name' AND user_id = ?", id).n, 1);
   // a few tries a day
   assert.equal((await c('POST', '/api/name', { given: 'Emmy', family: 'Smith' })).status, 200);
   const limit = await c('POST', '/api/name', { given: 'Em', family: 'Smith' });
   assert.equal(limit.status, 429); assert.equal(limit.data.error, 'name_limit');
+  // a name chosen before the keeping rule has no time of choosing: its last change counts
+  usDb.run('UPDATE names SET chosen = 1, chosen_at = NULL, updated_at = ? WHERE user_id = ?', new Date(Date.now() - 10 * 86400000).toISOString(), id);
+  assert.ok(Math.abs(Date.parse((await c('GET', '/api/name')).data.name.keptUntil) - Date.now() - 20 * 86400000) < 60000);
+});
+
+test('what the name needs is explained first, and they choose the surname themselves: one of three, their own, or none', async () => {
+  const c = await person(us.base, 'choose@example.com');
+  // before anything is made: how the five elements stand, which one the name should bring, and a few characters of that kind
+  const g = (await c('GET', '/api/name')).data, need = g.needs;
+  assert.equal(need.share.length, 5); assert.ok(Math.abs(need.share.reduce((a, x) => a + x.n, 0) - 100) <= 3);
+  const ELS = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'], shareOf = (el) => need.share.find((x) => x.el === el).n;
+  // the name brings the two weakest of the elements that help them; only one when they have less than half an even share of it
+  const helping = need.want.slice().sort((a, b) => shareOf(a) - shareOf(b));
+  assert.equal(need.main, need.mains[0]); assert.equal(need.mains[0], helping[0]);
+  assert.deepEqual(need.mains, shareOf(helping[0]) < 10 ? [helping[0]] : helping.slice(0, 2));
+  assert.ok(need.samples.length >= 4 && need.samples.every((x) => need.mains.includes(x.el) && lib.chars.get(x.c).el === ELS.indexOf(x.el) && x.py && x.meaning));
+  for (const m of need.mains) assert.ok(need.samples.some((x) => x.el === m), 'examples of each');
+  assert.ok(g.surnameList.length >= 150 && g.surnameList.some(([ch, py]) => ch === '陈' && py === 'Chén'));
+  // three surnames by sound, the first one in use
+  let n = (await c('POST', '/api/name', { given: 'Emily', family: 'Smith' })).data.name;
+  assert.match(prompts.at(-1), /as a full name with a surname/);
+  assert.match(prompts.at(-1), need.mains.length > 1 ? new RegExp(`name will bring: ${need.mains.join(' and ')}\\.[^]*every given name must carry both`) : new RegExp(`name will bring: ${need.mains[0]}\\.[^]*at least one ${need.mains[0]} character`));
+  assert.deepEqual(n.surnames.map((x) => [x.c, x.py]), [['史', 'Shǐ'], ['施', 'Shī'], ['石', 'Shí']]);
+  assert.ok(n.surnames.every((x) => x.sound));
+  assert.deepEqual([n.surname.c, n.surname.own], ['史', false]);
+  // the examples never come from the three names still locked
+  assert.ok((await c('GET', '/api/name')).data.needs.samples.every((x) => !'雅琳静诗涵'.includes(x.c)));
+  // another of the three, one of their own from the list, or none at all; no payment needed for this
+  n = (await c('POST', '/api/name/surname', { c: '施' })).data.name;
+  assert.deepEqual([n.surname.c, n.surname.sound, n.surname.own], ['施', 'Shī is softer.', false]);
+  n = (await c('POST', '/api/name/surname', { c: '陈' })).data.name;
+  assert.deepEqual([n.surname.c, n.surname.py, n.surname.sound, n.surname.own], ['陈', 'Chén', null, true]);
+  assert.equal((await c('POST', '/api/name/surname', { c: '龘' })).status, 400);
+  assert.equal((await c('POST', '/api/name/surname', { c: '雅' })).status, 400, 'a given-name character is not a surname');
+  n = (await c('POST', '/api/name/surname', { c: '' })).data.name;
+  assert.equal(n.surname, null); assert.equal(n.candidates, undefined, 'still locked');
+  // the names follow the surname: with none, the two characters stand alone, on the certificate and the recording too
+  const id = uid(usDb, 'choose@example.com');
+  usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 30 * 86400000).toISOString(), id);
+  n = (await c('POST', '/api/name/unlock')).data.name;
+  assert.deepEqual([n.candidates[0].full, n.candidates[0].pinyin, n.candidates[0].surname], ['雅琳', 'Yǎlín', null]);
+  await c('POST', '/api/name/choose', { i: 0 });
+  await c('PUT', '/api/me/ai', { feature: 'audio', allow: true, userId: id });
+  speech.length = 0;
+  assert.equal((await c('GET', '/api/name/audio?n=' + encodeURIComponent('雅琳'))).status, 200);
+  assert.equal(speech[0].input, '雅琳'); assert.match(speech[0].instructions, /tones: Yǎlín\./);
+  assert.equal((await c('GET', '/api/name/card.jpg')).status, 200);
+  // asked for without a surname from the start: a pen name
+  const d = await person(us.base, 'pen@example.com');
+  n = (await d('POST', '/api/name', { given: 'Emily', family: 'Smith', use: 'pen' })).data.name;
+  assert.match(prompts.at(-1), /without a surname, as a pen name/);
+  assert.equal(n.surname, null); assert.equal(n.surnames.length, 3, 'a surname can still be added');
+  assert.equal((await d('POST', '/api/name/surname', { c: '史' })).data.name.surname.c, '史');
+});
+
+test('a name made before there were three surnames still opens', async () => {
+  const c = await person(us.base, 'old@example.com'), id = uid(usDb, 'old@example.com');
+  await c('POST', '/api/name', { given: 'Emily', family: 'Smith' });
+  const r = JSON.parse(usDb.get('SELECT result FROM names WHERE user_id = ?', id).result);
+  usDb.run('UPDATE names SET result = ? WHERE user_id = ?', JSON.stringify({ surname: r.surnames[0], elementNote: r.elementNote, xi: r.xi, candidates: r.candidates.map(({ notes, ...x }) => x) }), id);
+  usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 30 * 86400000).toISOString(), id);
+  const n = (await c('POST', '/api/name/unlock')).data.name;
+  assert.deepEqual(n.surnames.map((x) => x.c), ['史']); assert.equal(n.candidates[0].full, '史雅琳'); assert.equal(n.candidates[0].chars[0].note, null);
 });
 
 test('the seal and the strokes are served for library characters only', async () => {

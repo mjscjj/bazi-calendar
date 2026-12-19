@@ -956,3 +956,45 @@ a.card.act { display: grid; }
 .ai-choice form { display: flex; gap: 10px; flex-wrap: wrap; }
 .ai-choice .btn { flex: 1 1 120px; height: auto; min-height: 46px; white-space: normal; padding: 10px; }
 [data-ai][aria-checked=true] small { color: var(--good); font-weight: 800; }
+
+/* Your Chinese name: what it needs, choosing the surname, each character's wish, and keeping it */
+.nm-need { margin-top: 14px; padding: 18px 16px 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: inset 0 4px 0 var(--el); }
+.nm-need .h2 { margin: 2px 0 14px; }
+.nm-bars { display: grid; gap: 9px; }
+.nm-bar { display: grid; grid-template-columns: 4.6em 1fr 2.8em; align-items: center; gap: 10px; font: 600 13.5px/1 var(--sans); color: var(--ink-2); }
+.nm-bar i { display: block; height: 10px; border-radius: 9px; background: var(--soft, rgba(0,0,0,.06)); overflow: hidden; }
+.nm-bar i b { display: block; height: 100%; border-radius: 9px; background: var(--el); animation: nmBar .9s cubic-bezier(.2,.8,.3,1) both; transform-origin: left; }
+.nm-bar em { font-style: normal; text-align: right; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.nm-bar.on { color: var(--ink); font-weight: 700; } .nm-bar.on i { box-shadow: 0 0 0 2px var(--el); background: var(--el-tint); } .nm-bar.on em { color: var(--ink); }
+@keyframes nmBar { from { transform: scaleX(0); } }
+.nm-need-why { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--el-tint); font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.nm-samples { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.nm-samples li { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; background: var(--el-tint); }
+.nm-samples .nm-g { font-size: 24px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--card); }
+.nm-samples span { display: grid; } .nm-samples b { font: 500 13px/1.2 'Pinyin', var(--sans); } .nm-samples small { font-size: 12px; line-height: 1.25; color: var(--ink-2); }
+[data-theme=dark] .nm .nm-samples .nm-g, [data-theme=dark] .nm .nm-sur .nm-g, [data-theme=dark] .nm .nm-own-hit .nm-g { color: var(--ink); }
+.nm-uses { border: 0; padding: 0; margin: 16px 0 4px; display: grid; gap: 8px; } .nm-uses legend { padding: 0; margin-bottom: 8px; }
+@media (min-width: 560px) { .nm-uses { grid-template-columns: 1fr 1fr; } .nm-uses legend { grid-column: 1 / -1; } }
+.nm-use { position: relative; display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); cursor: pointer; }
+.nm-use input { position: absolute; opacity: 0; pointer-events: none; } .nm-use b { display: block; font: 600 14.5px/1.25 var(--sans); } .nm-use small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--ink-3); }
+.nm-use:has(input:checked) { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); } .nm-use:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.nm-surs { margin-top: 14px; } .nm-surs .h3 { margin: 4px 0 2px; } .nm-surs > .small { margin: 0 0 12px; }
+.nm-sur { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; width: 100%; margin-top: 8px; padding: 10px 40px 10px 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nm-sur:disabled { cursor: default; opacity: .6; } .nm-sur.on:disabled { opacity: 1; }
+.nm-sur.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); } .nm-sur.on::after { content: '✓'; position: absolute; right: 12px; top: 12px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--card); display: grid; place-items: center; font: 700 13px/1 var(--sans); }
+.nm-sur-c { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 12px; background: var(--grain), var(--paper); border: 1px solid rgba(120,90,60,.14); font-size: 40px; } .nm-sur-c.none { font-size: 22px; color: #9A8669; }
+.nm-sur-t b { display: block; font: 500 17px/1.2 'Pinyin', var(--sans); } .nm-sur-t small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.nm-sur-t i { display: inline-block; margin-top: 5px; padding: 3px 7px; border-radius: 6px; font: 700 11px/1 var(--sans); font-style: normal; letter-spacing: .04em; text-transform: uppercase; background: var(--soft, rgba(0,0,0,.06)); color: var(--ink-2); }
+.nm-own { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); } .nm-own .input { margin-top: 6px; }
+.nm-own-res { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .nm-own-res .hint { margin: 0; }
+.nm-own-hit { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: inherit; cursor: pointer; }
+.nm-own-hit .nm-g { font-size: 26px; } .nm-own-hit b { font: 500 14px/1 'Pinyin', var(--sans); }
+.nm-chars em { flex-basis: 100%; font-style: normal; font-size: 14px; line-height: 1.5; color: var(--ink); margin-top: 2px; }
+.nm-chars li { align-items: start; } .nm-chars li + li { border-top: 1px solid var(--line); padding-top: 8px; }
+.nm-confirm { text-align: center; } .nm-confirm .h2 { margin: 2px 0 14px; }
+.nm-confirm-name { padding: 22px 12px 18px; border-radius: 18px; } .nm-confirm-name .nm-row { display: inline-flex; background: none; border: 0; font-size: min(22vw, 84px); padding: 0; } .nm-confirm-name .nm-py { margin: 8px 0 0; color: var(--ink-brush); }
+.nm-confirm-say { margin: 14px 0 16px; text-align: left; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); } .nm-confirm-say b { color: var(--ink); }
+.nm-kept { margin-top: 16px; } .nm-kept .h3 { margin: 0 0 4px; } .nm-kept .small { margin: 0; }
+.nm-mine .nm-need, .nm-mine .nm-need + .card { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .nm-bar i b { animation: none; } }
+.nm-surnow { margin: 14px 4px 0; font-size: 14px; color: var(--ink-2); } .nm-surnow a { font-weight: 600; }

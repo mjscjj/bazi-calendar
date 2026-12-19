@@ -2,11 +2,14 @@ import { allowAI } from './ai-permissions.js';
 import { hasStore, offer } from './storekit.js';
 import { iosApp } from './core.js';
 // Your Chinese name: #/name, in English and Spanish only (Chinese readers don't need one; the page and its entries are
-// hidden in 中文). Write your name as you write it and pick a feel; the server makes the whole name at once but only tells
-// the surname (picked by sound) and the elements the name will carry. Unlocking (real paid membership includes one, or a
-// one-time purchase) shows three names; picking one plays the reveal: the name brushed stroke by stroke (hanzi-writer,
-// stroke data from /api/name/strokes) and a red seal stamped under it. Then: hear it, the seal, and a certificate to share.
-import { $, $$, esc, S, api, t, es, zh, toast, track, loading, failed, reduced, buzz, sfx, you, store, shareLink, elStyle } from './core.js';
+// hidden in 中文). First the page says what the name needs: how their five elements stand and which one a name should bring.
+// Then they write their name, pick a feel and say whether they want a surname. The server makes three surnames (by sound)
+// and three given names at once; the surnames and the elements are free, and they choose the surname themselves (one of
+// the three, any from the list, or none, for a pen name). Unlocking (real paid membership includes it, or a one-time
+// purchase) shows the three names, each character with what it wishes for them. Choosing one keeps it for 30 days; after
+// that they may choose again. Then: watch it brushed (hanzi-writer, stroke data from /api/name/strokes), hear it, and a
+// certificate to share. The name seal stays on the certificate and the lot cards, not on these pages.
+import { $, $$, esc, S, api, t, es, zh, lang, toast, track, loading, failed, reduced, buzz, sfx, you, store, shareLink, elStyle, openSheet, closeSheet } from './core.js';
 import { needAccount, takeDraft, draftUntilBirth } from './onboard.js';
 import { shareImage } from './share.js';
 import { buyOnce } from './plus.js';
@@ -17,8 +20,10 @@ const money = (cents, cur) => (cur === 'USD' ? 'US$' : '¥') + (cents / 100).toF
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const elWord = (e) => t(e);
 const andList = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (es ? ' y ' : ' and ') + a.at(-1));
-// a name seal has four squares read right column first: two-character names add 之印, three-character names add 印
-const sealReads = (full) => { const a = [...full]; return (a.length === 2 ? [...a, '之', '印'] : a.length === 3 ? [...a, '印'] : a).join(''); };
+// what each family of characters stands for in a name
+const EL_SAY = { Wood: 'growth and grace', Fire: 'warmth and brightness', Earth: 'steadiness and care', Metal: 'clarity and resolve', Water: 'wisdom and ease' };
+const dateText = (iso) => new Intl.DateTimeFormat(lang === 'es' ? 'es' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(iso));
+const fold = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\u4e00-\u9fff]/g, '');
 let st = null; // the last answer from /api/name
 // the looping 名 on the "making it" screen: paused when the name arrives or the page is left, so it doesn't keep drawing unseen
 let ink = null;
@@ -32,12 +37,11 @@ const strokes = (c) => {
   return STROKES.get(c);
 };
 const glyphSvg = (d) => `<svg viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0,900) scale(1,-1)">${d.strokes.map((p) => `<path d="${p}"/>`).join('')}</g></svg>`;
-const glyph = (c, cls = '') => `<span class="nm-g ${cls}" data-c="${esc(c)}" aria-hidden="true"></span>`;
+export const glyph = (c, cls = '') => `<span class="nm-g ${cls}" data-c="${esc(c)}" aria-hidden="true"></span>`;
 // put the brush-written character into every .nm-g placeholder (the text stays for screen readers on the parent)
-function fillGlyphs(root = document) {
+export function fillGlyphs(root = document) {
   $$('.nm-g:not(.on)', root).forEach((el) => { el.classList.add('on'); strokes(el.dataset.c).then((d) => { el.innerHTML = glyphSvg(d); }).catch(() => { el.textContent = el.dataset.c; }); });
 }
-const sealSrc = (full, size = 360) => `../api/seal/${encodeURIComponent(full)}.svg?size=${size}`;
 let HW = null;
 const hanziWriter = () => (HW ||= import('./vendor/hanzi-writer.js').then((m) => m.default));
 const writerOpts = (size, color, extra = {}) => ({ width: size, height: size, padding: Math.round(size * 0.04), showOutline: false, showCharacter: false, strokeColor: color,
@@ -60,22 +64,38 @@ function draw() {
   else mine(n);
 }
 
-// ---------- 1. landing and the form ----------
+// ---------- 1. what the name needs, and the form ----------
+// how their five elements stand, the one a name should bring, and a few characters of that family
+function needsHtml(need, short) {
+  if (!need) return '';
+  // one element when they are badly short of it, otherwise the two that help them most
+  const two = need.mains.length > 1, [a, b] = need.mains.map(elWord), el = a;
+  const why = two ? t('{a} and {b} are the two elements that balance you best.', { a, b }) : need.scarce ? t('You were born with almost no {el}.', { el }) : t('You are very short of {el}.', { el });
+  const how = two ? t('In Chinese naming, a name brings what the day of birth left short. So your name takes its characters from two families: {a}, which stands for {sayA}, and {b}, which stands for {sayB}.', { a, b, sayA: t(EL_SAY[need.mains[0]]), sayB: t(EL_SAY[need.mains[1]]) })
+    : t('In Chinese naming, a name brings what the day of birth left short. So the characters of your name come from the {el} family, which stands for {say}.', { el, say: t(EL_SAY[need.main]) });
+  return `<section class="nm-need" style="${elStyle(need.main)}" aria-label="${esc(t('What your name needs'))}">
+    <p class="eyebrow">${t('What your name needs')}</p><h2 class="h2">${two ? t('Your name should carry {a} and {b}', { a, b }) : t('Your name should carry {el}', { el })}</h2>
+    <div class="nm-bars">${need.share.map((x) => `<div class="nm-bar${need.mains.includes(x.el) ? ' on' : ''}" style="${elStyle(x.el)}"><span>${esc(elWord(x.el))}</span><i><b style="width:${Math.max(3, x.n)}%"></b></i><em>${x.n}%</em></div>`).join('')}</div>
+    <p class="nm-need-why"><b>${esc(why)}</b> ${how}</p>
+    ${short ? '' : `<p class="label" style="margin-top:14px">${t('Characters like these')}</p><ul class="nm-samples">${need.samples.map((x) => `<li style="${elStyle(x.el)}">${glyph(x.c)}<span><b>${esc(x.py)}</b><small>${esc(x.meaning)}</small></span></li>`).join('')}</ul>`}
+  </section>`;
+}
 function landing(again) {
   const draft = takeDraft('name') || (again ? st?.name?.input : null) || {};
   const sample = es ? ['安', '雅', '琳'] : ['史', '明', '远'];
+  const pen = draft.use ? draft.use === 'pen' : again ? st?.name?.surname === null : false;
   view().innerHTML = `<div class="page nm nm-land">
     <section class="nm-hero nm-paper">
       <div class="nm-hero-name" aria-hidden="true"><span class="nm-hw" id="nmHeroWrite"></span>${sample.slice(1).map((c) => glyph(c, 'ghost')).join('')}</div>
-      <img class="nm-hero-seal" src="${sealSrc(sample.join(''), 240)}" alt="" width="84" height="84">
       <div class="nm-hero-copy"><p class="eyebrow">${t('New')}</p><h1 class="display">${t('Your Chinese name')}</h1>
         <p class="lede">${t('A real Chinese name, made for your birth chart. It echoes how your own name sounds and carries the elements you need.')}</p></div>
     </section>
-    <ol class="nm-steps">
-      <li><b>${t('It sounds like you')}</b><span>${t('A real surname picked by the sound of yours, and a given name that echoes your own.')}</span></li>
-      <li><b>${t('It suits your chart')}</b><span>${t('Every character carries one of your lucky elements, the way Chinese families have named children for centuries.')}</span></li>
-      <li><b>${t('Brush and seal')}</b><span>${t('Watch it written stroke by stroke, hear it said, and get your own red name seal.')}</span></li>
-    </ol>
+    ${needsHtml(st?.needs)}
+    ${st?.needs ? '' : `<ol class="nm-steps">
+      <li><b>${t('It starts with what you need')}</b><span>${t('We show you which of the five elements your birthday left short. Your name is built from characters that bring it.')}</span></li>
+      <li><b>${t('You choose')}</b><span>${t('Three surnames by the sound of yours, or none at all. Three given names, each character explained.')}</span></li>
+      <li><b>${t('Written and spoken')}</b><span>${t('Watch it written stroke by stroke, hear it said, and keep a certificate.')}</span></li>
+    </ol>`}
     <form class="card nm-form" id="nmForm" novalidate>
       ${again ? `<h2 class="h3" style="margin-bottom:12px">${t('Try another spelling or feel')}</h2>` : ''}
       <div class="nm-two">
@@ -86,9 +106,13 @@ function landing(again) {
       <fieldset class="nm-vibes"><legend class="label">${t('The feel you want')}</legend>
         ${VIBES.map(([k, c, w, d]) => `<label class="nm-vibe"><input type="radio" name="vibe" value="${k}"${(draft.vibe || 'gentle') === k ? ' checked' : ''}><span class="nm-vibe-c" aria-hidden="true">${glyph(c)}</span><b>${t(w)}</b><small>${t(d)}</small></label>`).join('')}
       </fieldset>
+      <fieldset class="nm-uses"><legend class="label">${t('What it is for')}</legend>
+        <label class="nm-use"><input type="radio" name="use" value="pen"${pen ? ' checked' : ''}><b>${t('A name to go by')}</b><small>${t('Two characters, no surname: a pen name, nickname or handle.')}</small></label>
+        <label class="nm-use"><input type="radio" name="use" value="full"${pen ? '' : ' checked'}><b>${t('A full name')}</b><small>${t('With a Chinese surname you choose, the way a Chinese friend would call you.')}</small></label>
+      </fieldset>
       <p class="err" role="alert"></p>
       <button class="btn block" type="submit">${t('Find my Chinese name')}</button>
-      <p class="hint" style="text-align:center">${t('Free: your surname and your elements. Then unlock your three names.')}${st?.gensLeft != null && again ? ' ' + t('{n} tries left today.', { n: st.gensLeft }) : ''}</p>
+      <p class="hint" style="text-align:center">${t('Free: what your name needs and your surname. Then unlock your three names.')}${st?.gensLeft != null && again ? ' ' + t('{n} tries left today.', { n: st.gensLeft }) : ''}</p>
     </form>
     ${again ? `<p class="hint" style="text-align:center"><button class="linkbtn" id="nmBack">${t('Back to my name')}</button></p>` : ''}
   </div>`;
@@ -97,9 +121,9 @@ function landing(again) {
   $('#nmBack')?.addEventListener('click', draw);
   $('#nmForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    const f = e.target, err = f.querySelector('.err'), body = { given: f.given.value.trim(), family: f.family.value.trim(), vibe: f.vibe.value };
+    const f = e.target, err = f.querySelector('.err'), body = { given: f.given.value.trim(), family: f.family.value.trim(), vibe: f.vibe.value, use: f.use.value };
     if (!body.given || !body.family) { err.textContent = t('Please write your given name and family name.'); (body.given ? f.family : f.given).focus(); return; }
-    track('us_name', { step: 'submit', vibe: body.vibe, guest: !S.me });
+    track('us_name', { step: 'submit', vibe: body.vibe, use: body.use, guest: !S.me });
     if (!you()) { draftUntilBirth('name', body); store.set('after', { h: '/name', at: Date.now() }); location.hash = '#/'; return; } // a birthday first
     if (needAccount(t('Create a free account to get your Chinese name.'), 'name', body)) return;
     if (st?.name?.unlocked && !confirm(t('This replaces your three names with new ones. Continue?'))) return;
@@ -128,35 +152,67 @@ async function make(body) {
   } catch (x) {
     clearInterval(tick); stopInk();
     if (x.code === 'need_birth') { location.hash = '#/needbirth'; return; }
-    if (location.hash.startsWith('#/name')) { toast(x.message); landing(!!st?.name); const f = $('#nmForm'); if (f) { f.given.value = body.given; f.family.value = body.family; } }
+    if (x.code === 'name_kept') { toast(t('Your name is kept until {date}.', { date: dateText(x.until) })); if (location.hash.startsWith('#/name')) draw(); return; }
+    if (location.hash.startsWith('#/name')) { toast(x.message); landing(!!st?.name); const f = $('#nmForm'); if (f) { f.given.value = body.given; f.family.value = body.family; f.use.value = body.use; } }
     return;
   }
   clearInterval(tick); stopInk();
   if (location.hash.startsWith('#/name')) draw();
 }
 
-// ---------- 3. the teaser: surname and elements; the given names stay on the server ----------
+// ---------- 3. the surname is theirs to choose: one of three by sound, any from the list, or none ----------
+function surPicker(n) {
+  const cur = n.surname?.c || '', lock = !!n.keptUntil;
+  const opt = (c, py, text, tag) => `<button type="button" class="nm-sur${c === cur ? ' on' : ''}" data-sur="${esc(c)}" aria-pressed="${c === cur}"${lock ? ' disabled' : ''}>${c ? `<span class="nm-sur-c">${glyph(c)}</span>` : '<span class="nm-sur-c none" aria-hidden="true">—</span>'}<span class="nm-sur-t"><b>${esc(py)}</b><small>${esc(text)}</small>${tag ? `<i>${esc(tag)}</i>` : ''}</span></button>`;
+  return `<section class="card nm-surs" id="nmSurs"><p class="label">${t('Your surname')}</p><h2 class="h3">${t('Pick the surname that feels like yours')}</h2>
+    <p class="small muted">${t('Three real Chinese surnames, chosen by the sound of “{name}”.', { name: esc(n.input.family) })}</p>
+    ${n.surnames.map((x, i) => opt(x.c, x.py, x.sound, i === 0 && n.surnames.length > 1 ? t('Closest sound') : '')).join('')}
+    ${n.surname?.own ? opt(n.surname.c, n.surname.py, t('The surname you chose yourself.'), '') : ''}
+    ${opt('', t('No surname'), t('Just the given name: a pen name, nickname or handle.'), '')}
+    ${lock ? '' : `<div class="nm-own"><label class="label" for="nmOwn">${t('Already have a Chinese surname?')}</label><input class="input" id="nmOwn" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="12" placeholder="${esc(t('Type it in pinyin, or paste the character'))}"><div class="nm-own-res" id="nmOwnRes" aria-live="polite"></div></div>`}
+  </section>`;
+}
+function wireSurs(n) {
+  const set = async (c) => {
+    if ((n.surname?.c || '') === c) return;
+    try { st = await api('POST', 'name/surname', { c }); } catch (x) { toast(x.message); return; }
+    track('us_name', { step: 'surname', own: !!st.name.surname?.own, none: !st.name.surname });
+    if (location.hash.startsWith('#/name')) { const y = scrollY; draw(); scrollTo(0, y); }
+  };
+  $$('[data-sur]').forEach((b) => b.addEventListener('click', () => set(b.dataset.sur)));
+  const inp = $('#nmOwn'), res = $('#nmOwnRes');
+  inp?.addEventListener('input', () => {
+    const q = fold(inp.value);
+    const hits = q ? st.surnameList.filter(([c, py]) => c === q || fold(py).startsWith(q)).slice(0, 6) : [];
+    res.innerHTML = hits.map(([c, py]) => `<button type="button" class="nm-own-hit" data-own="${esc(c)}">${glyph(c)}<b>${esc(py)}</b></button>`).join('') || (q ? `<p class="hint">${t('That surname is not in our list yet.')}</p>` : '');
+    fillGlyphs(res);
+    $$('[data-own]', res).forEach((b) => b.addEventListener('click', () => set(b.dataset.own)));
+  });
+}
+
+// ---------- 4. the teaser: what it needs, the surname, the elements; the given names stay on the server ----------
 function teaser(n) {
-  const o = st.offer || {};
+  const o = st.offer || {}, sur = n.surname;
   const elChips = n.elements.map((e) => `<span class="chip el" style="${elStyle(e)}"><span class="dot"></span>${esc(elWord(e))}</span>`).join('');
   view().innerHTML = `<div class="page nm">
     <p class="eyebrow">${t('Your Chinese name')}</p>
-    <section class="nm-paper nm-tease" aria-label="${esc(t('Your surname is {c}, {py}. The rest is still hidden.', { c: n.surname.c, py: n.surname.py }))}">
-      <div class="nm-vert"><span class="nm-cell" id="nmSur"></span><span class="nm-lock"></span><span class="nm-lock"></span></div>
-      <p class="nm-py">${esc(n.surname.py)} <span>· · ·</span></p>
+    <section class="nm-paper nm-tease" aria-label="${esc(sur ? t('Your surname is {c}, {py}. The rest is still hidden.', { c: sur.c, py: sur.py }) : t('Your name is still hidden.'))}">
+      <div class="nm-vert">${sur ? '<span class="nm-cell" id="nmSur"></span>' : ''}<span class="nm-lock"></span><span class="nm-lock"></span></div>
+      <p class="nm-py">${sur ? esc(sur.py) + ' ' : ''}<span>· · ·</span></p>
     </section>
-    <div class="card nm-fact"><p class="label">${t('Your surname')}</p><p class="nm-fact-h"><span class="nm-inline">${glyph(n.surname.c)}</span>${esc(n.surname.py)}</p><p>${esc(n.surname.sound)}</p></div>
+    ${needsHtml(st.needs, true)}
     <div class="card nm-fact"><p class="label">${t('Your name will carry')}</p><div class="chips" style="margin:8px 0 6px">${elChips}</div><p>${esc(n.elementNote)}</p></div>
+    ${surPicker(n)}
     <div class="card nm-unlock plus">
       <h2 class="h2">${t('Your three names are ready')}</h2>
-      <p class="muted">${t('Each with its meaning, how it echoes “{name}”, why it suits your chart and a tattoo check. Pick one and watch it brushed for you, with your own seal.', { name: esc(n.input.given) })}</p>
+      <p class="muted">${t('Each character explained, how the name echoes “{name}”, why it suits your chart and a tattoo check. Pick one and watch it brushed for you.', { name: esc(n.input.given) })}</p>
       <div class="plans" id="nmWays"></div>
     </div>
     <p class="hint" style="text-align:center"><button class="linkbtn" id="nmRedo">${t('Try another spelling or feel')}</button></p>
   </div>`;
   fillGlyphs(view());
-  writeOnce($('#nmSur'), n.surname.c);
-  ways(o);
+  if (sur) writeOnce($('#nmSur'), sur.c);
+  ways(o); wireSurs(n);
   $('#nmRedo').addEventListener('click', () => landing(true));
   track('us_name', { step: 'teaser', member: !!o.member });
 }
@@ -197,33 +253,51 @@ async function unlock(paid) {
   if (location.hash.startsWith('#/name')) draw();
 }
 
-// ---------- 4. three names to choose from ----------
+// ---------- 5. three names to choose from, each character with what it wishes for them ----------
 const notes = (c) => `<dl class="nm-notes"><div><dt>${t('Sounds like you')}</dt><dd>${esc(c.sound)}</dd></div><div><dt>${t('Suits your chart')}</dt><dd>${esc(c.chart)}</dd></div><div><dt>${t('Tattoo check')}</dt><dd>${esc(c.tattoo)}</dd></div></dl>`;
-const charRows = (c) => `<ul class="nm-chars">${[{ c: c.surname.c, py: c.surname.py.toLowerCase(), el: null, meaning: t('Your surname') }, ...c.chars].map((x) => `<li>${glyph(x.c)}<span><b>${esc(x.py)}</b>${x.el ? `<i class="nm-el" style="${elStyle(x.el)}">${esc(elWord(x.el))}</i>` : ''}<small>${esc(x.meaning)}</small></span></li>`).join('')}</ul>`;
+const charRows = (c, sur) => `<ul class="nm-chars">${[...(c.surname ? [{ c: c.surname.c, py: c.surname.py.toLowerCase(), el: null, meaning: t('Your surname'), note: sur?.sound || (sur?.own ? t('The surname you chose yourself.') : null) }] : []), ...c.chars].map((x) => `<li>${glyph(x.c)}<span><b>${esc(x.py)}</b>${x.el ? `<i class="nm-el" style="${elStyle(x.el)}">${esc(elWord(x.el))}</i>` : ''}<small>${esc(x.meaning)}</small>${x.note ? `<em>${esc(x.note)}</em>` : ''}</span></li>`).join('')}</ul>`;
 function choices(n) {
   view().innerHTML = `<div class="page nm">
     <p class="eyebrow">${t('Your Chinese name')}</p><h1 class="h1">${t('Your three names')}</h1>
-    <p class="lede">${t('Pick the one that feels like you. You can change your mind later.')}</p>
+    <p class="lede">${t('Pick the one that feels like you. Once you choose, it stays your name for {n} days.', { n: st.keepDays })}</p>
+    ${needsHtml(st.needs, true)}
+    <p class="nm-surnow">${n.surname ? t('Surname: {c} {py}', { c: `<b class="nm-cjk">${esc(n.surname.c)}</b>`, py: esc(n.surname.py) }) : t('No surname: the given name on its own')} · <a href="#nmSurs" id="nmSurGo">${t('Change')}</a></p>
     ${n.candidates.map((c, i) => `<article class="card nm-cand" aria-label="${esc(c.full)} ${esc(c.pinyin)}">
       <div class="nm-cand-top"><div class="nm-row">${[...c.full].map((x) => glyph(x)).join('')}</div><div><p class="nm-py">${esc(c.pinyin)}</p><p class="nm-mean">${esc(c.meaning)}</p></div></div>
-      ${charRows(c)}${notes(c)}
+      ${charRows(c, n.surname)}${notes(c)}
       <div class="btnrow"><button class="btn ghost sm" data-play="${i}">${PLAY} ${t('Hear it')}</button><button class="btn sm" data-pick="${i}">${t('This is my name')}</button></div>
     </article>`).join('')}
-    <p class="hint" style="text-align:center"><button class="linkbtn" id="nmRedo">${t('Try another spelling or feel')}</button></p>
+    ${surPicker(n)}
+    <p class="hint" style="text-align:center"><button class="linkbtn" id="nmRedo">${t('Show me three others')}</button>${n.chosen != null ? ` · <button class="linkbtn" id="nmKeep">${t('Keep my name')}</button>` : ''}</p>
   </div>`;
   fillGlyphs(view());
-  wireCommon(n);
+  wireCommon(n); wireSurs(n);
+  $('#nmKeep')?.addEventListener('click', () => mine(n));
+  $('#nmSurGo').addEventListener('click', (e) => { e.preventDefault(); $('#nmSurs').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); });
 }
 const PLAY = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 function wireCommon(n) {
   $$('[data-play]').forEach((b) => b.addEventListener('click', () => say(n.candidates[+b.dataset.play], +b.dataset.play, b)));
-  $$('[data-pick]').forEach((b) => b.addEventListener('click', async () => {
-    const i = +b.dataset.pick; b.disabled = true;
-    try { st = await api('POST', 'name/choose', { i }); } catch (x) { toast(x.message); b.disabled = false; return; }
-    track('us_name', { step: 'chose', i });
-    reveal(st.name.candidates[i], i, () => draw());
-  }));
+  $$('[data-pick]').forEach((b) => b.addEventListener('click', () => confirmPick(n, +b.dataset.pick)));
   $('#nmRedo')?.addEventListener('click', () => landing(true));
+}
+// one last look: a name is kept, not swapped, so they are told for how long before it is theirs
+function confirmPick(n, i) {
+  const c = n.candidates[i], until = new Date(Date.now() + st.keepDays * 86400000).toISOString();
+  openSheet(`<div class="nm-confirm"><button class="x" aria-label="${esc(t('Close'))}">×</button>
+    <p class="eyebrow">${t('One last look')}</p><h2 class="h2">${t('Make this your name?')}</h2>
+    <div class="nm-paper nm-confirm-name"><div class="nm-row">${[...c.full].map((x) => glyph(x)).join('')}</div><p class="nm-py">${esc(c.pinyin)}</p></div>
+    <p class="nm-confirm-say">${t('A name is kept, not swapped. Once you confirm, {name} is your name for the next {n} days: on your certificate and your lot cards. You can choose again from {date}.', { name: `<b class="nm-cjk">${esc(c.full)}</b>`, n: st.keepDays, date: `<b>${esc(dateText(until))}</b>` })}</p>
+    <button class="btn block" id="nmYes">${t('Yes, this is my name')}</button><button class="btn ghost block" id="nmNo" style="margin-top:8px">${t('Go back and look again')}</button></div>`, 'nm');
+  fillGlyphs($('#sheet'));
+  $('#nmNo').addEventListener('click', () => closeSheet());
+  $('#nmYes').addEventListener('click', async (e) => {
+    e.currentTarget.disabled = true;
+    try { st = await api('POST', 'name/choose', { i }); } catch (x) { toast(x.message); closeSheet(); return; }
+    track('us_name', { step: 'chose', i });
+    closeSheet();
+    reveal(st.name.candidates[i], i, () => draw());
+  });
 }
 
 // ---------- hearing it: the server's recording (made once per name), else the phone's own Chinese voice ----------
@@ -250,7 +324,7 @@ async function say(c, i, btn) {
   track('us_name', { step: 'hear' });
 }
 
-// ---------- 5. the reveal: brushed stroke by stroke, then the seal stamps down ----------
+// ---------- 6. the reveal: brushed stroke by stroke ----------
 async function reveal(c, i, done) {
   const chars = [...c.full], calm = reduced();
   const size = Math.max(64, Math.min(Math.floor((innerHeight * 0.56) / chars.length), Math.floor(innerWidth * 0.36), 190));
@@ -259,7 +333,7 @@ async function reveal(c, i, done) {
   th.setAttribute('role', 'dialog'); th.setAttribute('aria-label', `${t('Your Chinese name')}: ${c.full}, ${c.pinyin}`);
   th.innerHTML = `<button class="skip">${t('Skip')}</button>
     <div class="nm-stage" style="--cell:${size}px">
-      <div class="nm-sheet"><div class="nm-col">${chars.map(() => '<div class="nm-cell"></div>').join('')}</div><div class="nm-bloom"></div><img class="nm-stamp" src="${sealSrc(c.full, 360)}" alt=""></div>
+      <div class="nm-sheet"><div class="nm-col">${chars.map(() => '<div class="nm-cell"></div>').join('')}</div><div class="nm-bloom"></div></div>
       <div class="nm-after"><p class="nm-py">${esc(c.pinyin)}</p><p class="nm-mean">${esc(c.meaning)}</p>
         <div class="nm-after-btns"><button class="nm-play" aria-label="${esc(t('Hear it'))}">${PLAY}</button><button class="btn" id="nmDone">${t('Continue')}</button></div></div>
     </div>`;
@@ -296,34 +370,34 @@ async function reveal(c, i, done) {
   th.classList.add('stamping');
   await sleep(230); // the seal lands
   if (skipped || finished) return;
-  th.classList.add('stamped'); buzz([24]); sfx('stamp');
+  th.classList.add('stamped'); buzz([24]);
   await sleep(900);
   if (skipped || finished) return;
   finished = true; th.classList.add('after');
   $('#nmDone', th)?.focus({ preventScroll: true });
 }
 
-// ---------- 6. my name ----------
+// ---------- 7. my name: why it is theirs, and until when it is kept ----------
 function mine(n) {
   const i = n.chosen, c = n.candidates[i], others = n.candidates.map((x, k) => [x, k]).filter(([, k]) => k !== i);
   view().innerHTML = `<div class="page nm nm-mine">
     <p class="eyebrow">${t('Your Chinese name')}</p>
     <section class="nm-paper nm-showcase" aria-label="${esc(c.full)} ${esc(c.pinyin)}">
       <div class="nm-vert">${[...c.full].map((x) => glyph(x)).join('')}</div>
-      <img class="nm-seal" src="${sealSrc(c.full, 300)}" alt="" width="96" height="96">
     </section>
     <div class="nm-say"><div><p class="nm-py">${esc(c.pinyin)}</p><p class="nm-mean">${esc(c.meaning)}</p></div><button class="nm-play" data-play="${i}" aria-label="${esc(t('Hear it'))}">${PLAY}</button></div>
     <div class="btnrow" style="margin-top:16px"><button class="btn" id="nmCard">${t('Certificate')}</button><button class="btn ghost" id="nmReplay">${t('Watch it written')}</button></div>
-    <div class="sec"><div class="sec-h"><h2 class="h3">${t('Character by character')}</h2></div><div class="card">${charRows(c)}${notes(c)}</div></div>
-    <div class="sec"><div class="sec-h"><h2 class="h3">${t('Your seal')}</h2><a href="${sealSrc(c.full, 1200)}" download="seal-${encodeURIComponent(c.full)}.svg">${t('Download')}</a></div>
-      <div class="card nm-sealcard"><img src="${sealSrc(c.full, 300)}" alt="${esc(t('Your seal'))}" width="120" height="120"><p class="small">${t('In China a name seal is pressed in red ink to sign letters, books and paintings. Yours reads {seal}, right column first.', { seal: `<b class="nm-cjk">${sealReads(c.full)}</b>` })}</p></div></div>
-    ${others.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Your other names')}</h2></div><div class="card nm-others">${others.map(([x, k]) => `<div class="nm-other"><div class="nm-row sm">${[...x.full].map((y) => glyph(y)).join('')}</div><div><p class="nm-py">${esc(x.pinyin)}</p><p class="small">${esc(x.meaning)}</p></div><div class="nm-other-btns"><button class="iconbtn nm-play sm" data-play="${k}" aria-label="${esc(t('Hear it'))}">${PLAY}</button><button class="btn ghost sm" data-pick="${k}">${t('Make this my name')}</button></div></div>`).join('')}</div></div>` : ''}
-    <p class="hint" style="text-align:center"><button class="linkbtn" id="nmRedo">${t('Try another spelling or feel')}</button></p>
+    <div class="sec"><div class="sec-h"><h2 class="h3">${t('Why this is your name')}</h2></div>${needsHtml(st.needs, true)}<div class="card">${charRows(c, n.surname)}${notes(c)}</div></div>
+    <div class="card nm-kept">${n.keptUntil
+      ? `<h2 class="h3">${t('Kept until {date}', { date: esc(dateText(n.keptUntil)) })}</h2><p class="small muted">${t('A name settles in with use. You can choose a new one every {n} days.', { n: st.keepDays })}</p>`
+      : `<h2 class="h3">${t('You can choose again')}</h2><p class="small muted">${t('Keep this name, pick another of your three, change the surname, or ask for three new names.')}</p><button class="btn ghost block" id="nmAgain" style="margin-top:12px">${t('Choose again')}</button>`}</div>
+    ${others.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Your other names')}</h2></div><div class="card nm-others">${others.map(([x, k]) => `<div class="nm-other"><div class="nm-row sm">${[...x.full].map((y) => glyph(y)).join('')}</div><div><p class="nm-py">${esc(x.pinyin)}</p><p class="small">${esc(x.meaning)}</p></div><div class="nm-other-btns"><button class="iconbtn nm-play sm" data-play="${k}" aria-label="${esc(t('Hear it'))}">${PLAY}</button></div></div>`).join('')}</div></div>` : ''}
   </div>`;
   fillGlyphs(view());
   wireCommon(n);
   $('#nmReplay').addEventListener('click', () => reveal(c, i));
   $('#nmCard').addEventListener('click', () => certificate(c, i));
+  $('#nmAgain')?.addEventListener('click', () => { choices(n); scrollTo(0, 0); });
 }
 
 // the certificate is drawn on the server (like the lock screen) and shared through the usual share sheet

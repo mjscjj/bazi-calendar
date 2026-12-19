@@ -1,5 +1,7 @@
 // 中文名（美国版，英文和西语界面）：外国人输入自己的名字和想要的感觉，按出生盘的喜用五行起一个真正的中文名。
-// 服务端一次生成完整结果（一个姓、三个名字），没解锁前只给姓和名字会带的五行，名字本身不出服务器。
+// 先告诉他名字为什么这样起（五行里缺什么、名字要带什么），再由他自己选：三个按读音推荐的姓（也可以从姓氏库里自己挑，或者不要姓，
+// 只取两个字当笔名），三个名字里挑一个，每个字的寓意都写给他看。选定以后 30 天不变，过了 30 天可以再选一次。
+// 服务端一次生成完整结果（三个姓、三个名字），没解锁前只给姓和名字会带的五行，名字本身不出服务器。
 // 硬边界只有：姓和名的每个字都必须在 content/names.json 的字库里（不在就带着原因重试），以及输出的结构和长度；
 // 音、义、谐音、搭配、性别感都交给提示词（content/name-prompt.md）里的模型判断。
 // 模型和问问今天共用 CHAT_AI / OPENAI_API_KEY（NAME_MODEL、NAME_EFFORT 可单独设）；CHAT_AI=fake 时按字库确定性地拼一个（测试和本地）。
@@ -59,11 +61,18 @@ const toneless = (py) => fold(py);
 
 // 检查模型给的结果：姓和每个字都在字库里，三个名字各不相同，文字不空、不过长。返回整理好的结果，不合格抛出原因（重试时告诉模型）
 export function checkName(out, lib) {
-  if (!out || typeof out !== 'object' || !out.surname || !Array.isArray(out.names)) throw new Error('the answer is not in the required shape');
-  const sur = String(out.surname.char || '').trim();
-  if (!lib.surnames.has(sur)) throw new Error(`the surname "${sur}" is not in the surname list`);
-  if (out.names.length !== 3) throw new Error('give exactly three names');
+  if (!out || typeof out !== 'object' || !Array.isArray(out.surnames) || !Array.isArray(out.names)) throw new Error('the answer is not in the required shape');
   const text = (v, what) => { const s = String(v ?? '').trim(); if (!s) throw new Error(`${what} is empty`); if (s.length > 320) throw new Error(`${what} is too long`); return s; };
+  if (out.surnames.length !== 3) throw new Error('give exactly three surnames');
+  const surs = new Set();
+  const surnames = out.surnames.map((x, i) => {
+    const c = String(x?.char || '').trim();
+    if (!lib.surnames.has(c)) throw new Error(`the surname "${c}" is not in the surname list`);
+    if (surs.has(c)) throw new Error(`surname ${i + 1} repeats another surname`);
+    surs.add(c);
+    return { c, sound: text(x.sound, `sound of surname ${i + 1}`) };
+  });
+  if (out.names.length !== 3) throw new Error('give exactly three names');
   const seen = new Set();
   const candidates = out.names.map((n, i) => {
     const given = String(n.given || '').trim(), cs = [...given];
@@ -72,20 +81,23 @@ export function checkName(out, lib) {
     if (bad.length) throw new Error(`name ${i + 1} uses ${bad.map((c) => `"${c}"`).join(', ')}, which ${bad.length > 1 ? 'are' : 'is'} not in the given-name list`);
     if (seen.has(given)) throw new Error(`name ${i + 1} repeats another name`);
     seen.add(given);
-    return { given, meaning: text(n.meaning, `meaning of name ${i + 1}`), sound: text(n.sound, `sound of name ${i + 1}`), chart: text(n.chart, `chart of name ${i + 1}`), tattoo: text(n.tattoo, `tattoo of name ${i + 1}`) };
+    if (!Array.isArray(n.characters) || n.characters.length !== cs.length) throw new Error(`name ${i + 1} needs one entry in "characters" for each of its ${cs.length} character(s), in order`);
+    return { given, meaning: text(n.meaning, `meaning of name ${i + 1}`), sound: text(n.sound, `sound of name ${i + 1}`), chart: text(n.chart, `chart of name ${i + 1}`), tattoo: text(n.tattoo, `tattoo of name ${i + 1}`),
+      notes: n.characters.map((x, k) => text(x, `character ${k + 1} of name ${i + 1}`)) };
   });
-  return { surname: { c: sur, sound: text(out.surname.sound, 'surname.sound') }, elementNote: text(out.element_note, 'element_note'), candidates };
+  return { surnames, elementNote: text(out.element_note, 'element_note'), candidates };
 }
 
 const SCHEMA = {
-  type: 'object', additionalProperties: false, required: ['surname', 'element_note', 'names'],
+  type: 'object', additionalProperties: false, required: ['surnames', 'element_note', 'names'],
   properties: {
-    surname: { type: 'object', additionalProperties: false, required: ['char', 'sound'], properties: { char: { type: 'string', description: 'one character from the surname list' }, sound: { type: 'string' } } },
+    surnames: { type: 'array', minItems: 3, maxItems: 3, items: { type: 'object', additionalProperties: false, required: ['char', 'sound'], properties: { char: { type: 'string', description: 'one character from the surname list' }, sound: { type: 'string' } } } },
     element_note: { type: 'string' },
     names: {
       type: 'array', minItems: 3, maxItems: 3,
-      items: { type: 'object', additionalProperties: false, required: ['given', 'meaning', 'sound', 'chart', 'tattoo'],
-        properties: { given: { type: 'string', description: 'the given name only: one or two characters from the given-name list' }, meaning: { type: 'string' }, sound: { type: 'string' }, chart: { type: 'string' }, tattoo: { type: 'string' } } },
+      items: { type: 'object', additionalProperties: false, required: ['given', 'characters', 'meaning', 'sound', 'chart', 'tattoo'],
+        properties: { given: { type: 'string', description: 'the given name only: one or two characters from the given-name list' }, characters: { type: 'array', items: { type: 'string' }, description: 'one sentence per character of the given name, in order' },
+          meaning: { type: 'string' }, sound: { type: 'string' }, chart: { type: 'string' }, tattoo: { type: 'string' } } },
     },
   },
 };
@@ -101,8 +113,8 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
   const libraryList = [0, 1, 2, 3, 4].map((e) => `### ${EL[e]}\n` + [...lib.chars.values()].filter((x) => x.el === e).map((x) => `${x.c} ${x.py} ${EL[e]} ${x.en}${x.g !== 'n' ? ` (${x.g === 'm' ? 'masculine' : 'feminine'} feel)` : ''}`).join('\n')).join('\n\n');
 
   function prompt(p) {
-    const vars = { given: p.given, family: p.family, vibe: VIBE_TEXT[p.vibe], gender: p.gender, dayEl: EL[p.dayEl], strength: p.strong ? 'strong' : 'a little weak',
-      xi: p.xi.map((e) => EL[e]).join(', '), ji: p.ji.map((e) => EL[e]).join(', ') || 'none', lang: p.lang === 'es' ? 'Latin American Spanish (use tú)' : 'English', surnames: surnameList, library: libraryList };
+    const vars = { given: p.given, family: p.family, vibe: VIBE_TEXT[p.vibe], use: p.pen ? 'without a surname, as a pen name, nickname or handle; the given name on its own matters most' : 'as a full name with a surname; they may also use the given name on its own', gender: p.gender, dayEl: EL[p.dayEl], strength: p.strong ? 'strong' : 'a little weak',
+      xi: p.xi.map((e) => EL[e]).join(', '), main: (p.mains || [p.xi[0]]).map((e) => EL[e]).join(' and '), mainRule: (p.mains || [p.xi[0]]).length > 1 ? `every given name must carry both: a two-character name has one ${EL[p.mains[0]]} character and one ${EL[p.mains[1]]} character, and a one-character name has either` : `every given name must have at least one ${EL[(p.mains || [p.xi[0]])[0]]} character`, ji: p.ji.map((e) => EL[e]).join(', ') || 'none', lang: p.lang === 'es' ? 'Latin American Spanish (use tú)' : 'English', surnames: surnameList, library: libraryList };
     return PROMPT.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
   }
   async function openaiOnce(input) {
@@ -122,18 +134,21 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
   function fakeOnce(p) {
     const f = fold(p.family), h = hash(`${p.given}|${p.family}|${p.vibe}`);
     const start = f.startsWith('sm') || f.startsWith('sch') ? 'sh' + f.slice(f.startsWith('sch') ? 3 : 2) : f;
-    let sur = [...lib.surnames.values()][0], best = -1;
-    for (const s of lib.surnames.values()) { const py = toneless(s.py); let k = 0; while (k < py.length && py[k] === start[k]) k++; if (k > best) { best = k; sur = s; } }
+    // 三个姓：按拼音和姓氏开头相同的字母数排
+    const surs = [...lib.surnames.values()].map((s, i) => { const py = toneless(s.py); let k = 0; while (k < py.length && py[k] === start[k]) k++; return { s, k, i }; }).sort((a, b) => b.k - a.k || a.i - b.i).slice(0, 3).map((x) => x.s);
     const want = p.gender === 'male' ? 'f' : p.gender === 'female' ? 'm' : '';
     const pool = [...lib.chars.values()].filter((x) => p.xi.includes(x.el) && x.g !== want);
-    const pick = (i) => pool[parseInt(h.slice(i * 6, i * 6 + 6), 16) % pool.length].c;
+    // 名字用他要补的那一行或两行的字
+    const need = p.mains || [p.xi[0]], of = (e) => pool.filter((x) => x.el === e), from = (list, i) => list[parseInt(h.slice(i * 6, i * 6 + 6), 16) % list.length].c;
+    const pick = (i, k) => { const l = of(need[k % need.length]); return from(l.length ? l : pool, i); };
     const givens = []; let i = 0;
-    while (givens.length < 3 && i < 9) { const g = givens.length === 2 ? pick(i) : pick(i) + pick(i + 1); i += givens.length === 2 ? 1 : 2; if (new Set(g).size === [...g].length && !givens.includes(g)) givens.push(g); }
+    while (givens.length < 3 && i < 9) { const g = givens.length === 2 ? pick(i, 0) : pick(i, 0) + pick(i + 1, need.length > 1 ? 1 : 0); i += givens.length === 2 ? 1 : 2; if (new Set(g).size === [...g].length && !givens.includes(g)) givens.push(g); }
     const es = p.lang === 'es', els = p.xi.map((e) => EL[e]).join(es ? ' y ' : ' and ');
     return {
-      surname: { char: sur.c, sound: es ? `${sur.c} suena como el inicio de ${p.family}.` : `${sur.c} echoes the start of ${p.family}.` },
+      surnames: surs.map((sur) => ({ char: sur.c, sound: es ? `${cap(sur.py)} suena como el inicio de ${p.family}.` : `${cap(sur.py)} echoes the start of ${p.family}.` })),
       element_note: es ? `Tu elemento del día pide apoyo de ${els}.` : `Your day element is balanced by ${els}, so your name carries them.`,
       names: givens.map((g) => ({ given: g,
+        characters: [...g].map((c) => { const x = lib.chars.get(c); return es ? `Significa «${x.es}» y trae ${EL[x.el]}.` : `It means “${x.en}” and brings ${EL[x.el]}.`; }),
         meaning: es ? `Un nombre sereno con ${[...g].map((c) => lib.chars.get(c).es).join(' y ')}.` : `A calm name of ${[...g].map((c) => lib.chars.get(c).en).join(' and ')}.`,
         sound: es ? `Recuerda el sonido de ${p.given}.` : `It loosely echoes ${p.given}.`,
         chart: es ? `Lleva ${els}, tus elementos favorables.` : `It carries ${els}, your favorable elements.`,
@@ -179,12 +194,21 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
   // 有名字的记在 names 行上；还没有名字的人失败了没有行可记，先记在内存里（按天）
   const firstFails = new Map();
   const gensToday = (row, u) => (row && row.gens_day === bjDay() ? row.gens_n : 0) + (!row && u && firstFails.get(u.id)?.day === bjDay() ? firstFails.get(u.id).n : 0);
-  function candidateOut(r, cand, lang) {
-    const cs = [...cand.given].map((c) => lib.chars.get(c) || { c, py: '', el: -1, en: '', es: '' }), sur = lib.surnames.get(r.surname.c) || { c: r.surname.c, py: '' };
+  // 存下来的结果：现在是三个姓（surnames），早先只有一个（surname）
+  const parse = (row) => { const r = JSON.parse(row.result); if (!r.surnames) r.surnames = [r.surname]; return r; };
+  // 他选的姓：一个字，或者 ''（不要姓，只用两个字的名）。还没选过就是推荐里的第一个
+  const surOf = (row, r) => (row.surname_pick == null ? r.surnames[0].c : row.surname_pick);
+  const surInfo = (c) => (c ? lib.surnames.get(c) || { c, py: '' } : null);
+  const fullOf = (row, r, cand) => surOf(row, r) + cand.given;
+  const KEEP_MS = (parseInt(env.NAME_KEEP_DAYS || '30', 10) || 30) * 86400000;
+  // 选定的名字留到哪一刻：选定以后 30 天内不能换名、换姓、重起；老记录没有 chosen_at，按最后一次改动算
+  const keptUntil = (row) => { if (!row || row.chosen == null) return null; const t = Date.parse(row.chosen_at || row.updated_at) + KEEP_MS; return t > Date.now() ? new Date(t).toISOString() : null; };
+  function candidateOut(row, r, cand, lang) {
+    const cs = [...cand.given].map((c) => lib.chars.get(c) || { c, py: '', el: -1, en: '', es: '' }), sur = surInfo(surOf(row, r));
     return {
-      given: cand.given, full: sur.c + cand.given, pinyin: namePinyin(sur.py, cs.map((x) => x.py)),
-      surname: { c: sur.c, py: cap(sur.py) },
-      chars: cs.map((x) => ({ c: x.c, py: x.py, el: EL[x.el] || null, meaning: lang === 'es' ? x.es : x.en })),
+      given: cand.given, full: (sur ? sur.c : '') + cand.given, pinyin: sur ? namePinyin(sur.py, cs.map((x) => x.py)) : namePinyin('', cs.map((x) => x.py)).trim(),
+      surname: sur ? { c: sur.c, py: cap(sur.py) } : null,
+      chars: cs.map((x, k) => ({ c: x.c, py: x.py, el: EL[x.el] || null, meaning: lang === 'es' ? x.es : x.en, note: cand.notes?.[k] || null })),
       elements: [...new Set(cs.map((x) => x.el).filter((e) => e >= 0))].map((e) => EL[e]),
       meaning: cand.meaning, sound: cand.sound, chart: cand.chart, tattoo: cand.tattoo,
     };
@@ -192,17 +216,36 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
   // 给页面的状态。没解锁时 candidates 不出现，名字只在服务器里
   function stateOf(u, row, lang) {
     if (!row) return null;
-    const r = JSON.parse(row.result), open = unlocked(u, 'name'), sur = lib.surnames.get(r.surname.c) || { c: r.surname.c, py: '' };
+    const r = parse(row), open = unlocked(u, 'name'), sur = surInfo(surOf(row, r));
     const used = new Set(r.candidates.flatMap((c) => [...c.given].map((x) => lib.chars.get(x)?.el)).filter((e) => r.xi.includes(e)));
     const elements = (used.size ? r.xi.filter((e) => used.has(e)) : r.xi).map((e) => EL[e]);
     return {
       input: { given: row.given, family: row.family, vibe: row.vibe }, lang: row.lang,
-      surname: { c: sur.c, py: cap(sur.py), sound: r.surname.sound }, elements, elementNote: r.elementNote,
-      unlocked: open, chosen: open ? row.chosen : null,
-      ...(open ? { candidates: r.candidates.map((c) => candidateOut(r, c, lang)) } : { count: r.candidates.length }),
+      // 推荐的三个姓，和他现在用的那个（null：不要姓）；own：他自己从姓氏库里挑的，不在推荐里
+      surnames: r.surnames.map((x) => ({ c: x.c, py: cap(surInfo(x.c).py), sound: x.sound })),
+      surname: sur ? { c: sur.c, py: cap(sur.py), sound: r.surnames.find((x) => x.c === sur.c)?.sound || null, own: !r.surnames.some((x) => x.c === sur.c) } : null,
+      elements, elementNote: r.elementNote,
+      unlocked: open, chosen: open ? row.chosen : null, keptUntil: open ? keptUntil(row) : null,
+      ...(open ? { candidates: r.candidates.map((c) => candidateOut(row, r, c, lang)) } : { count: r.candidates.length }),
     };
   }
-  const out = (u, req) => { const row = rowOf(u); return { name: stateOf(u, row, textLang(req)), offer: nameOffer(u), gensLeft: Math.max(0, DAILY - gensToday(row, u)), on: !!namer.mode, tts: ttsOn }; };
+  // 名字需要什么（不用模型）：五行各占多少，喜用里最弱的那一行就是名字要补的；再从字库里拿几个这一行的字当例子。
+  // 例子不从他那三个还没解锁的名字里拿，免得被看出来
+  // 名字要带哪几行：喜用里最弱的两行；最弱的那一行如果缺了一半以上（五行平分各 20%，它不到 10%），就只补这一行
+  const mainsOf = (c) => { const total = c.force.reduce((a, b) => a + b, 0) || 1, by = c.xi.slice().sort((a, b) => c.force[a] - c.force[b]); return (c.force[by[0]] / total) * 100 < 10 || by.length < 2 ? [by[0]] : by.slice(0, 2); };
+  function needsOf(u, row, lang) {
+    if (!u.birth_date) return null;
+    const c = chartOf(u), total = c.force.reduce((a, b) => a + b, 0) || 1, share = c.force.map((x) => Math.round((x / total) * 100));
+    const mains = mainsOf(c), main = mains[0];
+    const hidden = new Set(row ? parse(row).candidates.flatMap((x) => [...x.given]) : []);
+    const h = hash(`needs|${u.id}`), samples = [];
+    mains.forEach((el, k) => { const pool = [...lib.chars.values()].filter((x) => x.el === el && !hidden.has(x.c)), want = samples.length + 6 / mains.length; for (let i = 0; samples.length < want && i < 12 && pool.length; i++) { const x = pool[parseInt(h.slice((k * 12 + i) * 2, (k * 12 + i) * 2 + 4), 16) % pool.length]; if (!samples.includes(x)) samples.push(x); } });
+    return { share: share.map((n, e) => ({ el: EL[e], n })), main: EL[main], mains: mains.map((e) => EL[e]), scarce: share[main] <= 3, want: c.xi.map((e) => EL[e]),
+      samples: samples.map((x) => ({ c: x.c, py: x.py, el: EL[x.el], meaning: lang === 'es' ? x.es : x.en })) };
+  }
+  const surnameList = [...lib.surnames.values()].map((x) => [x.c, cap(x.py)]);
+  const out = (u, req) => { const row = rowOf(u), lang = textLang(req); return { name: stateOf(u, row, lang), needs: needsOf(u, row, lang), surnameList, keepDays: Math.round(KEEP_MS / 86400000), offer: nameOffer(u), gensLeft: Math.max(0, DAILY - gensToday(row, u)), on: !!namer.mode, tts: ttsOn }; };
+  const kept = (row) => { const until = keptUntil(row); if (until) throw new HttpError(409, 'Your name is kept for 30 days. You can choose again after that.', { error: 'name_kept', until }); };
 
   route('GET', '/api/name', async ({ req }) => out(requireUser(req), req));
 
@@ -217,7 +260,10 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     };
     const given = word(body.given, 'given'), family = word(body.family, 'family');
     const vibe = VIBES.includes(body.vibe) ? body.vibe : 'gentle';
+    // 要不要姓：full（默认，带姓）还是 pen（只要两个字的名）
+    const pick = body.use === 'pen' ? '' : null;
     const row = rowOf(u), today = bjDay();
+    kept(row);
     if (gensToday(row, u) >= DAILY) throw new HttpError(429, 'You can make a new name a few times a day. Please try again tomorrow.', { error: 'name_limit' });
     if (busy.has(u.id)) throw new HttpError(409, 'Your name is already being made.', { error: 'name_busy' });
     const check = () => requireSharing(u, 'name');
@@ -226,17 +272,17 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     try {
       const c = chartOf(u), lang = textLang(req);
       const gender = u.gender === '男' ? 'male' : u.gender === '女' ? 'female' : 'not given';
-      const p = { given, family, vibe, lang, gender, dayEl: GAN.indexOf(c.dm) >> 1, strong: !!c.strong, xi: c.xi.slice(), ji: c.ji.slice() };
+      const p = { given, family, vibe, lang, gender, pen: pick === '', mains: mainsOf(c), dayEl: GAN.indexOf(c.dm) >> 1, strong: !!c.strong, xi: c.xi.slice(), ji: c.ji.slice() };
       const n = gensToday(row, u) + 1; // 这一次先记上，成不成都算
       if (row) db.run('UPDATE names SET gens_day = ?, gens_n = ? WHERE user_id = ?', today, n, u.id);
       else firstFails.set(u.id, { day: today, n });
       let r;
       try { r = await namer.generate(p, check); } catch (e) { log.error(`[name] 起名失败 user=${u.id}: ${e.message}`); throw new HttpError(502, 'We could not make your name just now. Please try again.', { error: 'name_failed' }); }
       const result = JSON.stringify({ ...r, xi: p.xi }), t = nowIso();
-      if (row) db.run('UPDATE names SET given = ?, family = ?, vibe = ?, lang = ?, result = ?, chosen = NULL, model = ?, gens_day = ?, gens_n = ?, updated_at = ? WHERE user_id = ?', given, family, vibe, lang, result, namer.model, today, n, t, u.id);
-      else db.run('INSERT INTO names(user_id, given, family, vibe, lang, result, model, gens_day, gens_n, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)', u.id, given, family, vibe, lang, result, namer.model, today, n, t, t);
+      if (row) db.run('UPDATE names SET given = ?, family = ?, vibe = ?, lang = ?, result = ?, chosen = NULL, chosen_at = NULL, surname_pick = ?, model = ?, gens_day = ?, gens_n = ?, updated_at = ? WHERE user_id = ?', given, family, vibe, lang, result, pick, namer.model, today, n, t, u.id);
+      else db.run('INSERT INTO names(user_id, given, family, vibe, lang, result, surname_pick, model, gens_day, gens_n, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', u.id, given, family, vibe, lang, result, pick, namer.model, today, n, t, t);
       firstFails.delete(u.id);
-      log.info(`[name] 已生成 user=${u.id} ${r.surname.c}${r.candidates.map((x) => x.given).join('/')}`);
+      log.info(`[name] 已生成 user=${u.id} ${r.surnames.map((x) => x.c).join('')} ${r.candidates.map((x) => x.given).join('/')}`);
     } finally { busy.delete(u.id); }
     return out(u, req);
   });
@@ -259,8 +305,20 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     const u = requireUser(req), row = rowOf(u);
     if (!row || !unlocked(u, 'name')) throw new HttpError(402, 'Unlock your name to see it.', { error: 'need_pay' });
     const i = Number(body.i);
-    if (!Number.isInteger(i) || i < 0 || i >= JSON.parse(row.result).candidates.length) throw bad('Pick one of your names.');
-    db.run('UPDATE names SET chosen = ?, updated_at = ? WHERE user_id = ?', i, nowIso(), u.id);
+    if (!Number.isInteger(i) || i < 0 || i >= parse(row).candidates.length) throw bad('Pick one of your names.');
+    if (row.chosen !== i) kept(row);
+    // 选定：从这一刻起留 30 天。还在保留期里再点同一个，不重新计时
+    if (row.chosen !== i || !keptUntil(row)) db.run('UPDATE names SET chosen = ?, chosen_at = ?, updated_at = ? WHERE user_id = ?', i, nowIso(), nowIso(), u.id);
+    return out(u, req);
+  });
+
+  // 选姓：推荐的三个、姓氏库里的任何一个，或者 ''（不要姓）。不用解锁；名字选定以后跟着名字一起留 30 天
+  route('POST', '/api/name/surname', async ({ req, body }) => {
+    const u = requireUser(req), row = rowOf(u);
+    if (!row) throw bad('Make your name first.');
+    const c = String(body.c ?? '').trim();
+    if (c && !lib.surnames.has(c)) throw bad('Pick a surname from the list.');
+    if (c !== surOf(row, parse(row))) { kept(row); db.run('UPDATE names SET surname_pick = ?, updated_at = ? WHERE user_id = ?', c, nowIso(), u.id); }
     return out(u, req);
   });
 
@@ -280,7 +338,7 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
 
   const pickOf = (u, row, q) => {
     if (!row || !unlocked(u, 'name')) throw new HttpError(402, 'Unlock your name to see it.', { error: 'need_pay' });
-    const r = JSON.parse(row.result), i = q.has('i') ? Number(q.get('i')) : row.chosen ?? 0;
+    const r = parse(row), i = q.has('i') ? Number(q.get('i')) : row.chosen ?? 0;
     const cand = r.candidates[i];
     if (!cand) throw new HttpError(404, 'Not found');
     return { r, cand, i };
@@ -316,9 +374,9 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
   // 地址里带名字本身（n=全名）：名字换了地址就变，浏览器缓存一年也不会放出旧的读音；n 和现在的名字对不上（旧页面）就当没有录音
   route('GET', '/api/name/audio', async ({ req, q }) => {
     const u = requireUser(req), row = rowOf(u), { r, cand } = pickOf(u, row, q);
-    const full = r.surname.c + cand.given;
+    const full = fullOf(row, r, cand);
     if (q.has('n') && q.get('n') !== full) throw new HttpError(404, 'No recording for this name yet.', { error: 'no_audio' });
-    const py = namePinyin(lib.surnames.get(r.surname.c)?.py || '', [...cand.given].map((c) => lib.chars.get(c)?.py || ''));
+    const py = namePinyin(surInfo(surOf(row, r))?.py || '', [...cand.given].map((c) => lib.chars.get(c)?.py || '')).trim();
     let file;
     if (ttsOn) requireSharing(u, 'audio');
     try { file = await speak(full, py, u); } catch (e) { log.error(`[name] 读音生成失败 ${full}: ${e.message}`); file = null; }
@@ -354,9 +412,9 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     if (cur) lines.push(cur);
     return lines;
   }
-  async function card(u, r, cand, lang) {
+  async function card(u, row, r, cand, lang) {
     const m = await loadCanvas(), W = 1080, H = 1920, cv = m.createCanvas(W, H), ctx = cv.getContext('2d');
-    const o = candidateOut(r, cand, lang), es = lang === 'es', CC = content(lang);
+    const o = candidateOut(row, r, cand, lang), es = lang === 'es', CC = content(lang);
     paper(ctx, W, H, o.full);
     // 细框
     ctx.strokeStyle = 'rgba(120,90,60,.35)'; ctx.lineWidth = 2; ctx.strokeRect(48, 48, W - 96, H - 96);
@@ -380,7 +438,7 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     y += 80 + lines.length * lh + 40;
     // 逐字：小字、拼音、意思（放得下才画）
     if (y + 286 <= H - 190) {
-      const cols = [{ c: o.surname.c, py: o.surname.py.toLowerCase(), meaning: es ? 'apellido' : 'surname' }, ...o.chars], cw = Math.min(260, (W - 200) / cols.length), x0 = (W - cw * cols.length) / 2;
+      const cols = [...(o.surname ? [{ c: o.surname.c, py: o.surname.py.toLowerCase(), meaning: es ? 'apellido' : 'surname' }] : []), ...o.chars], cw = Math.min(260, (W - 200) / cols.length), x0 = (W - cw * cols.length) / 2;
       ctx.fillStyle = 'rgba(120,90,60,.22)'; ctx.fillRect(140, y - 4, W - 280, 1.5);
       cols.forEach((col, k) => {
         const cx = x0 + cw * k + cw / 2;
@@ -406,14 +464,14 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     const u = requireUser(req), row = rowOf(u), { r, cand } = pickOf(u, row, q);
     if (!limit('namecard:' + u.id, 30, 3600000)) throw new HttpError(429, 'Too many certificates in a short time. Please try again later.', { error: 'card_limit' });
     const lang = q.get('lang') === 'es' ? 'es' : 'en';
-    return { __raw: await card(u, r, cand, lang), __type: 'image/jpeg', __headers: { 'Cache-Control': 'private, no-store', 'Content-Disposition': 'inline; filename="my-chinese-name.jpg"' } };
+    return { __raw: await card(u, row, r, cand, lang), __type: 'image/jpeg', __headers: { 'Cache-Control': 'private, no-store', 'Content-Disposition': 'inline; filename="my-chinese-name.jpg"' } };
   });
   // 名章盖在别处（签卡）：选定了、解锁了的中文名全名，没有就是 null
   const sealName = (u) => {
     const row = rowOf(u);
     if (!row || row.chosen == null || !unlocked(u, 'name')) return null;
-    const r = JSON.parse(row.result), cand = r.candidates[row.chosen];
-    return cand ? r.surname.c + cand.given : null;
+    const r = parse(row), cand = r.candidates[row.chosen];
+    return cand ? fullOf(row, r, cand) : null;
   };
   return { lib, namer, sealName };
 }

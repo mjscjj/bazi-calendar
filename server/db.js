@@ -207,6 +207,8 @@ CREATE TABLE IF NOT EXISTS names (
   lang TEXT NOT NULL,
   result TEXT NOT NULL,
   chosen INTEGER,
+  chosen_at TEXT,
+  surname_pick TEXT,
   unlocked_at TEXT,
   audio TEXT NOT NULL DEFAULT '{}',
   model TEXT,
@@ -394,6 +396,7 @@ CREATE TABLE IF NOT EXISTS admin_logs (
 
 // 老库补字段：表已存在时 CREATE TABLE 不会加新列，这里逐个补上
 const COLUMNS = [
+  ['names', 'surname_pick', 'TEXT'], ['names', 'chosen_at', 'TEXT'], // 中文名：他选的姓（''：不要姓；空：还没选，用推荐的第一个）、选定名字的时刻（留 30 天）
   ['sessions', 'iap_test', 'INTEGER NOT NULL DEFAULT 0'],
   ['users', 'birth_cal', "TEXT NOT NULL DEFAULT 'solar'"],
   ['users', 'birth_city', 'TEXT'],
