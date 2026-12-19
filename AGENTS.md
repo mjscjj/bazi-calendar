@@ -41,8 +41,8 @@
 
 ## 付款
 
-- 现在付款是关闭的：`/etc/flowday.env` 里 `PAY_OFF=1`（下单接口返回 503）、`MEMBER_FOR_ALL=1`（人人是会员，页面不出现付款入口）。要重新开收费，先问用户。
-- Gumroad 后台的 Ping 地址还是旧的 `https://mindflow.zone/bazi/api/pay/gumroad/ping`（已随中文版下线）。重新开收费前，要先在 Gumroad 设置里改成 `https://flowday.mindflow.zone/api/pay/gumroad/ping`，否则付了款也开通不了会员。
+- 付款从 2026-12-15 起是开着的（提交 `52f1d91`）：两份的 `/etc/flowday.env` 都没设 `PAY_OFF`，`MEMBER_FOR_ALL=1` 仍开着，功能人人全开，付费只是支持（会员页 `#/plus`）。美国：Gumroad（$4.99/月、$29.99/年）+ 苹果内购（`APPLE_IAP_ENABLED=1`）；新加坡：支付宝 + Gumroad。要关掉付款，在 `/etc/flowday.env` 加 `PAY_OFF=1` 并重启 `flowday`，先问用户。
+- Gumroad 只有一个 Ping 地址，打到美国站 `https://flowday.mindflow.zone/api/pay/gumroad/ping`；新加坡的单（订单号前缀 `SXS`）由美国站按 `GUMROAD_FORWARD_URL` 转给新加坡站。旧地址 `mindflow.zone/bazi/api/pay/gumroad/ping` 会 308 跳到美国站。2026-12-17 一笔真实月付走通了：美国站转发、新加坡站开通了会员。
 
 ## 中英文
 

@@ -74,7 +74,7 @@ PLAYWRIGHT_MODULE=... CHROME=... node test/e2e/batch2.mjs http://127.0.0.1:3210/
 
 ## 线上
 
-两份，代码相同、数据库各自独立：美国 https://flowday.mindflow.zone/ （阿里云美国）和新加坡 https://flowday-sg.mindflow.zone/ （腾讯云 150，`DEFAULT_LANG=zh` 默认中文）。中文版「流日历」（原 `mindflow.zone/bazi`）和 150 上的 `mindflow.zone/sixty` 已于 2026-12-08 下线，旧地址跳到美国那份。开发只用 `master`、发布只用 `./scripts/deploy-flowday.sh`（两台一起发），规则和服务器布局见 `AGENTS.md`。付款目前关闭（`PAY_OFF=1`、`MEMBER_FOR_ALL=1`）。
+两份，代码相同、数据库各自独立：美国 https://flowday.mindflow.zone/ （阿里云美国）和新加坡 https://flowday-sg.mindflow.zone/ （腾讯云 150，`DEFAULT_LANG=zh` 默认中文）。中文版「流日历」（原 `mindflow.zone/bazi`）和 150 上的 `mindflow.zone/sixty` 已于 2026-12-08 下线，旧地址跳到美国那份。开发只用 `master`、发布只用 `./scripts/deploy-flowday.sh`（两台一起发），规则和服务器布局见 `AGENTS.md`。付款 2026-12-15 起开着（没设 `PAY_OFF`；`MEMBER_FOR_ALL=1` 仍开，功能全开、付费只是支持），详见 `AGENTS.md`「付款」。
 
 **登录方式**。配好 `RESEND_API_KEY` 后，App 和网页都可以用 6 位邮箱验证码登录。验证码有效期 10 分钟，单次请求最多错 5 次，重发至少间隔 60 秒。同一邮箱每小时最多请求 5 次（与网页备用登录链接共用额度）。验证码在发起请求的页面填写。网页保留邮件链接，旧版 App 也可用验证码。新老账号统一由 `server/oauth.js` 的 `settle` 匹配。首次认领未验证邮箱的老账号时，旧密码会失效，可通过邮件重设。
 
