@@ -81,6 +81,7 @@ function render() {
   else if (page === 'settings') pageSettings();
   else if (page === 'plus') pagePlus();
   else if (page === 'name') pageName();
+  else if (page === 'house') import('./js/house.js').then((m) => m.pageHouse()); // Home Harmony: loaded on first visit
   else if (page === 'music') import('./js/music.js').then((m) => m.pageMusic(q.get('m'))); // loaded on first visit: it carries the song maker
   else if (page === 'map') import('./js/map.js').then((m) => m.pageMap()); // loaded on first visit, like the song
   else if (page === 'collection') { location.replace('#/recap'); return; } // the old collection of 60 is gone; the month recap took its place

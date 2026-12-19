@@ -114,7 +114,7 @@ function showcase(member, mine) {
     ['compass', t('Lucky Map'), t('Where to travel and when, starting from your city.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', '#/map'],
     ['oracle', t('Deep Reading'), t('Bring three matters a day. Each one gets a deep look, just for you.'), t('3 readings a day'), '#/oracle'],
     ['kindred', t('Match Profiles'), t('Add anyone by their birthday and see how you fit. No invite needed.'), '', '#/friends'],
-    ['home', t('Home Harmony'), t('Your best directions at home, room by room, with a matching wallpaper.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', null, true],
+    ['home', t('Home Harmony'), t('A few changes to your layout, and life runs smoother. Your floor plan scored, with what to move.'), '', '#/house'],
     ...(zh ? [] : [['name', t('Your Chinese Name'), t('A real name made from your birthday, brushed and sealed, with a matching avatar.'), '', '#/name']]),
   ];
   return `<div class="nat-grid">${cards.map(([k, name, line, mineLine, href, fresh]) => `<${href ? `a href="${href}"` : 'div'} class="card nat-card nat-${k}">
@@ -129,7 +129,7 @@ function compare(member) {
     [t('Lucky Map'), t('Your direction'), t('Places to go and the best days')],
     [t('Soul Music'), t('The recipe only'), t('A new song every month')],
     ...(zh ? [] : [[t('Your Chinese Name'), t('Surname only'), t('Included, with avatar and wallpaper')]]),
-    [t('Home Harmony'), t('Your directions'), t('Included, with avatar and wallpaper')],
+    [t('Home Harmony'), '—', t('Your floor plan scored, with what to move')],
     [t('Everything else'), CHECK, CHECK],
   ];
   const cell = (v) => (v === LOCK || v === CHECK ? v : `<span>${v}</span>`);
@@ -141,7 +141,9 @@ function compare(member) {
 // one-time buys for people who'd rather not subscribe; members already have both
 function onceSec(member, g, ali) {
   if (member || !(g || ali)) return '';
-  const items = [...(zh ? [] : [[t('Your Chinese Name'), 'US$9.99', '#/name', '']]), [t('Home Harmony'), zh ? '¥68' : 'US$14.99', null, t('Coming soon')]];
+  // Home Harmony is part of membership only, not sold on its own
+  const items = zh ? [] : [[t('Your Chinese Name'), 'US$9.99', '#/name', '']];
+  if (!items.length) return '';
   return `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Rather buy just one?')}</h2></div><div class="card linklist">
     ${items.map(([name, price, href, note]) => `<${href ? `a href="${href}"` : 'div'} class="setrow"><span>${name}</span><small>${note ? `${note} · ` : ''}${price}${href ? ' ›' : ''}</small></${href ? 'a' : 'div'}>`).join('')}</div>
     <p class="hint">${items.length > 1 ? t('Bought once, yours to keep. Members get both included.') : t('Bought once, yours to keep. Members get it included.')}</p></div>`;

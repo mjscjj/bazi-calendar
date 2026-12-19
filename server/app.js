@@ -23,6 +23,7 @@ import { makeAi, checkReading, checkFollow, checkLines, makeLinesWriter } from '
 import { makeChat, usContent } from './chat.js';
 import { appleIAP } from './apple-iap.js';
 import { registerNames } from './names.js';
+import { registerHome } from './home.js';
 import { makeLotReader } from './lot-reading.js';
 import { parseIcs, fetchIcs, normalizeUrl, makeUrlBox } from './extcal.js';
 import { THEME, bestHours, hhShort } from '../public/js/data.js';
@@ -371,7 +372,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
 
   // Only the real provider transmits data. Grants belong to one account and one purpose.
   const externalAI = env.CHAT_AI === 'openai' && !!env.OPENAI_API_KEY;
-  const aiFeatures = ['chat', 'lot', 'recap', 'name', ...(env.NAME_TTS === '0' ? [] : ['audio'])];
+  const aiFeatures = ['chat', 'lot', 'recap', 'name', 'home', ...(env.NAME_TTS === '0' ? [] : ['audio'])];
   const aiPermissions = (u) => {
     if (!externalAI) return null;
     const granted = new Set(db.all('SELECT feature FROM ai_permissions WHERE user_id = ?', u.id).map(r => r.feature));
@@ -696,7 +697,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
         db.run('DELETE FROM email_codes WHERE email = ?', email);
         db.run('DELETE FROM email_logins WHERE email = ?', email);
       }
-      for (const t of ['sessions', 'apple_grants', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks', 'kin']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
+      for (const t of ['sessions', 'apple_grants', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks', 'kin', 'home_plans']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', uid, uid);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', uid, uid);
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', uid);
@@ -2174,6 +2175,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
 
   // AI 追问（美国版）：一天一段对话，技能由规则算，见 server/chat.js
   chatApi(route);
+  registerHome({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, requireSharing, chartOf, nowIso, bjDay, paidPlus, limit });
   names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
 
   // 订阅到手机日历：订阅链接里只有一个随机令牌，可以重置
@@ -2678,7 +2680,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
         const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
         let body = {}, rawBody = '';
         if (req.method !== 'GET' && req.method !== 'HEAD') {
-          rawBody = await readBody(req, p === '/api/extcals/file' ? 4 * 1024 * 1024 : undefined);
+          rawBody = await readBody(req, p === '/api/extcals/file' || p === '/api/home/read' ? 4 * 1024 * 1024 : undefined);
           const ct = String(req.headers['content-type'] || '');
           if (p === '/api/pay/notify' || p === '/api/pay/gumroad/ping' || /^\/api\/auth\/\w+\/callback$/.test(p)) { /* 支付宝、Gumroad 的表单通知；Apple 登录表单 POST 回来 */ } else {
             if (!ct.includes('application/json')) throw new HttpError(415, '请求格式不对');

@@ -80,6 +80,7 @@ function sigIcons(s) {
     ['map', 'map', pic('sig-map'), t('Map'), ''],
     ['read', 'oracle', TUBE, t('Reading'), ''],
     ['match', 'friends', pic('sig-match'), t('Match'), ''],
+    ['home', 'house', pic('sig-home'), t('Home'), ''],
   ];
   return all.filter(([k]) => k !== (s.lead === 'bday' ? 'match' : s.lead)).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${mark(k)}</span><small>${label}</small></a>`).join('');
 }
@@ -252,15 +253,10 @@ function years(ch) {
   draw();
 }
 
-// ---------- living guide: food, body and movement from your elements; this year's home map ----------
+// ---------- living guide: food, body and movement from your elements; the way into Home Harmony ----------
 function lifeTab(box, ch, card) {
   const L = S.C.life, xi = (ch.xi || []).map((i) => EL[i]), ji = (ch.ji || []).map((i) => EL[i]);
   const ji1 = [...ji].sort((a, b) => (card.force?.find((f) => WX[f.el] === b)?.pct || 0) - (card.force?.find((f) => WX[f.el] === a)?.pct || 0))[0];
-  const now = new Date(), fy = now.getMonth() === 0 || (now.getMonth() === 1 && now.getDate() < 4) ? now.getFullYear() - 1 : now.getFullYear(); // the home map turns at the start of spring
-  const center = ((1 - (fy - 2026)) % 9 + 9) % 9 || 9, PATH = ['C', 'NW', 'W', 'NE', 'S', 'N', 'SW', 'E', 'SE'];
-  const star = Object.fromEntries(PATH.map((d, i) => [d, ((center - 1 + i) % 9) + 1]));
-  const GOOD = [1, 4, 6, 8, 9], DIRS = { NW: t('Northwest'), N: t('North'), NE: t('Northeast'), W: t('West'), C: t('Center'), E: t('East'), SW: t('Southwest'), S: t('South'), SE: t('Southeast') };
-  const colors = xi.flatMap((e) => S.C.elements[e].lucky.slice(0, 1).map(([n, hex]) => `<span class="swc"><i style="background:${hex}"></i>${esc(n)}</span>`)).join('');
   box.innerHTML = `<div class="me-grid">
     <div class="card life">
       <p class="label">${t('Eat')}</p><h3 class="h3">${t('Foods that fuel you')}</h3>
@@ -272,30 +268,7 @@ function lifeTab(box, ch, card) {
       ${xi.map((e) => `<div class="lrow">${elDot(e)}<div><p>${esc(L.body[e])}</p><p class="small"><b>${t('Move')}</b> · ${esc(L.move[e])}</p></div></div>`).join('')}
       <p class="hint">${esc(L.disclaimer)}</p>
     </div>
-    <div class="card life homecard" id="homeCard"></div></div>`;
-  homeCard(star, GOOD, DIRS, fy, xi, colors);
-}
-// this year's home: where to put the bed, desk, sofa and savings (the year's map, then your own elements to break ties), and what to avoid where
-const SECTOR_EL = { N: 'Water', S: 'Fire', E: 'Wood', W: 'Metal', NE: 'Earth', NW: 'Metal', SE: 'Wood', SW: 'Earth', C: 'Earth' };
-const WANT = { bed: [1, 6, 8, 4, 9], desk: [4, 1, 6], sofa: [9, 8, 1], safe: [8, 6] };
-function homeCard(star, GOOD, DIRS, fy, xi, colors) {
-  const box = $('#homeCard'); if (!box) return;
-  const H = S.C.life.home, used = new Set(), place = {};
-  for (const [item, want] of Object.entries(WANT)) {
-    const score = (d) => { const i = want.indexOf(star[d]); return i < 0 ? -1 : (want.length - i) * 2 + (xi.includes(SECTOR_EL[d]) ? 1 : 0) - (used.has(d) ? 3 : 0) - (d === 'C' ? 2 : 0); };
-    const best = Object.keys(star).sort((x, y) => score(y) - score(x))[0];
-    if (score(best) >= 0) { place[item] = best; used.add(best); }
-  }
-  const at = (d) => Object.keys(place).filter((k) => place[k] === d);
-  const avoid = Object.keys(star).filter((d) => !GOOD.includes(star[d]) && H.avoid[star[d]]);
-  box.innerHTML = `<p class="label">${t('Home · {year}', { year: fy })}</p><h3 class="h3">${zh ? t('Where things go this year') : t('Feng shui for {year}: where things go', { year: fy })}</h3>
-    <p class="small" style="color:var(--ink-2);margin:4px 0 12px">${t('Directions are from the middle of your home. Use your phone compass to find north.')}</p>
-    <div class="ninegrid">${['NW', 'N', 'NE', 'W', 'C', 'E', 'SW', 'S', 'SE'].map((d) => `<button class="nine ${GOOD.includes(star[d]) ? 'good' : 'easy'}" data-d="${d}"><small>${DIRS[d]}</small>${at(d).map((k) => `<b>${esc(H.items[k][0])}</b>`).join('')}${avoid.includes(d) ? `<em>${t('Take care')}</em>` : ''}</button>`).join('')}</div>
-    <div class="homeplan"><p class="label">${t('Put here')}</p>${Object.entries(place).map(([k, d]) => `<div class="hrow ok"><b>${esc(H.items[k][0])}</b><div><p><strong>${DIRS[d]}</strong> · ${esc(S.C.life.stars[star[d]][0])}</p><p class="small">${zh ? esc(H.items[k][1]) + (xi.includes(SECTOR_EL[d]) ? ` ${t('{dir} carries {el}, an element that fuels you.', { dir: DIRS[d], el: t(SECTOR_EL[d]) })}` : '') : xi.includes(SECTOR_EL[d]) ? `✦ ${t('{el} here fuels you', { el: t(SECTOR_EL[d]) })}` : ''}</p></div></div>`).join('')}
-      <p class="label" style="margin-top:12px">${t('Take care here')}</p>${avoid.map((d) => `<div class="hrow no"><b>${DIRS[d]}</b><div><p>${esc(S.C.life.stars[star[d]][0])}</p><p class="small">${esc(zh ? H.avoid[star[d]] : H.short[star[d]])}</p></div></div>`).join('')}
-      <p class="small" style="margin:12px 0 6px"><b>${t('Your colors at home')}</b></p><div class="swcs">${colors}</div>
-      <button class="btn ghost block" disabled style="margin-top:14px">${t('Upload your floor plan · coming soon')}</button></div>`;
-  $$('.nine', box).forEach((b) => b.addEventListener('click', () => { const d = b.dataset.d, row = [...$$('.hrow', box)].find((r) => r.textContent.includes(DIRS[d])); $$('.nine', box).forEach((x) => x.classList.toggle('on', x === b)); $$('.hrow', box).forEach((r) => r.classList.toggle('on', r === row)); row?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
+    <a class="card life hs-link" href="#/house"><img src="art/luck/sig-home.webp" alt="" width="72" height="72"><div><p class="label">✦ ${t('Home Harmony')}</p><h3 class="h3">${t('Live in a home that lifts you')}</h3><p class="small">${t('A few changes to your layout, and life runs smoother.')}</p></div><span class="go">›</span></a></div>`;
 }
 
 // ---------- your footprints: what you've done in Flow Day, each opening its history ----------

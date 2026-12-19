@@ -137,7 +137,7 @@ test('AI sharing starts off per account, checks the account, and falls back with
     return new Response(JSON.stringify({ output: [{ content: [{ type: 'output_text', text: JSON.stringify({ lines: ['First.', 'Second.', 'Third.'] }) }] }] }));
   });
   const { id: userId, aiPermissions } = (await c('GET', '/api/me')).data.user;
-  assert.deepEqual(aiPermissions, { chat: false, lot: false, recap: false, name: false, audio: false });
+  assert.deepEqual(aiPermissions, { chat: false, lot: false, recap: false, name: false, home: false, audio: false });
   for (const feature of ['all', 'unknown']) assert.equal((await c('PUT', '/api/me/ai', { userId, feature, allow: true })).status, 400);
   assert.equal((await c('PUT', '/api/me/ai', { userId, feature: 'chat', allow: 'false' })).status, 400);
   assert.equal((await c('PUT', '/api/me/ai', { userId: userId + 1, feature: 'chat', allow: true })).status, 409);

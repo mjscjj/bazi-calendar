@@ -152,6 +152,12 @@ CREATE TABLE IF NOT EXISTS kin (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS kin_user ON kin(user_id);
+-- 家居风水：每人一张户型（JSON：房间、家具、门窗、北在哪）
+CREATE TABLE IF NOT EXISTS home_plans (
+  user_id INTEGER PRIMARY KEY,
+  plan TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS usage_days (
   user_id INTEGER NOT NULL,
   day TEXT NOT NULL,

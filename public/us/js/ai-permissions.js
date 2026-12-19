@@ -7,6 +7,7 @@ function details() {
     lot: [t('Lot readings'), t('To interpret your lot, Flow Day sends OpenAI your question, the verse, the date and your personal reading for that day.')],
     recap: [t('Monthly letters'), t('When you open a monthly recap, Flow Day may send OpenAI your moods, notes, plans, kind acts, lot questions, practice details and activity counts to write your letter. You can still read a basic letter without AI.')],
     name: [t('Name suggestions'), t('To suggest Chinese names, Flow Day sends OpenAI the name and style you enter, your chart elements and sex at birth if provided.')],
+    home: [t('Floor plan reading'), t('To read your floor plan, Flow Day sends OpenAI the picture you upload. It is used once to find the rooms and furniture and is not kept.')],
     audio: [t('Name pronunciation'), t('To read your Chinese name aloud, Flow Day sends OpenAI the Chinese characters and their pronunciation.')],
   };
 }
