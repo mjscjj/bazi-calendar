@@ -10,57 +10,104 @@ import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
-import { seasonOf, poemOf, songColors, elColor } from './songname.js';
-import { dirsText, placeName, passStub, passTear, PLANE, topEl } from './mapname.js';
+import { seasonOf, songColors, elColor } from './songname.js';
+import { placeName, passStub, PLANE, topEl } from './mapname.js';
 
 const view = () => $('#view');
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
 
-// The way into Soul Music: this month's song as a small player, in the song's own colours (the same three as on its page),
-// with its name. The season is known at once; the line of verse and the colours need the song's recipe (/api/music), which is
-// kept on this device per account and month so the card doesn't change under the eye on the next visit.
-// Members who haven't played this month's song yet see "New" and a ring pulsing round the play button; a song that is
-// playing spins the disc (music.js marks <html> with .song-on). Everyone else sees a lock: the page shows them how it's made.
+// ---------- the members' corner on You ----------
+// One band under the profile. Whatever has something new leads, as one wide card; the rest wait below as a row of icons
+// (it scrolls sideways when there are many), each a way into its own page. What counts as new, in this order: this
+// month's song not played yet; one of the best days to travel within 30 days; a name that may be chosen (three waiting,
+// or the 30 days are up); readings left today. A reading comes every day, so it leads only when nothing else does.
+// Opening the leading card marks that piece of news as seen, so the next one can lead. What each part last said is kept
+// on this device, so the band is there at once and doesn't change under the eye.
+// Someone who isn't a member gets the same band as an invitation: this month's song on gold, locked, then today's reading.
 const PLAY = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>';
-function songEntry(p) {
-  const month = localDay().slice(0, 7), member = !!S.me.access?.memberUntil, fresh = member && store.get('songHeard') !== month;
-  const had = store.get('songCard'), r = had?.key === `${S.me.user.id}|${month}` ? had.r : null;
-  return `<a class="me-song${fresh ? ' fresh' : ''}" id="meSong" href="#/music"${r ? ` style="${songColors(r)}"` : ''}>
-        <span class="ms-disc"><img src="${art(p)}" alt="">${fresh ? `<em>${t('New')}</em>` : ''}</span>
-        <span class="ms-text"><small><span>${t('Soul Music')}</span><span>${MONTHS[Number(month.slice(5)) - 1]}</span></small><b>${esc(seasonOf(month))}</b><i>${r ? esc(poemOf(month, r)) : t('Written only for {name}', { name: esc(p.name) })}</i></span>
-        <span class="ms-go" aria-hidden="true">${member ? `${PLAY}<span class="ms-bars"><u></u><u></u><u></u></span>` : LOCK}</span>
-      </a>`;
+const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+// the small pictures: a brush writing in a practice square, a compass, two circles meeting
+// the small pictures are one watercolor set with the tube the lots are drawn from: a name tag, a record, a globe, two hearts
+const pic = (k) => `<img class="si-pic" src="art/luck/${k}.webp" alt="" width="46" height="46">`;
+const big = (k, inner = '') => `<span class="sl-pic"><img src="art/luck/${k}.webp" alt="">${inner}</span>`;
+const TUBE = pic('oracle-tube');
+const bars = (seed) => `<svg class="sl-bars" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 30 }, (_, i) => { const h = 6 + Math.abs(Math.sin(i * 1.7 + seed) * Math.cos(i * 0.6 + seed * 2)) * 32; return `<rect x="${i * 4}" y="${40 - h}" width="2.400" height="${h}" rx="1.200"/>`; }).join('')}</svg>`;
+const TRIP_DAYS = 30; // one of the best days to travel coming up within a month
+const daysTo = (date) => Math.round((Date.parse(date + 'T12:00:00Z') - Date.parse(localDay() + 'T12:00:00Z')) / 864e5);
+const kept = (k) => { const had = store.get(k); return had && String(had.key).split('|')[0] === String(S.me.user.id) ? had : null; };
+function sigState() {
+  const month = localDay().slice(0, 7), day = localDay(), member = !!S.me.access?.memberUntil;
+  const song = kept('songCard'), map = kept('mapCard'), name = zh ? null : kept('nameCard'), read = kept('readCard');
+  const trip = map?.trip && daysTo(map.trip) >= 0 && daysTo(map.trip) <= TRIP_DAYS ? map.trip : null;
+  const news = { // what each part has that is new, as a token: the same token is the same piece of news
+    song: member ? (store.get('songHeard') !== month ? month : null) : 'locked|' + month,
+    map: member && trip ? trip : null,
+    name: name?.again ? 'again|' + name.full : name?.ready ? 'ready' : null,
+    read: read?.key === `${S.me.user.id}|${day}` && read.left > 0 ? day : null,
+  };
+  const seen = store.get('sigSeen') || {};
+  const lead = ['song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k]) || (news.read ? 'read' : 'song');
+  return { month, member, song: song?.key === `${S.me.user.id}|${month}` ? song.r : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, news, seen, lead };
 }
-async function songEntryFill() {
-  let m; try { m = await api('GET', 'music'); } catch { return; }
-  const a = $('#meSong'), month = localDay().slice(0, 7); if (!a || m.month !== month) return;
-  const { lead, second, third, guest } = m.recipe, r = { lead, second, third, guest };
-  store.set('songCard', { key: `${S.me.user.id}|${month}`, r });
-  a.style.cssText = songColors(r); $('i', a).textContent = poemOf(month, r);
+function sigLead(s) {
+  const k = s.lead, mon = MONTHS[Number(s.month.slice(5)) - 1];
+  const wrap = (cls, style, vis, eye, head, line, go) => `<a class="sg-lead sg-l-${cls}" id="sigLead" data-k="${k}" href="#/${{ song: 'music', map: 'map', name: 'name', read: 'oracle' }[k]}"${style ? ` style="${style}"` : ''}>
+        ${vis}<span class="sl-x"><small>${eye}</small><b>${head}</b><i>${line}</i></span>${go}</a>`;
+  const go = (cls = '') => `<span class="sl-go ${cls}" aria-hidden="true">${ARROW}</span>`;
+  if (k === 'map') { const n = daysTo(s.trip), d = new Date(s.trip + 'T12:00:00');
+    return wrap('map', `--c:${elColor(topEl(s.map.els))}`, big('sig-map'), `${PLANE}${t('Lucky Map')}`, t('Best day to travel'),
+      `${d.toLocaleDateString(LOCALE, { weekday: 'long' })} · ${n === 0 ? t('today') : n === 1 ? t('tomorrow') : t('in {n} days', { n })}`,
+      `<span class="sl-cal" aria-hidden="true"><em>${zh ? mon : mon.slice(0, 3)}</em><b>${d.getDate()}</b></span>`); }
+  if (k === 'name') { const again = s.name.again;
+    return wrap('name', '', big('sig-name'), t('Pick a Chinese name'), again ? t('A new name?') : t('Three names ready'), again ? t('Your 30 days are up') : t('Choose the one that is yours'), go('ink')); }
+  if (k === 'read') return wrap('read', '', big('oracle-tube'), t('Deep Reading'), s.read.left === 1 ? t('1 reading left today') : t('{n} readings left today', { n: s.read.left }), t('Bring a matter and ask'), go('gold'));
+  const fresh = s.member && !!s.news.song, seed = Number(s.month.slice(5));
+  if (!s.member) return wrap('song gold', '', `${bars(seed)}${big('sig-music', `<i class="sl-lock">${LOCK}</i>`)}`, t('Soul Music'), esc(seasonOf(s.month)),
+    t('Yours this {month}', { month: mon }), `<span class="sl-pill">${t('Unlock')}</span>`);
+  return wrap('song' + (fresh ? ' fresh' : ''), s.song ? songColors(s.song) : '', `${bars(seed)}${big('sig-music', fresh ? `<em>${t('New')}</em>` : '')}`, t('Soul Music'), esc(seasonOf(s.month)),
+    fresh ? t('New for {month}', { month: mon }) : mon, `<span class="ms-go" aria-hidden="true">${PLAY}<span class="ms-bars"><u></u><u></u><u></u></span></span>`);
 }
-
-// The way into the Lucky Map: a boarding pass to the city that suits you best, with the way to head and how many cities to
-// take care in. What it says is kept from the last visit so it's there at once; a fresh answer replaces it.
-const mapWords = (d) => (d
-  ? [t('Your best city'), esc(d.top), [t('Head {dir}', { dir: esc(dirsText(d.dirs)) }), d.care ? (d.care === 1 ? t('1 city to take care in') : t('{n} cities to take care in', { n: d.care })) : ''].filter(Boolean).join(' · ')]
-  : ['', t('Where life flows for you'), t('The cities to live in and visit, and the ones to take care in')]);
-function mapPass(d) {
-  const [eye, head, line] = mapWords(d);
-  return `<a class="bp me-map" id="meMap" href="#/map">${d ? passStub(d) : `<span class="bp-st blank">${PLANE}</span>`}
-        <span class="bp-mn"><span class="bp-rt one">${PLANE}<span>${t('Lucky Map')}${eye ? ` · ${eye}` : ''}</span></span><b class="bp-nm"><span>${head}</span></b><small>${line}</small></span>
-        ${d?.score ? passTear(d.score, t('match'), '', elColor(topEl(d.els))) : '<span class="bp-tr"><b class="go" aria-hidden="true">›</b></span>'}</a>`;
+function sigIcons(s) {
+  const mark = (k) => (!s.member && (k === 'song' || k === 'map') ? `<i class="si-lock">${LOCK}</i>` : s.news[k] && k !== s.lead && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
+  const all = [
+    ...(zh ? [] : [['name', 'name', pic('sig-name'), t('Name'), '']]),
+    ['song', 'music', pic('sig-music'), t('Music'), ''],
+    ['map', 'map', pic('sig-map'), t('Map'), ''],
+    ['read', 'oracle', TUBE, t('Reading'), ''],
+    ['match', 'friends', pic('sig-match'), t('Match'), ''],
+  ];
+  return all.filter(([k]) => k !== s.lead).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${mark(k)}</span><small>${label}</small></a>`).join('');
 }
-function mapEntry() {
-  const had = store.get('mapCard');
-  return `<div class="me-mapw">${mapPass(had?.key === String(S.me.user.id) && had.top && had.icon ? had : null)}</div>`;
+function signature() {
+  const until = S.me.access?.memberUntil, s = sigState();
+  return `<section class="sig${until ? '' : ' guest'}" id="sig">
+      <a class="sig-hd" href="#/plus"><b><span aria-hidden="true">✦</span> ${t('Flow Day Signature')}</b><small>${until ? t('Until {date}', { date: fmt(until.slice(0, 10), 'long') }) : t('Become a member')} ›</small></a>
+      ${sigLead(s)}<div class="si-row">${sigIcons(s)}</div>
+    </section>`;
 }
-async function mapEntryFill() {
-  let m; try { m = await api('GET', 'map'); } catch { return; }
-  const a = $('#meMap'), best = m.guide.live[0] || m.mine; if (!a) return;
-  const d = { key: String(S.me.user.id), dirs: m.dirs, top: placeName(best), id: best.id, els: best.els, icon: best.icon, score: best.locked ? 0 : best.score, care: m.guide.care.length };
-  store.set('mapCard', d);
-  a.outerHTML = mapPass(d);
+let sigWas = '';
+function sigPaint() {
+  const el = $('#sig'); if (!el) return;
+  const html = signature();
+  if (html !== sigWas) { el.outerHTML = html; sigWas = html; }
+  $('#sigLead')?.addEventListener('click', (e) => { const k = e.currentTarget.dataset.k, s = sigState(); if (s.news[k] && k !== 'read') store.set('sigSeen', { ...s.seen, [k]: s.news[k] }); track('us_me_sig', { lead: k }); });
+}
+// ask each part what it has now; the band is painted again as the answers come
+function sigFill() {
+  sigWas = ''; sigPaint();
+  const uid = S.me.user.id, month = localDay().slice(0, 7), day = localDay();
+  const jobs = [
+    api('GET', 'music').then((m) => { if (m.month !== month) return; const { lead, second, third, guest } = m.recipe; store.set('songCard', { key: `${uid}|${month}`, r: { lead, second, third, guest } }); }),
+    api('GET', 'map').then((m) => {
+      const best = m.guide.live[0] || m.mine, trip = (m.best || []).map((x) => x.date).filter((d) => daysTo(d) >= 0 && daysTo(d) <= TRIP_DAYS).sort()[0];
+      store.set('mapCard', { key: String(uid), top: placeName(best), id: best.id, els: best.els, icon: best.icon, trip: trip || null });
+    }),
+    zh ? null : api('GET', 'name').then((r) => { const n = r.name, c = n?.unlocked && n.chosen != null ? n.candidates[n.chosen] : null;
+      store.set('nameCard', { key: String(uid), ready: !!n && !c, again: !!c && !n.keptUntil, full: c?.full || null, pinyin: c?.pinyin || null }); }),
+    (S.today && S.today.date === day ? Promise.resolve(S.today) : data.today(day)).then((td) => { const max = td.oracle?.max || 1, used = (td.draws || (td.draw ? [td.draw] : [])).length; store.set('readCard', { key: `${uid}|${day}`, left: Math.max(0, max - used), max }); }),
+  ];
+  jobs.filter(Boolean).forEach((j) => j.then(sigPaint, () => {}));
 }
 
 // ---------- You ----------
@@ -71,17 +118,15 @@ export async function pageMe(want) {
   view().innerHTML = `<div class="page me2" style="${elStyle(elOf(p))}">
     <div class="card me-top">
       <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
-      ${S.me ? (() => { const until = S.me.access?.memberUntil; // membership, easy to find: becoming a member, or until when
-        return `<a class="div me-plus" href="#/plus"><span>✦ ${until ? t('Member until {date}', { date: fmt(until.slice(0, 10), 'long') }) : t('Become a member')}</span><small>${until ? t('Add more time') : t('Support Flow Day')} ›</small></a>`; })() : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
-      ${!zh ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
-      ${S.me ? songEntry(p) : ''}
-      ${S.me ? mapEntry() : ''}
+      ${S.me ? '' : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
+      ${!S.me && !zh ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
     </div>
+    ${S.me ? signature() : ''}
     <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')], ['trail', t('Footprints')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
     <div id="meBody"></div>
     </div>`;
   $('#meSave')?.addEventListener('click', () => needAccount());
-  if (S.me) { songEntryFill(); mapEntryFill(); }
+  if (S.me) sigFill();
   $$('.me-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.tab === 'trail' && needAccount(t('Create a free account to keep your footprints.'))) return;
     tab = b.dataset.tab; store.set('meTab', tab); $$('.me-tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); track('us_me_tab', { tab }); drawTab();

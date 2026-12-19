@@ -90,12 +90,12 @@ check(/Tu nombre chino/i.test(await p.evaluate(() => document.body.innerText)), 
 step('Chinese: no entries, the page goes back to You');
 await p.evaluate(() => fetch('../api/me/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"lang":"zh"}' }));
 await p.goto(base + '?lang=zh#/me'); await p.waitForSelector('.me-top'); await p.waitForTimeout(600);
-check(await p.locator('.me-name').count() === 0, 'no Chinese-name entry on You in Chinese');
+check(await p.locator('#sig a[href="#/name"]').count() === 0, 'no Chinese-name entry on You in Chinese');
 await p.goto(base + '#/name'); await p.waitForTimeout(800);
 check((await p.evaluate(() => location.hash)) === '#/me', 'the page itself goes back to You');
 await p.evaluate(() => fetch('../api/me/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{"lang":"en"}' }));
-await p.goto(base + '?lang=en#/me'); await p.waitForSelector('.me-name'); await p.waitForTimeout(600); await shot('n12-me-entry');
-check(await p.locator('.me-name[href="#/name"]').count() === 1, 'You keeps its way in to the name');
+await p.goto(base + '?lang=en#/me'); await p.waitForSelector('#sig'); await p.waitForTimeout(1500); await shot('n12-me-entry');
+check(await p.locator('#sig a[href="#/name"]').count() === 1 && await p.locator('#sig .si').count() >= 4, 'the members corner on You has the way in to the name');
 
 console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : 'no page errors');
 await b.close();
