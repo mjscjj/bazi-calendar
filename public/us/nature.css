@@ -447,7 +447,7 @@
 .deep-row { position:relative; width:100%; display:flex; align-items:center; gap:14px; text-align:left; border:0; border-radius:20px; padding:16px 16px 16px 18px; background:var(--dk); color:#fff8ea; cursor:pointer; font:inherit; overflow:hidden; transition:transform .15s var(--ease); }
 .deep-row:active { transform:scale(.985); }
 .deep-row::before, .deep-row::after { content:''; position:absolute; top:50%; width:18px; height:18px; margin-top:-9px; border-radius:50%; background:var(--hole); } .deep-row::before { left:-10px; } .deep-row::after { right:-10px; }
-.deep-tx { flex:1; min-width:0; } .deep-row b { display:block; font:800 19px/1.2 var(--sans); letter-spacing:.01em; } .deep-row small { display:block; color:#d5dccb; font-size:13px; margin-top:4px; line-height:1.4; }
+.deep-tx { flex:1; min-width:0; } .deep-row b { display:block; font:800 19px/1.2 var(--sans); letter-spacing:.01em; } .deep-row small { display:block; color:#d5dccb; font-size:13px; margin-top:4px; line-height:1.4; } .deep-row small span { display:inline-block; }
 .deep-row i { flex:none; display:grid; place-items:center; width:34px; height:34px; margin-right:4px; border-radius:50%; background:var(--gold); color:var(--dk); font:800 20px/1 var(--sans); font-style:normal; padding-bottom:2px; }
 .deep-wait { display:flex; align-items:center; gap:14px; border-radius:20px; padding:16px 18px; background:var(--dk); color:#fff8ea; }
 .deep-wait p { flex:1; margin:0; font-size:14.5px; font-weight:700; } .deep-wait .chat-wait i { background:var(--gold); }

@@ -329,7 +329,7 @@ const wallNow = () => { const n = new Date(), z = (x) => String(x).padStart(2, '
 function deepHtml(d) {
   if (!S.me || !(info().plus || d.deep || hasStore())) return '';
   return `<section class="deep" aria-live="polite"><button type="button" class="deep-row"><span class="deep-art">${LOTUS}</span>
-    <span class="deep-tx"><b>${t("Flow Day Master's reading")}</b><small>${d.deep ? t('Your lot, read line by line. Tap to open.') : t('The line that is yours, read closely, and advice for what to do next.')}</small></span><i aria-hidden="true">›</i></button></section>`;
+    <span class="deep-tx"><b>${t("Flow Day Master's reading")}</b><small>${(d.deep ? t('Move now, or wait? Your answer is ready.') : t('Move now, or wait? The answer is in this lot.')).split(/(?<=[?？]) ?/).map((x) => `<span>${esc(x)}</span>`).join(' ')}</small></span><i aria-hidden="true">›</i></button></section>`;
 }
 function bindDeep(root, d, day) {
   const box = root.querySelector('.deep'); if (!box) return;
