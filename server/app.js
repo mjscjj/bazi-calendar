@@ -18,6 +18,7 @@ import { buildIcs, dayEvent } from './ics.js';
 import { adminStats } from './stats.js';
 import { visitorStats, testIps, purgeVisitLogs } from './visitors.js';
 import { makeMeihua, momentOf } from './meihua.js';
+import { castAdvice } from './casting.js';
 import { makeAi, checkReading, checkFollow, checkLines, makeLinesWriter } from './ai.js';
 import { makeChat, usContent } from './chat.js';
 import { appleIAP } from './apple-iap.js';
@@ -1182,7 +1183,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     if (!r.burned_at) { db.run('UPDATE draws SET burned_at = ? WHERE user_id = ? AND day = ? AND matter = ?', nowIso(), u.id, day, matter); burnPouch(u, day, matter); }
     return { ok: true, day, matter, pouch: pouchState(u) };
   });
-  // 解签（the lot master's reading）：真付费会员，一支签逐句讲签诗，落到问的事和那天的命盘上；每支签每种语言只生成一次（draws.reading）。
+  // 解签（the lot master's reading）：真付费会员，一支签逐句讲签诗，再给一份按点开那一刻起卦得出的建议（casting.js）；每支签每种语言只生成一次（draws.reading）。
   // 接着想问的交给 Ask Flow Day（对话的背景里带着这份解签），这里不做第二个对话。
   const lotReader = makeLotReader(env, fetchImpl, log), readingJobs = new Map();
   route('POST', '/api/draws/reading', async ({ req, body }) => {
@@ -1194,9 +1195,11 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const r = row();
     if (!r) throw new HttpError(404, 'Lot not found');
     const have = (x) => { try { return JSON.parse(x.reading || '{}')[lang] || null; } catch { return null; } };
-    if (have(r)) return { reading: have(r) };
+    // 起卦的底（cast）只存着，不给页面
+    const show = ({ cast, ...x }) => (x.advice && cast ? { ...x, advice: { ...x.advice, lean: cast.lean, at: cast.at } } : x);
+    if (have(r)) return { reading: show(have(r)) };
     // 已经写好的解签一直能看（会员到期也能看），新写一份要真付费会员
-    if (!paidPlus(u)) throw new HttpError(402, "The lot master's reading comes with Flow Day Plus.", { error: 'need_plus' });
+    if (!paidPlus(u)) throw new HttpError(402, "Flow Day Master's reading comes with Flow Day Plus.", { error: 'need_plus' });
     if (!lotReader.mode) throw new HttpError(503, 'The reading is not available right now.', { error: 'reading_off' });
     const check = () => requireSharing(u, 'lot');
     check();
@@ -1208,15 +1211,23 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       const f = { lang, no: r.lot_no, title: en.title, grade: L.oracle.grades[lot.grade] || lot.grade, keyword: en.keyword, verse: en.verse, poem: lot.poem, jieqian: lot.jieqian, plain: lot.plain, reading: en.reading,
         topic: asked ? `${L.oracle.topics?.[asked.key]?.name || asked.name}: ${asked.stars} of 5 stars. ${L.oracle.topics?.[asked.key]?.advice?.[String(asked.stars)]?.say || asked.say}` : '',
         question: r.question, day, today: chatApi.dayFacts(u, lang, day) };
+      // 「给你的建议」按点开解签的那一刻起卦：这个人当地的钟点（页面带来，离现在太远就不认，用服务器的钟点）。
+      // 同一支签换一种语言再写，用第一次起卦的那一刻，建议不会变成另一回事
+      let prev = null; try { prev = Object.values(JSON.parse(r.reading || '{}')).find((x) => x?.cast?.at)?.cast.at || null; } catch {}
+      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(body.at || '')), now = new Date();
+      const local = m && Math.abs(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - now.getTime()) < 15 * 3600000 ? { y: +m[1], m: +m[2], d: +m[3], h: +m[4], min: +m[5] } : null;
+      const wall = prev || local || { y: now.getUTCFullYear(), m: now.getUTCMonth() + 1, d: now.getUTCDate(), h: now.getUTCHours(), min: now.getUTCMinutes() };
+      const { xi, ji } = mapLuck(chartOf(u)), casting = castAdvice(M, wall, { xi, ji, topic: asked?.key || '' });
+      f.casting = casting.facts;
       readingJobs.set(key, lotReader.read(f, C.ask.banned, check).then((x) => {
-        const out = { ...x, lines: en.verse.map((v, i) => ({ verse: v, meaning: x.lines[i] })), lang, at: nowIso() };
+        const out = { ...x, lines: en.verse.map((v, i) => ({ verse: v, meaning: x.lines[i] })), lang, at: nowIso(), cast: casting.cast };
         const cur = row(); let all = {}; try { all = JSON.parse(cur?.reading || '{}'); } catch {}
         db.run('UPDATE draws SET reading = ? WHERE user_id = ? AND day = ? AND matter = ?', JSON.stringify({ ...all, [lang]: out }), u.id, day, matter);
         log.info(`[lot-reading] user=${u.id} ${day}#${matter} lot=${r.lot_no} ${lang}`);
         return out;
       }).finally(() => readingJobs.delete(key)));
     }
-    try { return { reading: await readingJobs.get(key) }; } catch (e) {
+    try { return { reading: show(await readingJobs.get(key)) }; } catch (e) {
       log.error(`[lot-reading] user=${u.id} ${e.message}`);
       throw new HttpError(502, 'The reading could not be written just now. Please try again.', { error: 'reading_failed' });
     }

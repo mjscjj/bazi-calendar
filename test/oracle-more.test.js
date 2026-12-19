@@ -20,7 +20,7 @@ const lowerNos = LOTS.filter((l) => l.grade === '下签').map((l) => l.no), uppe
 
 // the fake model: the lot reading (json_schema) and the chat (a stream); every request is kept
 const calls = [];
-const reading = { opening: 'Steady first, then move.', heart: { line: 2, why: 'This is your line.' }, lines: ['One.', 'Two.', 'Three.', 'Four.'], behind: 'You are asking whether you are enough.', keep: 'Hold what you built.', release: 'Let go of the hurry.', sign: 'When it feels light, move.', step: 'Write down one small next step.' };
+const reading = { opening: 'Steady first, then move.', heart: { line: 2, why: 'This is your line.' }, lines: ['One.', 'Two.', 'Three.', 'Four.'], advice: { headline: 'Steady first, then one small step.', now: 'Finish what is in your hands.', timing: 'Not yet; move once you have heard back.', who: 'Someone older whom you trust.', avoid: 'Deciding in a hurry.' } };
 let readingAnswers = [];
 const fakeFetch = async (url, opts) => {
   const body = JSON.parse(opts.body);
@@ -195,7 +195,12 @@ test('the lot master’s reading: members only, written once per lot and languag
   assert.deepEqual(r.data.reading.lines.map((x) => x.verse), VERSE[String(m2.no)].verse, 'the verse line by line, as they see it');
   assert.deepEqual(r.data.reading.lines.map((x) => x.meaning), reading.lines);
   assert.deepEqual(r.data.reading.heart, reading.heart, 'the line that is theirs');
-  assert.equal(r.data.reading.sign, reading.sign); assert.equal(r.data.reading.today, undefined, 'nothing about the day');
+  { const { lean, at, ...written } = r.data.reading.advice; assert.deepEqual(written, reading.advice, 'the advice for them'); } assert.equal(r.data.reading.today, undefined, 'nothing about the day');
+  assert.match(prompt, /"verdict"/, 'what the moment says goes to the model'); assert.match(prompt, /"whoToTurnTo"/);
+  assert.equal(r.data.reading.cast, undefined, 'how it was cast stays on the server');
+  const kept = JSON.parse(betaDb.get('SELECT reading FROM draws WHERE user_id = ? AND matter = 2', uid(betaDb, 'deep@example.com')).reading).en.cast;
+  assert.ok(kept.meihua.ben && kept.liuyao.palace && kept.liuren && kept.qimen.door, 'cast four ways, kept with the reading');
+  assert.deepEqual([r.data.reading.advice.lean, r.data.reading.advice.at], [kept.lean, kept.at], 'the page gets where the moment leans and the minute, nothing else of the cast');
   // cached: the second time is the same reading with no model call
   const again = await c('POST', '/api/draws/reading', { day, matter: 2 });
   assert.deepEqual(again.data.reading, r.data.reading); assert.equal(calls.length, n0 + 1);
@@ -207,9 +212,10 @@ test('the lot master’s reading: members only, written once per lot and languag
   assert.equal((await c('POST', '/api/draws/reading', { day, matter: 2 }, { 'X-Lang': 'es' })).status, 403);
   assert.equal(calls.length, n0 + 1);
   await c('PUT', '/api/me/ai', { userId: account, feature: 'lot', allow: true });
-  // another language is written once too
+  // another language is written once too, cast for the same moment as the first
   const es = await c('POST', '/api/draws/reading', { day, matter: 2 }, { 'X-Lang': 'es' });
   assert.equal(es.status, 200); assert.equal(calls.length, n0 + 2); assert.match(calls.at(-1).input, /Spanish/);
+  assert.deepEqual(JSON.parse(betaDb.get('SELECT reading FROM draws WHERE user_id = ? AND matter = 2', uid(betaDb, 'deep@example.com')).reading).es.cast.at, kept.at);
   await c('POST', '/api/draws/reading', { day, matter: 2 }, { 'X-Lang': 'es' }); assert.equal(calls.length, n0 + 2);
   // a bad answer (three lines) is sent back once with the reason, then kept
   readingAnswers = [{ ...reading, lines: ['a', 'b', 'c'] }];
@@ -223,7 +229,7 @@ test('the lot master’s reading: members only, written once per lot and languag
   const chat = await c('POST', '/api/chat', { text: 'What should I do first?', from: 'lot', matter: 2 });
   assert.equal(chat.status, 200);
   const ctx = JSON.parse(calls.at(-1).instructions.split('Facts (JSON):\n')[1]);
-  assert.equal(ctx.todaysLot.no, m2.no); assert.equal(ctx.todaysLot.lotMastersReading.opening, reading.opening); assert.equal(ctx.todaysLot.lotMastersReading.theirLine.line, 2); assert.equal(ctx.todaysLot.lotMastersReading.signToWatchFor, reading.sign);
+  assert.equal(ctx.todaysLot.no, m2.no); assert.equal(ctx.todaysLot.lotMastersReading.opening, reading.opening); assert.equal(ctx.todaysLot.lotMastersReading.theirLine.line, 2); assert.equal(ctx.todaysLot.lotMastersReading.adviceGiven.now, reading.advice.now);
   assert.equal(ctx.otherLotsToday[0].no, m1.no);
   // a lapsed membership: readings already written stay readable, new ones need Plus
   await drawOne(c, day, 'A third matter', 3);

@@ -1,7 +1,9 @@
-// 解签（the lot master's reading，会员）：一支抽到的签，讲出签面上没有的东西，用他的语言：四句里哪一句是说给他的（签眼）、
-// 他真正在问的是什么、该守住什么放下什么、看到什么迹象就是转机。签面已经有的白话解释不再重复，也不写「今天的能量」（那和签、和问的事都不相干）。
+// 解签（the lot master's reading，会员）：一支抽到的签，用他的语言写两部分：
+// 一是对签文的细读（这支签对他这件事怎么说、四句里哪一句是说给他的、逐句讲）；
+// 二是「给你的建议」：按点开解签那一刻起卦（梅花易数、小六壬、奇门遁甲，再看他的八字，见 casting.js）得出的几条事实，
+// 由模型写成人话：现在怎么做、时机、找谁、避开什么。起卦的过程和术语一个字都不写给人看，时机也不给具体的月份日子。
 // 一支签每种语言只生成一次，存在 draws.reading。和 Ask Flow Day（server/chat.js）分工：这里是一次写好的一张卡，
-// 接着想问的交给对话（对话的背景里带着这份解签，不再从头讲一遍）。早先写好的解签是旧样子（question、today），页面两种都认。
+// 接着想问的交给对话（对话的背景里带着这份解签，不再从头讲一遍）。早先写好的解签是旧样子，页面都认。
 // 模型和对话共用 CHAT_AI / OPENAI_API_KEY（LOT_MODEL、LOT_EFFORT 可单独设，默认跟 CHAT_MODEL、CHAT_EFFORT）；CHAT_AI=fake 时出固定文字（测试和走查）。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,27 +12,32 @@ import { checkText } from './ai.js';
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const LANG_NAME = { en: 'English', es: 'Latin American Spanish (use tú)', zh: 'Simplified Chinese (简体中文)', 'zh-Hant': 'Traditional Chinese (繁體中文)' };
 const STR = { type: 'string' };
+const ADVICE = ['headline', 'now', 'timing', 'who', 'avoid'];
 const SCHEMA = {
-  type: 'object', additionalProperties: false, required: ['opening', 'heart', 'lines', 'behind', 'keep', 'release', 'sign', 'step'],
+  type: 'object', additionalProperties: false, required: ['opening', 'heart', 'lines', 'advice'],
   properties: {
     opening: STR,
     heart: { type: 'object', additionalProperties: false, required: ['line', 'why'], properties: { line: { type: 'integer', minimum: 1, maximum: 4, description: 'which of the four verse lines speaks to this person most' }, why: STR } },
     lines: { type: 'array', minItems: 4, maxItems: 4, items: STR, description: 'one entry per verse line, same order' },
-    behind: STR, keep: STR, release: STR, sign: STR, step: STR,
+    advice: { type: 'object', additionalProperties: false, required: ADVICE, properties: Object.fromEntries(ADVICE.map((k) => [k, STR])) },
   },
 };
+// 时机不许写成具体的日子：月份、星期、几号、几天几周几个月后
+const DATED = /\b(january|february|march|april|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b|\b\d+\s*(days?|weeks?|months?|días?|semanas?|meses|mes)\b|[一二三四五六七八九十\d]+\s*(个)?(月|日|号|天|周|星期|個月|週)|(星期|周|週|礼拜|禮拜)[一二三四五六日天]|立春|开春|開春|年后|年後|春节|春節/i;
 
 // 结构、长度、不该出现的词
 export function checkLotReading(r, banned, cjk) {
   if (!r || typeof r !== 'object' || !Array.isArray(r.lines) || r.lines.length !== 4) throw new Error('wrong structure: lines must have exactly four entries');
   if (!r.heart || ![1, 2, 3, 4].includes(r.heart.line) || typeof r.heart.why !== 'string') throw new Error('wrong structure: heart.line must be 1, 2, 3 or 4, with a why');
-  const short = [r.opening, r.heart.why, r.keep, r.release, r.sign, r.step], all = [...short, ...r.lines, r.behind];
+  if (!r.advice || typeof r.advice !== 'object') throw new Error('wrong structure: advice is missing');
+  const adv = ADVICE.map((k) => r.advice[k]), short = [r.opening, r.heart.why, ...adv.slice(1)], all = [...short, adv[0], ...r.lines];
   if (all.some((x) => typeof x !== 'string' || !x.trim())) throw new Error('wrong structure: every part must be written');
   checkText(all, banned);
   const k = cjk ? 0.4 : 1;
-  if (short.some((x) => x.length > 400 * k) || r.lines.some((x) => x.length > 500 * k) || r.behind.length > 700 * k) throw new Error('too long');
+  if (short.some((x) => x.length > 400 * k) || r.lines.some((x) => x.length > 500 * k) || adv[0].length > 110 * k) throw new Error('too long');
+  if (adv.some((x) => DATED.test(x))) throw new Error('advice must not name a month, a date, a weekday, a season or a number of days, weeks or months: say "now", "soon", "later", or "once ... has happened"');
   const c = (x) => x.trim();
-  return { opening: c(r.opening), heart: { line: r.heart.line, why: c(r.heart.why) }, lines: r.lines.map(c), behind: c(r.behind), keep: c(r.keep), release: c(r.release), sign: c(r.sign), step: c(r.step) };
+  return { opening: c(r.opening), heart: { line: r.heart.line, why: c(r.heart.why) }, lines: r.lines.map(c), advice: Object.fromEntries(ADVICE.map((key) => [key, c(r.advice[key])])) };
 }
 
 export function makeLotReader(env, fetchImpl = globalThis.fetch, log = console) {
@@ -48,7 +55,7 @@ export function makeLotReader(env, fetchImpl = globalThis.fetch, log = console) 
       verse: f.verse.map((l, i) => `  ${i + 1}. ${l}`).join('\n'), poem: f.poem.map((l, i) => `  ${i + 1}. ${l}`).join('\n'),
       jieqian: f.jieqian.join('，'), plain: f.plain, reading: f.reading, topic: f.topic || 'not clear from the question; read it for their life overall',
       question: f.question ? `"${f.question}"` : 'They did not write one down; read it for what is on their mind today.',
-      day: f.day, today: JSON.stringify(f.today), cjk_limit: cjk ? 'about 600 Chinese characters' : 'short paragraphs',
+      day: f.day, today: JSON.stringify(f.today), casting: JSON.stringify(f.casting || {}, null, 1), cjk_limit: cjk ? 'about 600 Chinese characters' : 'short paragraphs',
     };
     return PROMPT.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
   }
@@ -72,11 +79,13 @@ export function makeLotReader(env, fetchImpl = globalThis.fetch, log = console) 
       opening: zh ? `这支「${f.title}」回答的是「${q}」：先稳住，再动。` : es ? `«${f.title}» responde a «${q}»: primero calma, luego paso.` : `“${f.title}” answers “${q}”: steady first, then move.`,
       heart: { line: (f.no % 4) + 1, why: zh ? '四句里这一句最像你现在的处境：路没有错，只是还没走到。' : es ? 'De las cuatro, esta línea es la que más se parece a tu momento: el camino es bueno, solo falta andar.' : 'Of the four, this line is the one that looks most like where you stand: the road is right, you are just not there yet.' },
       lines: f.verse.map((l, i) => (zh ? `第 ${i + 1} 句「${l}」：说的是一步一步来，放在你的事上，就是别急着要结果。` : es ? `La línea ${i + 1}, «${l}», habla de ir paso a paso; en tu asunto, no apures el resultado.` : `Line ${i + 1}, “${l}”, pictures taking it one step at a time; in your matter, don't rush the outcome.`)),
-      behind: zh ? '你问的是要不要动，心里其实在问：我现在这样，够不够好。这支签答的是后一个。' : es ? 'Preguntas si moverte; en el fondo preguntas si lo que eres hoy alcanza. La varita responde a eso.' : 'You ask whether to move; underneath you are asking whether you are enough as you are. The lot answers that one.',
-      keep: zh ? '守住你已经做好的部分。' : es ? 'Cuida lo que ya hiciste bien.' : 'Keep what you have already built.',
-      release: zh ? '放下非要现在就有答案的念头。' : es ? 'Suelta la idea de tener la respuesta ya.' : 'Let go of needing the answer right now.',
-      sign: zh ? '当你不用说服自己也想去做的时候，就是时候了。' : es ? 'Cuando quieras hacerlo sin tener que convencerte, será el momento.' : 'When you want to do it without having to talk yourself into it, that is the moment.',
-      step: zh ? '今天写下一件你能先做的小事，做完它。' : es ? 'Escribe hoy una cosa pequeña que puedas hacer primero, y hazla.' : 'Write down one small thing you can do first today, and do it.',
+      advice: {
+        headline: zh ? '先稳住，再迈一小步。' : es ? 'Primero calma; luego un paso pequeño.' : 'Steady first, then one small step.',
+        now: zh ? `现在适合的做法：${f.casting?.stanceThatFits ? '按眼下的势头来，不硬推。' : '先把手上的事做完整。'}` : es ? 'Por ahora, termina bien lo que ya tienes entre manos.' : 'For now, finish what is already in your hands and do it well.',
+        timing: zh ? '眼下不必急，等事情自己松动一些再动。' : es ? 'No hay prisa: muévete cuando el asunto se afloje un poco.' : 'There is no hurry: move once things loosen a little.',
+        who: zh ? '找一位比你年长、信得过的人聊一聊。' : es ? 'Habla con alguien mayor en quien confíes.' : 'Talk it over with someone older whom you trust.',
+        avoid: zh ? '别在心急的时候做决定。' : es ? 'No decidas con prisa.' : 'Do not decide while you are in a hurry.',
+      },
     };
   }
   return {

@@ -230,7 +230,7 @@ function tossStep(d) {
 const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="eye-off" d="M4 4l16 16"/></svg>';
 const askedHtml = (d) => (d.question ? `<div class="asked"><small>${t('You asked')}</small><p class="asked-q" hidden>“${esc(d.question)}”</p><span class="asked-dots" aria-hidden="true">${'•'.repeat(8)}</span><button type="button" class="asked-eye" aria-pressed="false" aria-label="${t('Show your question')}">${EYE}</button></div>` : '');
 // the mark of the lot master's reading: a lotus opening on still water (five petals fan out from a closed bud)
-const LOTUS = `<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse class="lw lw2" cx="30" cy="50" rx="26" ry="5"/><ellipse class="lw lw1" cx="30" cy="50" rx="16" ry="3"/>${[-2, 2, -1, 1, 0].map((k) => `<path class="lp lp${Math.abs(k)}" style="--a:${k * 34}deg" d="M30 50C21.5 41 22.5 25 30 13c7.5 12 8.5 28 0 37z"/>`).join('')}<circle class="ls" cx="30" cy="9" r="1.7"/></svg>`;
+const LOTUS = `<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse class="lw lw2" cx="30" cy="50" rx="26" ry="5"/><ellipse class="lw lw1" cx="30" cy="50" rx="16" ry="3"/>${[-2, 2, -1, 1, 0].map((k) => `<path class="lp lp${Math.abs(k)}" style="--a:${k * 31}deg" d="M30 50C19.5 44 19 29.5 25.8 20.3c2.1-2.9 6.3-2.9 8.4 0C41 29.5 40.5 44 30 50z"/>`).join('')}<circle class="ls" cx="30" cy="11.5" r="1.6"/></svg>`;
 const lotArt = (no) => `art/oracle/${no}.webp`;
 // each sentence (in Chinese, each half around the comma) stays a block of its own, so a line never breaks as "pass. You / can rest now"
 const lineHtml = (en) => en.line.split(zh ? /(?<=，)/ : /(?<=[.?!]) /).map((x) => `<span>${esc(x)}</span>`).join(zh ? '' : ' ');
@@ -305,10 +305,31 @@ function burnedView() {
 // ---- the lot master's reading (members): the verse line by line, for their question and their day; written once per lot ----
 // Follow-up questions go to Ask Flow Day, which reads this too. Others don't see the row (the Plus offer mentions it), except
 // on a lot that already has its reading: that stays readable after membership ends.
+// "Advice for you": the verdict, where the moment leans on a four-step scale, four plain rows, and
+// the minute it was worked out for. Nothing of how it was worked out is shown.
+const ADV_ICON = {
+  now: '<path d="M12 20v-8M12 12c0-3.5 2.2-6 6-6 0 3.8-2.4 6-6 6ZM12 15c0-2.6-1.7-4.5-5-4.5 0 2.8 1.9 4.5 5 4.5Z"/>',
+  timing: '<path d="M7 4h10M7 20h10M8 4c0 4 8 4.5 8 8s-8 4-8 8M16 4c0 4-8 4.5-8 8s8 4 8 8"/>',
+  who: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.600 3.400-5.5 7-5.5s6.400 1.900 7 5.5"/>',
+  avoid: '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',
+};
+const whenText = (d) => new Intl.DateTimeFormat({ zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es' }[lang] || 'en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(d);
+function adviceHtml(A) {
+  const has = Number.isInteger(A.lean);
+  const leans = [t('Hold'), t('Wait'), t('Small step'), t('Go')];
+  const rows = [['now', t('Now')], ['timing', t('When')], ['who', t('Who')], ['avoid', t('Avoid')]];
+  const at = A.at ? whenText(new Date(A.at.y, A.at.m - 1, A.at.d, A.at.h, A.at.min || 0)) : '';
+  return `<div class="deep-adv"><div class="adv-top"><p>${t('Advice for you')}</p><b>${esc(A.headline)}</b>
+      ${has ? `<div class="adv-lean" role="img" aria-label="${esc(t('Where this moment leans'))}: ${esc(leans[A.lean])}"><small>${t('Where this moment leans')}</small><ol>${leans.map((x, i) => `<li${i === A.lean ? ' class="on"' : ''} style="--i:${i}"><i></i><span>${x}</span></li>`).join('')}</ol></div>` : ''}</div>
+    <dl>${rows.map(([k, h], i) => `<div class="adv-${k}" style="--i:${i}"><dt><svg viewBox="0 0 24 24" aria-hidden="true">${ADV_ICON[k].replace(/\.5/g, '.5')}</svg><span>${h}</span></dt><dd>${esc(A[k])}</dd></div>`).join('')}</dl>
+    <p class="adv-src">${t('From a reading of the I Ching')}${at ? ` · ${esc(t('cast for {when}', { when: at }))}` : ''}</p></div>`;
+}
+// the clock on their wall, as the server needs it to work out the advice for this moment
+const wallNow = () => { const n = new Date(), z = (x) => String(x).padStart(2, '0'); return `${n.getFullYear()}-${z(n.getMonth() + 1)}-${z(n.getDate())}T${z(n.getHours())}:${z(n.getMinutes())}`; };
 function deepHtml(d) {
   if (!S.me || !(info().plus || d.deep || hasStore())) return '';
   return `<section class="deep" aria-live="polite"><button type="button" class="deep-row"><span class="deep-art">${LOTUS}</span>
-    <span class="deep-tx"><b>${t("The lot master's reading")}</b><small>${d.deep ? t('Your lot, read line by line. Tap to open.') : t('The line that is yours, what you are really asking, and the sign to watch for.')}</small></span><i aria-hidden="true">›</i></button></section>`;
+    <span class="deep-tx"><b>${t("Flow Day Master's reading")}</b><small>${d.deep ? t('Your lot, read line by line. Tap to open.') : t('The line that is yours, read closely, and advice for what to do next.')}</small></span><i aria-hidden="true">›</i></button></section>`;
 }
 function bindDeep(root, d, day) {
   const box = root.querySelector('.deep'); if (!box) return;
@@ -325,9 +346,13 @@ function bindDeep(root, d, day) {
     if (!d.deep && !await allowAI('lot')) return;
     if (!box.isConnected) return;
     buzz(4); track('us_oracle_deep', { no: d.no, cached: !!d.deep });
-    box.innerHTML = `<div class="deep-wait"><span class="deep-art">${LOTUS}</span><p>${t('The lot master is reading your lot…')}</p><div class="chat-wait"><i></i><i></i><i></i></div></div>`;
+    // a new reading shows what is being done, step by step (and stays long enough to be read); a kept one just opens
+    const fresh = !d.deep;
+    box.innerHTML = fresh ? `<div class="deep-wait cast"><div class="cast-top"><span class="deep-art">${LOTUS}</span><p>${t('Flow Day Master is reading your lot…')}</p></div>
+      <ol class="cast-steps"><li style="--i:0">${t('Noting this moment')}<b>${esc(whenText(new Date()))}</b></li><li style="--i:1">${t('Weighing it with your birthday')}</li><li style="--i:2">${t('Reading the four lines of your lot')}<span class="chat-wait"><i></i><i></i><i></i></span></li></ol></div>`
+      : `<div class="deep-wait"><span class="deep-art">${LOTUS}</span><p>${t('Flow Day Master is reading your lot…')}</p><div class="chat-wait"><i></i><i></i><i></i></div></div>`;
     let r;
-    try { r = await api('POST', 'draws/reading', { day, matter: d.matter || 1 }); } catch (e) {
+    try { [r] = await Promise.all([api('POST', 'draws/reading', { day, matter: d.matter || 1, at: wallNow() }), new Promise((ok) => setTimeout(ok, fresh ? 2800 : 0))]); } catch (e) {
       if (!box.isConnected) return;
       if (e.code === 'ai_permission') d.deep = false; // A saved reading can be in another language.
       box.outerHTML = deepHtml(d); bindDeep(root, d, day);
@@ -336,19 +361,20 @@ function bindDeep(root, d, day) {
     }
     if (!box.isConnected) return;
     d.deep = true;
-    // a reading has the line that is theirs, the question under their question, what to keep and let go, and the sign to watch for;
-    // one written before that is kept as it was (the lines and a paragraph for the question). Follow-ups go to the ask box under the slip.
+    // a reading has the line that is theirs, the four lines, and advice for what to do next (worked out on the server from the
+    // moment they asked for it); ones written before that are kept as they were. Follow-ups go to the ask box under the slip.
     const R = r.reading, hl = R.heart ? R.heart.line - 1 : -1;
-    box.innerHTML = `<div class="deep-card"><div class="deep-top"><span class="deep-art">${LOTUS}</span><div><p>${t("The lot master's reading")}</p><b>${lotNo(d.no)} · ${esc(lotEn(d.no).title)}</b></div></div>
+    box.innerHTML = `<div class="deep-card"><div class="deep-top"><span class="deep-art">${LOTUS}</span><div><p>${t("Flow Day Master's reading")}</p><b>${lotNo(d.no)} · ${esc(lotEn(d.no).title)}</b></div></div>
       <div class="deep-body"><p class="deep-open">${esc(R.opening)}</p>
       ${R.heart && R.lines[hl] ? `<div class="deep-heart"><h3 class="deep-h">${t('The line that is yours')}</h3><blockquote>${esc(R.lines[hl].verse)}</blockquote><p>${esc(R.heart.why)}</p></div>` : ''}
       <ol class="deep-lines">${R.lines.map((x, i) => `<li style="--i:${i}"${i === hl ? ' class="on"' : ''}><i>${i + 1}</i><p class="dv">${esc(x.verse)}</p><p>${esc(x.meaning)}</p></li>`).join('')}</ol>
-      ${R.heart ? `<div class="deep-sec"><h3 class="deep-h">${t('What you are really asking')}</h3><p>${esc(R.behind)}</p></div>
+      ${R.advice ? adviceHtml(R.advice)
+      : R.heart ? `<div class="deep-sec"><h3 class="deep-h">${t('What you are really asking')}</h3><p>${esc(R.behind)}</p></div>
         <div class="deep-two"><div class="keep"><h3 class="deep-h">${t('Hold on to')}</h3><p>${esc(R.keep)}</p></div><div class="release"><h3 class="deep-h">${t('Let go of')}</h3><p>${esc(R.release)}</p></div></div>
         <div class="deep-sign"><h3 class="deep-h">${t('The sign to watch for')}</h3><p>${esc(R.sign)}</p></div>`
       : `<div class="deep-sec"><h3 class="deep-h">${t('For your question')}</h3><p>${esc(R.question)}</p></div>`}
-      <p class="deep-step"><b>${t('One step')}</b>${esc(R.step)}</p>
-      <p class="hint deep-foot">${t('Written once for this lot and kept with it. For reflection, not prediction.')}</p></div></div>`;
+      ${R.advice ? '' : `<p class="deep-step"><b>${t('One step')}</b>${esc(R.step)}</p>`}
+      <p class="hint deep-foot">${t('One lot, one reading, kept here for you. Yours to weigh; the choice stays with you.')}</p></div></div>`;
   });
 }
 
@@ -369,10 +395,10 @@ async function plusOffer(from) {
   track('us_oracle_more_offer', { from });
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="moreoffer">
     <img src="${TUBE}" alt="" width="72" height="72">
-    <p class="eyebrow">${from === 'deep' ? t("The lot master's reading") : t('Ask about another matter')}</p>
+    <p class="eyebrow">${from === 'deep' ? t("Flow Day Master's reading") : t('Ask about another matter')}</p>
     <h2 class="h1">${t('One lot, one matter')}</h2>
     <p>${t('At the temple, one lot answers one matter. You never draw again for the same question hoping for a better lot, but you may bring a different matter to the tube.')}</p>
-    <ul><li>${t('Up to three different matters a day, each with its own lot and its own moon blocks')}</li><li>${t("The lot master's reading of every lot: the line that is yours, what you are really asking, and the sign to watch for")}</li></ul>
+    <ul><li>${t('Up to three different matters a day, each with its own lot and its own moon blocks')}</li><li>${t("Flow Day Master's reading of every lot: the line that is yours, and advice for what to do next")}</li></ul>
     <p class="mo-price" id="moPrice">&nbsp;</p>
     <a class="btn block" href="#/plus" id="moPlus">${t('See Flow Day Plus')}</a>
     <p class="hint">${t("Today's lot stays yours.")}</p></div>`, 'morepanel');

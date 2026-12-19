@@ -64,7 +64,7 @@ await p.locator('.deep-card').scrollIntoViewIfNeeded(); await shot('o5-deep');
 await p.locator('.deep-card').screenshot({ path: `${out}/${pre}o5-deep-card.png` });
 check(await p.locator('.deep-lines li').count() === 4, 'the verse line by line');
 check(await p.locator('.deep-heart blockquote').isVisible() && await p.locator('.deep-lines li.on').count() === 1, 'the line that is theirs, marked among the four');
-check(await p.locator('.deep-sign').isVisible() && await p.locator('.deep-two > div').count() === 2, 'what to keep, what to let go, and the sign to watch for');
+check(await p.locator('.deep-adv .adv-top b').isVisible() && await p.locator('.deep-adv dl > div').count() === 4 && await p.locator('.adv-src').isVisible(), 'advice for what to do next: now, when, who, and what to avoid');
 check(await p.locator('.deep-ask').count() === 0 && await p.locator('.reading3 .deep ~ .askbox').isVisible(), 'follow-ups go to the one ask box under the reading');
 
 step('ask about another matter');

@@ -188,7 +188,7 @@ export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, Ht
       const en = L.oracle.lots[String(draw.lot_no)] || {}, cn = C.lot(draw.lot_no, 0);
       let deep = null; try { deep = JSON.parse(draw.reading || '{}')[lang] || null; } catch {}
       return { no: draw.lot_no, grade: L.oracle.grades[cn.grade] || cn.grade, title: en.title, line: en.line, verse: en.verse, reading: en.reading, theirQuestion: draw.question || '',
-        ...(deep ? { lotMastersReading: { opening: deep.opening, theirLine: deep.heart && { line: deep.heart.line, why: deep.heart.why }, lines: deep.lines.map((x) => x.meaning), behindTheirQuestion: deep.behind, keep: deep.keep, letGo: deep.release, signToWatchFor: deep.sign, forTheirQuestion: deep.question, step: deep.step } } : {}) };
+        ...(deep ? { lotMastersReading: { opening: deep.opening, theirLine: deep.heart && { line: deep.heart.line, why: deep.heart.why }, lines: deep.lines.map((x) => x.meaning), adviceGiven: deep.advice, behindTheirQuestion: deep.behind, keep: deep.keep, letGo: deep.release, signToWatchFor: deep.sign, forTheirQuestion: deep.question, step: deep.step } } : {}) };
     });
   }
   function contextOf(u, L, today, from, lang, matter) {
