@@ -185,7 +185,7 @@ export function registerOAuth({ route, requireUser, db, env, log, limit, HttpErr
   // 授权码直接向对方换 id_token（HTTPS、带密钥），按 OpenID 规范不用再验签，只核对签给谁、谁签的、过没过期
   async function identity(p, code, redirectUri) {
     if (!code) throw new Error('没有授权码');
-    if (p.identity) return p.identity(get, code, redirectUri);
+    if (p.identity) return { c: await p.identity(get, code, redirectUri) };
     const r = await get(p.tokenUrl, {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
       body: new URLSearchParams({ code, client_id: p.clientId, client_secret: p.secret(), redirect_uri: redirectUri, grant_type: 'authorization_code' }).toString(),
@@ -195,7 +195,7 @@ export function registerOAuth({ route, requireUser, db, env, log, limit, HttpErr
     if (!r.ok || !d.id_token) throw new Error(`换身份失败 ${r.status} ${d.error || ''} ${d.error_description || ''}`);
     const c = claims(d.id_token);
     if (c.aud !== p.clientId || !p.issuers.includes(c.iss) || !c.sub || !(c.exp * 1000 > Date.now())) throw new Error('身份信息对不上');
-    return c;
+    return { c, refresh: d.refresh_token };
   }
 
   async function callback(name, req, res, q) {
@@ -208,9 +208,14 @@ export function registerOAuth({ route, requireUser, db, env, log, limit, HttpErr
     setCookie(res, cookieOf(name), '', 0, sameSite(p));
     if (q.get('error')) return go('cancel', sameBrowser && (st.birth || st.next === '#/plus') ? st.next : '#/signin'); // 在对方页面上点了取消
     if (!st || Date.now() - st.at > TTL || !sameBrowser) return go('fail');
-    let c;
-    try { c = await identity(p, q.get('code'), callbackUrl(req, name)); } catch (e) { log.error(`[oauth:${name}] ${e.message}`); return go('fail'); }
+    let c, refresh;
+    try { ({ c, refresh } = await identity(p, q.get('code'), callbackUrl(req, name))); } catch (e) { log.error(`[oauth:${name}] ${e.message}`); return go('fail'); }
     const r = settle(name, st, c, res);
+    // 网页上用 Apple 登录也留下加密的授权令牌，注销时和 App 里一样向 Apple 撤销；App 里已经留过的不覆盖
+    if (name === 'apple' && refresh && /^[a-f0-9]{64}$/i.test(env.APPLE_GRANT_KEY || '') && ['ok', 'new'].includes(r.auth)) {
+      db.run(`INSERT OR IGNORE INTO apple_grants(sub,user_id,client,sealed)
+        SELECT sub,user_id,?,? FROM oauth_links WHERE provider='apple' AND sub=?`, p.clientId, seal(c.sub, refresh), c.sub);
+    }
     return go(r.auth, r.next);
   }
 

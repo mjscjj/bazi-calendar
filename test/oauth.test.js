@@ -239,6 +239,18 @@ test('Apple: a new Apple ID (even a hidden relay email) gets an account; the sam
   assert.equal(r.headers.get('location'), '/?auth=cancel&via=apple#/signin');
 });
 
+test('Apple on the web keeps a sealed grant and revokes it when the account is deleted', async () => {
+  const who = { sub: 'web-apple', email: 'web-apple@example.com' };
+  const b = browser();
+  assert.equal(await b.apple(who, { birth, agree: true }), '/?auth=new&via=apple#/today');
+  const g = db.get('SELECT client, sealed FROM apple_grants WHERE sub=?', who.sub);
+  assert.equal(g.client, APPLE.APPLE_SERVICES_ID);
+  assert.ok(!g.sealed.includes('grant-'));
+  assert.equal((await b.req('POST', '/api/me/delete', { email: who.email })).status, 200);
+  assert.ok(revoked.includes('grant-' + who.sub));
+  assert.ok(!db.get('SELECT * FROM apple_grants WHERE sub=?', who.sub));
+});
+
 test('Facebook: a new user gets an account; the same Facebook account signs back in', async () => {
   const b = browser();
   assert.equal(await b.facebook({ id: '9001', email: 'Fan@Example.com' }, { birth, agree: true }), '/?auth=new&via=facebook#/today');
