@@ -24,6 +24,8 @@ shell/build.sh
 
 ## TestFlight
 
+美国版从 1.0.5 (9) 起只支持 iPhone（`TARGETED_DEVICE_FAMILY = 1`，2026-12-19 用户定）：iPad 上是电脑宽度的版面，内容只占上半屏。iPad 用户仍能以 iPhone 兼容模式安装，商店只交 iPhone 截图。
+
 付费团队 `8342344NJF`。美国版在 App Store Connect 叫「Flow Day: Daily Luck」（「Flow Day」已被占用），Apple ID 6848499195，内部测试组 `Internal`（自动分发）。每次上传先把 `CURRENT_PROJECT_VERSION` 加 1，再在 mac1 上用 Release 归档，以 `method=app-store-connect`、`destination=upload` 导出，同时关掉符号上传，因为符号里会带本机路径。内部测试不用审核，测试员在 TestFlight 里接受邀请后安装。
 
 ## 真机
