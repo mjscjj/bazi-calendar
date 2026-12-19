@@ -1,5 +1,6 @@
 {
- "_doc": "Chinese names for the US edition (server/names.js). surnames: [character, pinyin] — single-character surnames the AI picks by sound. chars: [character, pinyin, element 木火土金水 by the naming convention, gender feel m/f/n, English meaning, Spanish meaning] — the only characters a given name may use. Every character needs stroke data in hanzi-writer-data; the server checks this at start.",
+ "_doc": "Chinese names for the US edition (server/names.js). surnames: [character, pinyin] — single-character surnames the AI picks by sound. chars: [character, pinyin, element 木火土金水 by the naming convention, gender feel m/f/n, English meaning, Spanish meaning] — the only characters a given name may use. Every character needs stroke data in hanzi-writer-data; the server checks this at start. plain: for each element, the characters whose picture or meaning visibly belongs to it (water, trees, light, hills, metal and gems), in the order they are offered first when people choose their own characters.",
+ "plain": {"木": "林森松柏桐梓楠柳桦枫梅桂棠樱杉榕栋竹兰荷莲芳芸芝萱薇蕾茗茂荣苗花桃杏朵树果青春枝", "火": "晴昕晓煜光焕烨炜炫灿煊熠丹彤昭晖曦昊晟昱晔暄暖晶昌朗亮耀照炯熹曜煌夏煦曙炬", "土": "山岩峰岳嵩崇峻岚坤培均坦城基磊硕屹屿岱垚岭峦峨堂园砚圭堃墨", "金": "锦铭鑫钧钰铮锐锋钊银钦铃铎鉴镇剑锴瑜珠珊琛璨琮石", "水": "雨涵泽浩霖海江洋涛澜清澄洁淑淳润沐沁泉溪汐潇湘源渊沛洲滢漪淼浚汉沧泓漾涓湛瀚澈洛洵澍雪霞露霜雯霏霄霁冰河湖温潮汀涟云"},
  "surnames": [
   ["艾","ài"],
   ["安","ān"],

@@ -405,3 +405,34 @@ test('deleting the account removes the name and its unlocks', async () => {
   assert.equal(usDb.get('SELECT COUNT(*) n FROM names WHERE user_id = ?', id).n, 0);
   assert.equal(usDb.get('SELECT COUNT(*) n FROM unlocks WHERE user_id = ?', id).n, 0);
 });
+
+test('they choose the characters themselves: families by element with the plain ones first, and names joined only from their picks', async () => {
+  const c = await person(us.base, 'picks@example.com');
+  const need = (await c('GET', '/api/name')).data.needs, ELS = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
+  assert.deepEqual(need.families.map((f) => f.el), need.mains);
+  for (const f of need.families) {
+    assert.deepEqual([f.min, f.max], need.mains.length > 1 ? [2, 3] : [3, 4]);
+    assert.ok(f.chars.length >= 12 && f.chars.every((x) => lib.chars.get(x.c).el === ELS.indexOf(f.el) && x.py && x.meaning));
+    assert.ok(f.chars.slice(0, 6).every((x) => lib.plain.has(x.c)), 'the characters that visibly belong come first');
+  }
+  const picks = need.families.flatMap((f) => f.chars.slice(0, f.min).map((x) => x.c));
+  // too few, a character of another family, or one outside the library: nothing is made
+  assert.equal((await c('POST', '/api/name', { picks: picks.slice(1) })).status, 400);
+  const stranger = [...lib.chars.values()].find((x) => !need.mains.includes(ELS[x.el])).c;
+  assert.equal((await c('POST', '/api/name', { picks: [...picks.slice(1), stranger] })).status, 400);
+  assert.equal((await c('GET', '/api/name')).data.name, null);
+  // the model may only use what they chose: anything else is sent back with the reason
+  const made = (givens) => ({ ...good, names: givens.map((g) => ({ ...good.names[0], given: g, characters: [...g].map(() => 'A wish.') })) });
+  const fine = made([picks[0] + picks[1], picks[1] + picks[2], picks[2] + picks[0]]);
+  answers.push(made([picks[0] + stranger, picks[1] + picks[2], picks[2] + picks[0]]), fine);
+  const before = prompts.length, r = await c('POST', '/api/name', { picks });
+  assert.equal(r.status, 200); assert.equal(prompts.length, before + 2);
+  assert.match(prompts[before], /has already chosen the characters[^]*Build every given name ONLY from these/); assert.match(prompts[before], /given name "\(not given\)"/);
+  assert.match(prompts[before + 1], new RegExp(`"${stranger}", which the person did not choose`));
+  // no name of their own was asked for, so no surname: two characters on their own
+  const n = r.data.name;
+  assert.deepEqual(n.picks.map((x) => x.c), picks); assert.equal(n.surname, null); assert.deepEqual(n.input, { given: '', family: '', vibe: 'gentle' });
+  usDb.run('UPDATE users SET member_until = ? WHERE username = ?', new Date(Date.now() + 86400000).toISOString(), 'picks@example.com');
+  const open = (await c('POST', '/api/name/unlock')).data.name;
+  assert.deepEqual(open.candidates.map((x) => x.full), fine.names.map((x) => x.given));
+});

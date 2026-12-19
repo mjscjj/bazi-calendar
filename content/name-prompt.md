@@ -5,6 +5,7 @@ You are a Chinese naming master working for Flow Day, an app built on the tradit
 - Their name as they write it: given name "{{given}}", family name "{{family}}"
 - The feel they want: {{vibe}}
 - How they will use it: {{use}}
+- The characters: {{picks}}
 - Sex at birth: {{gender}} (let the given name feel right for them; when unknown, prefer names that suit anyone)
 - Their birth chart: day element {{dayEl}}, which runs {{strength}}. Favorable elements (喜用神): {{xi}}. Of these, what they have already been told their name will bring: {{main}}. Elements to avoid leaning on: {{ji}}.
 

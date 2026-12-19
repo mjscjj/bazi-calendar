@@ -45,7 +45,10 @@ export function loadNameLibrary(dir = path.join(HERE, '../content')) {
     chars.set(c, { c, py, el: WX.indexOf(wx), g, en, es });
   }
   if (surnames.size < 50 || chars.size < 200) fail('字库太小');
-  return { surnames, chars };
+  // plain：一眼看得出属于这一行的字（三点水、木字旁、金字旁……），给人挑字时排在前面
+  const plain = new Map();
+  for (const [wx, list] of Object.entries(raw.plain || {})) [...list].forEach((c, i) => { if (chars.get(c)?.el !== WX.indexOf(wx)) fail(`plain 里的「${c}」不是${wx}行的字`); plain.set(c, i); });
+  return { surnames, chars, plain };
 }
 
 // 带声调的拼音：姓大写开头，名连写，第二个音节以 a/o/e 开头时加隔音符（Xī'ān）
@@ -60,7 +63,7 @@ const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 const toneless = (py) => fold(py);
 
 // 检查模型给的结果：姓和每个字都在字库里，三个名字各不相同，文字不空、不过长。返回整理好的结果，不合格抛出原因（重试时告诉模型）
-export function checkName(out, lib) {
+export function checkName(out, lib, picks) {
   if (!out || typeof out !== 'object' || !Array.isArray(out.surnames) || !Array.isArray(out.names)) throw new Error('the answer is not in the required shape');
   const text = (v, what) => { const s = String(v ?? '').trim(); if (!s) throw new Error(`${what} is empty`); if (s.length > 320) throw new Error(`${what} is too long`); return s; };
   if (out.surnames.length !== 3) throw new Error('give exactly three surnames');
@@ -79,6 +82,8 @@ export function checkName(out, lib) {
     if (cs.length < 1 || cs.length > 2) throw new Error(`name ${i + 1} "${given}" must have one or two given-name characters`);
     const bad = cs.filter((c) => !lib.chars.has(c));
     if (bad.length) throw new Error(`name ${i + 1} uses ${bad.map((c) => `"${c}"`).join(', ')}, which ${bad.length > 1 ? 'are' : 'is'} not in the given-name list`);
+    const other = picks?.length ? cs.filter((c) => !picks.includes(c)) : [];
+    if (other.length) throw new Error(`name ${i + 1} uses ${other.map((c) => `"${c}"`).join(', ')}, which the person did not choose; use only ${picks.join(', ')}`);
     if (seen.has(given)) throw new Error(`name ${i + 1} repeats another name`);
     seen.add(given);
     if (!Array.isArray(n.characters) || n.characters.length !== cs.length) throw new Error(`name ${i + 1} needs one entry in "characters" for each of its ${cs.length} character(s), in order`);
@@ -113,7 +118,9 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
   const libraryList = [0, 1, 2, 3, 4].map((e) => `### ${EL[e]}\n` + [...lib.chars.values()].filter((x) => x.el === e).map((x) => `${x.c} ${x.py} ${EL[e]} ${x.en}${x.g !== 'n' ? ` (${x.g === 'm' ? 'masculine' : 'feminine'} feel)` : ''}`).join('\n')).join('\n\n');
 
   function prompt(p) {
-    const vars = { given: p.given, family: p.family, vibe: VIBE_TEXT[p.vibe], use: p.pen ? 'without a surname, as a pen name, nickname or handle; the given name on its own matters most' : 'as a full name with a surname; they may also use the given name on its own', gender: p.gender, dayEl: EL[p.dayEl], strength: p.strong ? 'strong' : 'a little weak',
+    const chosen = (p.picks || []).map((c) => lib.chars.get(c));
+    const vars = { given: p.given || '(not given)', family: p.family || '(not given)', vibe: chosen.length ? 'shown by the characters they chose themselves (below)' : VIBE_TEXT[p.vibe],
+      picks: chosen.length ? `The person has already chosen the characters for their name themselves, from the families their chart needs: ${chosen.map((x) => `${x.c} (${x.py}, ${EL[x.el]}, ${x.en})`).join('; ')}. Build every given name ONLY from these characters: try each pairing in both orders, say it aloud, and keep the three a native speaker finds most natural and beautiful (one of them may be a single character when it stands well alone). Never add a character they did not choose. When a pairing is only passable, still give it and say so honestly in its \`sound\`.${p.given ? '' : ' They did not give their own name and want no surname: for \`surnames\` give any three common surnames that sit well with the names, and in each \`sound\` say how the name sounds when spoken (its rhythm and tones) instead of an echo.'}` : 'They have not chosen characters; choose freely from the given-name list.', use: p.pen ? 'without a surname, as a pen name, nickname or handle; the given name on its own matters most' : 'as a full name with a surname; they may also use the given name on its own', gender: p.gender, dayEl: EL[p.dayEl], strength: p.strong ? 'strong' : 'a little weak',
       xi: p.xi.map((e) => EL[e]).join(', '), main: (p.mains || [p.xi[0]]).map((e) => EL[e]).join(' and '), mainRule: (p.mains || [p.xi[0]]).length > 1 ? `every given name must carry both: a two-character name has one ${EL[p.mains[0]]} character and one ${EL[p.mains[1]]} character, and a one-character name has either` : `every given name must have at least one ${EL[(p.mains || [p.xi[0]])[0]]} character`, ji: p.ji.map((e) => EL[e]).join(', ') || 'none', lang: p.lang === 'es' ? 'Latin American Spanish (use tú)' : 'English', surnames: surnameList, library: libraryList };
     return PROMPT.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
   }
@@ -142,6 +149,13 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
     const need = p.mains || [p.xi[0]], of = (e) => pool.filter((x) => x.el === e), from = (list, i) => list[parseInt(h.slice(i * 6, i * 6 + 6), 16) % list.length].c;
     const pick = (i, k) => { const l = of(need[k % need.length]); return from(l.length ? l : pool, i); };
     const givens = []; let i = 0;
+    if (p.picks?.length) {
+      const a = p.picks.filter((c) => lib.chars.get(c).el === need[0]), b = need.length > 1 ? p.picks.filter((c) => lib.chars.get(c).el === need[1]) : a;
+      const all = a.flatMap((x) => b.filter((y) => y !== x).flatMap((y) => (need.length > 1 ? [x + y, y + x] : [x + y])));
+      for (let k = 0; givens.length < 3 && k < all.length; k++) { const g = all[(parseInt(h.slice(0, 6), 16) + k * 5) % all.length]; if (!givens.includes(g)) givens.push(g); }
+      for (const g of all) if (givens.length < 3 && !givens.includes(g)) givens.push(g);
+      i = 9;
+    }
     while (givens.length < 3 && i < 9) { const g = givens.length === 2 ? pick(i, 0) : pick(i, 0) + pick(i + 1, need.length > 1 ? 1 : 0); i += givens.length === 2 ? 1 : 2; if (new Set(g).size === [...g].length && !givens.includes(g)) givens.push(g); }
     const es = p.lang === 'es', els = p.xi.map((e) => EL[e]).join(es ? ' y ' : ' and ');
     return {
@@ -150,7 +164,7 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
       names: givens.map((g) => ({ given: g,
         characters: [...g].map((c) => { const x = lib.chars.get(c); return es ? `Significa «${x.es}» y trae ${EL[x.el]}.` : `It means “${x.en}” and brings ${EL[x.el]}.`; }),
         meaning: es ? `Un nombre sereno con ${[...g].map((c) => lib.chars.get(c).es).join(' y ')}.` : `A calm name of ${[...g].map((c) => lib.chars.get(c).en).join(' and ')}.`,
-        sound: es ? `Recuerda el sonido de ${p.given}.` : `It loosely echoes ${p.given}.`,
+        sound: !p.given ? (es ? 'Dos sílabas claras, fáciles de decir.' : 'Two clear syllables, easy to say.') : es ? `Recuerda el sonido de ${p.given}.` : `It loosely echoes ${p.given}.`,
         chart: es ? `Lleva ${els}, tus elementos favorables.` : `It carries ${els}, your favorable elements.`,
         tattoo: es ? 'Seguro y elegante como tatuaje.' : 'Safe and dignified as a tattoo.' })),
     };
@@ -166,7 +180,7 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
         if (attempt > 1) check?.();
         let raw;
         try { raw = mode === 'fake' ? fakeOnce(p) : await openaiOnce(input); } catch (e) { if (e.fatal || e.name === 'AbortError' || attempt === 3) throw e; last = e; log.error(`[name] 第 ${attempt} 次出错：${e.message}`); continue; }
-        try { return checkName(raw, lib); } catch (e) {
+        try { return checkName(raw, lib, p.picks); } catch (e) {
           last = e; log.info(`[name] 第 ${attempt} 次不合格：${e.message}`);
           input = `${base}\n\n## Your previous answer was rejected\n\n${e.message}. Answer again from scratch, using only characters from the two lists above.`;
         }
@@ -225,6 +239,7 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
       surnames: r.surnames.map((x) => ({ c: x.c, py: cap(surInfo(x.c).py), sound: x.sound })),
       surname: sur ? { c: sur.c, py: cap(sur.py), sound: r.surnames.find((x) => x.c === sur.c)?.sound || null, own: !r.surnames.some((x) => x.c === sur.c) } : null,
       elements, elementNote: r.elementNote,
+      picks: (r.picks || []).map((c) => lib.chars.get(c)).filter(Boolean).map((x) => ({ c: x.c, py: x.py, el: EL[x.el], meaning: lang === 'es' ? x.es : x.en })),
       unlocked: open, chosen: open ? row.chosen : null, keptUntil: open ? keptUntil(row) : null,
       ...(open ? { candidates: r.candidates.map((c) => candidateOut(row, r, c, lang)) } : { count: r.candidates.length }),
     };
@@ -233,6 +248,9 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
   // 例子不从他那三个还没解锁的名字里拿，免得被看出来
   // 名字要带哪几行：喜用里最弱的两行；最弱的那一行如果缺了一半以上（五行平分各 20%，它不到 10%），就只补这一行
   const mainsOf = (c) => { const total = c.force.reduce((a, b) => a + b, 0) || 1, by = c.xi.slice().sort((a, b) => c.force[a] - c.force[b]); return (c.force[by[0]] / total) * 100 < 10 || by.length < 2 ? [by[0]] : by.slice(0, 2); };
+  // 每一行给他挑的字：按字库的顺序（常用的在前），去掉和他性别感相反的；两行各挑 2 到 3 个，只有一行就挑 3 到 4 个
+  const PAGE = 48, pickRule = (mains) => (mains.length > 1 ? { min: 2, max: 3 } : { min: 3, max: 4 });
+  const familyOf = (u, el) => { const not = u.gender === '男' ? 'f' : u.gender === '女' ? 'm' : ''; const rank = (x) => lib.plain.get(x.c) ?? 1e6; return [...lib.chars.values()].filter((x) => x.el === el && x.g !== not).sort((a, b) => rank(a) - rank(b)).slice(0, PAGE); };
   function needsOf(u, row, lang) {
     if (!u.birth_date) return null;
     const c = chartOf(u), total = c.force.reduce((a, b) => a + b, 0) || 1, share = c.force.map((x) => Math.round((x / total) * 100));
@@ -240,7 +258,8 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     const hidden = new Set(row ? parse(row).candidates.flatMap((x) => [...x.given]) : []);
     const h = hash(`needs|${u.id}`), samples = [];
     mains.forEach((el, k) => { const pool = [...lib.chars.values()].filter((x) => x.el === el && !hidden.has(x.c)), want = samples.length + 6 / mains.length; for (let i = 0; samples.length < want && i < 12 && pool.length; i++) { const x = pool[parseInt(h.slice((k * 12 + i) * 2, (k * 12 + i) * 2 + 4), 16) % pool.length]; if (!samples.includes(x)) samples.push(x); } });
-    return { share: share.map((n, e) => ({ el: EL[e], n })), main: EL[main], mains: mains.map((e) => EL[e]), scarce: share[main] <= 3, want: c.xi.map((e) => EL[e]),
+    return { families: mains.map((e) => ({ el: EL[e], ...pickRule(mains), chars: familyOf(u, e).map((x) => ({ c: x.c, py: x.py, meaning: lang === 'es' ? x.es : x.en })) })),
+      share: share.map((n, e) => ({ el: EL[e], n })), main: EL[main], mains: mains.map((e) => EL[e]), scarce: share[main] <= 3, want: c.xi.map((e) => EL[e]),
       samples: samples.map((x) => ({ c: x.c, py: x.py, el: EL[x.el], meaning: lang === 'es' ? x.es : x.en })) };
   }
   const surnameList = [...lib.surnames.values()].map((x) => [x.c, cap(x.py)]);
@@ -258,10 +277,12 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
       if (!s || s.length > 40 || !/^[\p{L}\p{M}][\p{L}\p{M}' .\-’]*$/u.test(s)) throw bad(`Please write your ${what} name in letters.`);
       return s;
     };
-    const given = word(body.given, 'given'), family = word(body.family, 'family');
+    // 自己挑字的不用姓，也就不用报自己的名字
+    const own = Array.isArray(body.picks) && !String(body.given ?? '').trim() && !String(body.family ?? '').trim();
+    const given = own ? '' : word(body.given, 'given'), family = own ? '' : word(body.family, 'family');
     const vibe = VIBES.includes(body.vibe) ? body.vibe : 'gentle';
     // 要不要姓：full（默认，带姓）还是 pen（只要两个字的名）
-    const pick = body.use === 'pen' ? '' : null;
+    const pick = body.use === 'pen' || own ? '' : null;
     const row = rowOf(u), today = bjDay();
     kept(row);
     if (gensToday(row, u) >= DAILY) throw new HttpError(429, 'You can make a new name a few times a day. Please try again tomorrow.', { error: 'name_limit' });
@@ -272,13 +293,20 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     try {
       const c = chartOf(u), lang = textLang(req);
       const gender = u.gender === '男' ? 'male' : u.gender === '女' ? 'female' : 'not given';
-      const p = { given, family, vibe, lang, gender, pen: pick === '', mains: mainsOf(c), dayEl: GAN.indexOf(c.dm) >> 1, strong: !!c.strong, xi: c.xi.slice(), ji: c.ji.slice() };
+      const mains = mainsOf(c), rule = pickRule(mains);
+      // 他自己挑的字（可以不给，老页面）：都在要补的那几行给他看的字里，每一行挑够数
+      const picks = Array.isArray(body.picks) ? [...new Set(body.picks.map((x) => String(x)))] : null;
+      if (picks) {
+        const by = mains.map((e) => { const ok = new Set(familyOf(u, e).map((x) => x.c)); return picks.filter((x) => ok.has(x)); });
+        if (by.flat().length !== picks.length || by.some((l) => l.length < rule.min || l.length > rule.max)) throw bad('Choose your characters first.');
+      }
+      const p = { given, family, vibe, lang, gender, picks, pen: pick === '', mains, dayEl: GAN.indexOf(c.dm) >> 1, strong: !!c.strong, xi: c.xi.slice(), ji: c.ji.slice() };
       const n = gensToday(row, u) + 1; // 这一次先记上，成不成都算
       if (row) db.run('UPDATE names SET gens_day = ?, gens_n = ? WHERE user_id = ?', today, n, u.id);
       else firstFails.set(u.id, { day: today, n });
       let r;
       try { r = await namer.generate(p, check); } catch (e) { log.error(`[name] 起名失败 user=${u.id}: ${e.message}`); throw new HttpError(502, 'We could not make your name just now. Please try again.', { error: 'name_failed' }); }
-      const result = JSON.stringify({ ...r, xi: p.xi }), t = nowIso();
+      const result = JSON.stringify({ ...r, xi: p.xi, ...(picks ? { picks } : {}) }), t = nowIso();
       if (row) db.run('UPDATE names SET given = ?, family = ?, vibe = ?, lang = ?, result = ?, chosen = NULL, chosen_at = NULL, surname_pick = ?, model = ?, gens_day = ?, gens_n = ?, updated_at = ? WHERE user_id = ?', given, family, vibe, lang, result, pick, namer.model, today, n, t, u.id);
       else db.run('INSERT INTO names(user_id, given, family, vibe, lang, result, surname_pick, model, gens_day, gens_n, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', u.id, given, family, vibe, lang, result, pick, namer.model, today, n, t, t);
       firstFails.delete(u.id);
