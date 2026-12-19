@@ -343,6 +343,70 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     return { __raw: buf, __type: 'image/jpeg', __headers: headers };
   });
 
+  // ----- 桌面小组件（iOS App 的 WidgetKit 扩展）：从今天起 8 天的数据，组件按时间线自己换着显示 -----
+  // 已登录：组件拿锁屏同一个只读令牌来取（几天不开 App 也会更新）；访客：App 打开 Today 时用生日取一次推给组件。
+  const cupOf = (k) => (k >= 4 ? 'full' : k === 3 ? 'half' : 'low');
+  const hourText = (lg, i) => {
+    if (isZh(lg)) return hz(lg, hourZh(i));
+    const a = (i * 2 + 23) % 24, b = (a + 2) % 24, h12 = (h) => h % 12 || 12, ap = (h) => (lg === 'es' ? (h < 12 ? 'a. m.' : 'p. m.') : h < 12 ? 'AM' : 'PM');
+    return ap(a) === ap(b) && b ? `${h12(a)}–${h12(b)} ${ap(b)}` : `${h12(a)} ${ap(a)}–${h12(b)} ${ap(b)}`;
+  };
+  const tzDay = (tz) => new Intl.DateTimeFormat('en-CA', { timeZone: validTz(tz) || env.DAY_TZ || 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  function widgetData(u, lg, today, n = 8) {
+    const CC = CL(lg), c = chartOf(u), [y0, m0, d0] = today.split('-').map(Number), t0 = Date.UTC(y0, m0 - 1, d0);
+    const me = pillar(c.pillars[2]), meL = CC.pillars.find((q) => q.cn === c.pillars[2]) || me;
+    const days = [];
+    for (let k = 0; k < n; k++) {
+      const t = t0 + k * DAY, dt = new Date(t), x = dayOut(c, dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate(), true);
+      const p = pillar(x.gz), pz = CC.pillars.find((q) => q.cn === x.gz) || p;
+      const e = GAN.indexOf(x.gz[0]) >> 1, tone = c.ji.includes(e) ? 'ji' : 'xi', vs = CC.themes[x.ssG][tone], th = vs[(Math.floor(t / DAY) + 17) % 60 % vs.length];
+      // 好时段 / 缓一缓和 Today 页一样，只在醒着的时辰（7 点到 21 点）里挑
+      const wake = x.hours.filter((h) => h.i >= 4 && h.i <= 10), best = wake.slice().sort((a, b) => b.score - a.score)[0], easy = wake.slice().sort((a, b) => a.score - b.score)[0];
+      const at = (h) => ({ start: (h.i * 2 + 23) % 24, label: hourText(lg, h.i) });
+      days.push({
+        date: dt.toISOString().slice(0, 10), score: x.score, level: x.level.k, cup: cupOf(x.level.k),
+        word: hz(lg, CC.levels[x.level.k].word), cupName: hz(lg, CC.energyCups[cupOf(x.level.k)].name),
+        title: hz(lg, th.title), line: hz(lg, th.line), do: th.do.map((v) => hz(lg, v)), dont: th.dont.map((v) => hz(lg, v)),
+        best: at(best), easy: at(easy),
+        // 12 段两小时，从前一天 23 点起；start 是这一段开始的整点（0–23）
+        hours: x.hours.map((h) => ({ start: (h.i * 2 + 23) % 24, level: h.level.k, cup: cupOf(h.level.k) })),
+        sign: { slug: p.slug, name: hz(lg, pz.name) },
+      });
+    }
+    return {
+      v: 1, lang: lg, today, you: { slug: me.slug, name: hz(lg, meL.name) }, days,
+      cups: Object.fromEntries(['full', 'half', 'low'].map((k) => [k, hz(lg, CC.energyCups[k].name)])),
+      words: {
+        best: say(lg, 'Best', '好时段', 'Mejor'), easy: say(lg, 'Go easy', '缓一缓', 'Con calma'), now: say(lg, 'Now', '现在', 'Ahora'),
+        until: say(lg, 'until {t}', '到 {t}', 'hasta {t}'), then: say(lg, 'then {c}', '之后{c}', 'luego {c}'),
+        makeRoom: say(lg, 'Make room for', '适合做', 'Haz espacio para'), goGently: say(lg, 'Go gently with', '悠着点', 'Con cuidado con'),
+        windDown: say(lg, 'Wind down', '该收尾了', 'A descansar'), tomorrow: say(lg, 'Tomorrow', '明天', 'Mañana'),
+        today: say(lg, 'Today', '今天', 'Hoy'), focus: say(lg, "Today's focus", '今天的重点', 'Enfoque de hoy'),
+      },
+    };
+  }
+  route('GET', '/api/us/widget/:token', async ({ params, q, ip }) => {
+    if (!limit('widget:' + ip, 600, HOUR)) throw new HttpError(429, 'Too many requests.');
+    const token = String(params.token);
+    const u = token.length > 20 && db.get("SELECT u.* FROM wall_tokens w JOIN users u ON u.id = w.user_id WHERE w.token = ? AND u.status = 'active'", token);
+    if (!u || !u.birth_date) throw new HttpError(404, 'This link has expired.');
+    if (!limit('widgett:' + token, 60, HOUR)) throw new HttpError(429, 'Too many requests.');
+    return widgetData(u, userLang(u), tzDay(q.get('tz')));
+  });
+  // App 推给组件用：登录了按账号，没登录按页面上的生日（不存）
+  route('POST', '/api/us/widget-data', async ({ req, body, ip }) => {
+    if (!limit('widgetd:' + ip, 120, HOUR)) throw new HttpError(429, 'Too many requests.');
+    let u = null;
+    try { u = requireUser(req); } catch {}
+    if (!u?.birth_date) {
+      if (!body?.birth) throw bad('Add your birthday first.');
+      const b = validBirth(body.birth, false);
+      u = { birth_date: b.date, birth_time: b.time || null, gender: b.gender || null, birth_city: b.city || null, birth_lng: b.lng ?? null, birth_tz: b.tz || null, birth_zhi: b.zhi || null, lang: LANG_CODES.includes(body.lang) ? body.lang : null };
+    }
+    const lg = LANG_CODES.includes(body?.lang) ? body.lang : userLang(u);
+    return widgetData(u, lg, tzDay(body?.tz));
+  });
+
   // ----- 分享预览图：每幅画一张。s = 1200×630（链接卡片），pin = 1000×1500（Pinterest 竖图）；同一张只画一次 -----
   const ogCache = new Map();
   async function ogImage(kind, x, lang) {

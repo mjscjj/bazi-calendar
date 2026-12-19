@@ -68,6 +68,15 @@ Xcode 本地交易不能交给生产服务开通权益；上线还需 Apple sand
 - `share({image?: data URL, text?, url?})` 打开 iOS 分享面板。选「存储图像」要 Info.plist 的 `NSPhotoLibraryAddUsageDescription`，已加。
 - 网页端在 `public/us/js/native.js`：设置 → App 里有「每日提醒」（只在有插件时显示）；分享图片和邀请朋友有插件时走它，没有就按原来的网页方式。走查 `node test/e2e/native.mjs`（同 us.mjs 配置 PLAYWRIGHT_MODULE、CHROME）。
 
+## 桌面小组件
+
+1.0.5 (11) 起美国版带 Widget Extension `FlowDayWidget`（`shell/ios/App/FlowDayWidget/`，Bundle ID `zone.mindflow.flowday.widget`，iOS 17 起，只支持 iPhone），方案和效果图见 `design/widget-plan.md`。
+
+- 四个组件：今天这一页（小）、你的时段（小 + 锁屏圆形）、撕页日历（中）、现在（锁屏长条 + 一行）。
+- 数据：App 打开 Today 时网页调 `FlowDayNative.setWidgetData({data, token, tz})`（`public/us/js/native.js` 的 `pushWidget`，数据来自 `POST /api/us/widget-data`），写进 App Group `group.zone.mindflow.flowday`；登录用户另存锁屏的只读令牌，组件每 6 小时自己取 `GET /api/us/widget/<token>?tz=`。令牌重置或删号后接口回 404，组件清掉缓存。
+- 离线：60 张画的 640 宽小图、3 个杯子、四种语言的日柱名（`pillars.json`）和 Nunito 字体打在扩展里；没数据时按 60 天轮回（1970-01-01 是第 17 个）显示当天的公共画。
+- 时间线：每个奇数整点（时段边界）和 0 点一条，21 点后小号组件变「该收尾了 + 明天」。
+
 ## 正式分发准备
 
 [美国版上架检查表](release-checklist.md) 包含英文商店文案、隐私问卷草稿、AI 数据流和分级核查项。

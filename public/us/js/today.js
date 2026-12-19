@@ -11,6 +11,7 @@ import { needAccount } from './onboard.js';
 import { bdayWhen, bdayKey, bdayOf, giftIdea } from './friends.js';
 import { pouchName, timeLeft } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
+import { pushWidget } from './native.js';
 
 const view = () => $('#view');
 let strip = null, sel = null;
@@ -36,6 +37,7 @@ export async function pageToday(want) {
     if (S.me) S.me.p = byGz(t.chart.pillars[2]) || S.me.p; // local solar time can move the birth day across midnight
     if (!dayOf(sel)) { try { strip = await data.week(sel); } catch { sel = localDay(); strip = t.strip; } }
     renderWeek(); renderDay(false);
+    pushWidget();
     if (S.me) {
       accuracyChip(t.rate?.summary);
       const firstDay = new Date(S.me.user.createdAt).toDateString() === new Date().toDateString(); // nothing to tear on the day you joined

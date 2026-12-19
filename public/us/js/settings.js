@@ -73,6 +73,7 @@ export function pageSettings() {
       return;
     }
     store.set('signedOut', 1); // show the account picker next time
+    store.del('widgetKey'); // the next Today sends the widget the guest view (or clears it)
     S.me = null; location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth'));
   });
   $('[data-a=del]')?.addEventListener('click', deleteSheet);

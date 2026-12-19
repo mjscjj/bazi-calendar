@@ -1,6 +1,7 @@
 import Capacitor
 import UIKit
 import UserNotifications
+import WidgetKit
 
 // Native pieces the website asks for when it runs inside the app:
 // a daily reminder (local notification, nothing leaves the phone) and the iOS share sheet.
@@ -9,7 +10,7 @@ final class FlowDayNative: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCenter
     let identifier = "FlowDayNative"
     let jsName = "FlowDayNative"
     let pluginMethods: [CAPPluginMethod] = [
-        "reminderStatus", "setReminder", "cancelReminder", "share"
+        "reminderStatus", "setReminder", "cancelReminder", "share", "setWidgetData"
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
     private static let reminderID = "flowday.daily"
     private var sharing = false
@@ -128,5 +129,26 @@ final class FlowDayNative: CAPPlugin, CAPBridgedPlugin, UNUserNotificationCenter
                                                                      y: presenter.view.bounds.maxY - 40, width: 1, height: 1)
             presenter.present(sheet, animated: true)
         }
+    }
+
+    // { data?: JSON string from /api/us/widget-data, token?: read-only link token, base, tz } → the home screen widgets.
+    // data null clears them (signed out, birthday removed). Only our own site may write.
+    @objc func setWidgetData(_ call: CAPPluginCall) {
+        guard onSite, let store = UserDefaults(suiteName: "group.zone.mindflow.flowday") else { call.reject("Unavailable"); return }
+        if let data = call.getString("data"), data.count < 400_000, let raw = data.data(using: .utf8),
+           (try? JSONSerialization.jsonObject(with: raw)) != nil {
+            store.set(raw, forKey: "data")
+            store.set(Date().timeIntervalSince1970, forKey: "fetchedAt")
+        } else {
+            store.removeObject(forKey: "data")
+        }
+        if let token = call.getString("token"), token.count > 20, token.count < 100 { store.set(token, forKey: "token") }
+        else { store.removeObject(forKey: "token") }
+        if let base = bridge?.config.serverURL, base.scheme == "https", let host = base.host {
+            store.set("https://" + host, forKey: "base")
+        }
+        if let tz = call.getString("tz"), TimeZone(identifier: tz) != nil { store.set(tz, forKey: "tz") }
+        WidgetCenter.shared.reloadAllTimelines()
+        call.resolve(["ok": true])
     }
 }

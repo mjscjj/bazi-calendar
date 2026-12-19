@@ -31,10 +31,18 @@ try {
         reminderStatus: async () => (calls.push(['status']), on ? { permission: 'granted', on: true, ...on } : { permission: 'prompt', on: false }),
         setReminder: async (o) => { calls.push(['set', o]); if (deny) return { on: false, permission: 'denied' }; on = { hour: o.hour, minute: o.minute }; return { on: true, permission: 'granted', ...on }; },
         cancelReminder: async () => { calls.push(['cancel']); on = null; return { on: false }; },
+        setWidgetData: async (o) => { calls.push(['widget', { token: o.token, data: o.data && JSON.parse(o.data), tz: o.tz }]); return { ok: true }; },
         share: async (o) => { calls.push(['share', { ...o, image: o.image ? o.image.slice(0, 22) : undefined }]); return { completed: true, activity: 'x' }; },
       } } };
     }, deny);
     await p.goto(base + '/?lang=en'); assert.equal(await signUp(p, 'app' + deny), 200);
+    // Today hands the widget 8 days and, signed in, the read-only token
+    await p.goto(base + '/#/today'); await p.reload(); await p.waitForSelector('#daycard .scoreline');
+    await p.waitForFunction(() => calls.some((c) => c[0] === 'widget'));
+    const wd = await p.evaluate(() => calls.find((c) => c[0] === 'widget')[1]);
+    assert.equal(wd.data.days.length, 8); assert.ok(wd.token && wd.token.length > 20); assert.ok(wd.tz);
+    await p.reload(); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(800);
+    assert.equal(await p.evaluate(() => calls.filter((c) => c[0] === 'widget').length), 0, 'not sent again the same day');
     await p.goto(base + '/#/settings'); await p.reload(); await p.waitForSelector('[data-a=remind]');
     await p.waitForFunction(() => /Off/.test(document.querySelector('#remindVal')?.textContent || ''));
     await p.click('[data-a=remind]'); await p.waitForSelector('#sheet [data-h="8"]');
