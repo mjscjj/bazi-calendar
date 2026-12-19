@@ -137,7 +137,7 @@ struct TodayPageView: View {
                         Cup(cup: e.evening ? (e.tomorrow?.cup ?? d.cup) : d.cup, size: 30)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(e.evening ? n.w("windDown") : "\(d.word) · \(d.score)").font(FD.font(16, .black)).lineLimit(1).minimumScaleFactor(0.7)
-                            Text(e.evening ? tomorrowLine(n) : d.sign.name).font(FD.font(10.5, .bold)).foregroundStyle(dark ? Color(white: 0.78) : FD.ink2).lineLimit(1)
+                            Text(e.evening ? tomorrowLine(n) : d.sign.name).font(FD.font(10.5, .bold)).foregroundStyle(dark ? Color(white: 0.78) : FD.ink2).lineLimit(1).minimumScaleFactor(0.8)
                         }
                     } else {
                         VStack(alignment: .leading, spacing: 1) {
@@ -269,14 +269,14 @@ struct TearOffView: View {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(n.month).font(FD.font(10.5, .heavy)).kerning(1.2).foregroundStyle(FD.red)
-                    Text(n.dayNum).font(FD.font(62, .black)).kerning(-1.5).foregroundStyle(FD.ink).padding(.top, -2)
+                    Text(n.dayNum).font(FD.font(50, .black)).kerning(-1.5).foregroundStyle(FD.ink).frame(height: 48)
                     Text(n.longWeekday).font(FD.font(12, .heavy)).foregroundStyle(FD.ink2)
                     Spacer(minLength: 4)
                     if let d = n.day {
                         HStack(spacing: 6) {
                             Cup(cup: d.cup, size: 26)
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(d.title).font(FD.font(12.5, .black)).foregroundStyle(FD.ink).lineLimit(2).minimumScaleFactor(0.8)
+                                Text(d.title).font(FD.font(12.5, .black)).foregroundStyle(FD.ink).lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
                                 Text("\(d.word) · \(d.score)").font(FD.font(10, .bold)).foregroundStyle(FD.ink2)
                             }
                         }
@@ -287,11 +287,11 @@ struct TearOffView: View {
                 .frame(width: 140, alignment: .leading)
                 .padding(.leading, 16).padding(.top, 26).padding(.bottom, 12)
                 ZStack(alignment: .bottom) {
-                    Painting(slug: n.signSlug)
+                    Color.clear.overlay { Painting(slug: n.signSlug) }
                     if let d = n.day, let first = d.doList.first {
                         (Text("\(n.w("best")) \(d.best.label)").font(FD.font(10.5, .black)).foregroundColor(FD.ink)
                          + Text(" · \(n.w("makeRoom")): \(first)").font(FD.font(10.5, .bold)).foregroundColor(FD.ink2))
-                            .lineLimit(2)
+                            .lineLimit(2).minimumScaleFactor(0.85)
                             .padding(.horizontal, 9).padding(.vertical, 6)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(RoundedRectangle(cornerRadius: 10).fill(FD.paper.opacity(0.93)))
