@@ -1764,5 +1764,8 @@
  "Scores stop at 18.": "El mínimo es 18.",
  "This city’s elements, and what they do for you": "Los elementos de la ciudad y lo que te suman o restan",
  "your third lucky element": "tu tercer elemento de la suerte",
- "neither lifts nor drains you": "ni te suma ni te resta"
+ "neither lifts nor drains you": "ni te suma ni te resta",
+ "You asked": "Preguntaste",
+ "Show your question": "Mostrar tu pregunta",
+ "Hide your question": "Ocultar tu pregunta"
 }

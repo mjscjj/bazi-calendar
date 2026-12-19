@@ -310,6 +310,11 @@ export function sfx(name) {
     } else if (name === 'clack') { // two wooden blocks landing
       [0, 0.09].forEach((t, i) => { const s = noise(0.07, (k) => Math.pow(1 - k, 4)), f = a.createBiquadFilter(), g = a.createGain();
         f.type = 'bandpass'; f.frequency.value = 900 + i * 260; f.Q.value = 6; g.gain.value = 0.9; s.connect(f).connect(g).connect(out); s.start(a.currentTime + t); });
+    } else if (name === 'rattle') { // bamboo lots knocking about inside the tube: a handful of dry clicks over a hollow knock, never twice the same
+      for (let i = 0; i < 6; i++) { const s = noise(0.035, (k) => Math.pow(1 - k, 3)), f = a.createBiquadFilter(), g = a.createGain();
+        f.type = 'bandpass'; f.frequency.value = 1700 + Math.random() * 1900; f.Q.value = 5; g.gain.value = 0.3 + Math.random() * 0.35; s.connect(f).connect(g).connect(out); s.start(a.currentTime + i * 0.052 + Math.random() * 0.03); }
+      [0, 0.16].forEach((t) => { const s = noise(0.06, (k) => Math.pow(1 - k, 4)), f = a.createBiquadFilter(), g = a.createGain();
+        f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 7; g.gain.value = 0.55; s.connect(f).connect(g).connect(out); s.start(a.currentTime + t); });
     } else if (name === 'stamp') { // a seal pressed onto paper: a soft low thump with a papery tail
       const s = noise(0.18, (k) => Math.pow(1 - k, 3)), f = a.createBiquadFilter(), o = a.createOscillator(), g = a.createGain();
       f.type = 'lowpass'; f.frequency.value = 700; out.gain.value = 0.8; s.connect(f).connect(out); s.start();

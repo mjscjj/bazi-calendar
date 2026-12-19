@@ -79,5 +79,8 @@
  "The lot master's reading of every lot: the verse line by line, for your question and your day": "每支签都有解签：逐句讲签诗，落到你问的事和你的今天",
  "See Flow Day Plus": "看看 Flow Day Plus",
  "Today's lot stays yours.": "今天的签还是你的。",
- "Flow Day Plus from {price} a month": "Flow Day Plus 每月 {price} 起"
+ "Flow Day Plus from {price} a month": "Flow Day Plus 每月 {price} 起",
+ "You asked": "你问的是",
+ "Show your question": "显示我问的事",
+ "Hide your question": "隐藏我问的事"
 }

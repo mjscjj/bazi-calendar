@@ -115,7 +115,11 @@ for (let i = 0; i < 4; i++) {
 await p.waitForFunction(() => !document.querySelector('#ritual'), null, { timeout: 15000 }); await p.waitForTimeout(1500); await shot(p, 'o4-result', true);
 if (await p.$('.reading')) {
   const say = (await p.textContent('#orc .bless .say')).trim(); console.log('oracle line:', say); check(say.length > 5, 'the result is one kind line');
-  check(!(await p.textContent('#orc')).includes('Should I take the new job?'), 'the question is not shown back on the result');
+  // the question is on the result but covered: it shows only after a tap on the eye, and sits above the painting; the lot's own text comes before the lot master's reading
+  check(!(await p.isVisible('#orc .asked-q')) && (await p.isVisible('#orc .asked-dots')), 'the question is covered on the result until asked for');
+  await p.click('#orc .asked-eye'); check((await p.isVisible('#orc .asked-q')) && (await p.textContent('#orc .asked-q')).includes('Should I take the new job?'), 'a tap on the eye shows the question');
+  await p.click('#orc .asked-eye'); check(!(await p.isVisible('#orc .asked-q')), 'another tap covers the question again');
+  check(await p.evaluate(() => { const a = document.querySelector('#orc .aboutlot'), d = document.querySelector('#orc .deep'); return !d || !!(a.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING); }), "the lot master's reading comes after the lot's own text");
   check(await p.$eval('#orc .aboutlot', (x) => x.open), 'the verse and reading show without a tap');
   check(await p.$eval('#orc .tgrid button', (x) => x.getAttribute('aria-expanded') === 'true') && !!(await p.$('#orc .tdetail')), 'the first topic is open by default');
   await shot(p, 'o4b-about', true);

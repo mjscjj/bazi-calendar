@@ -164,11 +164,14 @@ function shakeStep(q, matter = 1) {
   $('#rtHint').textContent = t('Keep your question in mind and hold the button.');
   $('#rtStage').innerHTML = `<img class="rt-tube" id="rtTube" src="${TUBE}" alt="${t('Fortune tube')}"><div class="rt-stick" id="rtStick"></div>`;
   $('#rtAct').innerHTML = `<button class="hold rt-hold" id="hold"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="trk"/><circle cx="50" cy="50" r="46" class="fill" id="holdArc"/></svg><span>${t('Hold to shake')}</span></button>`;
-  let shaking = false;
-  $('#hold').addEventListener('pointerdown', () => { shaking = true; $('#rtTube').classList.add('shake'); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('#hold').addEventListener(ev, () => { if (shaking) $('#rtTube')?.classList.remove('shake'); }));
+  let shaking = false, rattle = 0;
+  // the lots rattle in the tube for as long as it shakes (and stop with it, or when the ritual is closed)
+  const quiet = () => { clearInterval(rattle); rattle = 0; };
+  const noisy = () => { if (rattle) return; sfx('rattle'); rattle = setInterval(() => ($('#rtTube')?.classList.contains('shake') ? sfx('rattle') : quiet()), 340); };
+  $('#hold').addEventListener('pointerdown', () => { shaking = true; $('#rtTube').classList.add('shake'); noisy(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => $('#hold').addEventListener(ev, () => { if (shaking) { $('#rtTube')?.classList.remove('shake'); quiet(); } }));
   holdButton($('#hold'), 1300, async () => {
-    shaking = false; $('#rtTube').classList.add('shake'); buzz(30);
+    shaking = false; $('#rtTube').classList.add('shake'); noisy(); buzz(30);
     try {
       drawDay = localDay();
       const r = await api('POST', 'draws/today', { date: drawDay, question: q || undefined, matter });
@@ -176,13 +179,13 @@ function shakeStep(q, matter = 1) {
       keep(r.draw); // keep it even if the ritual is closed while the tube shakes: the lot is waiting when they come back
       await wait(reduced() ? 0 : 900);
       if (!$('#ritual')) return;
-      $('#rtTube').classList.remove('shake');
+      $('#rtTube').classList.remove('shake'); quiet();
       const st = $('#rtStick'); st.textContent = lotNo(r.draw.no); st.classList.add('out'); sfx('clack'); buzz([20, 40, 20]);
       $('#rtHint').textContent = t('Lot No. {n} jumped out. Now ask the moon blocks if it is yours.', { n: r.draw.no });
       await wait(reduced() ? 0 : 1400);
       if ($('#ritual')) tossStep(r.draw);
     } catch (e) {
-      $('#rtTube')?.classList.remove('shake');
+      $('#rtTube')?.classList.remove('shake'); quiet();
       if (e.code === 'need_plus') { closeRitual(); render(S.today.draw); plusOffer('more'); return false; }
       toast(e.code === 'same_matter' ? t('You already asked about this today. One lot answers one matter: ask about something else.') : e.message);
       return false; // false: the hold button resets
@@ -219,8 +222,14 @@ function tossStep(d) {
   $('#tossArea').addEventListener('click', go);
 }
 
-// ---- 3. the reading: one painting with one kind line, made to be shared; the old verse and its meaning are folded under it ----
-// Your question is never shown back here or on the share image. A Lower lot can be let go (burned).
+// ---- 3. the reading: one painting with one kind line, made to be shared; the old verse and its meaning under it ----
+// The page reads top to bottom the way the visit went: what you asked, the lot that answered, the lot's own text, then (members) the lot
+// master's reading of it and the follow-up box. The question is shown on the page only, never on the share image. A Lower lot can be let go (burned).
+// what you asked stays covered until you tap the eye (someone may be looking over your shoulder; it is covered again each time the page is drawn)
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="eye-off" d="M4 4l16 16"/></svg>';
+const askedHtml = (d) => (d.question ? `<div class="asked"><small>${t('You asked')}</small><p class="asked-q" hidden>“${esc(d.question)}”</p><span class="asked-dots" aria-hidden="true">${'•'.repeat(8)}</span><button type="button" class="asked-eye" aria-pressed="false" aria-label="${t('Show your question')}">${EYE}</button></div>` : '');
+// the mark of the lot master's reading: one drop falling into still water and the rings it sends out (a line that lands in you)
+const DROP = '<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse class="rg rg3" cx="30" cy="45" rx="27" ry="8.5"/><ellipse class="rg rg2" cx="30" cy="45" rx="18" ry="5.6"/><ellipse class="rg rg1" cx="30" cy="45" rx="10" ry="3.2"/><ellipse class="pool" cx="30" cy="45" rx="5" ry="1.6"/><g class="dp"><path d="M30 5c5 8 8 12.5 8 16.5a8 8 0 0 1-16 0c0-4 3-8.5 8-16.5z"/><circle cx="27" cy="21.5" r="1.8"/></g></svg>';
 const lotArt = (no) => `art/oracle/${no}.webp`;
 // each sentence (in Chinese, each half around the comma) stays a block of its own, so a line never breaks as "pass. You / can rest now"
 const lineHtml = (en) => en.line.split(zh ? /(?<=，)/ : /(?<=[.?!]) /).map((x) => `<span>${esc(x)}</span>`).join(zh ? '' : ' ');
@@ -243,6 +252,11 @@ function bindLot(root, d) {
     const en = lotEn(d.no);
     shareImage(() => import('./share.js').then((m) => m.drawBlessing({ art: lotArt(d.no), line: en.line, seal: seal() })), `flowday-oracle-${d.no}.jpg`, 'oracle', { link: shareLink('', 'oracle'), text: en.line });
   });
+  root.querySelector('.asked-eye')?.addEventListener('click', (e) => {
+    const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true', box = b.closest('.asked');
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? t('Hide your question') : t('Show your question'));
+    box.querySelector('.asked-q').hidden = !on; box.querySelector('.asked-dots').hidden = on; buzz(4); if (on) track('us_oracle_asked_show');
+  });
   root.querySelector('.aboutlot').addEventListener('toggle', (e) => { if (e.target.open) track('us_oracle_about', { no: d.no }); });
   const btns = [...root.querySelectorAll('.tgrid button')];
   // one topic is always open: the first by default, tap another to switch
@@ -258,10 +272,11 @@ function readingView(d, fresh) {
   const day = drawDay || localDay(), I = info();
   $('#orc').innerHTML = `
     <div class="reading reading3${fresh ? ' fresh' : ''}">
+      ${askedHtml(d)}
       ${blessing(d.no)}
+      ${aboutLot(d)}
       ${deepHtml(d)}
       ${chatOn() ? askBoxHtml('lot', d.matter) : ''}
-      ${aboutLot(d)}
       ${d.grade === LOWER ? `<div class="burnrow"><div><b>${t('Want to let this one go?')}</b><small>${t('An old temple custom: burn the lot and leave it behind.')}</small></div><button class="btn sm" id="burnToday">${t('Let it go')}</button></div>` : ''}
       <p class="hint" style="text-align:center">${I.plus ? t('Saved to My lots.') : t('Saved to My lots. One lot a day, come back tomorrow for a new one.')}</p>
       ${moreHtml()}
@@ -291,8 +306,8 @@ function burnedView() {
 // on a lot that already has its reading: that stays readable after membership ends.
 function deepHtml(d) {
   if (!S.me || !(info().plus || d.deep || hasStore())) return '';
-  return `<section class="deep" aria-live="polite"><button type="button" class="deep-row"><span class="deep-ic" aria-hidden="true">解</span>
-    <span><b>${t("The lot master's reading")}</b><small>${d.deep ? t('Your lot, read line by line. Tap to open.') : t('Your lot read line by line, for your question and your day.')}</small></span><i aria-hidden="true">›</i></button></section>`;
+  return `<section class="deep" aria-live="polite"><button type="button" class="deep-row"><span class="deep-art">${DROP}</span>
+    <span class="deep-tx"><b>${t("The lot master's reading")}</b><small>${d.deep ? t('Your lot, read line by line. Tap to open.') : t('Your lot read line by line, for your question and your day.')}</small></span><i aria-hidden="true">›</i></button></section>`;
 }
 function bindDeep(root, d, day) {
   const box = root.querySelector('.deep'); if (!box) return;
@@ -307,7 +322,7 @@ function bindDeep(root, d, day) {
       });
     }
     buzz(4); track('us_oracle_deep', { no: d.no, cached: !!d.deep });
-    box.innerHTML = `<div class="deep-wait"><span class="deep-ic" aria-hidden="true">解</span><p>${t('The lot master is reading your lot…')}</p><div class="chat-wait"><i></i><i></i><i></i></div></div>`;
+    box.innerHTML = `<div class="deep-wait"><span class="deep-art">${DROP}</span><p>${t('The lot master is reading your lot…')}</p><div class="chat-wait"><i></i><i></i><i></i></div></div>`;
     let r;
     try { r = await api('POST', 'draws/reading', { day, matter: d.matter || 1 }); } catch (e) {
       if (!box.isConnected) return;
@@ -318,14 +333,13 @@ function bindDeep(root, d, day) {
     if (!box.isConnected) return;
     d.deep = true;
     const R = r.reading, follow = chatOn() && day === localDay();
-    box.innerHTML = `<div class="deep-card"><p class="eyebrow">${t("The lot master's reading")}</p>
-      <p class="deep-open">${esc(R.opening)}</p>
-      <ol class="deep-lines">${R.lines.map((x) => `<li><p class="dv">${esc(x.verse)}</p><p>${esc(x.meaning)}</p></li>`).join('')}</ol>
-      <h3 class="deep-h">${t('For your question')}</h3><p>${esc(R.question)}</p>
-      <h3 class="deep-h">${t('For your day')}</h3><p>${esc(R.today)}</p>
+    box.innerHTML = `<div class="deep-card"><div class="deep-top"><span class="deep-art">${DROP}</span><div><p>${t("The lot master's reading")}</p><b>${lotNo(d.no)} · ${esc(lotEn(d.no).title)}</b></div></div>
+      <div class="deep-body"><p class="deep-open">${esc(R.opening)}</p>
+      <ol class="deep-lines">${R.lines.map((x, i) => `<li style="--i:${i}"><i>${i + 1}</i><p class="dv">${esc(x.verse)}</p><p>${esc(x.meaning)}</p></li>`).join('')}</ol>
+      <div class="deep-two"><div><h3 class="deep-h">${t('For your question')}</h3><p>${esc(R.question)}</p></div><div><h3 class="deep-h">${t('For your day')}</h3><p>${esc(R.today)}</p></div></div>
       <p class="deep-step"><b>${t('One step')}</b>${esc(R.step)}</p>
       ${follow ? `<button type="button" class="btn ghost block deep-ask">${t('Ask a follow-up ›')}</button>` : ''}
-      <p class="hint deep-foot">${t('Written once for this lot and kept with it. For reflection, not prediction.')}</p></div>`;
+      <p class="hint deep-foot">${t('Written once for this lot and kept with it. For reflection, not prediction.')}</p></div></div>`;
     box.querySelector('.deep-ask')?.addEventListener('click', () => import('./chat.js').then((m) => m.openChat({ from: 'lot', matter: d.matter || 1 })));
   });
 }
@@ -383,7 +397,7 @@ function drawLots() {
 }
 function openLot(x) {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${x.day === localDay() ? t('Today') : fmt(x.day, 'long')}</p>
-    <div class="lotsheet">${blessing(x.no)}${deepHtml(x)}${aboutLot(x)}
+    <div class="lotsheet">${askedHtml(x)}${blessing(x.no)}${aboutLot(x)}${deepHtml(x)}
     ${x.grade === LOWER ? `<button class="btn ghost block burnbtn" id="burnLot">${t('Let this one go')}</button><p class="hint" style="text-align:center">${t('An old temple custom: burn the lot and leave it behind.')}</p>` : ''}</div>`, 'lotpanel');
   bindLot($('#sheet .lotsheet'), x);
   bindDeep($('#sheet .lotsheet'), x, x.day);
