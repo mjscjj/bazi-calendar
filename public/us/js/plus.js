@@ -111,8 +111,8 @@ function showcase(member, mine) {
   };
   const cards = [
     ['song', t('Soul Music'), t('Music written from your birthday, new every month.'), mine ? t('Plays in the {mode}', { mode: modeName(mine.luck) }) : '', '#/music'],
-    ['compass', t('Lucky Map'), t('Where to travel and when, starting from your city.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', '#/map'],
-    ['oracle', t('Deep Reading'), t('Bring three matters a day. Each one gets a deep look, just for you.'), t('3 readings a day'), '#/oracle'],
+    ['compass', t('Lucky Cities'), t('Where to travel and when, starting from your city.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', '#/map'],
+    ['oracle', t('Soul Guide'), t('Bring three matters a day. Each one gets a deep look, just for you.'), t('3 readings a day'), '#/oracle'],
     ['kindred', t('Match Profiles'), t('Add anyone by their birthday and see how you fit. No invite needed.'), '', '#/friends'],
     ['home', t('Home Harmony'), t('A few changes to your layout, and life runs smoother. Your floor plan scored, with what to move.'), '', '#/house'],
     ...(zh ? [] : [['name', t('Your Chinese Name'), t('A real name made from your birthday, brushed and sealed, with a matching avatar.'), '', '#/name']]),
@@ -124,9 +124,9 @@ function showcase(member, mine) {
 // Free and the membership side by side, for the careful reader (folded away under the cards)
 function compare(member) {
   const rows = [
-    [t('Deep Reading'), t('1 matter a day'), t('3 a day, each read for you')],
+    [t('Soul Guide'), t('1 matter a day'), t('3 a day, each read for you')],
     [t('Match Profiles'), t('Invite them first'), t('Add anyone by birthday')],
-    [t('Lucky Map'), t('Your direction'), t('Places to go and the best days')],
+    [t('Lucky Cities'), t('Your direction'), t('Places to go and the best days')],
     [t('Soul Music'), t('The recipe only'), t('A new song every month')],
     ...(zh ? [] : [[t('Your Chinese Name'), t('Surname only'), t('Included, with avatar and wallpaper')]]),
     [t('Home Harmony'), '—', t('Your floor plan scored, with what to move')],

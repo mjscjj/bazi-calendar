@@ -1231,3 +1231,4 @@ i.nc-slot { background: none; box-shadow: inset 0 0 0 1.5px rgba(37, 48, 74, .16
 .hs-gains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .hs-gains span { display: grid; gap: 2px; align-content: start; padding: 10px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 12px; line-height: 1.35; color: var(--ink-2); }
 .hs-gains b { font: 800 13.5px/1.25 var(--sans); color: #2f7d6b; }
+.sig .si-row .si { flex: 1 0 68px; } .sig .si-row .si small { white-space: normal; text-align: center; max-width: 74px; line-height: 1.25; overflow-wrap: break-word; }

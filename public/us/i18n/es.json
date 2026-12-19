@@ -1396,7 +1396,7 @@
  "Included, with avatar and wallpaper": "Incluido, con avatar y fondo",
  "Jue mode": "modo Jue",
  "Match Profiles": "Perfiles de afinidad",
- "Lucky Map": "Mapa de la suerte",
+ "Lucky Cities": "Ciudades de la suerte",
  "Lucky direction": "Dirección de suerte",
  "Lucky element": "Elemento de suerte",
  "Made from your birthday. Waiting for you to open it.": "Hecho a partir de tu cumpleaños. Solo falta que lo abras.",
@@ -1408,7 +1408,7 @@
  "Secure checkout": "Pago seguro",
  "Shang mode": "modo Shang",
  "Soon": "Pronto",
- "Deep Reading": "Lectura profunda",
+ "Soul Guide": "Guía del alma",
  "Unlock {brand}": "Desbloquear {brand}",
  "What {brand} opens": "Lo que abre {brand}",
  "Where to travel and when, starting from your city.": "A dónde viajar y cuándo, desde tu ciudad.",
@@ -2137,5 +2137,6 @@
  "Draw the outline and the rooms, and write what each one is.": "Dibuja el contorno y las habitaciones, y escribe qué es cada una.",
  "Mark the front door and the windows.": "Marca la puerta de entrada y las ventanas.",
  "Draw the bed, mirrors, sofa, desk and stove where they are.": "Dibuja la cama, los espejos, el sofá, el escritorio y la cocina donde están.",
- "Add an arrow for north if you know it, then take a photo.": "Añade una flecha al norte si lo sabes, y hazle una foto."
+ "Add an arrow for north if you know it, then take a photo.": "Añade una flecha al norte si lo sabes, y hazle una foto.",
+ "Chinese Name": "Nombre chino"
 }

@@ -60,27 +60,28 @@ function sigLead(s) {
   const go = (cls = '') => `<span class="sl-go ${cls}" aria-hidden="true">${ARROW}</span>`;
   if (k === 'bday') return wrap('bday', '', big('gift-box'), '', bdayWhen(s.bday), t('Gift idea: {idea}', { idea: giftIdea(s.bday.want) }), go('ink'));
   if (k === 'map') { const n = daysTo(s.trip), d = new Date(s.trip + 'T12:00:00');
-    return wrap('map', `--c:${elColor(topEl(s.map.els))}`, big('sig-map'), `${PLANE}${t('Lucky Map')}`, t('Best day to travel'),
+    return wrap('map', `--c:${elColor(topEl(s.map.els))}`, big('sig-map'), `${PLANE}${t('Lucky Cities')}`, t('Best day to travel'),
       `${d.toLocaleDateString(LOCALE, { weekday: 'long' })} · ${n === 0 ? t('today') : n === 1 ? t('tomorrow') : t('in {n} days', { n })}`,
       `<span class="sl-cal" aria-hidden="true"><em>${zh ? mon : mon.slice(0, 3)}</em><b>${d.getDate()}</b></span>`); }
   if (k === 'name') { const again = s.name.again;
     return wrap('name', '', big('sig-name'), t('Pick a Chinese name'), again ? t('A new name?') : t('Three names ready'), again ? t('Your 30 days are up') : t('Choose the one that is yours'), go('ink')); }
-  if (k === 'read') return wrap('read', '', big('oracle-tube'), t('Deep Reading'), s.read.left === 1 ? t('1 reading left today') : t('{n} readings left today', { n: s.read.left }), t('Bring a matter and ask'), go('gold'));
+  if (k === 'read') return wrap('read', '', big('oracle-tube'), t('Soul Guide'), s.read.left === 1 ? t('1 reading left today') : t('{n} readings left today', { n: s.read.left }), t('Bring a matter and ask'), go('gold'));
   const fresh = s.member && !!s.news.song, seed = Number(s.month.slice(5));
   if (!s.member) return wrap('song gold', '', `${bars(seed)}${big('sig-music', `<i class="sl-lock">${LOCK}</i>`)}`, t('Soul Music'), esc(seasonOf(s.month)),
     t('Yours this {month}', { month: mon }), `<span class="sl-pill">${t('Unlock')}</span>`);
   return wrap('song' + (fresh ? ' fresh' : ''), s.song ? songColors(s.song) : '', `${bars(seed)}${big('sig-music', fresh ? `<em>${t('New')}</em>` : '')}`, t('Soul Music'), esc(seasonOf(s.month)),
     fresh ? t('New for {month}', { month: mon }) : mon, `<span class="ms-go" aria-hidden="true">${PLAY}<span class="ms-bars"><u></u><u></u><u></u></span></span>`);
 }
+// each icon is labelled with its feature's own name (the same names as the membership page), on up to two lines
 function sigIcons(s) {
   const mark = (k) => (!s.member && (k === 'song' || k === 'map') ? `<i class="si-lock">${LOCK}</i>` : s.news[k] && k !== s.lead && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
   const all = [
-    ...(zh ? [] : [['name', 'name', pic('sig-name'), t('Name'), '']]),
-    ['song', 'music', pic('sig-music'), t('Music'), ''],
-    ['map', 'map', pic('sig-map'), t('Map'), ''],
-    ['read', 'oracle', TUBE, t('Reading'), ''],
-    ['match', 'friends', pic('sig-match'), t('Match'), ''],
-    ['home', 'house', pic('sig-home'), t('Home'), ''],
+    ...(zh ? [] : [['name', 'name', pic('sig-name'), t('Chinese Name'), '']]),
+    ['song', 'music', pic('sig-music'), t('Soul Music'), ''],
+    ['map', 'map', pic('sig-map'), t('Lucky Cities'), ''],
+    ['read', 'oracle', TUBE, t('Soul Guide'), ''],
+    ['match', 'friends', pic('sig-match'), t('Match Profiles'), ''],
+    ['home', 'house', pic('sig-home'), t('Home Harmony'), ''],
   ];
   return all.filter(([k]) => k !== (s.lead === 'bday' ? 'match' : s.lead)).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${mark(k)}</span><small>${label}</small></a>`).join('');
 }

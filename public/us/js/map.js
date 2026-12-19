@@ -288,7 +288,7 @@ const moreWord = (n) => (n === 1 ? t('Show 1 more city') : t('Show {n} more citi
 // ---------- the page ----------
 export async function pageMap() {
   const p = you();
-  view().innerHTML = `<div class="page split lmap" style="${elStyle(elOf(p))}"><div class="phead"><p class="eyebrow">${BRAND()}</p><h1 class="h1">${t('Lucky Map')}</h1></div><div id="mpBody">${S.me ? loading(560) : ''}</div></div>`;
+  view().innerHTML = `<div class="page split lmap" style="${elStyle(elOf(p))}"><div class="phead"><p class="eyebrow">${BRAND()}</p><h1 class="h1">${t('Lucky Cities')}</h1></div><div id="mpBody">${S.me ? loading(560) : ''}</div></div>`;
   if (!S.me) {
     $('#mpBody').innerHTML = `<div class="card sg-sign"><p>${t('Your map is drawn from your birthday. Sign in to see it.')}</p><button class="btn" id="mpIn">${t('Sign in')}</button></div>`;
     $('#mpIn').addEventListener('click', () => needAccount(t('Your map is drawn from your birthday. Sign in to see it.'), 'map'));

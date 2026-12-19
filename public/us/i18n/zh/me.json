@@ -299,5 +299,6 @@
  "Map": "地图",
  "Reading": "解读",
  "Match": "合拍",
- "Until {date}": "至 {date}"
+ "Until {date}": "至 {date}",
+ "Chinese Name": "中文名"
 }
