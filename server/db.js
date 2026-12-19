@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS iap_renewal (
   env TEXT NOT NULL, original TEXT NOT NULL, auto INTEGER NOT NULL, grace INTEGER NOT NULL,
   signed INTEGER NOT NULL, next_plan TEXT, retry INTEGER, renewal_price INTEGER, renewal_currency TEXT, PRIMARY KEY(env,original)
 );
+CREATE TABLE IF NOT EXISTS ai_permissions (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  feature TEXT NOT NULL,
+  granted_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, feature)
+);
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   kind TEXT NOT NULL DEFAULT 'user',

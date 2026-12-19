@@ -62,6 +62,7 @@ function client(base, lang = 'en') {
 async function person(server, email) {
   const c = client(server.base);
   assert.equal((await c('POST', '/api/auth/register', { username: email, password: 'lots-pass1', agree: true, birth: { date: '1991-08-21', cal: 'solar' } })).status, 200);
+  await c('PUT', '/api/me/ai', { feature: 'lot', allow: true, userId: (await c('GET', '/api/me')).data.user.id });
   const day = (await c('GET', '/api/today')).data.date;
   return { c, day };
 }
@@ -198,6 +199,12 @@ test('the lot master’s reading: members only, written once per lot and languag
   assert.deepEqual(again.data.reading, r.data.reading); assert.equal(calls.length, n0 + 1);
   assert.equal((await c('GET', '/api/draws')).data.list.find((x) => x.matter === 2).deep, true);
   assert.equal((await c('GET', '/api/today')).data.draws[1].deep, true);
+  const account = (await c('GET', '/api/me')).data.user.id;
+  await c('PUT', '/api/me/ai', { userId: account, feature: 'lot', allow: false });
+  assert.equal((await c('POST', '/api/draws/reading', { day, matter: 2 })).status, 200);
+  assert.equal((await c('POST', '/api/draws/reading', { day, matter: 2 }, { 'X-Lang': 'es' })).status, 403);
+  assert.equal(calls.length, n0 + 1);
+  await c('PUT', '/api/me/ai', { userId: account, feature: 'lot', allow: true });
   // another language is written once too
   const es = await c('POST', '/api/draws/reading', { day, matter: 2 }, { 'X-Lang': 'es' });
   assert.equal(es.status, 200); assert.equal(calls.length, n0 + 2); assert.match(calls.at(-1).input, /Spanish/);
@@ -208,6 +215,9 @@ test('the lot master’s reading: members only, written once per lot and languag
   assert.equal(fixed.status, 200); assert.equal(calls.length, n0 + 4); assert.match(calls.at(-1).input, /previous answer was rejected/);
   assert.equal(fixed.data.reading.lines.length, 4);
   // the chat opened from lot 2 starts from that lot and carries its reading; the other lot of today comes along
+  const userId = (await c('GET', '/api/me')).data.user.id;
+  assert.equal((await c('POST', '/api/chat', { text: 'Private' })).status, 403);
+  await c('PUT', '/api/me/ai', { userId, feature: 'chat', allow: true });
   const chat = await c('POST', '/api/chat', { text: 'What should I do first?', from: 'lot', matter: 2 });
   assert.equal(chat.status, 200);
   const ctx = JSON.parse(calls.at(-1).instructions.split('Facts (JSON):\n')[1]);

@@ -1,3 +1,4 @@
+import { allowAI } from './ai-permissions.js';
 import { hasStore, offer } from './storekit.js';
 import { iosApp } from './core.js';
 // Your Chinese name: #/name, in English and Spanish only (Chinese readers don't need one; the page and its entries are
@@ -115,6 +116,8 @@ async function heroWrite(c) {
 
 // ---------- 2. making it ----------
 async function make(body) {
+  const form = $('#nmForm');
+  if (!await allowAI('name') || !form?.isConnected) return;
   const lines = [t('Listening to how “{name}” sounds…', { name: `${body.given} ${body.family}` }), t('Reading your birth chart…'), t('Choosing characters a Chinese family would choose…'), t('Saying every name out loud…')];
   view().innerHTML = `<div class="page nm"><div class="nm-making"><div class="nm-paper nm-ink"><span id="nmInk"></span></div><p class="nm-status" id="nmStatus" aria-live="polite">${esc(lines[0])}</p><p class="hint">${t('This takes up to a minute.')}</p></div></div>`;
   let i = 0; const tick = setInterval(() => { const el = $('#nmStatus'); if (!el) return clearInterval(tick); el.classList.add('out'); setTimeout(() => { el.textContent = lines[++i % lines.length]; el.classList.remove('out'); }, 300); }, 3600);
@@ -225,7 +228,8 @@ function wireCommon(n) {
 
 // ---------- hearing it: the server's recording (made once per name), else the phone's own Chinese voice ----------
 let audio = null, playing = null; // the button of the name being said
-function say(c, i, btn) {
+async function say(c, i, btn) {
+  if (st.tts && (!await allowAI('audio') || !btn?.isConnected)) return;
   playing?.classList.remove('on'); playing = btn || null;
   btn?.classList.add('on'); const off = () => btn?.classList.remove('on');
   const speak = () => {

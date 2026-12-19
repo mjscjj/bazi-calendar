@@ -78,6 +78,7 @@ function client(base, lang = 'en') {
 async function person(base, email, lang) {
   const c = client(base, lang);
   assert.equal((await c('POST', '/api/auth/register', { username: email, password: 'name-pass1', agree: true, birth: { date: '1991-08-21', cal: 'solar' } })).status, 200);
+  await c('PUT', '/api/me/ai', { feature: 'name', allow: true, userId: (await c('GET', '/api/me')).data.user.id });
   return c;
 }
 async function ping(base, fields, headers = {}) {
@@ -180,6 +181,9 @@ test('real paid membership includes the name: three names, pick one, hear it onc
   assert.equal((await c('POST', '/api/name/choose', { i: 2 })).data.name.chosen, 2);
   // the recording is made once per name and kept
   speech.length = 0;
+  assert.equal((await c('GET', '/api/name/audio?i=2')).status, 403);
+  assert.equal(speech.length, 0);
+  await c('PUT', '/api/me/ai', { feature: 'audio', allow: true, userId: (await c('GET', '/api/me')).data.user.id });
   const a1 = await c('GET', '/api/name/audio?i=2');
   assert.equal(a1.status, 200); assert.equal(a1.type, 'audio/mpeg');
   assert.equal(speech.length, 1); assert.equal(speech[0].input, '史诗涵'); assert.match(speech[0].instructions, /Shǐ Shīhán/);
@@ -314,6 +318,7 @@ test('deleting the account removes the name and its unlocks', async () => {
   usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 86400000).toISOString(), id);
   await c('POST', '/api/name/unlock');
   assert.equal((await c('POST', '/api/me/delete', { password: 'name-pass1' })).status, 200);
+  assert.equal(usDb.get('SELECT COUNT(*) n FROM ai_permissions WHERE user_id = ?', id).n, 0);
   assert.equal(usDb.get('SELECT COUNT(*) n FROM names WHERE user_id = ?', id).n, 0);
   assert.equal(usDb.get('SELECT COUNT(*) n FROM unlocks WHERE user_id = ?', id).n, 0);
 });

@@ -1,3 +1,4 @@
+import { allowAI } from './ai-permissions.js';
 // Ask Flow Day: the AI follow-up chat, one conversation a day. Opened from the lot's reading ("Ask about this lot")
 // and from Today ("Ask about your day"). The numbers come from the same rules as the rest of the app (server/chat.js);
 // the AI picks a skill and talks. Each skill's result is a card here: best days (save one), a day, your hours,
@@ -124,7 +125,16 @@ function foot() {
 async function send(text) {
   if (!st || st.busy) return;
   if (st.left === 0) { toast(t('That’s all ten for today. Come back tomorrow.')); return; }
+  const session = st;
   st.busy = true; $('#chatSend').disabled = true;
+  const allowed = await allowAI('chat');
+  if (st !== session) return;
+  if (!allowed) {
+    st.busy = false; $('#chatSend').disabled = false;
+    const q = $('#chatQ');
+    if (!q.value) { q.value = text; q.dispatchEvent(new Event('input')); }
+    return;
+  }
   const log = $('#chatLog');
   $$('.chat-chips, .chat-skills, .chat-hello, .chat-err', log).forEach((x) => x.remove());
   $$('.msg.bot', log).forEach((x) => { x.style.minHeight = ''; });
@@ -135,7 +145,7 @@ async function send(text) {
   log.scrollTo({ top: mine.offsetTop - 12, behavior: reduced() ? 'auto' : 'smooth' });
   let said = '', cards = [], done = null;
   try {
-    const r = await fetch('../api/chat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-TZ': TZ, 'X-Lang': lang }, body: JSON.stringify({ text, from: st.from, ...(st.matter ? { matter: st.matter } : {}) }) });
+    const r = await fetch('../api/chat', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-FlowDay-User': String(S.me.user.id), 'X-TZ': TZ, 'X-Lang': lang }, body: JSON.stringify({ text, from: st.from, ...(st.matter ? { matter: st.matter } : {}) }) });
     if (!r.ok) { const d = await r.json().catch(() => ({})); throw Object.assign(new ApiError(r.status, d), { code: d.error }); }
     const rd = r.body.getReader(), dec = new TextDecoder();
     let buf = '';
@@ -157,6 +167,7 @@ async function send(text) {
     }
     if (!done) throw new Error('cut');
   } catch (e) {
+    if (e.code === 'ai_permission' && session === st && !$('#chatQ').value) $('#chatQ').value = text;
     box.querySelector('.chat-wait')?.remove();
     const msg = e.code === 'chat_limit' ? t('That’s all ten for today. Come back tomorrow.') : e.code === 'chat_busy' ? t('Still answering your last question. One moment, please.') : e.code === 'chat_off' ? t('Ask Flow Day is resting right now. Please try again later.')
       : e instanceof ApiError ? e.message : t('Sorry, I couldn’t answer that just now. It didn’t count — please try again.');

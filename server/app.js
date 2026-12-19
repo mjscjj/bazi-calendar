@@ -166,6 +166,10 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   function requireUser(req) {
     const u = currentUser(req);
     if (!u) throw new HttpError(401, '请先登录');
+    // Another tab may have changed the session while this tab still has a draft.
+    if (req.headers['x-flowday-user'] && req.headers['x-flowday-user'] !== String(u.id)) {
+      throw new HttpError(409, 'Account changed. Please reload.', { error: 'account_changed' });
+    }
     return u;
   }
   function requireAdmin(req) {
@@ -364,7 +368,22 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       ON CONFLICT(user_id, day) DO UPDATE SET score = excluded.score, src = 'mood', created_at = excluded.created_at WHERE ratings.src = 'mood'`, u.id, day, score, x.score, x.level.k, nowIso());
   }
 
+  // Only the real provider transmits data. Grants belong to one account and one purpose.
+  const externalAI = env.CHAT_AI === 'openai' && !!env.OPENAI_API_KEY;
+  const aiFeatures = ['chat', 'lot', 'recap', 'name', ...(env.NAME_TTS === '0' ? [] : ['audio'])];
+  const aiPermissions = (u) => {
+    if (!externalAI) return null;
+    const granted = new Set(db.all('SELECT feature FROM ai_permissions WHERE user_id = ?', u.id).map(r => r.feature));
+    return Object.fromEntries(aiFeatures.map(key => [key, granted.has(key)]));
+  };
+  function canShare(u, key) {
+    return !externalAI || !!db.get('SELECT 1 FROM ai_permissions WHERE user_id = ? AND feature = ?', u.id, key);
+  }
+  function requireSharing(u, key) {
+    if (!canShare(u, key)) throw new HttpError(403, 'Review your AI permissions in Settings.', { error: 'ai_permission', feature: key });
+  }
   const publicUser = (u) => ({
+    aiPermissions: aiPermissions(u),
     id: u.id, username: u.username, nickname: u.nickname, bio: u.bio,
     birth: u.birth_date ? {
       date: u.birth_date, time: u.birth_time || null, gender: u.gender,
@@ -782,6 +801,15 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     db.run(`UPDATE users SET nickname=?, bio=?, birth_date=?, birth_time=?, gender=?, birth_cal=?, birth_city=?, birth_lng=?, birth_tz=?, birth_zhi=?${birthChanged ? ', xi_override=NULL' : ''} WHERE id=?`, nickname, bio, ...birthCols(b), u.id);
     return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)) };
   });
+  route('PUT', '/api/me/ai', async ({ req, body }) => {
+    const u = requireUser(req);
+    const { feature, allow, userId } = body;
+    if (userId !== u.id) throw new HttpError(409, 'Account changed. Please reload.');
+    if (!externalAI || !aiFeatures.includes(feature) || typeof allow !== 'boolean') throw bad('Invalid AI permission');
+    if (allow) db.run('INSERT OR IGNORE INTO ai_permissions(user_id, feature, granted_at) VALUES(?,?,?)', u.id, feature, nowIso());
+    else db.run('DELETE FROM ai_permissions WHERE user_id = ? AND feature = ?', u.id, feature);
+    return { aiPermissions: aiPermissions(u) };
+  });
   route('PUT', '/api/me/settings', async ({ req, body }) => {
     const u = requireUser(req);
     if ('proMode' in body) db.run('UPDATE users SET pro_mode = ? WHERE id = ?', body.proMode ? 1 : 0, u.id);
@@ -944,6 +972,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const done = month < cur, age = row ? Date.now() - Date.parse(row.created_at) : Infinity;
     const out = (r) => ({ count: f.inputs, ...(r.ai ? { status: 'ready', lines: JSON.parse(r.lines) } : { status: 'fallback', facts: f.fallback }) });
     if (row && (row.basis === basis || age < LINES_STALE || (done && row.ai))) return out(row);
+    if (!canShare(u, 'recap')) return { status: 'fallback', facts: f.fallback, count: f.inputs, canOptIn: true };
     if (!LINES_AI) return { status: 'fallback', facts: f.fallback, count: f.inputs };
     const key = `${u.id}:${month}:${lang}`;
     if (!linesJobs.has(key)) {
@@ -1032,7 +1061,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     return todayFor(DEMO_BIRTH, null, validDay(q.get('date')), { name: DEMO_NAME, demo: true, plans: [], draw: null });
   });
   // Ask Flow Day（server/chat.js）：解签要用它算「那一天对你怎样」，接口在后面和别的一起注册
-  const chatApi = makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo });
+  const chatApi = makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo });
   let names = null; // 中文名（server/names.js，后面注册）：签卡上盖名章
   // ----- 每日一签：默念所求 → 摇签（先只知道签号）→ 掷筊向神明确认 → 解签 -----
   // status：pending 摇出了签、还没掷出圣杯；done 圣杯，签文可以看；
@@ -1169,6 +1198,8 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     // 已经写好的解签一直能看（会员到期也能看），新写一份要真付费会员
     if (!paidPlus(u)) throw new HttpError(402, "The lot master's reading comes with Flow Day Plus.", { error: 'need_plus' });
     if (!lotReader.mode) throw new HttpError(503, 'The reading is not available right now.', { error: 'reading_off' });
+    const check = () => requireSharing(u, 'lot');
+    check();
     const key = `${u.id}:${day}:${matter}:${lang}`;
     if (!readingJobs.has(key)) {
       // 新写一份才算次数（写好的直接给）：失败不缓存、一次失败是两次模型调用，所以每人每天最多试 20 次
@@ -1177,7 +1208,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       const f = { lang, no: r.lot_no, title: en.title, grade: L.oracle.grades[lot.grade] || lot.grade, keyword: en.keyword, verse: en.verse, poem: lot.poem, jieqian: lot.jieqian, plain: lot.plain, reading: en.reading,
         topic: asked ? `${L.oracle.topics?.[asked.key]?.name || asked.name}: ${asked.stars} of 5 stars. ${L.oracle.topics?.[asked.key]?.advice?.[String(asked.stars)]?.say || asked.say}` : '',
         question: r.question, day, today: chatApi.dayFacts(u, lang, day) };
-      readingJobs.set(key, lotReader.read(f, C.ask.banned).then((x) => {
+      readingJobs.set(key, lotReader.read(f, C.ask.banned, check).then((x) => {
         const out = { ...x, lines: en.verse.map((v, i) => ({ verse: v, meaning: x.lines[i] })), lang, at: nowIso() };
         const cur = row(); let all = {}; try { all = JSON.parse(cur?.reading || '{}'); } catch {}
         db.run('UPDATE draws SET reading = ? WHERE user_id = ? AND day = ? AND matter = ?', JSON.stringify({ ...all, [lang]: out }), u.id, day, matter);
@@ -2117,7 +2148,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
 
   // AI 追问（美国版）：一天一段对话，技能由规则算，见 server/chat.js
   chatApi(route);
-  names = registerNames({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
+  names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
 
   // 订阅到手机日历：订阅链接里只有一个随机令牌，可以重置
   const publicBase = (req) => env.PUBLIC_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers['x-forwarded-host'] || req.headers.host}${BASE}`;

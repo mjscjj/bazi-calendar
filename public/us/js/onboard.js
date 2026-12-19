@@ -191,7 +191,7 @@ function wireOAuth(next, onCancel) {
       if (result.auth === 'ok' || result.auth === 'new') signedIn(result.next);
       else if (result.next) location.replace(result.next);
     } catch (x) {
-      if (plugin) authResult('fail', via);
+      if (plugin && x.code !== 'network') authResult('fail', via);
       else { toast(x.message); btn.disabled = false; }
     } finally {
       if (plugin) btn.disabled = false;
@@ -474,9 +474,12 @@ export function pageSignin(page) {
   $('#signin').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, err = f.querySelector('.err');
+    const submit = f.querySelector('button[type=submit]');
+    if (submit.disabled) return;
+    submit.disabled = true; err.textContent = '';
     const g = store.get('guest'); // came from a friend's invite link: signing in connects the two of you
     try { await api('POST', 'auth/login', { username: f.email.value.trim(), password: f.pw.value, invite: g?.invite || undefined, anonId: anonId() }); track('us_signin'); store.del('guest'); S.guest = null; signedIn(next); }
-    catch (x) { err.textContent = x.message; }
+    catch (x) { err.textContent = x.message; submit.disabled = false; }
   });
   $('#forgot').addEventListener('click', () => passwordSheet($('#signin [name=email]').value));
 }

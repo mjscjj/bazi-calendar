@@ -40,7 +40,7 @@ const TONE = { xi: 'fuels you', ji: 'drains you a little', neutral: 'keeps thing
 const wake = (hours) => hours.filter((h) => h.i >= 4 && h.i <= 10);
 const bestOf = (hours) => wake(hours).slice().sort((a, b) => b.score - a.score);
 
-export function makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo }) {
+export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo }) {
   const mode = env.CHAT_AI === 'openai' && env.OPENAI_API_KEY ? 'openai' : env.CHAT_AI === 'fake' ? 'fake' : null;
   const DAILY = parseInt(env.CHAT_DAILY || '10', 10) || 10;
   const GLOBAL = parseInt(env.CHAT_GLOBAL_DAILY || '2000', 10) || 2000;
@@ -195,12 +195,11 @@ export function makeChat({ db, env, log, fetch: fetchImpl, C, HttpError, bad, li
     const c = chartOf(u), me = L.pillars.find((p) => p.cn === c.pillars[2]);
     const sk = skills(u, L, today, lang);
     const day = sk.look_day({ date: today }).facts;
-    const [lot, ...more] = lotsOf(u, L, today, matter, lang);
-    const friends = friendsOf(u).filter((f) => f.pair).map((f) => f.name).slice(0, 20);
+    const [lot, ...more] = from === 'lot' ? lotsOf(u, L, today, matter, lang) : [];
     return {
       today: `${today} (${weekday(today)})`, name: u.nickname || undefined,
       you: { sign: me?.name, element: elOf(c.dm), birthHourKnown: !c.noTime },
-      todayForYou: day, todaysLot: lot || 'not drawn yet today', ...(more.length ? { otherLotsToday: more } : {}), linkedFriends: friends.length ? friends : 'none yet',
+      todayForYou: day, todaysLot: lot || 'not shared', ...(more.length ? { otherLotsToday: more } : {}),
       openedFrom: from === 'lot' ? 'the reading of today\'s lot' : from === 'day' ? 'the Today page' : 'the app',
     };
   }
@@ -331,6 +330,7 @@ ${JSON.stringify(ctx)}`;
     let gate = textGate(send), said = '';
     for (let k = 0; k < 4; k++) {
       const last = k === 3; // 最后一轮不让调技能，逼它说话
+      requireSharing(u, 'chat'); // recheck before each follow-up tool round
       const r = await round(st, tools, (d) => gate.push(d), last);
       if (r.usage) { usage.in += r.usage.prompt_tokens || 0; usage.cached += r.usage.prompt_tokens_details?.cached_tokens || 0; usage.out += r.usage.completion_tokens || 0; }
       gate.flush();
@@ -388,6 +388,7 @@ ${JSON.stringify(ctx)}`;
       const lang = ['en', 'es', 'zh', 'zh-Hant'].includes(req.headers['x-lang']) ? req.headers['x-lang'] : 'en';
       const from = ['lot', 'day'].includes(body.from) ? body.from : '';
       const matter = from === 'lot' ? parseInt(body.matter, 10) || 0 : 0;
+      requireSharing(u, 'chat');
       busy.add(u.id);
       const t0 = Date.now();
       const qid = Number(db.run("INSERT INTO chat_msgs(user_id, day, role, text, created_at) VALUES(?,?,'user',?,?)", u.id, day, text, nowIso()).lastInsertRowid);

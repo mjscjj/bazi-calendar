@@ -1,7 +1,7 @@
 // Terms of Use and Privacy Policy: the one copy of the text. The app shows it at #/terms and #/privacy (me.js),
 // the server also serves it as plain pages at /terms and /privacy (us-seo.js) for app reviewers and search.
 // t is the translator: the app passes its t(); the server passes the identity, so those pages are in English.
-export const LEGAL_UPDATED = '2026-12-18';
+export const LEGAL_UPDATED = '2026-12-19';
 export const legal = (t) => ({
   terms: [t('Terms of Use'), [
     [null, t('Flow Day is a daily calendar and reflection app based on the traditional Chinese sexagenary calendar. By creating an account you agree to these terms.')],
@@ -16,13 +16,13 @@ export const legal = (t) => ({
   privacy: [t('Privacy Policy'), [
     [null, t('We keep this short and plain.')],
     [t('Without an account'), t('Your birth details stay on your phone. They are sent to our server only to calculate your readings, and we don\'t store them.')],
-    [t('With an account'), t('Your email and password (stored hashed), your birth date and optionally birth time, birth place and sex at birth, the first name you choose, and what you do in the app (like which days you open it). We also record anonymous usage events to understand which features help. If you connect another calendar, we store its link (encrypted) and the events in it, only to show them in your calendar. Disconnect it any time to delete them.')],
+    [t('With an account'), t('Your email and password (stored hashed), your birth date and optionally birth time, birth place and sex at birth, the first name you choose, and what you do in the app (like which days you open it). We record usage events with a browser identifier to understand which features help. When you sign in these events can be linked to your account. If you connect another calendar, we store its link (encrypted) and the events in it, only to show them in your calendar. Disconnect it any time to delete them.')],
     [t('Signing in with Google, Apple or Facebook'), t('If you sign in with one of them, we get only your account ID there and your email address — never your password, contacts or posts. Apple lets you hide your email; then we get a private address that forwards to you. Deleting your Flow Day account removes these links too, and you can also remove Flow Day in your Google, Apple or Facebook settings.')],
     [t('App Store purchases'), t('We share a random account identifier with Apple and store transaction identifiers, purchase details and subscription status to provide and restore your purchases. We do not receive your card details.')],
     [t('Visit logs'), t('Like most websites, we log the IP address and browser type of each visit, to keep Flow Day secure and to count real visitors. These logs are kept for 90 days.')],
     [t('Why'), t('Only to calculate your readings, keep what you save in Flow Day — your plans, moods, evening ratings, oracle lots, kind acts, luck pouches and connected calendars — remember your friends, and improve Flow Day. We don\'t sell your data or use it for advertising.')],
-    [t('AI features'), t('Some features are written by an AI model: answers when you ask about your day, and the three lines in your monthly recap. For those we send the model only what that answer needs — for the three lines, what you logged that month, like your kind acts, lot questions, moods, calm minutes and plans — never your email or password.')],
-    [t('Your Chinese name'), t('To make your Chinese name we send an AI model the name you type, the feel you pick, your sex at birth if you gave it, and the elements of your chart. To read the name aloud we send its Chinese characters to a speech model. We keep your name and the results with your account until you delete it.')],
+    [t('AI features'), t('We ask separately before sharing data with OpenAI for each feature. Chat uses your messages, nickname, chart summary and relevant results, including a plan or friend you ask about and, for follow-ups on lots, today’s questions and readings. Lot readings use your question, verse and daily reading. When you open a recap, monthly letters can use moods, notes, plans, kind acts, lot questions, practice details and activity counts. Turn off any permission in Settings to stop future sharing. Existing results are kept.')],
+    [t('Your Chinese name'), t('With your permission, OpenAI receives the name and style you enter, your chart elements and optional sex at birth to suggest Chinese names. Pronunciation has a separate permission for sharing the characters and their sounds with OpenAI. We store your name and suggestions with your account and cache generated audio.')],
     [t('Friends'), t('When you connect with a friend, each of you sees your sign and the painting you make together — never each other\'s birthday.')],
     [t('Deleting'), t('Delete your account any time in Settings; we remove your data from our database right away (backups roll over within 14 days).')],
     [t('Children'), t('Flow Day is not for children under 13, and we don\'t knowingly collect their information.')],

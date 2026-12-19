@@ -1,3 +1,4 @@
+import { allowAI } from './ai-permissions.js';
 import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits.js';
 import { phaseOf, PHASE_LEVEL } from './phases.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
@@ -429,6 +430,19 @@ async function drawLines(r, name) {
   if (x.status === 'writing' || (x.status === 'fallback' && !x.facts)) x = { status: 'fallback', facts: { opened: r.opened, deeds: r.deeds, deed: null, calm: 0, lots: r.lots, burned: 0, mood: r.moods?.[0]?.key || null, plans: 0 } };
   const note = $('#l3Note');
   note.hidden = true;
+  $('#askForLetter')?.remove();
+  if (x.canOptIn) {
+    S.me.user.aiPermissions.recap = false;
+    const opt = document.createElement('button');
+    opt.className = 'btn ghost block'; opt.id = 'askForLetter';
+    opt.textContent = t('Write a letter with OpenAI');
+    opt.onclick = async () => {
+      if (!await allowAI('recap') || !box.isConnected) return;
+      opt.remove();
+      await drawLines(r, name);
+    };
+    note.after(opt);
+  }
   track('us_recap_lines', { status: x.status });
   if (x.status === 'few') { box.innerHTML = envelopeHtml(x, name); return; }
   const lines = x.status === 'ready' ? x.lines : fallbackLines(x.facts), key = l3Key(r, lines);

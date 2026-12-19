@@ -74,7 +74,6 @@
  "During the beta, most of Flow Day is free for everyone. Some features, starting with your Chinese name, need a paid membership or a one-time purchase; a paid membership includes one Chinese name. Your member time starts when you pay. Card and PayPal payments are billed by Gumroad as the merchant of record: memberships renew automatically until you cancel from your Gumroad receipt, and one-time purchases don't renew. Alipay payments, where offered, cover a set number of days or one purchase and do not renew. If something goes wrong with a payment, send us feedback in Settings.": "公测期间，Flow Day 的大部分功能对所有人免费。有些功能（从中文名开始）需要付费会员或单次购买；付费会员包含一个中文名。会员时间从付款那天算起。银行卡和 PayPal 付款由 Gumroad 作为商户收款：会员会自动续费，直到你在 Gumroad 收据邮件里取消；单次购买不续费。支付宝付款（如提供）按天数或单次购买计，不自动续费。付款遇到问题，请在设置里给我们反馈。",
  "Brush strokes": "笔画",
  "Chinese characters are written with Hanzi Writer (MIT License) and its stroke data, hanzi-writer-data, which is derived from the Arphic PL KaitiM fonts and used under the Arphic Public License.": "汉字用 Hanzi Writer（MIT 许可）和它的笔画数据 hanzi-writer-data 书写；笔画数据来自文鼎 PL 中楷字体，按 Arphic Public License 使用。",
- "To make your Chinese name we send an AI model the name you type, the feel you pick, your sex at birth if you gave it, and the elements of your chart. To read the name aloud we send its Chinese characters to a speech model. We keep your name and the results with your account until you delete it.": "起中文名时，我们会把你填的名字、选的感觉、出生性别（如果填了）和命盘的五行发给 AI 模型。朗读名字时，会把名字的汉字发给语音模型。你的名字和结果跟账号一起保存，直到你注销。",
  "Please write your given name in letters.": "请用字母写你的名。",
  "Please write your family name in letters.": "请用字母写你的姓。",
  "You can make a new name a few times a day. Please try again tomorrow.": "每天只能重新起几次名字，请明天再试。",
@@ -230,5 +229,6 @@
  "Unlock {brand} to reveal the rest": "开通{brand}，揭晓全部",
  "Breathe with this song": "用这首歌静心呼吸",
  "A song written from your birthday. {brand} members can breathe to theirs.": "一首按你的生日写成的歌。开通{brand}后，可以伴着它呼吸。",
- "See your song": "看看我的歌"
+ "See your song": "看看我的歌",
+ "With your permission, OpenAI receives the name and style you enter, your chart elements and optional sex at birth to suggest Chinese names. Pronunciation has a separate permission for sharing the characters and their sounds with OpenAI. We store your name and suggestions with your account and cache generated audio.": "在你同意后，OpenAI 会根据你填写的姓名、偏好风格、命盘五行和选填的出生性别推荐中文名。朗读时会单独征得你的同意，向 OpenAI 发送汉字和读音。我们在账号中保存姓名和取名结果，并缓存生成的音频。"
 }

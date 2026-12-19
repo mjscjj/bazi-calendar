@@ -1,3 +1,4 @@
+import { allowAI } from './ai-permissions.js';
 import { hasStore, offer } from './storekit.js';
 import { iosApp } from './core.js';
 // Luck: two tabs, Ask the Oracle (this file) and Grow your luck (luck.js), with the progress strip under them.
@@ -321,11 +322,14 @@ function bindDeep(root, d, day) {
         $(inSheet ? '.lotsheet .deep-row' : '#orc .deep-row')?.click();
       });
     }
+    if (!d.deep && !await allowAI('lot')) return;
+    if (!box.isConnected) return;
     buzz(4); track('us_oracle_deep', { no: d.no, cached: !!d.deep });
     box.innerHTML = `<div class="deep-wait"><span class="deep-art">${DROP}</span><p>${t('The lot master is reading your lot…')}</p><div class="chat-wait"><i></i><i></i><i></i></div></div>`;
     let r;
     try { r = await api('POST', 'draws/reading', { day, matter: d.matter || 1 }); } catch (e) {
       if (!box.isConnected) return;
+      if (e.code === 'ai_permission') d.deep = false; // A saved reading can be in another language.
       box.outerHTML = deepHtml(d); bindDeep(root, d, day);
       if (e.code === 'need_plus') plusOffer('deep'); else toast(e.code === 'reading_failed' ? t('The reading could not be written just now. Please try again.') : e.message);
       return;

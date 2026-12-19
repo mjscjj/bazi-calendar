@@ -143,11 +143,12 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
   return {
     mode, model: mode === 'fake' ? 'fake' : model, prompt,
     // 最多试 3 次：结构或字库不对就把原因附在提示词后面重来
-    async generate(p) {
+    async generate(p, check) {
       if (!mode) throw new Error('naming is off');
       const base = prompt(p);
       let input = base, last;
       for (let attempt = 1; attempt <= 3; attempt++) {
+        if (attempt > 1) check?.();
         let raw;
         try { raw = mode === 'fake' ? fakeOnce(p) : await openaiOnce(input); } catch (e) { if (e.fatal || e.name === 'AbortError' || attempt === 3) throw e; last = e; log.error(`[name] 第 ${attempt} 次出错：${e.message}`); continue; }
         try { return checkName(raw, lib); } catch (e) {
@@ -161,7 +162,7 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
 }
 
 // ---------- 接口 ----------
-export function registerNames({ route, db, env, log, fetch: fetchImpl = globalThis.fetch, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, nameOffer, limit, namer: injected }) {
+export function registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl = globalThis.fetch, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, nameOffer, limit, namer: injected }) {
   const lib = loadNameLibrary();
   const namer = injected || makeNamer(env, lib, fetchImpl, log);
   const DAILY = parseInt(env.NAME_DAILY || '3', 10) || 3;
@@ -219,6 +220,8 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
     const row = rowOf(u), today = bjDay();
     if (gensToday(row, u) >= DAILY) throw new HttpError(429, 'You can make a new name a few times a day. Please try again tomorrow.', { error: 'name_limit' });
     if (busy.has(u.id)) throw new HttpError(409, 'Your name is already being made.', { error: 'name_busy' });
+    const check = () => requireSharing(u, 'name');
+    check();
     busy.add(u.id);
     try {
       const c = chartOf(u), lang = textLang(req);
@@ -228,7 +231,7 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
       if (row) db.run('UPDATE names SET gens_day = ?, gens_n = ? WHERE user_id = ?', today, n, u.id);
       else firstFails.set(u.id, { day: today, n });
       let r;
-      try { r = await namer.generate(p); } catch (e) { log.error(`[name] 起名失败 user=${u.id}: ${e.message}`); throw new HttpError(502, 'We could not make your name just now. Please try again.', { error: 'name_failed' }); }
+      try { r = await namer.generate(p, check); } catch (e) { log.error(`[name] 起名失败 user=${u.id}: ${e.message}`); throw new HttpError(502, 'We could not make your name just now. Please try again.', { error: 'name_failed' }); }
       const result = JSON.stringify({ ...r, xi: p.xi }), t = nowIso();
       if (row) db.run('UPDATE names SET given = ?, family = ?, vibe = ?, lang = ?, result = ?, chosen = NULL, model = ?, gens_day = ?, gens_n = ?, updated_at = ? WHERE user_id = ?', given, family, vibe, lang, result, namer.model, today, n, t, u.id);
       else db.run('INSERT INTO names(user_id, given, family, vibe, lang, result, model, gens_day, gens_n, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)', u.id, given, family, vibe, lang, result, namer.model, today, n, t, t);
@@ -288,7 +291,7 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
   const TTS_MODEL = env.NAME_TTS_MODEL || 'gpt-4o-mini-tts', VOICE = env.NAME_TTS_VOICE || 'coral';
   const audioDir = env.NAME_AUDIO_DIR || (env.DB_PATH && env.DB_PATH !== ':memory:' ? path.join(path.dirname(env.DB_PATH), 'name-audio') : path.join(os.tmpdir(), 'flowday-name-audio'));
   const making = new Map();
-  async function speak(full, py) {
+  async function speak(full, py, u) {
     const file = path.join(audioDir, hash(`${full}|${TTS_MODEL}|${VOICE}`).slice(0, 20) + '.mp3');
     if (fs.existsSync(file)) return file;
     if (!ttsOn) return null;
@@ -300,7 +303,7 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
           ...(model.startsWith('gpt-') ? { instructions: `This is a Chinese personal name. Say it once in standard Mandarin, calmly and clearly, with careful tones: ${py}.` } : {}) }),
       });
       let r = await call(TTS_MODEL);
-      if (!r.ok && TTS_MODEL !== 'tts-1') { log.error(`[name] TTS ${TTS_MODEL} ${r.status}: ${(await r.text()).slice(0, 200)}，改用 tts-1`); r = await call('tts-1'); }
+      if (!r.ok && TTS_MODEL !== 'tts-1') { log.error(`[name] TTS ${TTS_MODEL} ${r.status}: ${(await r.text()).slice(0, 200)}，改用 tts-1`); requireSharing(u, 'audio'); r = await call('tts-1'); }
       if (!r.ok) throw new Error(`TTS ${r.status}: ${(await r.text()).slice(0, 200)}`);
       const buf = Buffer.from(await r.arrayBuffer());
       fs.mkdirSync(audioDir, { recursive: true });
@@ -317,7 +320,8 @@ export function registerNames({ route, db, env, log, fetch: fetchImpl = globalTh
     if (q.has('n') && q.get('n') !== full) throw new HttpError(404, 'No recording for this name yet.', { error: 'no_audio' });
     const py = namePinyin(lib.surnames.get(r.surname.c)?.py || '', [...cand.given].map((c) => lib.chars.get(c)?.py || ''));
     let file;
-    try { file = await speak(full, py); } catch (e) { log.error(`[name] 读音生成失败 ${full}: ${e.message}`); file = null; }
+    if (ttsOn) requireSharing(u, 'audio');
+    try { file = await speak(full, py, u); } catch (e) { log.error(`[name] 读音生成失败 ${full}: ${e.message}`); file = null; }
     if (!file) throw new HttpError(404, 'No recording for this name yet.', { error: 'no_audio' });
     const audio = JSON.parse(row.audio || '{}');
     if (audio[full] !== path.basename(file)) db.run('UPDATE names SET audio = ? WHERE user_id = ?', JSON.stringify({ ...audio, [full]: path.basename(file) }), u.id);

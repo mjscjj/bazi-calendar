@@ -192,12 +192,30 @@ export const ageOf = (date) => { const [y, m, d] = date.split('-').map(Number), 
 // the server speaks Chinese (the shared backend); Chinese shows it as is, other languages get the English line for it, translated
 const apiMessage = (status, data) => (zh ? hz(data?.message && /[一-鿿]/.test(data.message) ? data.message : status >= 500 ? '出了点问题，请再试一次。' : data?.message || '出了点问题。')
   : t(ERR.find(([r]) => r.test(data?.message || ''))?.[1] || (status >= 500 ? 'Something went wrong. Please try again.' : data?.message && !/[一-鿿]/.test(data.message) ? data.message : 'Something went wrong.')));
-export class ApiError extends Error { constructor(status, data) { super(apiMessage(status, data)); this.status = status; this.code = data?.error; } }
+export class ApiError extends Error {
+  constructor(status, data) {
+    super(data?.error === 'ai_permission' ? t('Review your AI permissions in Settings.') : apiMessage(status, data));
+    this.status = status; this.code = data?.error;
+    if (this.code === 'ai_permission' && S.me?.user.aiPermissions) S.me.user.aiPermissions[data.feature] = false;
+  }
+}
 export async function api(method, path, body) {
   if (method !== 'GET' && !body) body = {}; // the server only takes JSON on writes (sign out, reset link…)
   const headers = { 'X-TZ': TZ, 'X-Lang': lang, ...(body ? { 'Content-Type': 'application/json' } : {}) };
-  const r = await fetch('../api/' + path, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined });
-  const d = await r.json().catch(() => ({}));
+  if (S.me && ['name', 'draws/reading', 'recap/lines', 'chat'].includes(path.split('?')[0])) {
+    headers['X-FlowDay-User'] = String(S.me.user.id);
+  }
+  const auth = path.startsWith('auth/') || path === 'me/ai';
+  const controller = auth ? new AbortController() : null;
+  const timer = auth && setTimeout(() => controller.abort(), 20000);
+  let r, d;
+  try {
+    r = await fetch('../api/' + path, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined, signal: controller?.signal });
+    d = auth ? await r.json() : await r.json().catch(() => ({}));
+  } catch (e) {
+    if (!auth) throw e;
+    throw Object.assign(new Error(t('Could not connect to Flow Day. Check your connection and try again.')), { code: 'network' });
+  } finally { if (timer) clearTimeout(timer); }
   if (!r.ok) throw new ApiError(r.status, d);
   return d;
 }

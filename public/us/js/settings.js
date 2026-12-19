@@ -1,3 +1,4 @@
+import { aiSettings, toggleAI } from './ai-permissions.js';
 // Settings: birth details (all picked, none typed), name, appearance, sounds, lock screen, calendar app, help and account.
 // Works for guests too: their birth details stay on this phone.
 import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh } from './core.js';
@@ -36,6 +37,7 @@ export function pageSettings() {
       ${S.me ? `<a href="#/lockscreen"><span>${t('Living lock screen')}</span><small>${t('Repainted every morning')} ›</small></a>
       <div class="setrow"><span>${t('Phone calendar')}</span><div class="btnrow"><button class="btn sm ghost" data-feed="apple">Apple</button><button class="btn sm ghost" data-feed="google">Google</button></div></div>` : ''}
     </div>${S.me ? `<p class="hint">${t('The calendar feed adds a daily line with your level and best hours, plus your saved plans.')}</p>` : ''}</div>
+    ${aiSettings()}
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('Help')}</h2></div><div class="card linklist">
       <a href="#/how"><span>${t('How Flow Day works')}</span><small>›</small></a>
       <button data-a="fb"><span>${t('Send feedback')}</span><small>${t('Ideas, bugs, anything')} ›</small></button>
@@ -50,12 +52,26 @@ export function pageSettings() {
   $('[data-a=lang]').addEventListener('click', langSheet);
   $$('[data-theme]').forEach((x) => x.addEventListener('click', () => { store.set('theme', x.dataset.theme); applyTheme(); $$('[data-theme]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); }));
   $$('[data-sound]').forEach((x) => x.addEventListener('click', () => { store.set('sound', +x.dataset.sound); $$('[data-sound]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); if (+x.dataset.sound) sfx('chime'); }));
+  $$('[data-ai]').forEach(b => b.onclick = () => toggleAI(b));
   $$('[data-feed]').forEach((x) => x.addEventListener('click', () => addFeed(x.dataset.feed)));
   $('#stSave')?.addEventListener('click', () => needAccount());
   $('[data-a=methods]')?.addEventListener('click', loginMethods);
   $('[data-a=name]')?.addEventListener('click', nameSheet);
   $('[data-a=fb]').addEventListener('click', feedbackSheet);
-  $('[data-a=out]')?.addEventListener('click', async () => { store.set('signedOut', 1); /* next Google sign-in offers the account picker: signing out is often to switch */ await api('POST', 'auth/logout').catch(() => {}); S.me = null; location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); });
+  $('[data-a=out]')?.addEventListener('click', async e => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+      const result = await api('POST', 'auth/logout');
+      if (!result.ok) throw new Error();
+    } catch {
+      button.disabled = false;
+      toast(t('Sign-out was not confirmed. Check your connection and try again.'));
+      return;
+    }
+    store.set('signedOut', 1); // show the account picker next time
+    S.me = null; location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth'));
+  });
   $('[data-a=del]')?.addEventListener('click', deleteSheet);
   $('[data-a=restart]')?.addEventListener('click', () => { if (!confirm(t('Forget your birthday on this phone and start over?'))) return; store.del('guest'); store.del('reveal'); S.guest = null; location.hash = '#/'; window.dispatchEvent(new Event('sixty:auth')); });
 }

@@ -1,0 +1,20 @@
+{
+ "To answer you, Flow Day sends OpenAI your question, recent chat, nickname, chart summary, daily reading and relevant results such as a plan or friend you ask about. If you start from a lot, this includes today’s lot questions and readings.": "为了回答你的问题，Flow Day 会将提问、最近的对话、昵称、命盘摘要、当日解读和相关结果（如你问到的计划或好友信息）发送给 OpenAI。从签文发起追问时，还会发送今天的求签问题和解读。",
+ "Lot readings": "解签",
+ "To interpret your lot, Flow Day sends OpenAI your question, the verse, the date and your personal reading for that day.": "为了解签，Flow Day 会将你的求签问题、签文、日期和当天的个人解读发送给 OpenAI。",
+ "Monthly letters": "每月来信",
+ "When you open a monthly recap, Flow Day may send OpenAI your moods, notes, plans, kind acts, lot questions, practice details and activity counts to write your letter. You can still read a basic letter without AI.": "打开月度回顾时，Flow Day 可能会将当月的心情、备注、计划、善行、求签问题、练习详情和活动次数发送给 OpenAI，用来写信。不开启 AI 也能阅读普通来信。",
+ "Name suggestions": "中文取名",
+ "To suggest Chinese names, Flow Day sends OpenAI the name and style you enter, your chart elements and sex at birth if provided.": "为了推荐中文名，Flow Day 会将你填写的姓名、偏好风格、命盘五行和选填的出生性别发送给 OpenAI。",
+ "Name pronunciation": "名字朗读",
+ "To read your Chinese name aloud, Flow Day sends OpenAI the Chinese characters and their pronunciation.": "为了朗读你的中文名，Flow Day 会将名字中的汉字和读音发送给 OpenAI。",
+ "Share with OpenAI?": "允许向 OpenAI 发送信息吗？",
+ "This applies to this feature on your account until you turn it off in Settings. Other features stay available.": "仅对当前账号的这项功能生效。你可以随时在「设置」中关闭。不同意也能使用其他功能。",
+ "Allow sharing": "允许发送",
+ "Please update your browser to use this feature.": "请更新浏览器后再使用此功能。",
+ "Could not save your choice. Check your connection and try again.": "未能保存你的选择，请检查网络后重试。",
+ "Sharing with OpenAI": "与 OpenAI 共享信息",
+ "Turn off a feature to stop future sharing. This does not erase past results.": "关闭后，该功能将停止发送新信息，已生成的结果会保留。",
+ "Write a letter with OpenAI": "用 OpenAI 写一封信",
+ "Review your AI permissions in Settings.": "请在「设置」中查看 AI 授权。"
+}

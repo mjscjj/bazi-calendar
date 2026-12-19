@@ -89,11 +89,13 @@ test('each skill answers with its card; suggestions come at the end; 10 a day', 
 
 test('OpenAI Responses: streamed skill call, then streamed text; the suggestions line is held back', async () => {
   const { c, db } = await boot({ CHAT_AI: 'openai', OPENAI_API_KEY: 'sk-test' }, fakeOpenAi);
+  await c('PUT', '/api/me/ai', { feature: 'chat', allow: true, userId: (await c('GET', '/api/me')).data.user.id });
   const r = await c('POST', '/api/chat', { text: '今天怎么样', from: 'day' }, 'zh');
   assert.equal(r.status, 200);
   assert.equal(r.events.find((e) => e.t === 'card').card.kind, 'day');
   assert.equal(r.events.filter((e) => e.t === 'text').map((e) => e.d).join('').trim(), 'Today is gentle. Start small.');
   assert.deepEqual(r.events.find((e) => e.t === 'done').chips, ['Pick a day', 'My hours', 'Toss the blocks']);
+  assert.doesNotMatch(calls[0].instructions, /linkedFriends/);
   assert.equal(calls[0].model, 'gpt-6.2-sol');
   assert.equal(calls[0].reasoning.effort, 'high');
   assert.match(calls[0].instructions, /Simplified Chinese/);
@@ -122,7 +124,58 @@ test('the whole site stops at CHAT_GLOBAL_DAILY', async () => {
 
 test('a failed answer does not count', async () => {
   const { c } = await boot({ CHAT_AI: 'openai', OPENAI_API_KEY: 'sk-test' }, async () => new Response('nope', { status: 500 }));
+  await c('PUT', '/api/me/ai', { feature: 'chat', allow: true, userId: (await c('GET', '/api/me')).data.user.id });
   const r = await c('POST', '/api/chat', { text: 'hi' });
   assert.equal(r.events.at(-1).t, 'error');
   assert.equal((await c('GET', '/api/chat')).data.left, 10);
+});
+
+test('AI sharing starts off per account, checks the account, and falls back without leaking monthly entries', async () => {
+  const sent = [];
+  const { c, db } = await boot({ CHAT_AI: 'openai', OPENAI_API_KEY: 'sk-test' }, async (url, init) => {
+    sent.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({ output: [{ content: [{ type: 'output_text', text: JSON.stringify({ lines: ['First.', 'Second.', 'Third.'] }) }] }] }));
+  });
+  const { id: userId, aiPermissions } = (await c('GET', '/api/me')).data.user;
+  assert.deepEqual(aiPermissions, { chat: false, lot: false, recap: false, name: false, audio: false });
+  for (const feature of ['all', 'unknown']) assert.equal((await c('PUT', '/api/me/ai', { userId, feature, allow: true })).status, 400);
+  assert.equal((await c('PUT', '/api/me/ai', { userId, feature: 'chat', allow: 'false' })).status, 400);
+  assert.equal((await c('PUT', '/api/me/ai', { userId: userId + 1, feature: 'chat', allow: true })).status, 409);
+  const set = (feature, allow) => c('PUT', '/api/me/ai', { userId, feature, allow });
+  assert.equal((await c('POST', '/api/chat', { text: 'private' })).status, 403);
+  assert.equal((await c('GET', '/api/chat')).data.list.length, 0);
+  assert.equal((await c('POST', '/api/name', { given: 'Test', family: 'Name' })).status, 403);
+  await set('chat', true);
+  const day = (await c('GET', '/api/today')).data.date;
+  for (let i = 0; i < 3; i++) db.run('INSERT INTO deeds(user_id,day,text,created_at) VALUES(?,?,?,?)', userId, day, 'private note', new Date().toISOString());
+  const recap = () => c('GET', '/api/recap/lines?month=' + day.slice(0,7));
+  const fallback = (await recap()).data;
+  assert.equal(fallback.status, 'fallback');
+  assert.equal(fallback.facts.deeds, 3);
+  assert.equal(fallback.canOptIn, true);
+  assert.equal(sent.length, 0);
+  await set('recap', true);
+  await recap();
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].input, /private note/);
+  await set('recap', false);
+  await set('chat', false);
+  db.run('DELETE FROM recap_lines WHERE user_id = ?', userId);
+  assert.equal((await recap()).data.status, 'fallback');
+  assert.equal((await c('POST', '/api/chat', { text: 'private' })).status, 403);
+  assert.equal(sent.length, 1);
+});
+
+test('a revoked chat grant stops further tool rounds', async () => {
+  let count = 0;
+  const { c, db } = await boot({ CHAT_AI: 'openai', OPENAI_API_KEY: 'sk-test' }, async () => {
+    count++;
+    db.run("DELETE FROM ai_permissions WHERE feature = 'chat'");
+    return sse([{ type: 'response.output_item.done', item: { type: 'function_call', call_id: 'c1', name: 'look_day', arguments: '{}' } },
+      { type: 'response.completed', response: { id: 'resp_1', usage: {} } }]);
+  });
+  await c('PUT', '/api/me/ai', { userId: (await c('GET', '/api/me')).data.user.id, feature: 'chat', allow: true });
+  const r = await c('POST', '/api/chat', { text: 'my day' });
+  assert.equal(r.events.at(-1).t, 'error');
+  assert.equal(count, 1);
 });

@@ -73,11 +73,12 @@ export function makeLotReader(env, fetchImpl = globalThis.fetch, log = console) 
   return {
     mode, model: mode === 'fake' ? 'fake' : model, prompt,
     // 最多试 2 次：结构或长度不对就把原因附在后面重写
-    async read(f, banned = []) {
+    async read(f, banned = [], check) {
       if (!mode) throw new Error('lot reading is off');
       const base = prompt(f), cjk = f.lang === 'zh' || f.lang === 'zh-Hant';
       let input = base, last;
       for (let attempt = 1; attempt <= 2; attempt++) {
+        if (attempt > 1) check?.();
         let raw;
         try { raw = mode === 'fake' ? fakeOnce(f) : await openaiOnce(input); } catch (e) { if (e.fatal || e.name === 'AbortError' || attempt === 2) throw e; last = e; log.error(`[lot-reading] 第 ${attempt} 次出错：${e.message}`); continue; }
         try { return checkLotReading(raw, banned, cjk); } catch (e) {
