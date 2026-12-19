@@ -2,21 +2,18 @@ import { allowAI } from './ai-permissions.js';
 import { hasStore, offer } from './storekit.js';
 import { iosApp } from './core.js';
 // Your Chinese name: #/name, in English and Spanish only (Chinese readers don't need one; the page and its entries are
-// hidden in 中文). First the page says what the name needs: how their five elements stand and which one a name should bring.
-// Then they write their name, pick a feel and say whether they want a surname. The server makes three surnames (by sound)
-// and three given names at once; the surnames and the elements are free, and they choose the surname themselves (one of
-// the three, any from the list, or none, for a pen name). Unlocking (real paid membership includes it, or a one-time
-// purchase) shows the three names, each character with what it wishes for them. Choosing one keeps it for 30 days; after
-// that they may choose again. Then: watch it brushed (hanzi-writer, stroke data from /api/name/strokes), hear it, and a
-// certificate to share. The name seal stays on the certificate and the lot cards, not on these pages.
-import { $, $$, esc, S, api, t, es, zh, lang, toast, track, loading, failed, reduced, buzz, sfx, you, store, shareLink, elStyle, openSheet, closeSheet } from './core.js';
+// hidden in 中文). One page says what the name needs (how their five elements stand, which one or two a name should bring)
+// and offers a family of characters for each; they choose the ones they like. The server joins three names from those
+// characters only; the names stay there until unlocked (real paid membership includes it, or a one-time purchase).
+// Choosing one keeps it for 30 days; after that they may choose again. Then: hear it, and a certificate to share.
+// Names made the earlier way (with a surname by the sound of their own name) still open, surname choice included.
+import { $, $$, esc, S, api, t, es, zh, lang, toast, track, loading, failed, buzz, you, store, shareLink, elStyle, openSheet, closeSheet } from './core.js';
 import { needAccount, takeDraft, draftUntilBirth } from './onboard.js';
 import { shareImage } from './share.js';
 import { buyOnce } from './plus.js';
 
 const view = () => $('#view');
 const money = (cents, cur) => (cur === 'USD' ? 'US$' : '¥') + (cents / 100).toFixed(2).replace(/\.00$/, '');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const elWord = (e) => t(e);
 const andList = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (es ? ' y ' : ' and ') + a.at(-1));
 // what each family of characters stands for in a name
@@ -24,11 +21,6 @@ const EL_SAY = { Wood: 'growth and grace', Fire: 'warmth and brightness', Earth:
 const dateText = (iso) => new Intl.DateTimeFormat(lang === 'es' ? 'es' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(iso));
 const fold = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\u4e00-\u9fff]/g, '');
 let st = null; // the last answer from /api/name
-// the looping 名 on the "making it" screen: paused when the name arrives or the page is left, so it doesn't keep drawing unseen
-let ink = null;
-const stopInk = () => { ink?.pauseAnimation(); ink = null; };
-addEventListener('hashchange', () => { if (!location.hash.startsWith('#/name')) stopInk(); });
-
 // ---------- strokes and glyphs ----------
 const STROKES = new Map();
 const strokes = (c) => {
@@ -41,10 +33,6 @@ export const glyph = (c, cls = '') => `<span class="nm-g ${cls}" data-c="${esc(c
 export function fillGlyphs(root = document) {
   $$('.nm-g:not(.on)', root).forEach((el) => { el.classList.add('on'); strokes(el.dataset.c).then((d) => { el.innerHTML = glyphSvg(d); }).catch(() => { el.textContent = el.dataset.c; }); });
 }
-let HW = null;
-const hanziWriter = () => (HW ||= import('./vendor/hanzi-writer.js').then((m) => m.default));
-const writerOpts = (size, color, extra = {}) => ({ width: size, height: size, padding: Math.round(size * 0.04), showOutline: false, showCharacter: false, strokeColor: color,
-  strokeAnimationSpeed: 1.35, delayBetweenStrokes: 70, renderer: 'svg', charDataLoader: (c, ok, no) => strokes(c).then(ok, no), ...extra });
 
 // ---------- the page ----------
 export async function pageName() {
@@ -66,7 +54,7 @@ function draw() {
 // ---------- 1. what the name needs, and the form ----------
 // how their five elements stand, the one a name should bring, and a few characters of that family
 // the soft look of the name pages: the watercolor name badge beside the title, characters in a plain modern face on
-// rounded tiles, and the name itself as a tag. The brush is kept for the moment the name is written, and the certificate.
+// rounded tiles, and the name itself as a tag. The brush is kept for the certificate.
 const TINTS = ['teal', 'sky', 'amber'];
 const cj = (c) => `<b class="nc-c" lang="zh">${esc(c)}</b>`;
 const hd = (eye, title) => `<header class="nc-hd"><img src="art/luck/sig-name.webp" alt="" width="84" height="84"><div><p class="eyebrow">${eye}</p><h1 class="h1">${title}</h1></div></header>`;
@@ -171,13 +159,13 @@ async function make(body) {
     st = await api('POST', 'name', body);
     track('us_name', { step: 'made' });
   } catch (x) {
-    clearInterval(tick); stopInk();
+    clearInterval(tick);
     if (x.code === 'need_birth') { location.hash = '#/needbirth'; return; }
     if (x.code === 'name_kept') { toast(t('Your name is kept until {date}.', { date: dateText(x.until) })); if (location.hash.startsWith('#/name')) draw(); return; }
     if (location.hash.startsWith('#/name')) { toast(x.message); landing(); }
     return;
   }
-  clearInterval(tick); stopInk();
+  clearInterval(tick);
   if (location.hash.startsWith('#/name')) draw();
 }
 
@@ -320,8 +308,8 @@ function confirmPick(n, i) {
     e.currentTarget.disabled = true;
     try { st = await api('POST', 'name/choose', { i }); } catch (x) { toast(x.message); closeSheet(); return; }
     track('us_name', { step: 'chose', i });
-    closeSheet();
-    reveal(st.name.candidates[i], i, () => draw());
+    closeSheet(); buzz([24]);
+    draw(); scrollTo(0, 0);
   });
 }
 
@@ -349,59 +337,6 @@ async function say(c, i, btn) {
   track('us_name', { step: 'hear' });
 }
 
-// ---------- 6. the reveal: brushed stroke by stroke ----------
-async function reveal(c, i, done) {
-  const chars = [...c.full], calm = reduced();
-  const size = Math.max(64, Math.min(Math.floor((innerHeight * 0.56) / chars.length), Math.floor(innerWidth * 0.36), 190));
-  const th = document.createElement('div');
-  th.className = 'theater nm-theater';
-  th.setAttribute('role', 'dialog'); th.setAttribute('aria-label', `${t('Your Chinese name')}: ${c.full}, ${c.pinyin}`);
-  th.innerHTML = `<button class="skip">${t('Skip')}</button>
-    <div class="nm-stage" style="--cell:${size}px">
-      <div class="nm-sheet"><div class="nm-col">${chars.map(() => '<div class="nm-cell"></div>').join('')}</div><div class="nm-bloom"></div></div>
-      <div class="nm-after"><p class="nm-py">${esc(c.pinyin)}</p><p class="nm-mean">${esc(c.meaning)}</p>
-        <div class="nm-after-btns"><button class="nm-play" aria-label="${esc(t('Hear it'))}">${PLAY}</button><button class="btn" id="nmDone">${t('Continue')}</button></div></div>
-    </div>`;
-  document.body.appendChild(th);
-  document.body.style.overflow = 'hidden'; // cleared by close(), or by the router when it removes the .theater (Back mid-reveal)
-  requestAnimationFrame(() => th.classList.add('go'));
-  const cells = $$('.nm-cell', th);
-  let skipped = false, finished = false;
-  const onKey = (e) => { if (!th.isConnected) removeEventListener('keydown', onKey); else if (e.key === 'Escape') close(); };
-  const close = () => { if (th.classList.contains('out')) return; removeEventListener('keydown', onKey); th.classList.add('out'); document.body.style.overflow = ''; setTimeout(() => th.remove(), 350); done?.(); };
-  addEventListener('keydown', onKey);
-  const settle = () => { // everything shown at once
-    if (finished) return; finished = true;
-    cells.forEach((el, k) => { el.innerHTML = glyph(chars[k]); }); fillGlyphs(th);
-    th.classList.add('stamped', 'after');
-    $('#nmDone', th)?.focus({ preventScroll: true });
-  };
-  th.querySelector('.skip').addEventListener('click', () => { skipped = true; settle(); });
-  $('.nm-play', th).addEventListener('click', (e) => say(c, i, e.currentTarget));
-  $('#nmDone', th).addEventListener('click', close);
-  if (calm) { settle(); return; }
-  try {
-    const HanziWriter = await hanziWriter();
-    await sleep(700);
-    for (let k = 0; k < chars.length && !skipped; k++) {
-      const w = HanziWriter.create(cells[k], chars[k], writerOpts(size, '#1A1612'));
-      sfx('brush');
-      await w.animateCharacter();
-      await sleep(220);
-    }
-  } catch { settle(); return; }
-  if (skipped || finished) return;
-  await sleep(250);
-  th.classList.add('stamping');
-  await sleep(230); // the seal lands
-  if (skipped || finished) return;
-  th.classList.add('stamped'); buzz([24]);
-  await sleep(900);
-  if (skipped || finished) return;
-  finished = true; th.classList.add('after');
-  $('#nmDone', th)?.focus({ preventScroll: true });
-}
-
 // ---------- 7. my name: why it is theirs, and until when it is kept ----------
 function mine(n) {
   const i = n.chosen, c = n.candidates[i], others = n.candidates.map((x, k) => [x, k]).filter(([, k]) => k !== i);
@@ -410,7 +345,7 @@ function mine(n) {
     <section class="nc-show" aria-label="${esc(c.full)} ${esc(c.pinyin)}">
       ${bigTag([...c.full].map((x) => `<span>${esc(x)}</span>`).join(''), esc(c.pinyin))}
       <p class="nm-mean">${esc(c.meaning)}</p>
-      <div class="nc-acts"><button class="nc-play" data-play="${i}" aria-label="${esc(t('Hear it'))}">${PLAY}</button><button class="btn sm" id="nmCard">${t('Certificate')}</button><button class="btn ghost sm" id="nmReplay">${t('Watch it written')}</button></div>
+      <div class="nc-acts"><button class="nc-play" data-play="${i}" aria-label="${esc(t('Hear it'))}">${PLAY}</button><button class="btn sm" id="nmCard">${t('Certificate')}</button></div>
     </section>
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('Why this is your name')}</h2></div>
       <article class="nc-card teal">${cuteRows(c, n.surname)}<ul class="nc-notes"><li><b>${n.picks.length ? t('How it sounds') : t('Sounds like you')}</b>${esc(c.sound)}</li><li><b>${t('Suits your chart')}</b>${esc(c.chart)}</li><li><b>${t('Tattoo check')}</b>${esc(c.tattoo)}</li></ul></article>
@@ -421,7 +356,6 @@ function mine(n) {
     ${others.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Your other names')}</h2></div><div class="nc-trio two">${others.map(([x, k]) => `<div class="nc-opt nm-other ${TINTS[k % 3]}"><em>${k + 1}</em><b class="nc-name n${[...x.full].length}" lang="zh">${[...x.full].map((y) => `<span>${esc(y)}</span>`).join('')}</b><small>${esc(x.pinyin)}</small><button class="nc-play sm" data-play="${k}" aria-label="${esc(t('Hear it'))}">${PLAY}</button></div>`).join('')}</div></div>` : ''}
   </div>`;
   wireCommon(n);
-  $('#nmReplay').addEventListener('click', () => reveal(c, i));
   $('#nmCard').addEventListener('click', () => certificate(c, i));
   $('#nmAgain')?.addEventListener('click', () => { choices(n); scrollTo(0, 0); });
 }

@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { strokesOf, strokeFile, sealSvg, drawSeal, drawGlyph } from './seal.js';
+import { strokesOf, strokeFile, sealSvg } from './seal.js';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const EL = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
@@ -414,25 +414,33 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     return { __raw: fs.readFileSync(file), __type: 'audio/mpeg', __headers: { 'Cache-Control': 'private, max-age=31536000' } };
   });
 
-  // ----- 名帖：米色宣纸，竖写的名字、名章、拼音和意思、日柱和五行；和锁屏一样在服务端用 canvas 出图 -----
-  let canvasMod = null;
-  const loadCanvas = async () => (canvasMod ||= await import('@napi-rs/canvas').then((m) => {
-    for (const [f, n] of [['InstrumentSerif-400.ttf', 'FD Serif'], ['InstrumentSerif-400i.ttf', 'FD Serif Italic'], ['Inter-500.ttf', 'FD Sans'], ['Inter-600.ttf', 'FD Sans Bold']]) m.GlobalFonts.registerFromPath(path.join(HERE, 'fonts', f), n);
+  // ----- 名帖：和名字页一样的柔和样子——浅色底、一张名牌（色带、圆体大字、拼音）、吉祥物、逐字的小卡片；在服务端用 canvas 出图 -----
+  let canvasMod = null, mascot = null, backdrop = null;
+  const loadCanvas = async () => (canvasMod ||= await import('@napi-rs/canvas').then(async (m) => {
+    for (const [f, n] of [['Inter-500.ttf', 'FD Sans'], ['Inter-600.ttf', 'FD Sans Bold'], ['Yozai-names.ttf', 'FD Hand']]) m.GlobalFonts.registerFromPath(path.join(HERE, 'fonts', f), n);
+    m.GlobalFonts.registerFromPath(path.join(HERE, '../public/us/fonts/nunito.ttf'), 'FD Round');
+    mascot = await m.loadImage(fs.readFileSync(path.join(HERE, '../public/us/art/luck/sig-name.webp'))).catch(() => null);
+    backdrop = await Promise.resolve().then(() => m.loadImage(fs.readFileSync(path.join(HERE, '../public/us/art/luck/name-card.webp')))).catch(() => null);
     return m;
   }));
-  function paper(ctx, W, H, seed) {
-    let h = parseInt(hash(seed).slice(0, 8), 16);
-    const r = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
-    const g = ctx.createRadialGradient(W / 2, H * 0.42, 100, W / 2, H / 2, H * 0.75);
-    g.addColorStop(0, '#F7F0E2'); g.addColorStop(1, '#E9DCC4');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 1400; i++) { // 纸里的纤维
-      const x = r() * W, y = r() * H, a = r() * Math.PI, l = 6 + r() * 34;
-      ctx.strokeStyle = r() < 0.5 ? `rgba(160,130,90,${0.04 + r() * 0.07})` : `rgba(255,252,244,${0.2 + r() * 0.3})`;
-      ctx.lineWidth = 0.6 + r() * 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + Math.cos(a) * l / 2 + (r() - 0.5) * 6, y + Math.sin(a) * l / 2, x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
-    }
-    for (let i = 0; i < 260; i++) { ctx.fillStyle = `rgba(120,95,60,${0.05 + r() * 0.08})`; ctx.beginPath(); ctx.arc(r() * W, r() * H, 0.6 + r() * 1.6, 0, Math.PI * 2); ctx.fill(); }
+  const TEAL = '#74b9a6', SKY = '#7eaee0', AMBER = '#e9b55e', NAVY = '#25304a';
+  const round = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+  // 手写的字（悠哉字体，圆头的手写体）：描一圈圆角的边，像粗一点的彩笔写的
+  const han = (ctx, c, cx, cy, size, color = NAVY) => { ctx.save(); ctx.font = `${size}px "FD Hand"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.028; ctx.strokeText(c, cx, cy); ctx.fillText(c, cx, cy); ctx.restore(); };
+  // 蜡笔的颗粒：在一张单独的画布上写好，再擦掉许多小点和几道细纹，贴回去
+  function crayon(m, w, h, seed, draw) {
+    const cv = m.createCanvas(Math.ceil(w), Math.ceil(h)), c = cv.getContext('2d'); draw(c);
+    let x = parseInt(hash(seed).slice(0, 8), 16); const r = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
+    c.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < (w * h) / 190; i++) { c.globalAlpha = 0.2 + r() * 0.45; c.beginPath(); c.arc(r() * w, r() * h, 0.5 + r() * 1.3, 0, Math.PI * 2); c.fill(); }
+    c.lineCap = 'round'; for (let i = 0; i < (w * h) / 5200; i++) { const px = r() * w, py = r() * h, l = 10 + r() * 34; c.globalAlpha = 0.18 + r() * 0.3; c.lineWidth = 0.8 + r() * 1.2; c.beginPath(); c.moveTo(px, py); c.lineTo(px + l, py - l * 0.55); c.stroke(); }
+    return cv;
+  }
+  // 底：一张水彩画（和吉祥物、签筒同一套画风，四周是云、小旗和星星，中间留白）；画不在就铺一层淡淡的颜色
+  function soft(ctx, W, H) {
+    if (backdrop) { const k = Math.max(W / backdrop.width, H / backdrop.height), w = backdrop.width * k, h = backdrop.height * k; ctx.drawImage(backdrop, (W - w) / 2, (H - h) / 2, w, h); return; }
+    ctx.fillStyle = '#FBF7EE'; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, rad, col] of [[120, 260, 760, TEAL], [1000, 760, 700, SKY], [160, 1560, 760, AMBER]]) { const g = ctx.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, col + '66'); g.addColorStop(1, col + '00'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   }
   function wrap(ctx, text, max) {
     const words = text.split(/\s+/), lines = []; let cur = '';
@@ -442,50 +450,62 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
   }
   async function card(u, row, r, cand, lang) {
     const m = await loadCanvas(), W = 1080, H = 1920, cv = m.createCanvas(W, H), ctx = cv.getContext('2d');
-    const o = candidateOut(row, r, cand, lang), es = lang === 'es', CC = content(lang);
-    paper(ctx, W, H, o.full);
-    // 细框
-    ctx.strokeStyle = 'rgba(120,90,60,.35)'; ctx.lineWidth = 2; ctx.strokeRect(48, 48, W - 96, H - 96);
-    ctx.strokeStyle = 'rgba(120,90,60,.18)'; ctx.lineWidth = 1; ctx.strokeRect(60, 60, W - 120, H - 120);
-    ctx.textAlign = 'center'; ctx.fillStyle = '#8A7556'; ctx.font = '600 26px "FD Sans Bold"';
-    const head = es ? 'FLOW DAY  ·  MI NOMBRE CHINO' : 'FLOW DAY  ·  MY CHINESE NAME';
-    ctx.letterSpacing = '6px'; ctx.fillText(head, W / 2, 140); ctx.letterSpacing = '0px';
-    // 竖写的名字
-    const n = [...o.full].length, box = n >= 3 ? 300 : 360, top = 210, x = (W - box) / 2;
-    [...o.full].forEach((c, i) => drawGlyph(ctx, m.Path2D, c, x, top + i * box, box, box, '#1F1A15'));
-    const sealSize = 170, sy = top + n * box - sealSize - 10;
-    drawSeal(ctx, m, o.full, x - sealSize - 36, sy, sealSize, { angle: -0.04 });
-    // 拼音、意思
-    let y = top + n * box + 110;
-    ctx.fillStyle = '#2B241D'; ctx.font = '500 64px "FD Sans"'; ctx.fillText(o.pinyin, W / 2, y);
-    y += 44; ctx.fillStyle = '#B5352B'; ctx.save(); ctx.translate(W / 2, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-6, -6, 12, 12); ctx.restore();
-    ctx.fillStyle = '#4A3F33'; ctx.font = '400 46px "FD Serif Italic"';
-    let lines = wrap(ctx, o.meaning, W - 260), lh = 60;
-    if (lines.length > 2) { ctx.font = '400 40px "FD Serif Italic"'; lines = wrap(ctx, o.meaning, W - 240).slice(0, 3); lh = 52; }
-    lines.forEach((l, i) => ctx.fillText(l, W / 2, y + 80 + i * lh));
-    y += 80 + lines.length * lh + 40;
-    // 逐字：小字、拼音、意思（放得下才画）
-    if (y + 286 <= H - 190) {
-      const cols = [...(o.surname ? [{ c: o.surname.c, py: o.surname.py.toLowerCase(), meaning: es ? 'apellido' : 'surname' }] : []), ...o.chars], cw = Math.min(260, (W - 200) / cols.length), x0 = (W - cw * cols.length) / 2;
-      ctx.fillStyle = 'rgba(120,90,60,.22)'; ctx.fillRect(140, y - 4, W - 280, 1.5);
+    const o = candidateOut(row, r, cand, lang), es = lang === 'es', CC = content(lang), tag = es ? 'MI NOMBRE CHINO' : 'MY CHINESE NAME';
+    soft(ctx, W, H);
+    ctx.textAlign = 'center';
+    const INK = '#5a4632'; // 画里勾线的暖棕色
+    // 一张便签纸：胶带贴着，歪一点点；名字是用蜡笔写上去的，下面画一道波浪线，再写拼音
+    const chars = [...o.full], n = chars.length, cell = n <= 2 ? 310 : n === 3 ? 262 : 200, tw = Math.max(680, n * cell + 170), th = cell + 372, tx = (W - tw) / 2, ty = 320;
+    ctx.save(); ctx.translate(W / 2, ty + th / 2); ctx.rotate(-0.03); ctx.translate(-W / 2, -(ty + th / 2));
+    ctx.save(); ctx.shadowColor = 'rgba(90, 70, 50, .3)'; ctx.shadowBlur = 54; ctx.shadowOffsetY = 28; round(ctx, tx, ty, tw, th, 30); ctx.fillStyle = '#FFFCF3'; ctx.fill(); ctx.restore();
+    ctx.save(); round(ctx, tx, ty, tw, th, 30); ctx.clip(); // 纸上淡淡的横线，右下角折起一点
+    ctx.strokeStyle = 'rgba(126, 174, 224, .2)'; ctx.lineWidth = 3; for (let ly = ty + 150; ly < ty + th - 30; ly += 74) { ctx.beginPath(); ctx.moveTo(tx + 40, ly); ctx.lineTo(tx + tw - 40, ly); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(tx + tw - 96, ty + th); ctx.lineTo(tx + tw, ty + th - 96); ctx.lineTo(tx + tw, ty + th); ctx.closePath(); ctx.fillStyle = '#EFE6D2'; ctx.fill();
+    ctx.restore();
+    ctx.save(); ctx.translate(W / 2, ty + 4); ctx.rotate(0.05); round(ctx, -150, -34, 300, 68, 6); ctx.fillStyle = TEAL; ctx.globalAlpha = 0.82; ctx.fill(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff'; for (let k = -140; k < 150; k += 34) { ctx.beginPath(); ctx.moveTo(k, -34); ctx.lineTo(k + 14, -34); ctx.lineTo(k - 6, 34); ctx.lineTo(k - 20, 34); ctx.closePath(); ctx.fill(); } ctx.restore();
+    ctx.fillStyle = '#3d8f7c'; ctx.font = '52px "FD Hand"'; ctx.textBaseline = 'alphabetic'; ctx.fillText(es ? 'Mi nombre chino' : 'My Chinese name', W / 2, ty + 112);
+    const nameW = n * cell + 60, nameH = cell + 60, nx = W / 2 - nameW / 2, ny = ty + 128;
+    ctx.drawImage(crayon(m, nameW, nameH, o.full, (c) => chars.forEach((ch, i) => han(c, ch, nameW / 2 + (i - (n - 1) / 2) * cell, nameH / 2 + 6, cell * 0.9))), nx, ny);
+    const uy = ny + nameH + 10, uw = Math.min(tw - 150, n * cell * 0.92); // 波浪线
+    ctx.drawImage(crayon(m, uw + 40, 60, o.full + '~', (c) => { c.strokeStyle = AMBER; c.lineWidth = 13; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (let px = 0; px <= uw; px += 6) { const py = 30 + Math.sin(px / 26) * 9; if (px) c.lineTo(20 + px, py); else c.moveTo(20, py); } c.stroke(); }), W / 2 - uw / 2 - 20, uy - 30);
+    ctx.fillStyle = '#4b5a7a'; ctx.font = '500 70px "FD Sans"'; ctx.fillText(o.pinyin, W / 2, uy + 104, tw - 90); // 拼音不用手写体：它的 ī 像 T
+    ctx.restore();
+    // 吉祥物在纸的右下角，铅笔朝着刚画完的那道线
+    if (mascot) { ctx.save(); ctx.translate(Math.min(tx + tw + 6, W - 150), ty + th - 96); ctx.rotate(0.1); ctx.scale(-1, 1); ctx.shadowColor = 'rgba(90, 70, 50, .3)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 14; ctx.drawImage(mascot, -150, -150, 300, 300); ctx.restore(); }
+    // 意思
+    let y = ty + th + 122;
+    ctx.fillStyle = '#4a3d2e'; ctx.font = '700 46px "FD Round"';
+    let lines = wrap(ctx, o.meaning, W - 240), lh = 62;
+    if (lines.length > 3) { ctx.font = '700 40px "FD Round"'; lines = wrap(ctx, o.meaning, W - 220).slice(0, 4); lh = 54; }
+    lines.forEach((l, i) => ctx.fillText(l, W / 2, y + i * lh));
+    y += lines.length * lh + 30;
+    // 逐字的小卡片：色块里的字、拼音、意思、它带来的那一行
+    const cols = [...(o.surname ? [{ c: o.surname.c, py: o.surname.py.toLowerCase(), meaning: es ? 'apellido' : 'surname', el: null }] : []), ...o.chars], gap = 24, cw = Math.min(300, (W - 160 - gap * (cols.length - 1)) / cols.length), ch = 330, x0 = (W - cw * cols.length - gap * (cols.length - 1)) / 2;
+    if (y + ch <= H - 270) {
       cols.forEach((col, k) => {
-        const cx = x0 + cw * k + cw / 2;
-        drawGlyph(ctx, m.Path2D, col.c, cx - 44, y + 22, 88, 88, '#2B241D');
-        ctx.fillStyle = '#2B241D'; ctx.font = '500 30px "FD Sans"'; ctx.fillText(col.py, cx, y + 150);
-        ctx.fillStyle = '#7A6A55'; ctx.font = '500 24px "FD Sans"'; wrap(ctx, col.meaning, cw - 24).slice(0, 2).forEach((l, j) => ctx.fillText(l, cx, y + 186 + j * 30));
+        const x = x0 + k * (cw + gap), cx = x + cw / 2, tint = col.el ? CC.elements[col.el].color : '#8690a6';
+        ctx.save(); ctx.translate(cx, y + ch / 2); ctx.rotate((k % 2 ? 1 : -1) * 0.02); ctx.translate(-cx, -(y + ch / 2));
+        ctx.save(); ctx.shadowColor = 'rgba(90, 70, 50, .2)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12; round(ctx, x, y, cw, ch, 44); ctx.fillStyle = '#FFFDF8'; ctx.fill(); ctx.restore();
+        round(ctx, x, y, cw, ch, 44); ctx.strokeStyle = INK; ctx.globalAlpha = 0.55; ctx.lineWidth = 4; ctx.stroke(); ctx.globalAlpha = 1;
+        round(ctx, cx - 64, y + 30, 128, 128, 40); ctx.fillStyle = tint; ctx.globalAlpha = 0.22; ctx.fill(); ctx.globalAlpha = 1;
+        han(ctx, col.c, cx, y + 96, 92);
+        ctx.fillStyle = NAVY; ctx.font = '600 38px "FD Sans Bold"'; ctx.fillText(col.py, cx, y + 208);
+        ctx.fillStyle = '#6b6152'; ctx.font = '600 26px "FD Round"'; wrap(ctx, col.meaning, cw - 36).slice(0, 2).forEach((l, q) => ctx.fillText(l, cx, y + 246 + q * 30));
+        if (col.el) { const word = elWord(EL.indexOf(col.el), lang).toUpperCase(); ctx.font = '800 21px "FD Round"'; ctx.letterSpacing = '2px'; const pw = ctx.measureText(word).width + 36; round(ctx, cx - pw / 2, y + ch - 50, pw, 36, 18); ctx.fillStyle = tint; ctx.fill(); ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(word, cx + 1, y + ch - 31); ctx.textBaseline = 'alphabetic'; ctx.letterSpacing = '0px'; }
+        ctx.restore();
       });
-      y += 186 + 60 + 40;
-    }
-    // 日柱和五行
+      y += ch + 70;
+    } else y += 30;
+    // 日柱和五行：一粒小药丸；落款
     const c = chartOf(u), dayGz = c.pillars[2], p = CC.pillars.find((x) => x.cn === dayGz);
     const els = o.elements.map((e) => elWord(EL.indexOf(e), lang)).join(es ? ' y ' : ' & ');
-    ctx.fillStyle = '#8A7556'; ctx.font = '500 30px "FD Sans"';
-    ctx.fillText(es ? `Hecho para ${p ? p.name : dayGz}  ·  lleva ${els}` : `Made for ${p ? p.name : dayGz}  ·  carries ${els}`, W / 2, Math.min(y, H - 210));
-    // 底部
-    ctx.fillStyle = 'rgba(120,90,60,.3)'; ctx.fillRect(W / 2 - 60, H - 170, 120, 2);
-    ctx.fillStyle = '#5B4D3D'; ctx.font = '600 30px "FD Sans Bold"'; ctx.fillText('flow day', W / 2, H - 112);
-    ctx.fillStyle = '#9A8669'; ctx.font = '500 24px "FD Sans"'; ctx.fillText(publicHost(), W / 2, H - 74);
-    return cv.encode('jpeg', 90);
+    const line = es ? `Hecho para ${p ? p.name : dayGz}  ·  lleva ${els}` : `Made for ${p ? p.name : dayGz}  ·  carries ${els}`;
+    ctx.font = '700 30px "FD Round"'; const lw = Math.min(W - 120, ctx.measureText(line).width + 72), ly = Math.min(y, H - 236);
+    round(ctx, (W - lw) / 2, ly - 42, lw, 66, 33); ctx.fillStyle = 'rgba(255,253,248,.92)'; ctx.fill(); ctx.strokeStyle = INK; ctx.globalAlpha = 0.4; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#4a3d2e'; ctx.fillText(line, W / 2, ly + 2, lw - 40);
+    ctx.fillStyle = '#4a3d2e'; ctx.font = '800 40px "FD Round"'; ctx.fillText('flow day', W / 2, H - 104);
+    ctx.fillStyle = '#7d7262'; ctx.font = '600 24px "FD Round"'; ctx.fillText(publicHost(), W / 2, H - 64);
+    return cv.encode('jpeg', 92);
   }
   const publicHost = () => String(env.PUBLIC_URL || 'flowday.mindflow.zone').replace(/^https?:\/\//, '').replace(/\/$/, '');
   route('GET', '/api/name/card.jpg', async ({ req, q }) => {

@@ -1,7 +1,7 @@
 // 中文名走查：node test/e2e/name.mjs <页面地址，如 http://127.0.0.1:3299/> <截图目录> <数据库路径> [wide]
 // 服务端要 US_EDITION=1 CHAT_AI=fake，再配一个假的 Gumroad 名字商品（GUMROAD_NAME_PRODUCT_ID/URL）才看得到价格。
 // 落地页（访客）→ 注册 → 名字需要什么、按五行自己挑字 → 组合中 → 预告（他挑的字，名字不露）→ 改成真付费会员
-// → 三个名字（逐字寓意）→ 选一个要确认 → 揭晓 → 我的名字（留 30 天，期内换不了）→ 名帖（分享）→ 过了 30 天可以再选 → 西语 → 中文里看不到入口
+// → 三个名字（逐字寓意）→ 选一个要确认 → 我的名字（留 30 天，期内换不了）→ 名帖（分享）→ 过了 30 天可以再选 → 西语 → 中文里看不到入口
 import { DatabaseSync } from 'node:sqlite';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
 const [base, out, dbPath, wide] = process.argv.slice(2);
@@ -60,9 +60,8 @@ await p.click('[data-pick="0"]'); await p.waitForSelector('.nm-confirm'); await 
 check(/30 days/.test(await p.locator('.nm-confirm-say').innerText()), 'they are told it is kept for 30 days before it is theirs');
 await p.click('#nmNo'); await p.waitForFunction(() => document.querySelector('#sheet').hidden); check(await p.locator('.nm-cand').count() === 3, 'going back keeps the three');
 await p.click('[data-pick="0"]'); await p.waitForSelector('#nmYes'); await p.click('#nmYes');
-await p.waitForSelector('.nm-theater'); await p.waitForTimeout(3200); await shot('n6-reveal-mid');
-await p.waitForSelector('.nm-theater.after', { timeout: 30000 }); await p.waitForTimeout(800); await shot('n7-reveal-done');
-await p.click('#nmDone'); await p.waitForSelector('.nm-mine'); await p.waitForTimeout(800); await shot('n8-mine'); await shot('n8-mine-full', true);
+await p.waitForSelector('.nm-mine');
+check(await p.locator('.nm-theater').count() === 0 && await p.locator('#nmReplay').count() === 0, 'the name is simply shown: no writing screen'); await p.waitForTimeout(800); await shot('n8-mine'); await shot('n8-mine-full', true);
 
 check(/Kept until/.test(await p.locator('.nm-kept').innerText()) && await p.locator('[data-pick]').count() === 0 && await p.locator('#nmRedo').count() === 0, 'kept for 30 days: no way to swap it');
 check(await p.locator('.nm-mine img[src*="/api/seal/"]').count() === 0, 'no seal on the page');
@@ -77,9 +76,7 @@ step('after 30 days they may choose again');
 { const db = new DatabaseSync(dbPath); db.prepare('UPDATE names SET chosen_at = ? WHERE user_id = (SELECT id FROM users WHERE username = ?)').run(new Date(Date.now() - 31 * 86400000).toISOString(), email); db.close(); }
 await p.reload(); await p.waitForSelector('#nmAgain'); await shot('n10b-again', true);
 await p.click('#nmAgain'); await p.waitForSelector('.nm-cand');
-await p.click('[data-opt="1"]'); await p.click('[data-pick="1"]'); await p.waitForSelector('#nmYes'); await p.click('#nmYes'); await p.waitForSelector('.nm-theater'); await p.click('.nm-theater .skip'); await p.waitForTimeout(500);
-check(await p.locator('.nm-theater.after').count() === 1, 'skip shows the finished name at once');
-await p.click('#nmDone'); await p.waitForSelector('.nm-kept'); await p.waitForTimeout(500);
+await p.click('[data-opt="1"]'); await p.click('[data-pick="1"]'); await p.waitForSelector('#nmYes'); await p.click('#nmYes'); await p.waitForSelector('.nm-kept'); await p.waitForTimeout(500);
 check(/Kept until/.test(await p.locator('.nm-kept').innerText()), 'the new choice is kept in its turn');
 
 step('Spanish');
