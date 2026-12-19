@@ -1029,6 +1029,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const todo = t.plans.filter((p) => !p.date && !p.done);
     const fit = todo.find((p) => C.pickType(p.type) && fitsDay(chartOf(u), C.pickType(p.type), C.pick.all_ji, y, m, d));
     t.todo = { open: todo.length, fit: fit ? { id: fit.id, name: fit.name, type: fit.type, custom: fit.custom } : null };
+    t.bday = bdaySoon(u); // 会员录的档案里 14 天内的生日：今天页待办下面、会员卡顶上提醒
     const pb = bonusDays(u, t.strip.days[0].date, t.strip.days.at(-1).date);
     addBonus(t.chart, t.day, pb[date]); for (const w of t.strip.days) addBonus(t.chart, w.day, pb[w.date]);
     // 会员一天能问几件事：draw 是最后一件（签页打开就接着它：没掷完的接着掷，求完的显示签文），draws 是今天全部
@@ -1952,13 +1953,24 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   const WX_EN = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
   const luckOf = (a, b) => { const both = a.xi.filter((i) => b.xi.includes(i)); return (both.length ? both.slice(0, 2) : [...new Set([a.xi[0], b.xi[0]])]).map((i) => WX_EN[i]); };
   const pairOf = (a, b) => ({ ...C.pair(a.dm, b.dm), lucky: luckOf(a, b) });
+  // 送礼指南（会员功能，没付费的不给）：朋友最需要的两行五行（礼物往这上面挑）、不宜多送的那一行。
+  // 只给五行的名字，不给日柱和分数，拼不出生日。自己录的档案（kin）生日本来就是他填的，才给下一个生日还有几天
+  const bdayIn = (birth) => { const [ty, tm, td] = bjDay().split('-').map(Number), [, bm, bd] = birth.split('-').map(Number), at = (y) => Date.UTC(y, bm - 1, bd), now = Date.UTC(ty, tm - 1, td); return { m: bm, d: bd, in: Math.round(((at(ty) >= now ? at(ty) : at(ty + 1)) - now) / 86400000) }; };
+  const giftOf = (c, birth) => ({ want: c.xi.slice(0, 2).map((i) => WX_EN[i]), skip: c.ji.length ? WX_EN[c.ji[0]] : null, ...(birth ? { bday: bdayIn(birth) } : {}) });
+  // 生日提醒（今天页待办下面、会员卡顶上）：会员录的档案里，14 天内最近的一个生日，带上最适合送的那一行
+  const BDAY_SOON = 14;
+  function bdaySoon(u) {
+    if (!u.birth_date || !paidPlus(u)) return null;
+    const k = db.all('SELECT * FROM kin WHERE user_id = ? ORDER BY id DESC LIMIT ?', u.id, KIN_CAP).map((k) => ({ k, b: bdayIn(k.birth_date) })).filter((x) => x.b.in <= BDAY_SOON).sort((x, y) => x.b.in - y.b.in)[0];
+    return k ? { kin: k.k.id, name: k.k.name, ...k.b, want: WX_EN[chart({ date: k.k.birth_date }, null, engineVer()).xi[0]] } : null;
+  }
   function friendsOf(u, brief = false, withDm = false) {
     const rows = db.all(`SELECT invitee_id id, created_at, 'invited' src FROM invites WHERE inviter_id = ?
       UNION ALL SELECT inviter_id, created_at, 'inviter' FROM invites WHERE invitee_id = ?
       UNION ALL SELECT CASE WHEN a = ? THEN b ELSE a END, created_at, 'link' FROM friend_links WHERE a = ? OR b = ?`, u.id, u.id, u.id, u.id, u.id);
     const byId = new Map();
     for (const r of rows) if (!byId.has(r.id)) byId.set(r.id, r);
-    const mine = u.birth_date ? chartOf(u) : null;
+    const mine = u.birth_date ? chartOf(u) : null, plus = paidPlus(u);
     const usToday = env.US_EDITION === '1' && mine ? (() => { const [y, m, d] = bjDay().split('-').map(Number); const x = dayOut(mine, y, m, d, false); return { y, m, d, me: { k: x.level.k, s: x.score } }; })() : null;
     // 每位朋友都要排盘、算两周，只取最近的 100 位；brief（美国版今天页）只取 6 位、不算一起做事的日子
     return [...byId.values()].sort((x, y) => (x.created_at < y.created_at ? 1 : -1)).slice(0, brief ? 6 : 100).map((r) => {
@@ -1967,7 +1979,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       const fc = mine && f.birth_date ? chartOf(f) : null;
       // 两个人今天各自的档位（美国版「朋友的今天」）：只给 1–5 档，不给精确分数和日柱，免得被拼出生日
       const tx = fc && usToday ? dayOut(fc, usToday.y, usToday.m, usToday.d, false) : null, today = tx ? { me: usToday.me, them: { k: tx.level.k, s: tx.score } } : undefined;
-      return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...pairOf(mine, fc), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(withDm && fc ? { dm: fc.dm } : {}) };
+      return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...pairOf(mine, fc), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(fc && !brief && !withDm && plus ? { gift: giftOf(fc) } : {}), ...(withDm && fc ? { dm: fc.dm } : {}) };
     }).filter(Boolean);
   }
   // 打开了我的链接、还没注册的朋友：只有两人的画和打开的日子
@@ -1978,15 +1990,15 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   }
   // 合拍档案：会员按生日录入的人。会员到期后，已录的照样能看，只是不能再加
   const KIN_CAP = 50;
-  function kinOut(mine, k) {
+  function kinOut(mine, k, plus) {
     // 不给 TA 今天的状态：每天的状态要 TA 自己注册来看（不然录个生日就能替不注册的人天天看）
     const kc = chart({ date: k.birth_date }, null, engineVer());
-    return { kin: k.id, name: k.name, at: k.created_at, pair: { ...pairOf(mine, kc), best: pairBest(mine, kc) } };
+    return { kin: k.id, name: k.name, at: k.created_at, pair: { ...pairOf(mine, kc), best: pairBest(mine, kc) }, ...(plus ? { gift: giftOf(kc, k.birth_date) } : {}) };
   }
   function kinOf(u) {
     if (!u.birth_date) return [];
-    const mine = chartOf(u);
-    return db.all('SELECT * FROM kin WHERE user_id = ? ORDER BY id DESC LIMIT ?', u.id, KIN_CAP).map((k) => kinOut(mine, k));
+    const mine = chartOf(u), plus = paidPlus(u);
+    return db.all('SELECT * FROM kin WHERE user_id = ? ORDER BY id DESC LIMIT ?', u.id, KIN_CAP).map((k) => kinOut(mine, k, plus));
   }
   // 心灵音乐（2026-12）：按生日写的一首歌，会员每月一首新的。歌在浏览器里现场合成（public/us/js/song.js），这里只给「谱子的配方」。
   // 配方是歌里的五行占比，加起来 100：大头是你的喜用（第一喜用最重，奏主旋律，也定调子和快慢；第二喜用伴奏；第三喜用铺底），
@@ -2124,7 +2136,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '1901-01-01' || date > bjDay() || isNaN(Date.parse(date + 'T12:00:00Z'))) throw bad('生日不对');
     if (db.get('SELECT COUNT(*) n FROM kin WHERE user_id = ?', u.id).n >= KIN_CAP) throw bad(`最多录 ${KIN_CAP} 位`);
     const id = Number(db.run('INSERT INTO kin(user_id, name, birth_date, created_at) VALUES(?,?,?,?)', u.id, name, date, nowIso()).lastInsertRowid);
-    return kinOut(chartOf(u), db.get('SELECT * FROM kin WHERE id = ?', id));
+    return kinOut(chartOf(u), db.get('SELECT * FROM kin WHERE id = ?', id), paidPlus(u));
   });
   route('DELETE', '/api/kin/:id', async ({ req, params }) => {
     const u = requireUser(req);

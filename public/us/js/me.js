@@ -12,6 +12,7 @@ import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
 import { seasonOf, songColors, elColor } from './songname.js';
 import { placeName, passStub, PLANE, topEl } from './mapname.js';
+import { bdayWhen, bdayKey, giftIdea } from './friends.js';
 
 const view = () => $('#view');
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
@@ -19,7 +20,7 @@ const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 // ---------- the members' corner on You ----------
 // One band under the profile. Whatever has something new leads, as one wide card; the rest wait below as a row of icons
 // (it scrolls sideways when there are many), each a way into its own page. What counts as new, in this order: this
-// month's song not played yet; one of the best days to travel within 30 days; a name that may be chosen (three waiting,
+// a friend's birthday within two weeks, again five days before and on the day (with a gift that suits them); this month's song not played yet; one of the best days to travel within 30 days; a name that may be chosen (three waiting,
 // or the 30 days are up); readings left today. A reading comes every day, so it leads only when nothing else does.
 // Opening the leading card marks that piece of news as seen, so the next one can lead. What each part last said is kept
 // on this device, so the band is there at once and doesn't change under the eye.
@@ -39,22 +40,25 @@ const kept = (k) => { const had = store.get(k); return had && String(had.key).sp
 function sigState() {
   const month = localDay().slice(0, 7), day = localDay(), member = !!S.me.access?.memberUntil;
   const song = kept('songCard'), map = kept('mapCard'), name = zh ? null : kept('nameCard'), read = kept('readCard');
+  const bd = kept('bdayCard'), bday = member && bd?.key === `${S.me.user.id}|${day}` ? bd.b : null;
   const trip = map?.trip && daysTo(map.trip) >= 0 && daysTo(map.trip) <= TRIP_DAYS ? map.trip : null;
   const news = { // what each part has that is new, as a token: the same token is the same piece of news
+    bday: bday ? bdayKey(bday) : null,
     song: member ? (store.get('songHeard') !== month ? month : null) : 'locked|' + month,
     map: member && trip ? trip : null,
     name: name?.again ? 'again|' + name.full : name?.ready ? 'ready' : null,
     read: read?.key === `${S.me.user.id}|${day}` && read.left > 0 ? day : null,
   };
   const seen = store.get('sigSeen') || {};
-  const lead = ['song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k]) || (news.read ? 'read' : 'song');
-  return { month, member, song: song?.key === `${S.me.user.id}|${month}` ? song.r : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, news, seen, lead };
+  const lead = ['bday', 'song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k]) || (news.read ? 'read' : 'song');
+  return { month, member, song: song?.key === `${S.me.user.id}|${month}` ? song.r : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, bday, news, seen, lead };
 }
 function sigLead(s) {
   const k = s.lead, mon = MONTHS[Number(s.month.slice(5)) - 1];
-  const wrap = (cls, style, vis, eye, head, line, go) => `<a class="sg-lead sg-l-${cls}" id="sigLead" data-k="${k}" href="#/${{ song: 'music', map: 'map', name: 'name', read: 'oracle' }[k]}"${style ? ` style="${style}"` : ''}>
-        ${vis}<span class="sl-x"><small>${eye}</small><b>${head}</b><i>${line}</i></span>${go}</a>`;
+  const wrap = (cls, style, vis, eye, head, line, go) => `<a class="sg-lead sg-l-${cls}" id="sigLead" data-k="${k}" href="#/${{ bday: 'friends', song: 'music', map: 'map', name: 'name', read: 'oracle' }[k]}"${style ? ` style="${style}"` : ''}>
+        ${vis}<span class="sl-x">${eye ? `<small>${eye}</small>` : ''}<b>${head}</b><i>${line}</i></span>${go}</a>`;
   const go = (cls = '') => `<span class="sl-go ${cls}" aria-hidden="true">${ARROW}</span>`;
+  if (k === 'bday') return wrap('bday', '', big('gift-box'), '', bdayWhen(s.bday), t('Gift idea: {idea}', { idea: giftIdea(s.bday.want) }), go('ink'));
   if (k === 'map') { const n = daysTo(s.trip), d = new Date(s.trip + 'T12:00:00');
     return wrap('map', `--c:${elColor(topEl(s.map.els))}`, big('sig-map'), `${PLANE}${t('Lucky Map')}`, t('Best day to travel'),
       `${d.toLocaleDateString(LOCALE, { weekday: 'long' })} · ${n === 0 ? t('today') : n === 1 ? t('tomorrow') : t('in {n} days', { n })}`,
@@ -77,7 +81,7 @@ function sigIcons(s) {
     ['read', 'oracle', TUBE, t('Reading'), ''],
     ['match', 'friends', pic('sig-match'), t('Match'), ''],
   ];
-  return all.filter(([k]) => k !== s.lead).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${mark(k)}</span><small>${label}</small></a>`).join('');
+  return all.filter(([k]) => k !== (s.lead === 'bday' ? 'match' : s.lead)).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${mark(k)}</span><small>${label}</small></a>`).join('');
 }
 function signature() {
   const until = S.me.access?.memberUntil, s = sigState();
@@ -91,7 +95,7 @@ function sigPaint() {
   const el = $('#sig'); if (!el) return;
   const html = signature();
   if (html !== sigWas) { el.outerHTML = html; sigWas = html; }
-  $('#sigLead')?.addEventListener('click', (e) => { const k = e.currentTarget.dataset.k, s = sigState(); if (s.news[k] && k !== 'read') store.set('sigSeen', { ...s.seen, [k]: s.news[k] }); track('us_me_sig', { lead: k }); });
+  $('#sigLead')?.addEventListener('click', (e) => { const k = e.currentTarget.dataset.k, s = sigState(); if (k === 'bday') store.set('giftOpen', s.bday.kin); if (s.news[k] && k !== 'read') store.set('sigSeen', { ...s.seen, [k]: s.news[k] }); track('us_me_sig', { lead: k }); });
 }
 // ask each part what it has now; the band is painted again as the answers come
 function sigFill() {
@@ -105,7 +109,7 @@ function sigFill() {
     }),
     zh ? null : api('GET', 'name').then((r) => { const n = r.name, c = n?.unlocked && n.chosen != null ? n.candidates[n.chosen] : null;
       store.set('nameCard', { key: String(uid), ready: !!n && !c, again: !!c && !n.keptUntil, full: c?.full || null, pinyin: c?.pinyin || null }); }),
-    (S.today && S.today.date === day ? Promise.resolve(S.today) : data.today(day)).then((td) => { const max = td.oracle?.max || 1, used = (td.draws || (td.draw ? [td.draw] : [])).length; store.set('readCard', { key: `${uid}|${day}`, left: Math.max(0, max - used), max }); }),
+    (S.today && S.today.date === day ? Promise.resolve(S.today) : data.today(day)).then((td) => { store.set('bdayCard', { key: `${uid}|${day}`, b: td.bday || null }); const max = td.oracle?.max || 1, used = (td.draws || (td.draw ? [td.draw] : [])).length; store.set('readCard', { key: `${uid}|${day}`, left: Math.max(0, max - used), max }); }),
   ];
   jobs.filter(Boolean).forEach((j) => j.then(sigPaint, () => {}));
 }

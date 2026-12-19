@@ -114,5 +114,9 @@
  "To-do · {n}": "待办 · {n} 件",
  "Today suits: {what}": "今天适合办：{what}",
  "Do it today": "今天办",
- "On today · {h}": "已排到今天 · {h}"
+ "On today · {h}": "已排到今天 · {h}",
+ "Don’t let it slip": "别忘了准备",
+ "Add to my to-dos": "加入待办",
+ "Gift for {name} · birthday {date}": "给 {name} 准备礼物 · {date} 生日",
+ "Added to your to-dos": "已加入待办"
 }

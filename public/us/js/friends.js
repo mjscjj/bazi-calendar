@@ -114,8 +114,11 @@ export async function pageFriends() {
     $('#flist').innerHTML = (ok.length ? `<div class="card"><div class="sec-h"><h2 class="h3">${t(ok.length === 1 ? '{n} friend' : '{n} friends', { n: ok.length })}</h2></div>${ok.map((f) => { const e = pairEn(f.pair, p.stem, realName(f.name)); return `
       <button class="friend" data-f="${list.indexOf(f)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;padding-left:0;padding-right:0${f === ok[0] ? ';border-top:0' : ''}">
         <img src="${e.art}" alt="" width="56" height="56"><div><h3>${esc(nameOf(f))}<span class="kin-badge${f.kin ? '' : ' inv'}">${f.kin ? t('By birthday') : t('Joined by invite')}</span></h3><p>${esc(e.title)}</p>
-        ${f.today ? `<p class="today2"><em>${t('Today’s score')}</em>${scoreChip(t('Me'), f.today.me)}${scoreChip(nameOf(f), f.today.them)}</p>` : ''}</div><span class="go">›</span></button>`; }).join('')}</div>` : '') + openedHtml(opened, p, ok.length);
+        ${f.today ? `<p class="today2"><em>${t('Today’s score')}</em>${scoreChip(t('Me'), f.today.me)}${scoreChip(nameOf(f), f.today.them)}</p>` : ''}</div>${f.gift ? `<span class="gf-mini" role="button" tabindex="0" data-g="${list.indexOf(f)}" aria-label="${t('Gift guide')}"><img src="art/luck/gift-box.webp" alt="" width="34" height="34">${f.gift.bday && f.gift.bday.in <= 14 ? `<em>${f.gift.bday.in === 0 ? t('Today') : t(f.gift.bday.in === 1 ? '{n} day' : '{n} days', { n: f.gift.bday.in })}</em>` : ''}</span>` : ''}<span class="go">›</span></button>`; }).join('')}</div>` : '') + openedHtml(opened, p, ok.length);
     $$('[data-f]').forEach((b) => b.addEventListener('click', () => friendSheet(list[+b.dataset.f])));
+    $$('[data-g]').forEach((b) => { const go = (e) => { e.stopPropagation(); track('us_gift_from', { at: 'list' }); openGift(list[+b.dataset.g]); }; b.addEventListener('click', go); b.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(e); }); });
+    // from the birthday reminder on Today: straight to that friend's guide
+    const want = store.get('giftOpen'); if (want) { store.del('giftOpen'); const f = list.find((x) => x.kin === want && x.gift); if (f) openGift(f); }
     $$('[data-o]').forEach((b) => b.addEventListener('click', () => friendSheet({ name: '', pair: opened[+b.dataset.o].pair, opened: true })));
   } catch (e) { $('#flist').innerHTML = failed(e.message); }
 }
@@ -171,13 +174,62 @@ function friendSheet(f) {
       ${f.pair.best ? `<p class="label">${t('Best day to do something together')}</p><h3 class="h3" style="margin-top:2px">${fmt(bestDate(f.pair.best), 'full')}</h3><p class="small" style="margin:2px 0 0">${t('The day in the next two weeks that is strongest for both of you.')}</p>` : ''}</div>
     <button class="btn block" id="fShare" style="margin-top:12px">${esc(putName(t('Send {name} our card', { name: '{n}' }), name))}</button>
     ${f.pair.best ? `<button class="btn ghost block" id="fBest" style="margin-top:12px">${esc(putName(t('Send {name} our best day', { name: '{n}' }), name))}</button>` : ''}
+    ${f.gift ? `<button class="gf-entry" id="fGift"><img src="art/luck/gift-box.webp" alt="" width="64" height="64"><span><em>${t('Gift guide')}</em><b>${esc(putName(t('What to give {name}', { name: '{n}' }), name))}</b><small>${t('What they like, and gifts that suit them')}</small></span><i class="go">›</i></button>` : ''}
     ${f.kin ? `<button class="linkbtn kin-del" id="fDel">${t('Remove this profile')}</button>` : ''}`);
   $('#fDel')?.addEventListener('click', async () => {
     if (!confirm(t('Remove {name} from your Match Profiles?', { name }))) return;
     try { await api('DELETE', `kin/${f.kin}`); closeSheet(); pageFriends(); } catch (x) { toast(x.message); }
   });
+  $('#fGift')?.addEventListener('click', () => giftSheet(f, e, name));
   $('#fBest')?.addEventListener('click', () => sendDay(e, f.pair, name, f.pair.best));
   $('#fShare').addEventListener('click', () => sendTo(e, f.pair, name, f.pair.best));
+}
+
+const openGift = (f) => giftSheet(f, pairEn(f.pair, you().stem, realName(f.name)), nameOf(f));
+// the birthday reminder (Today, and the members' card on You): whose birthday, how soon, and one gift that suits them
+export const bdayWhen = (b) => { const name = esc(b.name); return b.in === 0 ? t('Today is {name}’s birthday', { name }) : b.in === 1 ? t('{name}’s birthday is tomorrow', { name }) : t('{name}’s birthday is in {n} days', { name, n: b.in }); };
+export const giftIdea = (el) => t(GIFTS[el].ideas[0]);
+// a birthday is brought up three times: within two weeks, again five days before, and on the day. Each time is its own
+// piece of news (dismissing or opening one leaves the next); bdayOf names the birthday itself (the profile and the year it falls in)
+export const bdayOf = (b) => `${b.kin}|${new Date(Date.now() + b.in * 864e5).getFullYear()}`;
+export const bdayKey = (b) => `${bdayOf(b)}|${b.in === 0 ? 'day' : b.in <= 5 ? 'five' : 'early'}`;
+// The gift guide: what this friend is like (their sign's nature), gifts that suit them (things of the one or two elements
+// that help them most, in three sizes), what to go easy on (the element that weighs on them), a colour to wrap it in, and
+// when to give it (your best day together; for a Match Profile, how far off their birthday is). Members only.
+const TASTE = { 甲: 'Likes things that last and get better with time. Quality over novelty.', 乙: 'Notices the small, pretty details. Charm matters more than price.',
+  丙: 'Loves a gift that is fun to open and to show. Go bright and generous.', 丁: 'Treasures the personal touch: something that shows you listened.',
+  戊: 'Prefers the solid and useful: something they will reach for every week.', 己: 'Feels cared for through comfort: food, home, things made by hand.',
+  庚: 'Respects what is well made and to the point. No frills.', 辛: 'Has an eye for the refined. Small, polished, beautifully packed.',
+  壬: 'Wants room to roam. An experience beats an object.', 癸: 'Moved by the quiet and thoughtful. A handwritten note says as much as the gift.' };
+const GIFTS = {
+  Wood: { feel: 'Something that grows', brings: 'fresh energy and room to grow', ideas: ['A little plant or fresh flowers', 'A beautiful book or a linen throw', 'A day outdoors: a garden, a hike, a class to learn something new'], easy: 'more plants and books than they have room for' },
+  Fire: { feel: 'Something that glows', brings: 'warmth and a spark', ideas: ['A scented candle', 'A warm lamp or a bright scarf', 'A night out: a show, a concert, a dinner to remember'], easy: 'anything loud, flashy or fiery' },
+  Earth: { feel: 'Something that comforts', brings: 'calm and a sense of home', ideas: ['Good chocolate or something homemade', 'A handmade mug or bowl', 'A cosy thing for home: a soft blanket, a cooking class'], easy: 'heavy, bulky things and too many sweets' },
+  Metal: { feel: 'Something finely made', brings: 'clarity and polish', ideas: ['A fine pen or a keyring', 'A piece of jewellery or a watch strap', 'Something made to last: good headphones, a chef’s knife'], easy: 'cold gadgets and stiff, formal things' },
+  Water: { feel: 'Something that flows', brings: 'ease and inspiration', ideas: ['A special tea, coffee or wine', 'A perfume or a bath set', 'A getaway: a weekend by the water, a spa day'], easy: 'drinks and anything dark or moody' },
+};
+const SIZES = ['A small thing', 'A proper gift', 'Something special'];
+function giftSheet(f, e, name) {
+  const g = f.gift, B = S.C.stems[e.them], put = (x) => esc(putName(x, name)), month = (m, d) => fmt(`2024-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, 'md');
+  track('us_gift_open', { kin: !!f.kin });
+  const card = (el) => { const G = GIFTS[el], E = S.C.elements[el], lucky = E.lucky[0];
+    return `<article class="gf-card" style="${elStyle(el)}"><header><img src="art/luck/gift-${el.toLowerCase()}.webp" alt="" width="84" height="84"><div><em>${esc(t(el))}</em><h3>${t(G.feel)}</h3><p>${put(t('Brings {name} {what}.', { name: '{n}', what: t(G.brings) }))}</p></div></header>
+      <ul>${G.ideas.map((x, i) => `<li><span>${t(SIZES[i])}</span><b>${t(x)}</b></li>`).join('')}</ul>
+      <p class="gf-wrap"><i style="background:${lucky[1]}"></i>${t('Wrap it in {color}', { color: `<b>${esc(t(lucky[0]))}</b>` })}</p></article>`; };
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button>
+    <div class="gf">
+      <header class="gf-hd"><img src="art/luck/gift-box.webp" alt="" width="120" height="120"><div><p class="eyebrow">${t('Gift guide')}</p><h2 class="h1">${put(t('What to give {name}', { name: '{n}' }))}</h2></div></header>
+      <section class="gf-like" style="${elStyle(B.element)}"><p class="label">${put(t('What {name} is like', { name: '{n}' }))}</p><h3><i></i>${esc(B.image)}<small>${t(B.polarity)}${zh ? '' : ' '}${t(B.element)}</small></h3><div class="chips">${B.traits.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div><p>${t(TASTE[B.cn])}</p></section>
+      <p class="label gf-l">${t('Gifts that suit them')}</p>
+      ${g.want.map(card).join('')}
+      ${g.skip ? `<p class="gf-easy" style="${elStyle(g.skip)}"><b>${t('Go easy on')}</b>${zh ? '' : ' '}${t(GIFTS[g.skip].easy)}${zh ? '。' : '.'}</p>` : ''}
+      <section class="gf-when"><p class="label">${t('When to give it')}</p>
+          ${g.bday ? `<div class="gf-day"><b>${g.bday.in === 0 ? t('Today') : g.bday.in}</b><span>${g.bday.in === 0 ? put(t('It is {name}’s birthday', { name: '{n}' })) : t(g.bday.in === 1 ? 'day to their birthday · {date}' : 'days to their birthday · {date}', { date: month(g.bday.m, g.bday.d) })}</span></div>` : ''}
+          ${f.pair.best ? `<div class="gf-day soft"><b>${fmt(bestDate(f.pair.best), 'md')}</b><span>${t('Your best day together in the next two weeks: a good day to hand it over')}</span></div>` : ''}</section>
+      <p class="hint" style="text-align:center">${put(t('Read from {name}’s birthday. A guide, not a rule: you know them best.', { name: '{n}' }))}</p>
+      <button class="btn ghost block" id="gfBack">${put(t('Back to you and {name}', { name: '{n}' }))}</button>
+    </div>`, 'gfs');
+  $('#gfBack').addEventListener('click', () => friendSheet(f));
 }
 
 // Match Profiles (members): add anyone by name and birthday. It stays in your account; they get no message

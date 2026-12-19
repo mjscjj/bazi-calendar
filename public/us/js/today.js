@@ -8,6 +8,7 @@ import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, t, zh, LOCALE, byGz, signName, art, elStyle, elOf, stemOf,
   level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, openHelp, helpButton, shareLink } from './core.js';
 import { needAccount } from './onboard.js';
+import { bdayWhen, bdayKey, bdayOf, giftIdea } from './friends.js';
 import { pouchName, timeLeft } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
 
@@ -69,6 +70,25 @@ function todoHtml(best) {
   const fit = td.fit;
   return `<div class="dtodo"><a href="#/calendar?t=todo"><span aria-hidden="true">☐</span> ${t('To-do · {n}', { n: td.open })} <i>›</i></a>
     ${fit ? `<div class="dtodo-fit"><span>✦ ${t('Today suits: {what}', { what: `<b>${esc(planName(fit))}</b>` })}</span><button class="btn sm" id="todoToday" data-id="${fit.id}" data-hour="${best.i}">${t('Do it today')}</button></div>` : ''}</div>`;
+}
+// a friend's birthday within two weeks (members, from their Match Profiles), under the to-dos: whose, how soon and one gift
+// that suits them. Tap it for their gift guide, make it a to-do, or dismiss it. It comes back five days before and on the
+// day (bdayKey); once it is a to-do it only reminds, without offering the to-do again.
+function bdayHtml() {
+  const b = S.today?.bday; if (!b || store.get('bdayOff') === bdayKey(b)) return '';
+  return `<div class="dtodo dbday"><button class="db-x" id="bdOff" aria-label="${t('Dismiss')}">×</button><a href="#/friends" id="bdOpen"><img src="art/luck/gift-box.webp" alt="" width="44" height="44"><span><b>${bdayWhen(b)}</b><small>${t('Gift idea: {idea}', { idea: giftIdea(b.want) })}</small></span></a>
+    ${store.get('bdayTodo') === bdayOf(b) ? '' : `<div class="dtodo-fit"><span>${t('Don’t let it slip')}</span><button class="btn sm" id="bdTodo">${t('Add to my to-dos')}</button></div>`}</div>`;
+}
+function wireBday(card) {
+  const b = S.today?.bday; if (!b) return;
+  const off = () => store.set('bdayOff', bdayKey(b));
+  $('#bdOpen', card)?.addEventListener('click', () => { store.set('giftOpen', b.kin); track('us_gift_from', { at: 'today' }); });
+  $('#bdOff', card)?.addEventListener('click', () => { off(); track('us_bday_off'); $('.dbday', card).remove(); });
+  $('#bdTodo', card)?.addEventListener('click', async () => {
+    try { await api('POST', 'plans', { name: t('Gift for {name} · birthday {date}', { name: b.name, date: fmt(`2024-${String(b.m).padStart(2, '0')}-${String(b.d).padStart(2, '0')}`, 'md') }).slice(0, 60), custom: true, type: '', date: null }); }
+    catch (e) { toast(e.message); return; }
+    off(); store.set('bdayTodo', bdayOf(b)); buzz(10); track('us_bday_todo'); toast(t('Added to your to-dos')); pageToday(null);
+  });
 }
 async function todoToday(b) {
   try { await api('PUT', `plans/${b.dataset.id}`, { date: localDay(), hour: +b.dataset.hour }); }
@@ -154,9 +174,10 @@ function renderDay(animate, dir = 1) {
       ${bandHtml(d.hours, isToday, pinsOn(sel))}
       ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>${t('Right now for you · {level} hour', { level: level(now.level.k).word.toLowerCase() })}</p>` : ''}
       ${plansHtml(d, b)}
-      ${isToday ? todoHtml(b) : ''}
+      ${isToday ? todoHtml(b) + bdayHtml() : ''}
     </div>`;
   $('#todoToday', card)?.addEventListener('click', (e) => todoToday(e.currentTarget));
+  if (isToday) wireBday(card);
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
   card.querySelector('.why-btn').addEventListener('click', () => {
