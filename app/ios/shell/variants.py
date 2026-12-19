@@ -1,5 +1,5 @@
 """Generate the Chinese Xcode project from the US shell. Run after cap sync ios."""
-import json, plistlib, shutil, re
+import json, plistlib, shutil, re, subprocess
 from pathlib import Path
 base = Path("ios/App")
 dest = Path("ios-cn/App")
@@ -16,7 +16,7 @@ if dest.exists():
     # Replace the generated local package link before copying the tree.
     (dest/"CapApp-SPM/symlinks/capacitor-ios").unlink(missing_ok=True)
 shutil.copytree(base, dest, dirs_exist_ok=True, symlinks=True,
-                ignore=shutil.ignore_patterns("xcuserdata", "project.xcworkspace", ".build"))
+                ignore=shutil.ignore_patterns("FlowDayWidget", "xcuserdata", "project.xcworkspace", ".build"))
 (dest/"App/capacitor.config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2)+"\n")
 info = dest/"App/Info.plist"
 plist = plistlib.loads(info.read_bytes())
@@ -25,6 +25,7 @@ plist["GIDClientID"] = "63077910385-21cv3hk93nmvpshsi7rev420ungojqdd.apps.google
 plist["CFBundleURLTypes"][0]["CFBundleURLSchemes"] = [".".join(reversed(plist["GIDClientID"].split(".")))]
 info.write_bytes(plistlib.dumps(plist))
 project = dest/"App.xcodeproj/project.pbxproj"
+subprocess.run(["ruby", "add-widget-target.rb", "--remove-cn"], check=True)
 key = f"PRODUCT_BUNDLE_IDENTIFIER = {us_id};"
 data = project.read_text()
 assert data.count(key) == 2

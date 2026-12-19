@@ -9,6 +9,13 @@ assert '.'.join(reversed(info['GIDClientID'].split('.'))) in info['CFBundleURLTy
 access = plistlib.loads((app/'PrivacyInfo.xcprivacy').read_bytes())['NSPrivacyAccessedAPITypes']
 assert any(item['NSPrivacyAccessedAPIType']=='NSPrivacyAccessedAPICategoryUserDefaults'
            and 'CA92.1' in item['NSPrivacyAccessedAPITypeReasons'] for item in access)
+widget = app/'PlugIns/FlowDayWidget.appex'
+if config['appId'] == 'zone.mindflow.flowday':
+    assert widget.is_dir(), widget
+    for resource in ('Art/dingmao.jpg', 'pillars.json', 'Nunito.ttf'):
+        assert (widget/resource).is_file(), resource
+else:
+    assert not widget.exists(), widget
 for f in app.rglob('*'):
     if f.is_file():
         assert not re.search(rb'/fleet/|/Users/',f.name.encode()+f.read_bytes(),re.I), f

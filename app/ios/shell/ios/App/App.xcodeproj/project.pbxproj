@@ -7,40 +7,94 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		FD1392000000000000000001 /* FlowDayPurchase.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD1392000000000000000002; };
-		FD1393000000000000000001 /* FlowDayNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD1393000000000000000002; };
-		BB0701010000000000000001 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = BB0701010000000000000002 /* GoogleSignIn */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
-		FD781F020A10F77D35652137 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FD781F010A10F77D35652137 /* PrivacyInfo.xcprivacy */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		692FC796B4746D9A75CEB07A /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD763B3F15043889691DE81C /* SwiftUI.framework */; };
+		6D824F30668BF44C1936550F /* Nunito.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 667E0B4098710F3195103963 /* Nunito.ttf */; };
+		71C0948AC407F4C4D8A5747F /* WidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 757ECE4C6533FC21ED43CCAC /* WidgetData.swift */; };
+		748478E242565DD9262A3F84 /* Art in Resources */ = {isa = PBXBuildFile; fileRef = ACF445F23658C1FFCF9A140D /* Art */; };
+		8B2F8001733DA0C9A2B5F49B /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FB17A382B1D48D3D5B5F0BE0 /* WidgetKit.framework */; };
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		B50356FB67F84F9C31D628FF /* FlowDayWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F7980112990C9A28BB2EF262 /* FlowDayWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B6CD6EDF9E1E098E3BC2394C /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 18048CDEFE2CC2236EEE2191 /* Foundation.framework */; };
+		BB0701010000000000000001 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = BB0701010000000000000002 /* GoogleSignIn */; };
+		D54088C964B7771D0D0CA02A /* FlowDayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6424A0CF20EEBFA7A36C4512 /* FlowDayWidget.swift */; };
+		F5670FA1E73B8B3A2BCAAF6F /* pillars.json in Resources */ = {isa = PBXBuildFile; fileRef = 350E08441661D259C7011882 /* pillars.json */; };
+		FD1392000000000000000001 /* FlowDayPurchase.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD1392000000000000000002 /* FlowDayPurchase.swift */; };
+		FD1393000000000000000001 /* FlowDayNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD1393000000000000000002 /* FlowDayNative.swift */; };
+		FD781F020A10F77D35652137 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FD781F010A10F77D35652137 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		06EB458993500E86A9F6EA06 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0E921FDBB9AF91520EC7C553;
+			remoteInfo = FlowDayWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		8B035EBE27B415F08212E4B0 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B50356FB67F84F9C31D628FF /* FlowDayWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
-		FD1392000000000000000002 /* FlowDayPurchase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDayPurchase.swift; sourceTree = "<group>"; };
-		FD1393000000000000000002 /* FlowDayNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDayNative.swift; sourceTree = "<group>"; };
+		18048CDEFE2CC2236EEE2191 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		350E08441661D259C7011882 /* pillars.json */ = {isa = PBXFileReference; includeInIndex = 1; path = pillars.json; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		504EC30E1FED79650016851F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		FD781F010A10F77D35652137 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		6424A0CF20EEBFA7A36C4512 /* FlowDayWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FlowDayWidget.swift; sourceTree = "<group>"; };
+		667E0B4098710F3195103963 /* Nunito.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = Nunito.ttf; sourceTree = "<group>"; };
+		757ECE4C6533FC21ED43CCAC /* WidgetData.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetData.swift; sourceTree = "<group>"; };
+		7CC37F35CFC774988ADE7AC5 /* FlowDayWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = FlowDayWidget.entitlements; sourceTree = "<group>"; };
+		7E832EFA9F3FD45897D836EB /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		ACF445F23658C1FFCF9A140D /* Art */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = Art; sourceTree = "<group>"; };
+		AD763B3F15043889691DE81C /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		F7980112990C9A28BB2EF262 /* FlowDayWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FlowDayWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FB17A382B1D48D3D5B5F0BE0 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		FD1392000000000000000002 /* FlowDayPurchase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDayPurchase.swift; sourceTree = "<group>"; };
+		FD1393000000000000000002 /* FlowDayNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDayNative.swift; sourceTree = "<group>"; };
+		FD781F010A10F77D35652137 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		3FE829BA7236676478D4CC3F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B6CD6EDF9E1E098E3BC2394C /* Foundation.framework in Frameworks */,
+				8B2F8001733DA0C9A2B5F49B /* WidgetKit.framework in Frameworks */,
+				692FC796B4746D9A75CEB07A /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -53,11 +107,28 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		43B385AF1768D1F160A58DFE /* FlowDayWidget */ = {
+			isa = PBXGroup;
+			children = (
+				7E832EFA9F3FD45897D836EB /* Info.plist */,
+				7CC37F35CFC774988ADE7AC5 /* FlowDayWidget.entitlements */,
+				6424A0CF20EEBFA7A36C4512 /* FlowDayWidget.swift */,
+				757ECE4C6533FC21ED43CCAC /* WidgetData.swift */,
+				ACF445F23658C1FFCF9A140D /* Art */,
+				350E08441661D259C7011882 /* pillars.json */,
+				667E0B4098710F3195103963 /* Nunito.ttf */,
+			);
+			name = FlowDayWidget;
+			path = FlowDayWidget;
+			sourceTree = "<group>";
+		};
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				8F9C71B3172021DBC7B1EDCD /* Frameworks */,
+				43B385AF1768D1F160A58DFE /* FlowDayWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -65,6 +136,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				F7980112990C9A28BB2EF262 /* FlowDayWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -89,9 +161,44 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		8F9C71B3172021DBC7B1EDCD /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				914A6E445A2283A4CA4D94FB /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		914A6E445A2283A4CA4D94FB /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				18048CDEFE2CC2236EEE2191 /* Foundation.framework */,
+				FB17A382B1D48D3D5B5F0BE0 /* WidgetKit.framework */,
+				AD763B3F15043889691DE81C /* SwiftUI.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0E921FDBB9AF91520EC7C553 /* FlowDayWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 92E48A3C52A99501B07CE1AD /* Build configuration list for PBXNativeTarget "FlowDayWidget" */;
+			buildPhases = (
+				EAEADB1B818C370CDB88A633 /* Sources */,
+				3FE829BA7236676478D4CC3F /* Frameworks */,
+				C6A29CFBE8C6CE273B55AA4E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FlowDayWidget;
+			productName = FlowDayWidget;
+			productReference = F7980112990C9A28BB2EF262 /* FlowDayWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		504EC3031FED79650016851F /* App */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 504EC3161FED79650016851F /* Build configuration list for PBXNativeTarget "App" */;
@@ -99,10 +206,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				8B035EBE27B415F08212E4B0 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				24015412CB9A9FD93BBD04A2 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -139,7 +248,7 @@
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
-				BB0701010000000000000003 /* GoogleSignIn-iOS */,
+				BB0701010000000000000003 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */,
 			);
 			productRefGroup = 504EC3051FED79650016851F /* Products */;
@@ -147,6 +256,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				0E921FDBB9AF91520EC7C553 /* FlowDayWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -162,6 +272,16 @@
 				FD781F020A10F77D35652137 /* PrivacyInfo.xcprivacy in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C6A29CFBE8C6CE273B55AA4E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				748478E242565DD9262A3F84 /* Art in Resources */,
+				F5670FA1E73B8B3A2BCAAF6F /* pillars.json in Resources */,
+				6D824F30668BF44C1936550F /* Nunito.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -181,7 +301,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EAEADB1B818C370CDB88A633 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D54088C964B7771D0D0CA02A /* FlowDayWidget.swift in Sources */,
+				71C0948AC407F4C4D8A5747F /* WidgetData.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		24015412CB9A9FD93BBD04A2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = FlowDayWidget;
+			target = 0E921FDBB9AF91520EC7C553 /* FlowDayWidget */;
+			targetProxy = 06EB458993500E86A9F6EA06 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC3101FED79650016851F /* LaunchScreen.storyboard */ = {
@@ -307,9 +445,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 11;
+				DEPLOYMENT_POSTPROCESSING = YES;
 				DEVELOPMENT_TEAM = 8342344NJF;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -321,7 +460,6 @@
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = zone.mindflow.flowday;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				DEPLOYMENT_POSTPROCESSING = YES;
 				STRIP_INSTALLED_PRODUCT = YES;
 				STRIP_STYLE = "non-global";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -334,9 +472,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Automatic;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 11;
+				DEPLOYMENT_POSTPROCESSING = YES;
 				DEVELOPMENT_TEAM = 8342344NJF;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -347,12 +486,57 @@
 				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = zone.mindflow.flowday;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				DEPLOYMENT_POSTPROCESSING = YES;
 				STRIP_INSTALLED_PRODUCT = YES;
 				STRIP_STYLE = "non-global";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		7ACFF6990B8E95F2EE5A023B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FlowDayWidget/FlowDayWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 11;
+				DEVELOPMENT_TEAM = 8342344NJF;
+				INFOPLIST_FILE = FlowDayWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = zone.mindflow.flowday.widget;
+				PRODUCT_NAME = FlowDayWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		DDB56A28CD2A26BCEA506A58 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = FlowDayWidget/FlowDayWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 11;
+				DEPLOYMENT_POSTPROCESSING = YES;
+				DEVELOPMENT_TEAM = 8342344NJF;
+				INFOPLIST_FILE = FlowDayWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = zone.mindflow.flowday.widget;
+				PRODUCT_NAME = FlowDayWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = "non-global";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -377,6 +561,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		92E48A3C52A99501B07CE1AD /* Build configuration list for PBXNativeTarget "FlowDayWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DDB56A28CD2A26BCEA506A58 /* Release */,
+				7ACFF6990B8E95F2EE5A023B /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -387,23 +580,26 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		BB0701010000000000000003 /* GoogleSignIn-iOS */ = {
+		BB0701010000000000000003 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/google/GoogleSignIn-iOS.git";
-			requirement = {kind = exactVersion; version = 9.2.0; };
+			requirement = {
+				kind = exactVersion;
+				version = 9.2.0;
+			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		BB0701010000000000000002 /* GoogleSignIn */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = BB0701010000000000000003 /* GoogleSignIn-iOS */;
-			productName = GoogleSignIn;
-		};
 		4D22ABE82AF431CB00220026 /* CapApp-SPM */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */;
 			productName = "CapApp-SPM";
+		};
+		BB0701010000000000000002 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB0701010000000000000003 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
