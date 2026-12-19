@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../server/db.js';
 import { createServer } from '../server/app.js';
-import { normalize, findings, eight, optimize, doorFacing, STARTERS } from '../server/home.js';
+import { normalize, findings, eight, optimize, doorFacing, STARTERS, liftLines, planIssues } from '../server/home.js';
 
 const me = { xi: ['Wood', 'Fire'], ji: ['Metal'] };
 const room = (type, x, y, w, h) => ({ type, x, y, w, h });
@@ -57,7 +57,9 @@ let s, db, base;
 const reads = [];
 const fakeFetch = async (url, opts) => {
   if (String(url).endsWith('/responses')) { const b = JSON.parse(opts.body); reads.push(b);
-    const plan = { ...STARTERS.two, is_plan: true, north_known: true }; return new Response(JSON.stringify({ output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(plan) }] }] }), { status: 200 }); }
+    const t2 = STARTERS.two, xs = [...new Set(t2.rooms.flatMap((r) => [r.x, r.x + r.w]))].sort((a, b) => a - b), ys = [...new Set(t2.rooms.flatMap((r) => [r.y, r.y + r.h]))].sort((a, b) => a - b);
+    const plan = { is_plan: true, north_known: true, north: 0, unit: 'image', xs, ys, labels: t2.rooms.map((r, i) => `${r.type} ${i}`), items: t2.items.map((it) => ({ w: 10, h: 10, ...it })), doors: t2.doors, windows: t2.windows,
+      rooms: t2.rooms.map((r, i) => ({ label: `${r.type} ${i}`, type: r.type, x0: xs.indexOf(r.x), x1: xs.indexOf(r.x + r.w), y0: ys.indexOf(r.y), y1: ys.indexOf(r.y + r.h) })) }; return new Response(JSON.stringify({ output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(plan) }] }] }), { status: 200 }); }
   return globalThis.fetch(url, opts);
 };
 before(async () => {
@@ -116,4 +118,29 @@ test('reading a picture needs the person’s permission, and sends only the pict
   assert.equal(r.status, 200); assert.equal(r.data.plan.rooms.length, STARTERS.two.rooms.length); assert.equal(r.data.northKnown, true);
   const sent = JSON.stringify(reads[0].input);
   assert.ok(sent.includes(PNG)); assert.equal(sent.includes('upload@example.com'), false); assert.equal(sent.includes('1990'), false);
+});
+
+test('读图：墙线答案变成户型，同名相邻的几块是同一间房，挑空不算', () => {
+  const out = { xs: [0, 3000, 6000], ys: [0, 2000, 5000], labels: ['LIVING', 'BED', 'VOID'],
+    rooms: [{ label: 'LIVING', type: 'living', x0: 0, x1: 1, y0: 0, y1: 2 }, { label: 'LIVING', type: 'living', x0: 1, x1: 2, y0: 1, y1: 2 }, { label: 'BED', type: 'bedroom', x0: 1, x1: 2, y0: 0, y1: 1 }, { label: 'VOID', type: 'void', x0: 0, x1: 1, y0: 0, y1: 1 }],
+    items: [{ type: 'bed', x: 3500, y: 200, w: 1500, h: 1600, dir: 0 }], doors: [{ x: 1500, y: 5000, main: true }], windows: [], north: 0 };
+  const raw = liftLines(out);
+  assert.equal(raw.rooms.length, 3);
+  assert.deepEqual(raw.rooms.map((r) => [Math.round(r.x), Math.round(r.y), Math.round(r.w), Math.round(r.h)]), [[0, 0, 50, 83], [50, 33, 50, 50], [50, 0, 50, 33]]);
+  assert.ok(raw.rooms[0].part && raw.rooms[0].part === raw.rooms[1].part && !raw.rooms[2].part);
+  assert.deepEqual(planIssues(out, raw).filter((x) => !/VOID/.test(x)), []);
+  const plan = normalize(raw);
+  assert.equal(plan.rooms[0].part, plan.rooms[1].part);
+  assert.ok(!plan.doors.some((d) => d.auto && d.x === 50 && d.y > 33 && d.y < 83), 'no door between two pieces of the same room');
+});
+
+test('读图：检查能发现重叠和漏掉的房间名', () => {
+  const out = { xs: [0, 10, 20], ys: [0, 10], labels: ['A', 'B', 'C'], rooms: [{ label: 'A', type: 'living', x0: 0, x1: 2, y0: 0, y1: 1 }, { label: 'B', type: 'bedroom', x0: 1, x1: 2, y0: 0, y1: 1 }], doors: [], windows: [], items: [] };
+  const issues = planIssues(out, liftLines(out));
+  assert.ok(issues.some((x) => /overlap/.test(x)) && issues.some((x) => /"C"/.test(x)) && issues.some((x) => /main entrance/.test(x)));
+});
+
+test('户型最多留 24 间房', () => {
+  const rooms = Array.from({ length: 20 }, (_, i) => ({ type: 'bedroom', x: (i % 5) * 20, y: Math.floor(i / 5) * 20, w: 20, h: 20 }));
+  assert.equal(normalize({ rooms }).rooms.length, 20);
 });

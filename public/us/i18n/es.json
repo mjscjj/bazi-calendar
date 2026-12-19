@@ -2081,7 +2081,7 @@
  "Energy from the door": "Energía desde la puerta",
  "energy that stays, not rushes out": "energía que se queda, no que se escapa",
  "Fastest": "Lo más rápido",
- "Finding the rooms, the door, the bed, mirrors and seats. About half a minute.": "Buscando las habitaciones, la puerta, la cama, los espejos y los asientos. Medio minuto.",
+ "Measuring the walls, finding each room, the door, the bed, mirrors and seats, then checking it all once more. Up to a minute.": "Midiendo las paredes, buscando cada habitación, la puerta, la cama, los espejos y los asientos, y revisándolo todo otra vez. Hasta un minuto.",
  "Floor plan reading": "Lectura del plano",
  "Focus longer": "Más concentración",
  "Front door": "Puerta de entrada",
@@ -2138,5 +2138,6 @@
  "Mark the front door and the windows.": "Marca la puerta de entrada y las ventanas.",
  "Draw the bed, mirrors, sofa, desk and stove where they are.": "Dibuja la cama, los espejos, el sofá, el escritorio y la cocina donde están.",
  "Add an arrow for north if you know it, then take a photo.": "Añade una flecha al norte si lo sabes, y hazle una foto.",
- "Chinese Name": "Nombre chino"
+ "Chinese Name": "Nombre chino",
+ "Storage": "Trastero"
 }

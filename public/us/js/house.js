@@ -9,7 +9,7 @@ import { allowAI } from './ai-permissions.js';
 
 const view = () => $('#view');
 const here = () => location.hash.startsWith('#/house');
-const ROOMS = { living: ['Living room', '#f6ecd9'], bedroom: ['Bedroom', '#e3e9f6'], kitchen: ['Kitchen', '#fbe6d4'], bath: ['Bathroom', '#dcefee'], dining: ['Dining', '#f3ead0'], study: ['Study', '#e6efdd'], hall: ['Hall', '#efebe4'], balcony: ['Balcony', '#e4f1e0'] };
+const ROOMS = { living: ['Living room', '#f6ecd9'], bedroom: ['Bedroom', '#e3e9f6'], kitchen: ['Kitchen', '#fbe6d4'], bath: ['Bathroom', '#dcefee'], dining: ['Dining', '#f3ead0'], study: ['Study', '#e6efdd'], hall: ['Hall', '#efebe4'], balcony: ['Balcony', '#e4f1e0'], store: ['Storage', '#ece6dc'] };
 const ITEMS = { bed: 'Bed', mirror: 'Mirror', sofa: 'Sofa', desk: 'Desk', stove: 'Stove', sink: 'Sink', toilet: 'Toilet', wardrobe: 'Wardrobe', table: 'Table', tv: 'TV' };
 const SIZE = { bed: [20, 24], mirror: [10, 2], sofa: [22, 9], desk: [16, 8], stove: [9, 6], sink: [9, 6], toilet: [6, 8], wardrobe: [18, 6], table: [14, 10], tv: [14, 3] };
 const DIR8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -69,12 +69,24 @@ function heatImg(h) {
   g.putImageData(im, 0, 0);
   return `<image href="${c.toDataURL()}" x="0" y="0" width="100" height="100" preserveAspectRatio="none" filter="url(#hBlur)" clip-path="url(#hClip)" class="hheat"/>`;
 }
+// the wall two touching rooms share, trimmed off the corners so the outline stays closed
+function joinSeg(a, b) {
+  const e = 1.5, in1 = 0.9;
+  for (const [p, q] of [[a, b], [b, a]]) {
+    if (Math.abs(p.x + p.w - q.x) < e) { const y0 = Math.max(p.y, q.y) + in1, y1 = Math.min(p.y + p.h, q.y + q.h) - in1; if (y1 > y0) return [q.x, y0, q.x, y1]; }
+    if (Math.abs(p.y + p.h - q.y) < e) { const x0 = Math.max(p.x, q.x) + in1, x1 = Math.min(p.x + p.w, q.x + q.w) - in1; if (x1 > x0) return [x0, q.y, x1, q.y]; }
+  }
+  return null;
+}
 // opts: heat, sectors (the report's eight + stars), sel, step (a step to show: ghost of where it was, arrow to where it goes), edit
 function planSvg(plan, o = {}) {
   const b = box(plan), pad = o.sectors ? 20 : 6, c = centre(plan), R = Math.max(b.w, b.h) / 2 + 8;
   const vb = `${b.x0 - pad} ${b.y0 - pad} ${b.w + pad * 2} ${b.h + pad * 2}`;
   const rooms = plan.rooms.map((r) => `<rect class="hr${o.sel === r.id ? ' on' : ''}" data-room="${r.id}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${ROOMS[r.type][1]}"/>`).join('');
-  const labels = plan.rooms.map((r) => `<text class="hrl" x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + (o.edit ? 0 : 0)}" style="font-size:${Math.min(4.2, r.w / 6)}px">${esc(t(ROOMS[r.type][0]))}</text>`).join('');
+  // a room read as several pieces (an L-shaped living room) shows as one: one label on its biggest piece, no wall between the pieces
+  const big = (r) => !r.part || !plan.rooms.some((q) => q.part === r.part && q !== r && (q.w * q.h > r.w * r.h || (q.w * q.h === r.w * r.h && plan.rooms.indexOf(q) < plan.rooms.indexOf(r))));
+  const joins = plan.rooms.flatMap((a, i) => plan.rooms.slice(i + 1).filter((b) => a.part && a.part === b.part).map((b) => joinSeg(a, b)).filter(Boolean).map((s) => `<path d="M${s[0]} ${s[1]}L${s[2]} ${s[3]}"/>`)).join('');
+  const labels = plan.rooms.filter(big).map((r) => `<text class="hrl" x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + (o.edit ? 0 : 0)}" style="font-size:${Math.min(4.2, r.w / 6)}px">${esc(t(ROOMS[r.type][0]))}</text>`).join('');
   const doors = plan.doors.map((d, i) => { const w = wallOf(plan, d), L = d.main ? 5 : 4; return `<g class="hd${d.main ? ' main' : ''}${o.sel === 'd' + i ? ' on' : ''}" data-door="${i}"><path d="${w.hz ? `M${d.x - L} ${w.y}H${d.x + L}` : `M${w.x} ${d.y - L}V${d.y + L}`}"/>${d.main ? `<circle cx="${d.x}" cy="${d.y}" r="3.4"/>` : ''}</g>`; }).join('');
   const wins = plan.windows.map((d, i) => { const w = wallOf(plan, d); return `<path class="hw${o.sel === 'w' + i ? ' on' : ''}" data-win="${i}" d="${w.hz ? `M${d.x - 5} ${w.y}H${d.x + 5}` : `M${w.x} ${d.y - 5}V${d.y + 5}`}"/>`; }).join('');
   const items = plan.items.map((it) => glyph(it, (o.sel === it.id ? 'on ' : '') + (o.step?.item === it.id ? 'hot' : ''))).join('');
@@ -91,8 +103,9 @@ function planSvg(plan, o = {}) {
   }
   return `<svg class="hplan${o.edit ? ' edit' : ''}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
     <defs><filter id="hBlur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.6"/></filter><clipPath id="hClip">${plan.rooms.map((r) => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`).join('')}</clipPath>
+      ${joins ? `<mask id="hJoin" maskUnits="userSpaceOnUse" x="${b.x0 - pad}" y="${b.y0 - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}"><rect x="${b.x0 - pad}" y="${b.y0 - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" fill="#fff"/><g class="hjoin">${joins}</g></mask>` : ''}
       <marker id="hArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e2703a"/></marker></defs>
-    <g class="hrooms">${rooms}</g>${o.heat ? heatImg(o.heat) : ''}${o.sectors ? sect.split('</g>')[0] + '</g>' : ''}<g class="hwalls">${plan.rooms.map((r) => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`).join('')}</g>
+    <g class="hrooms">${rooms}</g>${o.heat ? heatImg(o.heat) : ''}${o.sectors ? sect.split('</g>')[0] + '</g>' : ''}<g class="hwalls"${joins ? ' mask="url(#hJoin)"' : ''}>${plan.rooms.map((r) => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`).join('')}</g>
     ${wins}${doors}${labels}${items}${extra}${o.sectors ? sect.slice(sect.indexOf('</g>') + 4) : ''}
     ${o.edit && o.selRoom ? `<rect class="hgrip" data-grip="1" x="${o.selRoom.x + o.selRoom.w - 3}" y="${o.selRoom.y + o.selRoom.h - 3}" width="6" height="6" rx="1.5"/>` : ''}</svg>`;
 }
@@ -141,7 +154,7 @@ async function upload(file) {
   let url;
   try { const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); url = c.toDataURL('image/jpeg', 0.85); }
   catch { toast(t('That file could not be opened as a picture.')); return; }
-  el.innerHTML = `<div class="card hs-reading"><div class="hs-scan"><img src="${url}" alt=""><i></i></div><h2 class="h3">${t('Reading your floor plan…')}</h2><p class="muted">${t('Finding the rooms, the door, the bed, mirrors and seats. About half a minute.')}</p></div>`;
+  el.innerHTML = `<div class="card hs-reading"><div class="hs-scan"><img src="${url}" alt=""><i></i></div><h2 class="h3">${t('Reading your floor plan…')}</h2><p class="muted">${t('Measuring the walls, finding each room, the door, the bed, mirrors and seats, then checking it all once more. Up to a minute.')}</p></div>`;
   track('us_house_upload');
   try { const r = await api('POST', 'home/read', { image: url }); if (!here()) return; plan = r.plan; photo = url; mode = 'edit'; sel = null; draw(); scrollTo(0, 0); if (!r.northKnown) toast(t('Check which way is north: the plan did not say.')); }
   catch (x) { if (!here()) return; toast(x.message); mode = 'start'; draw(); }
@@ -200,7 +213,7 @@ function wireEditor(el) {
     if (d.k !== 'grip') sel = d.id || sel; buzz(4); editor(el);
   };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-  $('#hsType')?.addEventListener('change', (e) => { plan.rooms.find((r) => r.id === sel).type = e.target.value; editor(el); });
+  $('#hsType')?.addEventListener('change', (e) => { const r = plan.rooms.find((q) => q.id === sel); for (const q of plan.rooms) if (q === r || (r.part && q.part === r.part)) q.type = e.target.value; editor(el); });
   $('#hsRot')?.addEventListener('click', () => { const i = plan.items.find((q) => q.id === sel), [cx, cy] = mid(i); i.dir = (i.dir + 1) % 4; [i.w, i.h] = [i.h, i.w]; i.x = cx - i.w / 2; i.y = cy - i.h / 2; editor(el); });
   $('#hsDel')?.addEventListener('click', () => { if (/^d\d+$/.test(sel)) plan.doors.splice(+sel.slice(1), 1); else if (/^w\d+$/.test(sel)) plan.windows.splice(+sel.slice(1), 1); else if (plan.rooms.some((r) => r.id === sel)) { if (plan.rooms.length < 2) return; plan.items = plan.items.filter((i) => i.room !== sel); plan.rooms = plan.rooms.filter((r) => r.id !== sel); } else plan.items = plan.items.filter((i) => i.id !== sel); sel = null; editor(el); });
   $$('[data-add]', el).forEach((b) => b.onclick = () => { const k = b.dataset.add, r = plan.rooms.find((q) => q.id === sel) || plan.rooms.find((q) => q.id === plan.items.find((i) => i.id === sel)?.room) || [...plan.rooms].sort((a, c) => c.w * c.h - a.w * a.h)[0], [w, h] = SIZE[k], id = 'n' + Date.now().toString(36);

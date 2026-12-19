@@ -8,7 +8,7 @@
 // 优化：床、镜子、书桌、沙发在各自房间里沿四面墙试位置，挑总分最高的；挪不了的给化解办法（只算回一部分分）。
 // 输出只有 key 和数字，文案在页面上（i18n）。
 
-export const ROOMS = ['living', 'bedroom', 'kitchen', 'bath', 'dining', 'study', 'hall', 'balcony'];
+export const ROOMS = ['living', 'bedroom', 'kitchen', 'bath', 'dining', 'study', 'hall', 'balcony', 'store'];
 export const ITEMS = ['bed', 'mirror', 'sofa', 'desk', 'stove', 'sink', 'toilet', 'wardrobe', 'table', 'tv'];
 export const SIZE = { bed: [20, 24], mirror: [10, 2], sofa: [22, 9], desk: [16, 8], stove: [9, 6], sink: [9, 6], toilet: [6, 8], wardrobe: [18, 6], table: [14, 10], tv: [14, 3] };
 const DIR8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -31,13 +31,15 @@ const VEC = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // dir 0 上 1 右 2 下 3 左
 // ---------- 收拾一下外面来的户型：只留认识的东西，数字夹在图内，家具归到所在房间 ----------
 export function normalize(raw) {
   const num = (v, a, b, d) => (Number.isFinite(+v) ? clamp(+v, a, b) : d);
-  const rooms = (Array.isArray(raw?.rooms) ? raw.rooms : []).slice(0, 14).map((r, i) => {
+  const rooms = (Array.isArray(raw?.rooms) ? raw.rooms : []).slice(0, 24).map((r, i) => {
     const w = num(r.w, 6, 100, 20), h = num(r.h, 6, 100, 20);
-    return { id: `r${i}`, type: ROOMS.includes(r.type) ? r.type : 'living', x: num(r.x, 0, 100 - w, 0), y: num(r.y, 0, 100 - h, 0), w, h };
+    const room = { id: `r${i}`, type: ROOMS.includes(r.type) ? r.type : 'living', x: num(r.x, 0, 100 - w, 0), y: num(r.y, 0, 100 - h, 0), w, h };
+    if (typeof r.part === 'string' && r.part) room.part = r.part.slice(0, 12); // 同一间房拆成的几块（L 形客厅）：画成一间，中间没有墙
+    return room;
   });
   if (!rooms.length) throw new Error('no rooms');
   const roomAt = (x, y) => rooms.find((r) => inside(r, x, y)) || rooms.map((r) => [Math.hypot(mid(r)[0] - x, mid(r)[1] - y), r]).sort((a, b) => a[0] - b[0])[0][1];
-  const items = (Array.isArray(raw?.items) ? raw.items : []).filter((it) => ITEMS.includes(it.type)).slice(0, 30).map((it, i) => {
+  const items = (Array.isArray(raw?.items) ? raw.items : []).filter((it) => ITEMS.includes(it.type)).slice(0, 40).map((it, i) => {
     const dir = [0, 1, 2, 3].includes(+it.dir) ? +it.dir : 0, [sw, sh] = SIZE[it.type], side = dir % 2 === 1;
     const w = num(it.w, 2, 40, side ? sh : sw), h = num(it.h, 2, 40, side ? sw : sh);
     const x = num(it.x, 0, 100 - w, 0), y = num(it.y, 0, 100 - h, 0);
@@ -67,7 +69,7 @@ const onSeg = (s, d, pad = 2.5) => d.x >= Math.min(s.x0, s.x1) - pad && d.x <= M
 function autoDoors(plan) {
   for (const r of plan.rooms) {
     if (HUB.has(r.type)) continue;
-    const walls = plan.rooms.filter((o) => o !== r).map((o) => ({ o, s: shared(r, o) })).filter((x) => x.s);
+    const walls = plan.rooms.filter((o) => o !== r && !(r.part && o.part === r.part)).map((o) => ({ o, s: shared(r, o) })).filter((x) => x.s);
     if (walls.some((x) => plan.doors.some((d) => !d.main && onSeg(x.s, d)))) continue;
     if (plan.doors.some((d) => d.main && inside(r, d.x, d.y, 1.5)) && !walls.length) continue;
     const pick = walls.sort((a, b) => (HUB.has(b.o.type) ? 1 : 0) - (HUB.has(a.o.type) ? 1 : 0))[0];
@@ -259,29 +261,92 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const rect = (types, extra = {}) => ({ type: 'object', additionalProperties: false, required: ['type', 'x', 'y', 'w', 'h', ...Object.keys(extra)], properties: { type: { type: 'string', enum: types }, x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' }, ...extra } });
-const READ_SCHEMA = { type: 'object', additionalProperties: false, required: ['is_plan', 'rooms', 'items', 'doors', 'windows', 'north', 'north_known'],
-  properties: { is_plan: { type: 'boolean' }, rooms: { type: 'array', items: rect(ROOMS) }, items: { type: 'array', items: rect(ITEMS, { dir: { type: 'integer', enum: [0, 1, 2, 3] } }) },
-    doors: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['x', 'y', 'main'], properties: { x: { type: 'number' }, y: { type: 'number' }, main: { type: 'boolean' } } } },
-    windows: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['x', 'y'], properties: { x: { type: 'number' }, y: { type: 'number' } } } },
-    north: { type: 'number' }, north_known: { type: 'boolean' } } };
+// 模型不直接报坐标（看图的模型认字强、估位置弱）：先抄下图上每个房间的名字，再列出所有墙线的位置（有尺寸标注就按毫米累加），
+// 每个房间只说「从第几条竖线到第几条竖线、第几条横线到第几条横线」，房间天然贴合、不重叠、比例准。
+// 读完程序查一遍（重叠、名字对不上、空洞），有问题把问题清单连同第一次的答案再给模型改一次。
+const READ_TYPES = [...ROOMS, 'void'];
+const num = { type: 'number' }, int = { type: 'integer' };
+const obj = (props) => ({ type: 'object', additionalProperties: false, required: Object.keys(props), properties: props });
+const READ_SCHEMA = obj({
+  is_plan: { type: 'boolean' }, labels: { type: 'array', items: { type: 'string' } }, unit: { type: 'string', enum: ['mm', 'image'] },
+  xs: { type: 'array', items: num }, ys: { type: 'array', items: num },
+  rooms: { type: 'array', items: obj({ label: { type: 'string' }, type: { type: 'string', enum: READ_TYPES }, x0: int, x1: int, y0: int, y1: int }) },
+  items: { type: 'array', items: obj({ type: { type: 'string', enum: ITEMS }, x: num, y: num, w: num, h: num, dir: { type: 'integer', enum: [0, 1, 2, 3] } }) },
+  doors: { type: 'array', items: obj({ x: num, y: num, main: { type: 'boolean' } }) },
+  windows: { type: 'array', items: obj({ x: num, y: num }) },
+  north: num, north_known: { type: 'boolean' },
+});
+// 同名、同类、贴着的几块是同一间房，给它们同一个 part
+export function joinParts(rooms) {
+  const g = rooms.map((_, i) => i);
+  for (let again = true; again;) { again = false; for (let i = 0; i < rooms.length; i++) for (let j = 0; j < rooms.length; j++) { const a = rooms[i], b = rooms[j]; if (g[i] !== g[j] && a.label === b.label && a.type === b.type && shared(a, b)) { g[i] = g[j] = Math.min(g[i], g[j]); again = true; } } }
+  rooms.forEach((r, i) => { delete r.part; if (g.filter((x) => x === g[i]).length > 1) r.part = `p${g[i]}`; });
+  return rooms;
+}
+// 墙线答案 → 100×100 的户型（挑空、外面的地方不算房间）
+export function liftLines(out) {
+  const xs = [...(out.xs || [])].map(Number).filter(Number.isFinite).sort((a, b) => a - b), ys = [...(out.ys || [])].map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+  if (xs.length < 2 || ys.length < 2) return null;
+  const ox = xs[0], oy = ys[0], k = 100 / Math.max(xs.at(-1) - ox, ys.at(-1) - oy, 1e-9);
+  const X = (v) => (v - ox) * k, Y = (v) => (v - oy) * k, at = (arr, i) => arr[clamp(Math.round(i), 0, arr.length - 1)];
+  const rooms = [];
+  for (const r of out.rooms || []) {
+    const x0 = at(xs, Math.min(r.x0, r.x1)), x1 = at(xs, Math.max(r.x0, r.x1)), y0 = at(ys, Math.min(r.y0, r.y1)), y1 = at(ys, Math.max(r.y0, r.y1));
+    if (r.type === 'void' || x1 <= x0 || y1 <= y0) continue;
+    rooms.push({ type: ROOMS.includes(r.type) ? r.type : 'hall', label: String(r.label || '').slice(0, 40), x: X(x0), y: Y(y0), w: (x1 - x0) * k, h: (y1 - y0) * k });
+  }
+  joinParts(rooms);
+  const pt = (p) => ({ ...p, x: X(p.x), y: Y(p.y) });
+  return { north: out.north, rooms, items: (out.items || []).map((it) => ({ ...pt(it), w: it.w * k, h: it.h * k })), doors: (out.doors || []).map(pt), windows: (out.windows || []).map(pt) };
+}
+// 程序能查出来的毛病，说给模型听
+export function planIssues(out, raw) {
+  const bad = [];
+  if (!raw) return ['Need at least two wall lines on each axis.'];
+  const area = (r) => r.w * r.h, R = raw.rooms;
+  for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
+    const a = R[i], b = R[j], ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (ox > 0.5 && oy > 0.5 && ox * oy > 0.03 * Math.min(area(a), area(b))) bad.push(`Rooms "${a.label}" and "${b.label}" overlap; rooms must only share walls.`);
+  }
+  const named = new Set((out.rooms || []).map((r) => String(r.label).trim().toLowerCase()));
+  for (const l of out.labels || []) if (!named.has(String(l).trim().toLowerCase())) bad.push(`The label "${l}" has no room; every label needs a room (use the label text exactly as the room's label), or remove it from labels if it is not a room.`);
+  for (const r of out.rooms || []) {
+    const n = (v, arr) => Number.isInteger(v) && v >= 0 && v < arr.length;
+    if (!n(r.x0, out.xs || []) || !n(r.x1, out.xs || []) || !n(r.y0, out.ys || []) || !n(r.y1, out.ys || [])) bad.push(`Room "${r.label}" uses a wall-line index that does not exist.`);
+    else if (r.x1 <= r.x0 || r.y1 <= r.y0) bad.push(`Room "${r.label}" has zero or negative size (x1 must be greater than x0, y1 greater than y0).`);
+  }
+  if (!(out.doors || []).some((d) => d.main)) bad.push('No door is marked as the main entrance.');
+  return bad;
+}
 export function makeReader(env, fetchImpl = globalThis.fetch) {
   const PROMPT = fs.readFileSync(path.join(HERE, '../content/home-read-prompt.md'), 'utf8');
   const mode = env.CHAT_AI === 'openai' && env.OPENAI_API_KEY ? 'openai' : env.CHAT_AI === 'fake' ? 'fake' : null;
   const base = (env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, ''), model = env.HOME_MODEL || env.CHAT_MODEL || 'gpt-6.2-sol';
-  return { mode, async read(dataUrl) {
-    if (mode === 'fake') return { ...STARTERS.one, north_known: false, is_plan: true };
-    if (mode !== 'openai') throw new Error('no model');
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), parseInt(env.HOME_TIMEOUT_MS || '120000', 10));
+  const ask = async (content, ms) => {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
     try {
       const r = await fetchImpl(base + '/responses', { method: 'POST', signal: ctl.signal, headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, reasoning: { effort: env.HOME_EFFORT || 'medium' }, max_output_tokens: 8000,
-          input: [{ role: 'user', content: [{ type: 'input_text', text: PROMPT }, { type: 'input_image', image_url: dataUrl }] }],
+        body: JSON.stringify({ model, reasoning: { effort: env.HOME_EFFORT || 'medium' }, max_output_tokens: 16000, input: [{ role: 'user', content }],
           text: { format: { type: 'json_schema', name: 'floor_plan', strict: true, schema: READ_SCHEMA } } }) });
       if (!r.ok) throw new Error(`openai ${r.status}: ${(await r.text()).slice(0, 300)}`);
       const j = await r.json(), text = (j.output || []).flatMap((o) => o.content || []).find((c) => c.type === 'output_text')?.text;
       return JSON.parse(text);
     } finally { clearTimeout(timer); }
+  };
+  return { mode, async read(dataUrl, { onStep } = {}) {
+    if (mode === 'fake') return { ...STARTERS.one, north_known: false, is_plan: true };
+    if (mode !== 'openai') throw new Error('no model');
+    const ms = parseInt(env.HOME_TIMEOUT_MS || '150000', 10), img = { type: 'input_image', image_url: dataUrl, detail: 'high' };
+    let out = await ask([{ type: 'input_text', text: PROMPT }, img], ms);
+    if (!out.is_plan) return { is_plan: false, rooms: [] };
+    let raw = liftLines(out), issues = planIssues(out, raw);
+    if (issues.length) { // 改一次
+      onStep?.('check');
+      const fix = await ask([{ type: 'input_text', text: `${PROMPT}\n\n---\nYour first answer was:\n${JSON.stringify(out)}\n\nA check found these problems:\n- ${issues.join('\n- ')}\n\nLook at the plan again and return the corrected full answer.` }, img], ms).catch(() => null);
+      const raw2 = fix?.is_plan ? liftLines(fix) : null;
+      if (raw2 && planIssues(fix, raw2).length <= issues.length) { out = fix; raw = raw2; issues = planIssues(fix, raw2); }
+    }
+    return { ...raw, is_plan: true, north_known: !!out.north_known, labels: out.labels, issues };
   } };
 }
 
