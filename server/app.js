@@ -1179,7 +1179,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const r = db.get("SELECT * FROM draws WHERE user_id = ? AND day = ? AND matter = ? AND status = 'done'", u.id, day, matter);
     if (!r) throw new HttpError(404, 'Lot not found');
     if (C.lot(r.lot_no, 0).grade !== '下签') throw bad('Only a Lower lot can be burned');
-    if (!r.burned_at) { db.run('UPDATE draws SET burned_at = ? WHERE user_id = ? AND day = ? AND matter = ?', nowIso(), u.id, day, matter); earnPouch(u, 'burn'); }
+    if (!r.burned_at) { db.run('UPDATE draws SET burned_at = ? WHERE user_id = ? AND day = ? AND matter = ?', nowIso(), u.id, day, matter); burnPouch(u, day, matter); }
     return { ok: true, day, matter, pouch: pouchState(u) };
   });
   // 解签（the lot master's reading）：真付费会员，一支签逐句讲签诗，落到问的事和那天的命盘上；每支签每种语言只生成一次（draws.reading）。
@@ -1621,16 +1621,19 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   // 进度从哪天算起：上一次（这一周之前）拿到福袋后的那个周一；一直没拿到就一直攒着
   // 善行和静心每周一清零：只算这一周（周一到周日）记的，上周没攒满的不带过来
   const countFrom = () => monday();
-  // 满了就记下这一周的福袋（烧下签时 way 传 burn）。已经拿到的不再记
-  function earnPouch(u, way = null) {
+  // 满了就记下这一周的福袋。已经拿到的不再记
+  function earnPouch(u) {
     if (grantOf(u)) return;
-    const by = way || (deedsHave(u) >= C.luck.deeds.per_amulet ? 'deed' : energyHave(u) >= C.luck.energy.per_amulet_minutes ? 'energy' : null);
+    const by = deedsHave(u) >= C.luck.deeds.per_amulet ? 'deed' : energyHave(u) >= C.luck.energy.per_amulet_minutes ? 'energy' : null;
     if (by) db.run('INSERT OR IGNORE INTO pouch_grants(user_id, week, way, created_at) VALUES(?,?,?,?)', u.id, monday(), by, nowIso());
   }
+  // 烧掉一支下签另送一个，不占每周那一个（抽到下签是碰运气的事，不是攒出来的）：每支烧掉的签一个。
+  // 表里 (user_id, week) 不能重复，这种福袋的 week 记成「burn:哪天#第几件事」，和每周的（周一的日期）分开，同一支签也不会送两次
+  const burnPouch = (u, day, matter) => db.run("INSERT OR IGNORE INTO pouch_grants(user_id, week, way, created_at) VALUES(?,?,'burn',?)", u.id, `burn:${day}#${matter}`, nowIso());
   // 给页面看的：有没有等着打开的（不会过期，先得的先开）、这周拿到没有、下一个从哪天开始攒
   function pouchState(u) {
     earnPouch(u);
-    const wait = db.get('SELECT way FROM pouch_grants WHERE user_id = ? AND amulet_id IS NULL ORDER BY week LIMIT 1', u.id);
+    const wait = db.get('SELECT way FROM pouch_grants WHERE user_id = ? AND amulet_id IS NULL ORDER BY id LIMIT 1', u.id);
     const g = grantOf(u), a = g?.amulet_id && db.get('SELECT design FROM amulets WHERE id = ?', g.amulet_id);
     return { ready: wait?.way || null, earned: !!g, way: g?.way || null, design: a ? designOf(a) : null, next: dayAdd(monday(), 7) };
   }
@@ -1690,7 +1693,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const info = amuletInfo(u);
     earnPouch(u);
     const id = db.tx(() => {
-      const g = db.get('SELECT * FROM pouch_grants WHERE user_id = ? AND amulet_id IS NULL ORDER BY week LIMIT 1', u.id);
+      const g = db.get('SELECT * FROM pouch_grants WHERE user_id = ? AND amulet_id IS NULL ORDER BY id LIMIT 1', u.id);
       if (!g) throw new HttpError(409, '还没有可以打开的福袋', { error: 'no_pouch', pouch: pouchState(u) });
       const design = drawDesign(), style = g.way === 'energy' ? 'energy' : 'deed';
       const cat = wish || Object.keys(PZ.everyday).find((w) => PZ.everyday[w] === design) || '';

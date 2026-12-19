@@ -8,7 +8,7 @@ const [base, out, dbPath, wide] = process.argv.slice(2);
 // pass a base with ?lang=zh to walk the Chinese edition: text checks then look for the Chinese wording
 const ZH = /lang=zh/.test(base);
 const ZHRX = { 'Share': '分享', 'Born at': '出生', 'Luck': '好运', 'Tired, Grateful': '疲惫、感恩', 'Work': '工作', 'No\\. \\d+': '第 \\d+ 签', 'Today': '今天',
-  'Bad luck, sent away!': '坏运气，送走啦！', 'Bad luck, sent away': '坏运气，送走啦', 'pouch': '福袋', 'NEW': '新', 'Open your lucky pouch': '打开你的福袋', '24h left': '还剩 24 小时', 'is with you': '陪着你', 'ready to hang': '个可用', 'You got this week\'s pouch': '本周福袋已到手', '2 pouches': '2 个福袋', 'Terms of Use': '用户协议', '5–7 PM': '17–19点', 'kind acts': '件善事', 'tomorrow': '明天' };
+  'Bad luck, sent away!': '坏运气，送走啦！', 'Draw a Lower lot and burn it': '抽到下签把它烧掉', 'Bad luck, sent away': '坏运气，送走啦', 'pouch': '福袋', 'NEW': '新', 'Open your lucky pouch': '打开你的福袋', '24h left': '还剩 24 小时', 'is with you': '陪着你', 'ready to hang': '个可用', 'You got this week\'s pouch': '本周福袋已到手', '2 pouches': '2 个福袋', 'Terms of Use': '用户协议', '5–7 PM': '17–19点', 'kind acts': '件善事', 'tomorrow': '明天' };
 const tx = (s) => (ZH ? (ZHRX[s] ?? s) : s);
 const rx = (s) => new RegExp(tx(s));
 const AMY = `t${Date.now()}a@example.com`, ALEX = `t${Date.now()}b@example.com`;
@@ -136,11 +136,11 @@ if (await p.$('.reading')) {
     await p.click('#burnToday'); await p.waitForSelector('#bw.burning'); await p.waitForTimeout(1200); await shot(p, 'o7-burning');
     await p.waitForSelector('#bw.done', { timeout: 8000 }); await p.waitForTimeout(1400); await shot(p, 'o8-sent-away');
     check(rx('Bad luck, sent away!').test((await p.textContent('.burned .sent')).replace(/\s+/g, ' ')), 'burning shows "Bad luck, sent away!"');
-    check(rx('Open your lucky pouch').test(await p.textContent('#bDone')), 'letting a Lower lot go brings this week\'s pouch');
+    check(rx('Open your lucky pouch').test(await p.textContent('#bDone')), 'letting a Lower lot go brings a pouch');
     await p.click('#bDone'); await shakePouch(); await shot(p, 'o8b-pouch'); await p.click('#pzKeep'); await p.waitForTimeout(300);
     check(rx('Bad luck, sent away').test(await p.textContent('#orc .rd-title')), 'today\'s card turns into the burned card');
     check(!(await p.$$eval('#lotRow .slip .sd', (x, re) => x.some((e) => new RegExp(re).test(e.textContent)), tx('Today'))), 'the burned lot leaves My lots');
-    const db2 = new DatabaseSync(dbPath); db2.prepare("UPDATE pouch_grants SET week = date(week, '-14 days') WHERE user_id = ?").run(u.id); db2.close(); // 当成两周前得的，下面再走一遍四叶草
+    { const db2 = new DatabaseSync(dbPath), n = db2.prepare("SELECT COUNT(*) n FROM pouch_grants WHERE user_id = ? AND week NOT LIKE 'burn:%'").get(u.id).n; db2.close(); check(n === 0, 'the pouch for a burned lot is extra: the weekly one is still to be earned'); } // 下面再走一遍四叶草，拿每周那一个
     await p.reload(); await p.waitForSelector('#orc .rd-title'); check(rx('Bad luck, sent away').test(await p.textContent('#orc .rd-title')), 'still burned after a reload'); await shot(p, 'o9-burned', true);
   } }
 else console.log('oracle ended in:', (await p.$('#begin')) ? 'rephrase' : 'closed for today');
@@ -162,7 +162,7 @@ if (dbPath) {
   const design = (await p.textContent('.pz-name')).replace(tx('NEW'), '').trim(); console.log('  pouch opened:', design, '·', (await p.textContent('.pz-panel .pz-tag')).trim()); check(rx('pouch').test(design), 'the mystery pouch opens');
   await p.click('#pzHangNow'); await p.waitForSelector('#daycard .pz-hang', { timeout: 10000 }); check(rx('24h left').test(await p.textContent('.pz-hang')), 'it hangs on Today for 24 hours'); check(rx('is with you').test(await p.textContent('.pz-today')), 'and one small thing to do with it'); await p.waitForTimeout(800); await shot(p, 'l7-today-hang', true);
   await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #pouches [data-k]');
-  check(rx("You got this week's pouch").test(await p.textContent('#pzHow')) && !(await p.isVisible('#ready')), 'one pouch a week'); await p.click('#pouchHelp'); check(rx('ready to hang').test(await p.textContent('#pzFound')) && (await p.locator('#sheet .pz-how li').count()) === 3, 'three ways to earn it'); await p.click('#sheet .x');
+  check(rx("You got this week's pouch").test(await p.textContent('#pzHow')) && !(await p.isVisible('#ready')), 'one pouch a week'); await p.click('#pouchHelp'); check(rx('ready to hang').test(await p.textContent('#pzFound')) && (await p.locator('#sheet .pz-how li').count()) === 2 && rx('Draw a Lower lot and burn it').test(await p.textContent('#sheet .pz-how')), 'two ways to earn the weekly one, and a burned Lower lot brings an extra'); await p.click('#sheet .x');
   await p.click('#openShelf'); await p.waitForSelector('.pz-shelf .rk'); check(await p.locator('.pz-shelf .rl > div').count() >= 43, 'the shelf shows every design'); await p.waitForTimeout(500); await shot(p, 'l8-shelf'); await p.click('.pz-shelf .rk button'); await p.waitForSelector('.pz-big'); await shot(p, 'l9-pouch-sheet'); await p.click('#pzBack'); await p.waitForSelector('.pz-shelf'); await p.click('#sheet .x');
 }
 // Let it go: think of it → rate → three steps → rate again → +3 calm minutes

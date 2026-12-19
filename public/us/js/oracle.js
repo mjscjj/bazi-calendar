@@ -229,8 +229,8 @@ function tossStep(d) {
 // what you asked stays covered until you tap the eye (someone may be looking over your shoulder; it is covered again each time the page is drawn)
 const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="eye-off" d="M4 4l16 16"/></svg>';
 const askedHtml = (d) => (d.question ? `<div class="asked"><small>${t('You asked')}</small><p class="asked-q" hidden>“${esc(d.question)}”</p><span class="asked-dots" aria-hidden="true">${'•'.repeat(8)}</span><button type="button" class="asked-eye" aria-pressed="false" aria-label="${t('Show your question')}">${EYE}</button></div>` : '');
-// the mark of the lot master's reading: one drop falling into still water and the rings it sends out (a line that lands in you)
-const DROP = '<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse class="rg rg3" cx="30" cy="45" rx="27" ry="8.5"/><ellipse class="rg rg2" cx="30" cy="45" rx="18" ry="5.6"/><ellipse class="rg rg1" cx="30" cy="45" rx="10" ry="3.2"/><ellipse class="pool" cx="30" cy="45" rx="5" ry="1.6"/><g class="dp"><path d="M30 5c5 8 8 12.5 8 16.5a8 8 0 0 1-16 0c0-4 3-8.5 8-16.5z"/><circle cx="27" cy="21.5" r="1.8"/></g></svg>';
+// the mark of the lot master's reading: a lotus opening on still water (five petals fan out from a closed bud)
+const LOTUS = `<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse class="lw lw2" cx="30" cy="50" rx="26" ry="5"/><ellipse class="lw lw1" cx="30" cy="50" rx="16" ry="3"/>${[-2, 2, -1, 1, 0].map((k) => `<path class="lp lp${Math.abs(k)}" style="--a:${k * 34}deg" d="M30 50C21.5 41 22.5 25 30 13c7.5 12 8.5 28 0 37z"/>`).join('')}<circle class="ls" cx="30" cy="9" r="1.7"/></svg>`;
 const lotArt = (no) => `art/oracle/${no}.webp`;
 // each sentence (in Chinese, each half around the comma) stays a block of its own, so a line never breaks as "pass. You / can rest now"
 const lineHtml = (en) => en.line.split(zh ? /(?<=，)/ : /(?<=[.?!]) /).map((x) => `<span>${esc(x)}</span>`).join(zh ? '' : ' ');
@@ -278,7 +278,7 @@ function readingView(d, fresh) {
       ${aboutLot(d)}
       ${deepHtml(d)}
       ${chatOn() ? askBoxHtml('lot', d.matter) : ''}
-      ${d.grade === LOWER ? `<div class="burnrow"><div><b>${t('Want to let this one go?')}</b><small>${t('An old temple custom: burn the lot and leave it behind.')}</small></div><button class="btn sm" id="burnToday">${t('Let it go')}</button></div>` : ''}
+      ${d.grade === LOWER ? burnHtml('burnToday') : ''}
       <p class="hint" style="text-align:center">${I.plus ? t('Saved to My lots.') : t('Saved to My lots. One lot a day, come back tomorrow for a new one.')}</p>
       ${moreHtml()}
     </div>`;
@@ -307,8 +307,8 @@ function burnedView() {
 // on a lot that already has its reading: that stays readable after membership ends.
 function deepHtml(d) {
   if (!S.me || !(info().plus || d.deep || hasStore())) return '';
-  return `<section class="deep" aria-live="polite"><button type="button" class="deep-row"><span class="deep-art">${DROP}</span>
-    <span class="deep-tx"><b>${t("The lot master's reading")}</b><small>${d.deep ? t('Your lot, read line by line. Tap to open.') : t('Your lot read line by line, for your question and your day.')}</small></span><i aria-hidden="true">›</i></button></section>`;
+  return `<section class="deep" aria-live="polite"><button type="button" class="deep-row"><span class="deep-art">${LOTUS}</span>
+    <span class="deep-tx"><b>${t("The lot master's reading")}</b><small>${d.deep ? t('Your lot, read line by line. Tap to open.') : t('The line that is yours, what you are really asking, and the sign to watch for.')}</small></span><i aria-hidden="true">›</i></button></section>`;
 }
 function bindDeep(root, d, day) {
   const box = root.querySelector('.deep'); if (!box) return;
@@ -325,7 +325,7 @@ function bindDeep(root, d, day) {
     if (!d.deep && !await allowAI('lot')) return;
     if (!box.isConnected) return;
     buzz(4); track('us_oracle_deep', { no: d.no, cached: !!d.deep });
-    box.innerHTML = `<div class="deep-wait"><span class="deep-art">${DROP}</span><p>${t('The lot master is reading your lot…')}</p><div class="chat-wait"><i></i><i></i><i></i></div></div>`;
+    box.innerHTML = `<div class="deep-wait"><span class="deep-art">${LOTUS}</span><p>${t('The lot master is reading your lot…')}</p><div class="chat-wait"><i></i><i></i><i></i></div></div>`;
     let r;
     try { r = await api('POST', 'draws/reading', { day, matter: d.matter || 1 }); } catch (e) {
       if (!box.isConnected) return;
@@ -336,15 +336,19 @@ function bindDeep(root, d, day) {
     }
     if (!box.isConnected) return;
     d.deep = true;
-    const R = r.reading, follow = chatOn() && day === localDay();
-    box.innerHTML = `<div class="deep-card"><div class="deep-top"><span class="deep-art">${DROP}</span><div><p>${t("The lot master's reading")}</p><b>${lotNo(d.no)} · ${esc(lotEn(d.no).title)}</b></div></div>
+    // a reading has the line that is theirs, the question under their question, what to keep and let go, and the sign to watch for;
+    // one written before that is kept as it was (the lines and a paragraph for the question). Follow-ups go to the ask box under the slip.
+    const R = r.reading, hl = R.heart ? R.heart.line - 1 : -1;
+    box.innerHTML = `<div class="deep-card"><div class="deep-top"><span class="deep-art">${LOTUS}</span><div><p>${t("The lot master's reading")}</p><b>${lotNo(d.no)} · ${esc(lotEn(d.no).title)}</b></div></div>
       <div class="deep-body"><p class="deep-open">${esc(R.opening)}</p>
-      <ol class="deep-lines">${R.lines.map((x, i) => `<li style="--i:${i}"><i>${i + 1}</i><p class="dv">${esc(x.verse)}</p><p>${esc(x.meaning)}</p></li>`).join('')}</ol>
-      <div class="deep-two"><div><h3 class="deep-h">${t('For your question')}</h3><p>${esc(R.question)}</p></div><div><h3 class="deep-h">${t('For your day')}</h3><p>${esc(R.today)}</p></div></div>
+      ${R.heart && R.lines[hl] ? `<div class="deep-heart"><h3 class="deep-h">${t('The line that is yours')}</h3><blockquote>${esc(R.lines[hl].verse)}</blockquote><p>${esc(R.heart.why)}</p></div>` : ''}
+      <ol class="deep-lines">${R.lines.map((x, i) => `<li style="--i:${i}"${i === hl ? ' class="on"' : ''}><i>${i + 1}</i><p class="dv">${esc(x.verse)}</p><p>${esc(x.meaning)}</p></li>`).join('')}</ol>
+      ${R.heart ? `<div class="deep-sec"><h3 class="deep-h">${t('What you are really asking')}</h3><p>${esc(R.behind)}</p></div>
+        <div class="deep-two"><div class="keep"><h3 class="deep-h">${t('Hold on to')}</h3><p>${esc(R.keep)}</p></div><div class="release"><h3 class="deep-h">${t('Let go of')}</h3><p>${esc(R.release)}</p></div></div>
+        <div class="deep-sign"><h3 class="deep-h">${t('The sign to watch for')}</h3><p>${esc(R.sign)}</p></div>`
+      : `<div class="deep-sec"><h3 class="deep-h">${t('For your question')}</h3><p>${esc(R.question)}</p></div>`}
       <p class="deep-step"><b>${t('One step')}</b>${esc(R.step)}</p>
-      ${follow ? `<button type="button" class="btn ghost block deep-ask">${t('Ask a follow-up ›')}</button>` : ''}
       <p class="hint deep-foot">${t('Written once for this lot and kept with it. For reflection, not prediction.')}</p></div></div>`;
-    box.querySelector('.deep-ask')?.addEventListener('click', () => import('./chat.js').then((m) => m.openChat({ from: 'lot', matter: d.matter || 1 })));
   });
 }
 
@@ -368,7 +372,7 @@ async function plusOffer(from) {
     <p class="eyebrow">${from === 'deep' ? t("The lot master's reading") : t('Ask about another matter')}</p>
     <h2 class="h1">${t('One lot, one matter')}</h2>
     <p>${t('At the temple, one lot answers one matter. You never draw again for the same question hoping for a better lot, but you may bring a different matter to the tube.')}</p>
-    <ul><li>${t('Up to three different matters a day, each with its own lot and its own moon blocks')}</li><li>${t("The lot master's reading of every lot: the verse line by line, for your question and your day")}</li></ul>
+    <ul><li>${t('Up to three different matters a day, each with its own lot and its own moon blocks')}</li><li>${t("The lot master's reading of every lot: the line that is yours, what you are really asking, and the sign to watch for")}</li></ul>
     <p class="mo-price" id="moPrice">&nbsp;</p>
     <a class="btn block" href="#/plus" id="moPlus">${t('See Flow Day Plus')}</a>
     <p class="hint">${t("Today's lot stays yours.")}</p></div>`, 'morepanel');
@@ -402,11 +406,17 @@ function drawLots() {
 function openLot(x) {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${x.day === localDay() ? t('Today') : fmt(x.day, 'long')}</p>
     <div class="lotsheet">${askedHtml(x)}${blessing(x.no)}${aboutLot(x)}${deepHtml(x)}
-    ${x.grade === LOWER ? `<button class="btn ghost block burnbtn" id="burnLot">${t('Let this one go')}</button><p class="hint" style="text-align:center">${t('An old temple custom: burn the lot and leave it behind.')}</p>` : ''}</div>`, 'lotpanel');
+    ${x.grade === LOWER ? burnHtml('burnLot') : ''}</div>`, 'lotpanel');
   bindLot($('#sheet .lotsheet'), x);
   bindDeep($('#sheet .lotsheet'), x, x.day);
   $('#burnLot')?.addEventListener('click', () => burn(x.day, x.matter || 1));
 }
+
+// the way to burn a Lower lot, under its reading: a small fire, the custom in a line, and what burning brings: a pouch of its own,
+// on top of the weekly one (a Lower lot comes by chance, so it is never held against the week)
+const FLAME = '<svg viewBox="0 0 48 56" aria-hidden="true"><path class="f1" d="M24 2c2 9 14 15 14 29a14 14 0 0 1-28 0c0-7 4-11 7-16 1 4 3 6 5 7-1-8 0-14 2-20z"/><path class="f2" d="M24 24c1 5 7 8 7 15a7 7 0 0 1-14 0c0-5 5-8 7-15z"/></svg>';
+const burnHtml = (id) => `<div class="burnrow"><span class="burn-art">${FLAME}</span><div class="burn-tx"><b>${t('Burn this lot and let it go')}</b><small>${t('An old temple custom: burn the lot and leave it behind.')}</small></div>
+  <p class="burn-perk"><img src="art/luck/lucky-pouch.webp" alt="" width="28" height="28"><span><b>${t('Send the bad luck off, welcome the good')}</b><small>${t('An extra lucky pouch comes with it.')}</small></span></p><button class="btn block" id="${id}">${t('Burn it')}</button></div>`;
 
 // ---- burning a Lower lot: the paper burns, a little grey cloud of bad luck flies off, "Bad luck, sent away!" ----
 async function burn(day, matter = 1) {

@@ -808,7 +808,7 @@ test('规则对比', async () => {
   assert.equal((await c('GET', '/api/admin/compare?username=asker&y=2026&m=12')).data.who, 'asker');
 });
 
-test('每周一个盲盒福袋：4 件善行、20 分钟静心或烧掉下签，先到先得；得到后照常记录、不再触发；下一周重新攒', async () => {
+test('每周一个盲盒福袋：4 件善行或 20 分钟静心，先到先得；得到后照常记录、不再触发；下一周重新攒；烧掉下签另送，不占每周那一个', async () => {
   const c = client();
   const bmonth = String((new Date(Date.now() + 8 * 3600000).getUTCMonth() + 1) % 12 + 1).padStart(2, '0'); // 下个月生日
   await c('POST', '/api/auth/register', { username: 'wisher', password: '12345678', agree: true, birth: { date: `1991-${bmonth}-15`, time: '08:00', gender: '女' } });
@@ -863,16 +863,17 @@ test('每周一个盲盒福袋：4 件善行、20 分钟静心或烧掉下签，
   assert.equal((await c('POST', '/api/practices', { kind: 'release', before: 11, after: 3 })).status, 400);
   await c('POST', '/api/practices', { kind: 'meditate', minutes: 10 });
   assert.equal((await c('POST', '/api/practices', { kind: 'meditate', minutes: 10 })).data.pouch.ready, 'energy');
-  // 没打开的福袋不会过期：下一周烧掉下签又得一个，两个都能开
+  // 没打开的福袋不会过期：下一周烧掉两支下签各得一个，都能开
   nextWeek();
   l = await luck();
   assert.deepEqual([l.pouch.ready, l.pouch.earned], ['energy', false]);
   const lower = JSON.parse(fs.readFileSync(new URL('../content/lots.json', import.meta.url))), list = Array.isArray(lower) ? lower : lower.lots, no = list.find((v) => v.grade === '下签').no;
   for (const day of ['2026-01-05', '2026-01-06']) db.run("INSERT INTO draws(user_id, day, lot_no, created_at, status) VALUES(?, ?, ?, '', 'done')", uid, day, no);
   const b = await c('POST', '/api/draws/burn', { day: '2026-01-05' });
-  assert.equal(b.data.pouch.earned, true);
+  assert.equal(b.data.pouch.earned, false, '烧签送的不占每周那一个');
   assert.equal((await c('POST', '/api/draws/burn', { day: '2026-01-06' })).status, 200);
-  assert.deepEqual([(await c('POST', '/api/pouches/open')).data.amulet.way, (await c('POST', '/api/pouches/open')).data.amulet.way], ['energy', 'burn']);
+  const ways = []; for (let k = 0; k < 3; k++) ways.push((await c('POST', '/api/pouches/open')).data.amulet.way);
+  assert.deepEqual(ways, ['energy', 'burn', 'burn'], '先得的先开；烧掉两支下签，各送一个');
   assert.equal((await c('POST', '/api/pouches/open')).status, 409);
   // 直接买一枚（旧中文版）
   assert.equal((await c('POST', '/api/amulets', { wish: '平安', way: 'bowl', minutes: 1, style: 'basic' })).status, 400);
@@ -887,7 +888,7 @@ test('每周一个盲盒福袋：4 件善行、20 分钟静心或烧掉下签，
   const t2 = await c('POST', '/api/amulets', { wish: '平安', style: 'term' });
   assert.equal(t2.status, 200);
   assert.equal(t2.data.amulet.look.term, g.amulets.term);
-  assert.equal((await c('GET', '/api/amulets')).data.list.length, 4);
+  assert.equal((await c('GET', '/api/amulets')).data.list.length, 5);
 });
 
 test('挂福袋：挂 24 小时、只能用一次、一次一个，过期算用过；老福袋都留着能挂；收纳架和概率', async () => {

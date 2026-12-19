@@ -1,7 +1,7 @@
 // Luck · Grow your luck: two ways to earn a lucky pouch, side by side.
 // Kind acts: note a kind thing you did (up to 3 a day); each one grows a leaf of a four-leaf clover, a full clover makes a pouch.
 // Calm energy: Breathe (3, 5 or 10 minutes) or Let it go (about 3 minutes); 20 calm minutes make a pouch.
-// One mystery pouch a week (Monday to Sunday): a full clover, 20 calm minutes or a burned Lower lot, whichever comes first.
+// One mystery pouch a week (Monday to Sunday): a full clover or 20 calm minutes, whichever comes first. A burned Lower lot brings one more, every time.
 // Both start over every Monday: the cards show this week only, earlier weeks are in each card's History.
 // After that you can keep logging, it just doesn't bring another one until Monday. Shake it open to see which one it is:
 // an everyday color, this solar term's, or very rarely the Lucky Clover. Holiday pouches hang themselves on Today on the day.
@@ -119,7 +119,8 @@ function drawShelf() {
   $('#pzHow').innerHTML = `${z.ready && z.earned ? `<p class="pz-how-n">${t('Open it above. The next one starts Monday, {date}.', { date: fmt(z.next, 'md') })}</p>` : z.earned ? `<div class="pz-how-done">${z.design ? `<img src="${art(z.design)}" alt="">` : '<b class="pz-tick">✓</b>'}<div><b>${t("You got this week's pouch ✦")}</b><span>${t('The next one starts Monday, {date}. Kind acts and calm minutes still count; they just won’t bring another pouch this week.', { date: fmt(z.next, 'md') })}</span></div></div>` : ''}`;
   $('#pouchHelp').onclick = () => openHelp(t('How pouches find you'), `<div class="lk-grow"><div class="pz-how">
     <p class="pz-how-n pz-how-lead">${t('One mystery pouch a week. Do any one of these, whichever comes first:')}</p><ul>
-    ${way('deed', '#8fbf73', t('Kind acts'), t('{n} clover leaves', { n: L.deeds.per }))}${way('energy', '#a892d6', t('Calm energy'), t('{n} calm minutes', { n: L.practice.per }))}${way('burn', '#d9733f', t('Let a Lower lot go'), t('burn it after you draw one'))}</ul>
+    ${way('deed', '#8fbf73', t('Kind acts'), t('{n} clover leaves', { n: L.deeds.per }))}${way('energy', '#a892d6', t('Calm energy'), t('{n} calm minutes', { n: L.practice.per }))}</ul>
+    <p class="pz-how-n">${t('Draw a Lower lot and burn it, and an extra pouch comes with it, on top of the weekly one.')}</p>
     <p class="pz-how-n">${t('Leaves and calm minutes start over every Monday. Earlier weeks stay in History.')}</p>
     <p class="pz-how-n">${t('Holiday pouches hang themselves on Today, on the day.')}</p>
     <p class="pz-how-n pz-bonus">${t('Hang a pouch and that day’s score goes up: +2 for everyday and holiday pouches, +3 for season pouches, +5 for special ones.')}</p></div></div>`);

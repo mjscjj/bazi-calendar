@@ -20,7 +20,7 @@ const lowerNos = LOTS.filter((l) => l.grade === '下签').map((l) => l.no), uppe
 
 // the fake model: the lot reading (json_schema) and the chat (a stream); every request is kept
 const calls = [];
-const reading = { opening: 'Steady first, then move.', lines: ['One.', 'Two.', 'Three.', 'Four.'], question: 'Hold what you built.', today: 'Sort things out before you speak.', step: 'Write down one small next step.' };
+const reading = { opening: 'Steady first, then move.', heart: { line: 2, why: 'This is your line.' }, lines: ['One.', 'Two.', 'Three.', 'Four.'], behind: 'You are asking whether you are enough.', keep: 'Hold what you built.', release: 'Let go of the hurry.', sign: 'When it feels light, move.', step: 'Write down one small next step.' };
 let readingAnswers = [];
 const fakeFetch = async (url, opts) => {
   const body = JSON.parse(opts.body);
@@ -194,6 +194,8 @@ test('the lot master’s reading: members only, written once per lot and languag
   assert.equal(r.data.reading.opening, reading.opening);
   assert.deepEqual(r.data.reading.lines.map((x) => x.verse), VERSE[String(m2.no)].verse, 'the verse line by line, as they see it');
   assert.deepEqual(r.data.reading.lines.map((x) => x.meaning), reading.lines);
+  assert.deepEqual(r.data.reading.heart, reading.heart, 'the line that is theirs');
+  assert.equal(r.data.reading.sign, reading.sign); assert.equal(r.data.reading.today, undefined, 'nothing about the day');
   // cached: the second time is the same reading with no model call
   const again = await c('POST', '/api/draws/reading', { day, matter: 2 });
   assert.deepEqual(again.data.reading, r.data.reading); assert.equal(calls.length, n0 + 1);
@@ -221,7 +223,7 @@ test('the lot master’s reading: members only, written once per lot and languag
   const chat = await c('POST', '/api/chat', { text: 'What should I do first?', from: 'lot', matter: 2 });
   assert.equal(chat.status, 200);
   const ctx = JSON.parse(calls.at(-1).instructions.split('Facts (JSON):\n')[1]);
-  assert.equal(ctx.todaysLot.no, m2.no); assert.equal(ctx.todaysLot.lotMastersReading.opening, reading.opening);
+  assert.equal(ctx.todaysLot.no, m2.no); assert.equal(ctx.todaysLot.lotMastersReading.opening, reading.opening); assert.equal(ctx.todaysLot.lotMastersReading.theirLine.line, 2); assert.equal(ctx.todaysLot.lotMastersReading.signToWatchFor, reading.sign);
   assert.equal(ctx.otherLotsToday[0].no, m1.no);
   // a lapsed membership: readings already written stay readable, new ones need Plus
   await drawOne(c, day, 'A third matter', 3);
@@ -248,7 +250,7 @@ test('writing new readings is capped per person a day (failed ones count); readi
   readingAnswers = [];
 });
 
-test('burning works lot by lot; a week still gives one pouch at most', async () => {
+test('burning works lot by lot; each burned lot brings a pouch of its own, apart from the weekly one', async () => {
   const { c, day } = await person(beta, 'burn@example.com');
   makeMember(betaDb, 'burn@example.com');
   const id = uid(betaDb, 'burn@example.com');
@@ -271,7 +273,10 @@ test('burning works lot by lot; a week still gives one pouch at most', async () 
   const b3 = await c('POST', '/api/draws/burn', { day });
   assert.equal(b3.status, 200); assert.equal(b3.data.matter, 3);
   assert.equal(betaDb.get('SELECT burned_at FROM draws WHERE user_id = ? AND matter = 1', id).burned_at, null);
-  assert.equal(betaDb.get('SELECT COUNT(*) n FROM pouch_grants WHERE user_id = ?', id).n, 1, 'two burned lots, one pouch');
+  assert.equal(betaDb.get("SELECT COUNT(*) n FROM pouch_grants WHERE user_id = ? AND way = 'burn'", id).n, 2, 'two burned lots, two pouches');
+  assert.equal(b3.data.pouch.ready, 'burn'); assert.equal(b3.data.pouch.earned, false, 'the weekly pouch is still to be earned');
+  assert.equal((await c('POST', '/api/draws/burn', { day, matter: 2 })).status, 200);
+  assert.equal(betaDb.get("SELECT COUNT(*) n FROM pouch_grants WHERE user_id = ? AND way = 'burn'", id).n, 2, 'burning the same lot again brings nothing more');
   assert.equal((await c('GET', '/api/recap?month=' + day.slice(0, 7))).data.lots, 1, 'burned lots leave the recap');
 });
 

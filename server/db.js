@@ -358,7 +358,7 @@ CREATE TABLE IF NOT EXISTS amulets (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS amulets_user ON amulets(user_id, month);
--- 每周得到的盲盒福袋：一周（周一的日期）一个，way 是怎么得到的（deed / energy / burn）；打开后 amulet_id 指向开出来的那个
+-- 得到的盲盒福袋。每周一个（week 是周一的日期，way 是 deed / energy；早先烧签得的也记在这里）；烧掉一支下签另送一个（week 记成 burn:哪天#第几件事，way 是 burn）。打开后 amulet_id 指向开出来的那个
 CREATE TABLE IF NOT EXISTS pouch_grants (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,

@@ -63,9 +63,9 @@ await p.click('.deep-row'); await p.waitForSelector('.deep-card', { timeout: 200
 await p.locator('.deep-card').scrollIntoViewIfNeeded(); await shot('o5-deep');
 await p.locator('.deep-card').screenshot({ path: `${out}/${pre}o5-deep-card.png` });
 check(await p.locator('.deep-lines li').count() === 4, 'the verse line by line');
-check(await p.locator('.deep-ask').isVisible(), 'follow-ups go to Ask Flow Day');
-await p.click('.deep-ask'); await p.waitForSelector('.chatpanel'); await p.waitForTimeout(600); await shot('o6-followup-chat');
-await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+check(await p.locator('.deep-heart blockquote').isVisible() && await p.locator('.deep-lines li.on').count() === 1, 'the line that is theirs, marked among the four');
+check(await p.locator('.deep-sign').isVisible() && await p.locator('.deep-two > div').count() === 2, 'what to keep, what to let go, and the sign to watch for');
+check(await p.locator('.deep-ask').count() === 0 && await p.locator('.reading3 .deep ~ .askbox').isVisible(), 'follow-ups go to the one ask box under the reading');
 
 step('ask about another matter');
 await p.click('#moreGo'); await p.waitForSelector('.orc-another'); await p.waitForTimeout(400); await shot('o7-another-ask');
