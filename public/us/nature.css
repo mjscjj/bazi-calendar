@@ -1720,3 +1720,43 @@ button.mc-score { border:0; font-family:var(--sans); cursor:pointer; -webkit-tap
 .sg-l-gift .sl-pic img { animation:giftBob 2.4s ease-in-out infinite; }
 .sg-l-gift .sl-pill { background:#fff6ea; color:#b4533c; }
 .si-gift .si-c { background:linear-gradient(150deg, #fff3d6, #ffc9a0); }
+
+/* a friend's pouch: the moment it opens should feel like luck arriving */
+#sheet .panel.gift-luck { position:relative; background:radial-gradient(120% 60% at 50% 30%, #fff3cf 0%, #fdf6e8 55%, var(--bg, #fbf7ef) 100%); }
+[data-theme=dark] #sheet .panel.gift-luck { background:radial-gradient(120% 60% at 50% 30%, #4a3a1c 0%, var(--card) 70%); }
+.gift-luck > *:not(.gl-rain) { position:relative; z-index:1; }
+.gl-stamp { margin:6px 0 0; } .gl-stamp span { position:relative; display:inline-block; overflow:hidden; padding:7px 20px; border-radius:99px; font:900 22px/1.2 var(--sans); letter-spacing:.02em; color:#7a3e12;
+  background:linear-gradient(135deg, #ffe7a3, #f4c24f 55%, #e9a93a); box-shadow:0 8px 18px -8px #d98a2b, inset 0 0 0 1.5px #fff3c4; animation:glStamp .7s cubic-bezier(.3, 1.7, .5, 1) .35s both; }
+.gl-stamp span::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.5) 50%, transparent 65%); background-size:250% 100%; animation:glShine 2.4s ease-in-out 1s infinite; }
+@keyframes glStamp { from { transform:scale(2.2) rotate(-8deg); opacity:0; } 60% { opacity:1; } }
+@keyframes glShine { from { background-position:120% 0; } 55%, to { background-position:-120% 0; } }
+.gift-luck .pz-stage { height:256px; }
+.gift-luck .pz-rays { width:340px; height:340px; margin:-170px 0 0 -170px; animation:glRays 14s linear infinite, glRaysIn .6s ease-out both; }
+.gift-luck .gl-rays2 { --ray:#ffefb8; width:280px; height:280px; margin:-140px 0 0 -140px; animation:glRays 10s linear infinite reverse, glRaysIn .6s ease-out .1s both; }
+@keyframes glRays { to { transform:rotate(360deg); } } @keyframes glRaysIn { from { opacity:0; } to { opacity:.85; } }
+.gl-glow { position:absolute; left:50%; top:50%; width:220px; height:220px; margin:-110px 0 0 -110px; border-radius:50%; background:radial-gradient(circle, rgba(255,226,140,.95) 0%, rgba(255,210,110,.45) 40%, transparent 70%); animation:glGlow 2.2s ease-in-out infinite alternate; }
+@keyframes glGlow { from { transform:scale(.9); opacity:.75; } to { transform:scale(1.08); opacity:1; } }
+.gl-ring { position:absolute; left:50%; top:50%; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:3px solid #f4c24f; opacity:0; animation:glRing 1.1s ease-out .05s both; } .gl-ring.r2 { border-color:#e0573e; animation-delay:.3s; }
+@keyframes glRing { 0% { transform:scale(.3); opacity:1; } 100% { transform:scale(2.6); opacity:0; } }
+.gift-luck .pz-burst i svg { width:1em; height:1em; display:block; }
+.gl-float { animation:pzPop .7s cubic-bezier(.3, 1.6, .5, 1) both, giftBob 2.6s ease-in-out .8s infinite; filter:drop-shadow(0 10px 16px rgba(217,138,43,.35)); }
+.gl-flash { position:absolute; left:50%; top:50%; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; background:radial-gradient(circle, #fff 0%, #ffe39a 40%, transparent 70%); animation:glFlash .62s ease-out .3s both; pointer-events:none; }
+@keyframes glFlash { from { transform:scale(.2); opacity:0; } 40% { opacity:1; } to { transform:scale(9); opacity:0; } }
+.gl-rain { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+.gl-rain i { position:absolute; top:-24px; left:var(--l); font-style:normal; font-size:var(--s); line-height:1; color:var(--c); opacity:0; animation:glFall var(--t) cubic-bezier(.35, .1, .6, 1) var(--d) 2 both; }
+.gl-rain i svg { width:1em; height:1em; display:block; }
+.gl-rain .gl-p { width:var(--s); height:calc(var(--s) * 1.6); border-radius:2px; background:var(--c); }
+@keyframes glFall { 0% { opacity:0; transform:translate(0, 0) rotate(0); } 10% { opacity:1; } 85% { opacity:.9; } 100% { opacity:0; transform:translate(28px, 640px) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .gl-stamp span, .gl-stamp span::after, .gift-luck .pz-rays, .gl-glow, .gl-ring, .gl-float, .gl-flash, .gl-rain i { animation:none !important; } .gl-rain, .gl-ring, .gl-flash { display:none; } }
+
+/* Lucky Clover, the rarest pouch: a rainbow halo, a big clover turning behind it, a green-gold stamp and a rainbow of leaves */
+#sheet .panel.gl-lucky { background:radial-gradient(120% 60% at 50% 30%, #eaf7dc 0%, #fdf6ec 55%, var(--bg, #fbf7ef) 100%); }
+[data-theme=dark] #sheet .panel.gl-lucky { background:radial-gradient(120% 60% at 50% 30%, #24402a 0%, var(--card) 70%); }
+.gl-lucky .pz-rays { background:repeating-conic-gradient(from 0deg, #bfe6b3 0 8deg, transparent 8deg 15deg, #f6c6e4 15deg 23deg, transparent 23deg 30deg, #c4e0ff 30deg 38deg, transparent 38deg 45deg, #ffe39a 45deg 53deg, transparent 53deg 60deg); }
+.gl-lucky .gl-glow { background:radial-gradient(circle, rgba(255,250,214,.98) 0%, rgba(190,236,170,.55) 42%, transparent 70%); }
+.gl-lucky .gl-ring { border-color:#6fbf5a; } .gl-lucky .gl-ring.r2 { border-color:#f29bd0; } .gl-ring.r3 { border-color:#8ec5ff; animation-delay:.55s; }
+.gl-big { position:absolute; left:50%; top:50%; width:250px; height:250px; margin:-125px 0 0 -125px; color:#7fca62; opacity:0; animation:glBigIn .9s cubic-bezier(.3, 1.5, .5, 1) .1s forwards, glRays 18s linear 1s infinite; }
+.gl-big svg { width:100%; height:100%; display:block; filter:drop-shadow(0 0 18px rgba(127,202,98,.6)); }
+@keyframes glBigIn { from { transform:scale(.2) rotate(-90deg); opacity:0; } to { transform:scale(1) rotate(0); opacity:.45; } }
+.gl-lucky .gl-stamp span { color:#2f5a1e; background:linear-gradient(120deg, #d9f2b8, #ffe08a 40%, #f6c3e0 70%, #bfe0ff); box-shadow:0 8px 20px -8px #6fbf5a, inset 0 0 0 1.5px #fff; font-size:24px; }
+@media (prefers-reduced-motion: reduce) { .gl-big { animation:none !important; opacity:.45; } }

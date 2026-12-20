@@ -196,5 +196,7 @@
  "When a friend sends you a lucky pouch, it shows up here with their name.": "朋友送你的好运福袋会放在这里，写着是谁送的。",
  "Luck is here, from {name} ✦": "好运来了，是{name}送的 ✦",
  "Send it by Sunday, {date}. It doesn’t carry over to next week.": "周日（{date}）前送出，不送就过期，不攒到下周。",
- "Send it today. It doesn’t carry over to next week.": "今天是最后一天，不送就过期了。"
+ "Send it today. It doesn’t carry over to next week.": "今天是最后一天，不送就过期了。",
+ "Good luck is here!": "好运来啦！",
+ "Super lucky!": "超级好运！"
 }

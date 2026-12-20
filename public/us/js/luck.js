@@ -168,7 +168,8 @@ function openGift(w) {
     taps++; const m = $('#pzM'); m.classList.remove('s1', 's2', 's3'); void m.offsetWidth; m.classList.add(`s${taps}`); buzz(taps * 15);
     $$('.pz-taps i').forEach((x, i) => x.classList.toggle('on', i < taps));
     if (taps < 3) return;
-    await new Promise((ok) => setTimeout(ok, reduced() ? 0 : 560)); await p;
+    m.parentElement.insertAdjacentHTML('beforeend', '<span class="gl-flash"></span>');
+    await new Promise((ok) => setTimeout(ok, reduced() ? 0 : 620)); await p;
     if (err) { closeSheet(); toast(say(err, t("Couldn't do that. Try again."))); refresh(); return; }
     track('us_gift_open', { design: res.amulet.design }); gifts = res.gifts;
     reveal(res); refresh();
@@ -511,27 +512,37 @@ export function openPouch() {
     taps++; const m = $('#pzM'); m.classList.remove('s1', 's2', 's3'); void m.offsetWidth; m.classList.add(`s${taps}`); buzz(taps * 15);
     $$('.pz-taps i').forEach((x, i) => x.classList.toggle('on', i < taps));
     if (taps < 3) return;
-    await new Promise((ok) => setTimeout(ok, reduced() ? 0 : 560)); await p;
+    m.parentElement.insertAdjacentHTML('beforeend', '<span class="gl-flash"></span>');
+    await new Promise((ok) => setTimeout(ok, reduced() ? 0 : 620)); await p;
     if (err) { closeSheet(); toast(say(err, t("Couldn't do that. Try again."))); refresh(); return; }
     track('us_luck_pouch', { by, design: res.amulet.design, kind: res.amulet.kind });
     reveal(res); refresh();
   });
 }
+// every pouch opens with luck in the air: gold, red and clover leaves fly out, then drift down over the sheet
+const LEAF = '<svg viewBox="0 0 20 20"><g fill="currentColor"><circle cx="6.5" cy="6.5" r="4.2"/><circle cx="13.5" cy="6.5" r="4.2"/><circle cx="6.5" cy="13.5" r="4.2"/><circle cx="13.5" cy="13.5" r="4.2"/></g></svg>';
+const LUCK = ['#f4c24f', '#ffdf86', '#e0573e', '#6fbf5a', '#f29b6a'];
+// the rarest pouch (Lucky Clover) gets its own colours: the rainbow of the clover art, and twice the leaves
+const RARE = ['#6fbf5a', '#f29bd0', '#8ec5ff', '#ffd56b', '#b79cf2'];
+const luckBurst = (rare) => Array.from({ length: rare ? 40 : 30 }, (_, i) => { const n = rare ? 40 : 30, g = (i / n) * 6.283, d = 100 + (i % 3) * 34, c = rare ? RARE[i % RARE.length] : i % 5 === 3 ? '#6fbf5a' : LUCK[i % LUCK.length];
+  if (rare && i % 3 === 0) return `<i style="--x:${Math.round(Math.cos(g) * d)}px;--y:${Math.round(Math.sin(g) * d)}px;--d:${(i % 4) * 0.05}s;--s:${18 + (i % 3) * 7}px;--c:#5fb24c">${LEAF}</i>`;
+  return `<i style="--x:${Math.round(Math.cos(g) * d)}px;--y:${Math.round(Math.sin(g) * d)}px;--d:${(i % 4) * 0.05}s;--s:${16 + (i % 3) * 7}px;--c:${c}">${i % 5 === 3 ? LEAF : i % 2 ? '✦' : '✧'}</i>`; }).join('');
+const luckRain = (rare) => `<div class="gl-rain" aria-hidden="true">${Array.from({ length: rare ? 48 : 34 }, (_, i) => {
+  const kind = i % 4 === 0 || (rare && i % 4 === 2) ? 'c' : i % 4 === 1 ? 's' : 'p', c = kind === 'c' ? '#6fbf5a' : rare ? RARE[i % RARE.length] : LUCK[i % 3 === 2 ? 2 : i % 2];
+  return `<i class="gl-${kind}" style="--l:${(i * 29 + 7) % 100}%;--d:${0.5 + ((i * 7) % 24) / 10}s;--t:${2.6 + (i % 5) * 0.45}s;--s:${kind === 'p' ? 7 + (i % 3) * 2 : 11 + (i % 4) * 4}px;--r:${(i % 2 ? 1 : -1) * (200 + i * 17)}deg;--c:${c}">${kind === 'c' ? LEAF : kind === 's' ? '✦' : ''}</i>`; }).join('')}</div>`;
 function reveal(r, quiet = false) {
   const a = r.amulet, k = a.design, kind = a.kind, isNew = r.same === 1, lucky = kind === 'lucky';
-  const col = { lucky: ['#7bc96f', '#f29bd0', '#8ec5ff', '#ffd56b'], season: ['#9cc7ec', '#ffffff', '#e05a4f'], everyday: ['#e8b23a', '#f7c9a8'] }[kind];
-  const n = kind === 'everyday' ? 14 : 26, burst = Array.from({ length: n }, (_, i) => { const g = (i / n) * 6.283, d = 90 + (i % 3) * 30; return `<i style="--x:${Math.round(Math.cos(g) * d)}px;--y:${Math.round(Math.sin(g) * d)}px;--d:${(i % 4) * 0.05}s;--s:${14 + (i % 3) * 6}px;--c:${col[i % col.length]}">${i % 2 ? '✦' : '✧'}</i>`; }).join('');
-  const ray = { everyday: '#f6e3b4', season: '#cfe3f6', lucky: '#bfe6b3' }[kind];
   const gift = a.from != null && a.way === 'gift';
   const line = gift ? t('Luck is here, from {name} ✦', { name: a.from || t('a friend') }) : lucky ? t('The rarest pouch of all. Big luck is turning your way.') : kind === 'season' ? seasonLine(k)
     : isNew ? t('A new color for your shelf.') : t('You have {n} of these now.', { n: r.same });
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${gift ? t('A gift from {name}', { name: esc(a.from || t('A friend')) }) : t("This week's pouch")}</p>
-    <div class="pz-stage" style="--ray:${ray}">${kind !== 'everyday' ? '<span class="pz-rays"></span>' : ''}<span class="pz-burst">${burst}</span><img class="pz-reveal" src="${art(k)}" alt=""></div>
+    ${quiet ? '' : luckRain(lucky)}<p class="gl-stamp"><span>${lucky ? t('Super lucky!') : t('Good luck is here!')}</span></p>
+    <div class="pz-stage" style="--ray:#ffd56b"><span class="pz-rays"></span><span class="pz-rays gl-rays2"></span>${lucky ? `<span class="gl-big">${LEAF}</span><span class="gl-ring r3"></span>` : ''}<span class="gl-glow"></span><span class="gl-ring"></span><span class="gl-ring r2"></span><span class="pz-burst">${luckBurst(lucky)}</span><img class="pz-reveal gl-float" src="${art(k)}" alt=""></div>
     <p class="pz-name">${esc(pouchName(k))}${isNew ? `<span class="pz-new">${t('NEW')}</span>` : ''}</p><span class="pz-tag pz-${kind}">${TAG(kind)}</span>
     <p class="lk-c">${esc(line)}</p><p class="lk-c pz-bonus">${t('Adds +{n} to the day you hang it.', { n: r.amulet.bonus || 2 })}</p>
     ${hanging && hanging.kind !== 'holiday' ? `<button class="btn block lk-btn" id="pzKeep">${t('Put it on the shelf')}</button>` : `<div class="pz-two"><button class="btn lk-btn" id="pzHangNow">${t('Hang it on Today · +{n}', { n: r.amulet.bonus || 2 })}</button><button class="btn ghost lk-btn" id="pzKeep">${t('Save for later')}</button></div>`}
-    <button class="${kind === 'everyday' ? 'linkbtn pz-share' : 'btn block pz-share hot'}" id="pzShare" type="button">${t('Share')}</button>`, 'lkpanel pz-panel');
-  if (!quiet) { buzz(kind === 'everyday' ? [20, 40, 20] : [30, 60, 30, 60, 60]); sfx('chime'); }
+    <button class="${kind === 'everyday' ? 'linkbtn pz-share' : 'btn block pz-share hot'}" id="pzShare" type="button">${t('Share')}</button>`, 'lkpanel pz-panel gift-luck' + (lucky ? ' gl-lucky' : ''));
+  if (!quiet) { buzz([40, 50, 40, 50, 80, 60, 120]); sfx('chime'); }
   $('#pzKeep').addEventListener('click', () => closeSheet());
   // a season or lucky pouch is the moment people want to show: the share button is up front then
   $('#pzShare').addEventListener('click', () => import('./share.js').then((m) => m.shareImage(() => m.drawCardPublic({ art: art(k), el: 'Earth', kicker: t('My lucky pouch'), title: dname(k), sub: TAG(kind),
