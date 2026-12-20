@@ -146,8 +146,10 @@ $$('.tabs a').forEach((a) => a.addEventListener('click', () => { if (location.ha
 let openedOn = new Date().toDateString();
 addEventListener('visibilitychange', () => { if (document.hidden || new Date().toDateString() === openedOn) return; openedOn = new Date().toDateString(); if (you()) { S.today = null; render(); } });
 // signing in or out, or changing birth details: reload who is looking, then redraw
-addEventListener('sixty:auth', async () => { if (await loadMe() !== 'reload') render(); });
+addEventListener('sixty:auth', async () => { if (await loadMe() !== 'reload') { render(); giftLanding(); } });
 
+// a friend's lucky pouch by link (?gift=…), kept until someone signs in: luck.js takes it from there
+function giftLanding() { if (new URLSearchParams(location.search).has('gift') || store.get('giftToken')) import('./js/luck.js').then((m) => m.giftLanding()).catch(() => {}); }
 // back from Google, Apple or Facebook (see onboard.js): /?auth=ok|new|young|disabled|fail|cancel|exists|noemail
 function googleReturn() {
   const sp = new URLSearchParams(location.search), a = sp.get('auth'), via = sp.get('via') || '';
@@ -158,5 +160,5 @@ function googleReturn() {
 }
 
 Promise.all([fetch(lang === 'en' ? 'content.json' : `content.${lang}.json`).then((r) => r.json()), loadLang()])
-  .then(async ([c]) => { S.C = c; hzWords(); if (await loadMe() !== 'reload') { googleReturn(); render(); resumeEmailCode(); } })
+  .then(async ([c]) => { S.C = c; hzWords(); if (await loadMe() !== 'reload') { googleReturn(); render(); resumeEmailCode(); giftLanding(); } })
   .catch((e) => { console.error(e); delete view.dataset.ssr; view.innerHTML = `<div class="page"><p class="intro">${t('Flow Day could not load. Please refresh.')}</p></div>`; });

@@ -1687,3 +1687,36 @@ button.mc-score { border:0; font-family:var(--sans); cursor:pointer; -webkit-tap
 .cy-el.low .cy-pic { opacity:.6; }
 .cy-lab { font:800 10.5px/1 var(--sans); text-anchor:middle; dominant-baseline:middle; }
 .cy-pill { filter:drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
+/* lucky pouches as gifts: a friend's waiting pouch, and (members) the week's pouch that is only for giving */
+.lk-grow .ready.gift-in { background:linear-gradient(120deg, #f0b04f, #e0705a); box-shadow:0 10px 22px -12px #e0705a; }
+.lk-grow .ready.gift-in > div { color:#fff4e6; } .lk-grow .ready.gift-in b { display:block; color:#fff; font-size:14px; }
+.lk-grow .ready.gift-in img { width:54px; height:54px; animation:giftBob 2.4s ease-in-out infinite; } .lk-grow .ready.gift-in button { color:#b4533c; }
+@keyframes giftBob { 50% { transform:translateY(-3px) rotate(-4deg); } }
+.gift-out { position:relative; display:flex; align-items:center; gap:12px; margin-top:12px; padding:14px 14px 14px 12px; border-radius:20px; color:#f4ead6;
+  background:radial-gradient(120% 90% at 100% 0%, rgba(214,178,110,.26), transparent 55%), linear-gradient(160deg, #2e3a5a, #1e2640); box-shadow:inset 0 0 0 1px rgba(214,178,110,.4), 0 10px 22px -12px rgba(30,38,64,.5); }
+.gift-pic { position:relative; flex:none; width:58px; height:58px; } .gift-pic img { width:100%; height:100%; object-fit:contain; animation:giftBob 2.8s ease-in-out infinite; }
+.gift-out.sent .gift-pic img { animation:none; opacity:.85; }
+.gift-pic i { position:absolute; right:-2px; bottom:0; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font:900 11px/1 var(--sans); font-style:normal; background:linear-gradient(135deg, #f3ddb0, #d9b36a); color:#2a2112; }
+.gift-out > div { flex:1; min-width:0; display:grid; gap:2px; } .gift-out small { font:800 10.5px/1.3 var(--sans); letter-spacing:.04em; color:#e3c27e; }
+.gift-out b { font:800 15px/1.3 var(--sans); color:#fbf3e2; } .gift-out span { font-size:12.5px; line-height:1.4; color:#d9c9a6; }
+.gift-go { flex:none; height:36px; padding:0 14px; border:0; border-radius:99px; font:800 13px/1 var(--sans); cursor:pointer; color:#2a2112; background:linear-gradient(135deg, #f6e1ad, #d9b36a); }
+.gift-go.ghost { background:rgba(255,255,255,.1); color:#f3d58f; box-shadow:inset 0 0 0 1px rgba(227,194,126,.5); }
+.gift-stage { display:grid; place-items:center; margin:6px 0 4px; } .gift-stage img { width:150px; height:150px; object-fit:contain; animation:giftBob 2.6s ease-in-out infinite; filter:drop-shadow(0 10px 14px rgba(200,110,60,.25)); }
+.gift-panel .gift-f { display:grid; gap:6px; margin:12px 0 0; } .gift-f > span { font:800 12px/1 var(--sans); color:var(--ink-2); }
+.gift-f input { height:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); font:600 15px/1 var(--sans); color:var(--ink); }
+.gift-to { display:flex; flex-wrap:wrap; gap:6px; } .gift-to button { height:34px; padding:0 12px; border-radius:99px; border:1px solid var(--line); background:var(--card); font:700 13px/1 var(--sans); color:var(--ink-2); cursor:pointer; }
+.gift-to button.on { background:#27324a; border-color:#27324a; color:#f3d58f; }
+.gift-panel .lk-btn { margin-top:16px; }
+.gift-note { margin:8px auto 4px; max-width:280px; padding:12px 16px; border-radius:16px; background:#fff4e2; color:#7a4a22; font:700 15px/1.5 var(--sans); text-align:center; box-shadow:inset 0 0 0 1px #f2d9b4; }
+.gift-note small { display:block; margin-top:4px; font:600 12px/1.2 var(--sans); color:#a07a52; }
+.gift-shake { border:0; background:none; padding:0; cursor:pointer; } .gift-shake img { width:100%; height:100%; object-fit:contain; }
+.pz-shelf .gift-bow { position:absolute; right:2px; top:0; font:900 13px/1 var(--sans); color:#e0705a; }
+[data-theme=dark] .gift-note { background:#3a2e22; color:#f3d9b4; box-shadow:none; }
+@media (prefers-reduced-motion: reduce) { .gift-stage img, .gift-pic img, .lk-grow .ready.gift-in img { animation:none; } }
+.gift-out .gift-due { display:block; margin-top:3px; font:700 11.5px/1.3 var(--sans); font-style:normal; color:#f3d58f; }
+/* the members' card, the last two days of the week: this week's pouch for giving is still here */
+.sg-l-gift { background:linear-gradient(120deg, #ffe2b8, #f7b98c 55%, #ee8f74); color:#4a2414; }
+.sg-l-gift .sl-x small { color:#9a3f22; opacity:1; } .sg-l-gift .sl-x i { color:#6b3a20; opacity:1; }
+.sg-l-gift .sl-pic img { animation:giftBob 2.4s ease-in-out infinite; }
+.sg-l-gift .sl-pill { background:#fff6ea; color:#b4533c; }
+.si-gift .si-c { background:linear-gradient(150deg, #fff3d6, #ffc9a0); }

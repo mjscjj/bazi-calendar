@@ -17,9 +17,9 @@ const CLOVER = 'art/luck/clover-full.webp';
 const T = () => S.C.luck;
 // what the server says when nobody is signed in yet: nothing saved, nothing earned
 const EMPTY = { pouch: { ready: null, earned: false }, deeds: { per: 4, dailyMax: 3, maxLen: 60, unused: 0, today: 0, list: [] }, practice: { have: 0, per: 20, releaseMinutes: 3 }, amulets: { count: 0, wishes: [] } };
-let L = EMPTY, charms = [], shelf = null, hanging = null;
+let L = EMPTY, charms = [], shelf = null, hanging = null, gifts = null;
 const PZ = () => S.C.pouches;
-const art = (k) => `art/luck/pouches/${k}.webp`, MYSTERY = 'art/luck/pouches/plum.webp';
+const art = (k) => `art/luck/pouches/${k}.webp`, MYSTERY = 'art/luck/pouches/plum.webp', GIFT = 'art/luck/gift-pouch.webp';
 export const pouchName = (k) => t('{name} pouch', { name: PZ().designs[k] || k });
 const dname = (k) => PZ().designs[k] || k;
 const mdShort = (d) => fmt(d, 'md');
@@ -34,11 +34,11 @@ const seasonLine = (k) => { const x = seasonOf(k); return PZ().seasons[k] + (x?.
 const TAG = (x) => ({ everyday: t('EVERYDAY'), season: t('MICRO-SEASON'), holiday: t('HOLIDAY'), lucky: t('SUPER LUCKY') })[x];
 
 export async function loadLuck() {
-  if (!S.me) { L = EMPTY; charms = []; hanging = null; try { shelf = (await api('GET', 'pouches/shelf')).shelf; } catch { shelf = null; } drawGrow(); return; }
+  if (!S.me) { L = EMPTY; charms = []; hanging = null; gifts = null; try { shelf = (await api('GET', 'pouches/shelf')).shelf; } catch { shelf = null; } drawGrow(); return; }
   try {
     const [l, a] = await Promise.all([api('GET', 'luck'), api('GET', 'amulets')]);
-    L = l; charms = a.list || []; shelf = a.shelf; hanging = a.hanging;
-  } catch { L = EMPTY; charms = []; }
+    L = l; charms = a.list || []; shelf = a.shelf; hanging = a.hanging; gifts = a.gifts || null;
+  } catch { L = EMPTY; charms = []; gifts = null; }
   drawGrow();
 }
 export const pouchReady = () => !!L.pouch.ready;
@@ -56,7 +56,9 @@ export function growHtml() {
         <div class="lk-ring" id="ring"><div id="ringIn"></div></div><button type="button" class="lk-more" id="calmAll" hidden></button>
         <button class="go" id="goBreathe">${t('Breathe')}</button><button class="go" id="goRelease">${t('Let it go · {n} min', { n: 3 })}</button></section>
     </div>
+    <div id="giftIn"></div>
     <div class="ready" id="ready"><span class="pz-mys"><img src="${MYSTERY}" alt=""><b>?</b></span><div><b id="readyTitle">${t('Your lucky pouch is ready')}</b><span id="readySub"></span></div><button id="openPouch">${t('Open')}</button></div>
+    <div id="giftOut"></div>
   </div>
   <div class="shelf"><div id="pzHow"></div>
     <h3>${t('My pouches')}</h3><p class="pz-sub" id="pzFound"></p><div class="pz-grid" id="pouches"></div>
@@ -100,9 +102,95 @@ function drawGrow() {
   $('#ready').classList.toggle('on', !!z.ready);
   $('#readyTitle').textContent = z.ready === 'deed' ? t('Your four-leaf clover is complete') : t('A mystery pouch is ready');
   $('#readySub').textContent = t('Shake it open to see which one you got.');
-  drawShelf();
+  drawShelf(); drawGifts();
 }
 async function refresh() { await loadLuck(); }
+
+// ---- lucky pouches from friends, and (members) the one a week you can only give ----
+function drawGifts() {
+  const box = $('#giftIn'), out = $('#giftOut'); if (!box || !out) return;
+  const w = gifts?.waiting || [];
+  box.innerHTML = w.length ? `<div class="ready on gift-in"><img src="${GIFT}" alt=""><div><b>${t('{name} sent you a lucky pouch', { name: esc(w[0].from || t('A friend')) })}</b><span>${w[0].note ? `“${esc(w[0].note)}”` : t('Open it and let the luck in.')}</span></div><button type="button" id="openGift">${t('Open')}</button></div>` : '';
+  $('#openGift')?.addEventListener('click', () => openGift(w[0]));
+  const m = gifts?.mine;
+  if (!m || plusHidden()) { out.innerHTML = ''; return; }
+  const next = fmt(gifts.next, 'md');
+  const left = Math.max(0, Math.round((Date.parse(gifts.last) - Date.parse(localDay())) / 864e5));
+  const line = !m.sent ? `${t('Members get one extra pouch a week, just for giving. Send a friend some luck.')}<em class="gift-due">${left === 0 ? t('Send it today. It doesn’t carry over to next week.') : t('Send it by Sunday, {date}. It doesn’t carry over to next week.', { date: fmt(gifts.last, 'md') })}</em>`
+    : m.to ? t('Sent to {name} ✦ A new one comes Monday, {date}.', { name: esc(m.to), date: next })
+      : m.claimed ? t('Your friend took it ✦ A new one comes Monday, {date}.', { date: next }) : t('Your link is ready. The first friend to open it gets the pouch.');
+  out.innerHTML = `<div class="gift-out${m.sent ? ' sent' : ''}"><span class="gift-pic"><img src="${GIFT}" alt="">${m.sent ? '<i>✓</i>' : ''}</span><div><small>✦ ${t('Signature · only for giving')}</small><b>${m.sent ? t('This week’s luck is on its way') : t('A pouch to give away')}</b><span>${line}</span></div>
+    ${!m.sent ? `<button type="button" class="gift-go" id="giftSend">${t('Send luck')}</button>` : m.token ? `<button type="button" class="gift-go ghost" id="giftLink">${t('Share link')}</button>` : ''}</div>`;
+  $('#giftSend')?.addEventListener('click', sendGift);
+  $('#giftLink')?.addEventListener('click', () => shareGift(m.token, m.from));
+}
+const giftUrl = (token) => shareLink(`?gift=${encodeURIComponent(token)}`, 'gift');
+async function shareGift(token, from) {
+  const url = giftUrl(token), text = t('{name} sent you a lucky pouch on Flow Day. Open it for a little luck ✦', { name: from || t('A friend') });
+  track('us_gift_link');
+  try { if (navigator.share) { await navigator.share({ text, url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); toast(t('Link copied. Send it to your friend.')); } catch { prompt(t('Copy this link'), url); }
+}
+// from the members' card: open the giving sheet if this week's pouch is still here, else just show the card
+export function giftSendSheet() { if (gifts?.mine && !gifts.mine.sent) sendGift(); else $('#giftOut')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+function sendGift() {
+  const m = gifts.mine, fr = gifts.friends || [];
+  let to = fr.length ? fr[0].id : null;
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">✦ ${t('Signature · only for giving')}</p><h2 class="h2 lk-h pz-center">${t('Send a little luck')}</h2>
+    <div class="gift-stage"><img src="${GIFT}" alt=""></div>
+    <p class="lk-c small">${t('Your friend shakes it open and gets a mystery pouch, with your name on it.')}</p>
+    <label class="gift-f"><span>${t('To')}</span><div class="gift-to">${fr.map((f, i) => `<button type="button" data-to="${f.id}" class="${i === 0 ? 'on' : ''}">${esc(f.name)}</button>`).join('')}<button type="button" data-to="" class="${fr.length ? '' : 'on'}">${t('Anyone, by link')}</button></div></label>
+    <label class="gift-f"><span>${t('From')}</span><input id="giftFrom" maxlength="24" value="${esc(m.from || '')}" placeholder="${t('Your name')}"></label>
+    <label class="gift-f"><span>${t('A note (optional)')}</span><input id="giftNote" maxlength="80" placeholder="${t('Good luck tomorrow ✦')}"></label>
+    <button class="btn block lk-btn" id="giftGo">${t('Send luck')}</button>`, 'lkpanel pz-panel gift-panel');
+  $$('.gift-to [data-to]').forEach((b) => b.addEventListener('click', () => { $$('.gift-to [data-to]').forEach((x) => x.classList.toggle('on', x === b)); to = b.dataset.to ? Number(b.dataset.to) : null; }));
+  $('#giftGo').addEventListener('click', async (e) => {
+    const from = $('#giftFrom').value.trim(); if (!from) { $('#giftFrom').focus(); toast(t('Add your name so they know who it’s from.')); return; }
+    e.currentTarget.disabled = true;
+    try {
+      gifts = await api('POST', 'gifts/send', { to, from, note: $('#giftNote').value.trim() });
+      track('us_gift_send', { link: to == null }); drawGifts(); store.set('giftCard', { key: String(S.me.user.id), unsent: false, last: gifts.last });
+      if (to == null && gifts.mine?.token) { closeSheet(); shareGift(gifts.mine.token, from); }
+      else { closeSheet(); toast(t('Sent to {name} ✦', { name: gifts.mine?.to || '' })); }
+    } catch (x) { e.currentTarget.disabled = false; toast(say(x, t("Couldn't do that. Try again."))); }
+  });
+}
+// open a friend's pouch: their note first, then shake it open like your own
+function openGift(w) {
+  let taps = 0, res = null, err = null, p = null;
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('A gift from {name}', { name: esc(w.from || t('A friend')) })}</p><h2 class="h2 lk-h pz-center">${t('Luck is coming your way')}</h2>
+    ${w.note ? `<p class="gift-note">“${esc(w.note)}”<small>— ${esc(w.from || t('A friend'))}</small></p>` : ''}
+    <div class="pz-stage"><button type="button" class="pz-shakeme gift-shake" id="pzM" aria-label="${t('Shake the pouch')}"><img src="${GIFT}" alt=""></button></div><div class="pz-taps">${'<i></i>'.repeat(3)}</div><p class="lk-c small">${t('Tap to shake it open')}</p>`, 'lkpanel pz-panel',
+  () => { if (p && taps < 3) p.then(() => refresh()); });
+  $('#pzM').addEventListener('click', async () => {
+    if (taps >= 3) return;
+    p ||= api('POST', `gifts/${w.id}/open`).then((r) => { res = r; new Image().src = art(r.amulet.design); }).catch((e) => { err = e; });
+    taps++; const m = $('#pzM'); m.classList.remove('s1', 's2', 's3'); void m.offsetWidth; m.classList.add(`s${taps}`); buzz(taps * 15);
+    $$('.pz-taps i').forEach((x, i) => x.classList.toggle('on', i < taps));
+    if (taps < 3) return;
+    await new Promise((ok) => setTimeout(ok, reduced() ? 0 : 560)); await p;
+    if (err) { closeSheet(); toast(say(err, t("Couldn't do that. Try again."))); refresh(); return; }
+    track('us_gift_open', { design: res.amulet.design }); gifts = res.gifts;
+    reveal(res); refresh();
+  });
+}
+// a link to a friend's pouch (?gift=…): keep it until someone is signed in, then take it and go open it
+export async function giftLanding() {
+  const sp = new URLSearchParams(location.search), q = sp.get('gift');
+  if (q) { store.set('giftToken', q); sp.delete('gift'); const rest = sp.toString(); try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch {} }
+  const token = store.get('giftToken'); if (!token) return;
+  let g; try { g = await api('GET', `gifts/link/${encodeURIComponent(token)}`); } catch { store.del('giftToken'); toast(t('That lucky pouch is no longer there.')); return; }
+  if (S.me) {
+    try { await api('POST', `gifts/link/${encodeURIComponent(token)}/claim`); store.del('giftToken'); track('us_gift_claim'); location.hash = '#/luck?tab=grow'; }
+    catch (e) { store.del('giftToken'); toast(say(e, e?.data?.error === 'own' ? t('This is the pouch you sent.') : t('Someone else already opened this pouch.'))); }
+    return;
+  }
+  if (g.taken) { store.del('giftToken'); toast(t('Someone else already opened this pouch.')); return; }
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('A gift from {name}', { name: esc(g.from || t('A friend')) })}</p><h2 class="h2 lk-h pz-center">${t('{name} sent you a lucky pouch', { name: esc(g.from || t('A friend')) })}</h2>
+    <div class="gift-stage"><img src="${GIFT}" alt=""></div>${g.note ? `<p class="gift-note">“${esc(g.note)}”<small>— ${esc(g.from || t('A friend'))}</small></p>` : ''}
+    <p class="lk-c small">${t('Make a free Flow Day account to open it. Inside is a mystery pouch that brings luck to your day.')}</p><button class="btn block lk-btn" id="giftTake">${t('Open my gift')}</button>`, 'lkpanel pz-panel gift-panel');
+  $('#giftTake').addEventListener('click', () => { closeSheet(); needAccount(t('Create a free account to open your lucky pouch.'), 'luck'); });
+}
 
 // ---- My pouches: the ones you can hang, newest first; the whole collection is on the shelf ----
 const byDesign = () => { const o = {}; for (const c of charms) (o[c.design] ||= []).push(c); return o; };
@@ -147,11 +235,21 @@ function shelfSheet() {
   const known = new Set([...shelf.everyday, ...shelf.season.map((x) => x.key), ...shelf.holiday.map((x) => x.key), ...shelf.lucky]), old = Object.keys(owned).filter((k) => !known.has(k));
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h2 lk-h">${t('My shelf')}</h2>
     <div class="pz-sum"><div><b>${charms.length}</b><small>${t('in all')}</small></div><div><b>${count('ready')}</b><small>${t('ready')}</small></div><div><b>${count('on')}</b><small>${t('hanging')}</small></div><div><b>${count('used')}</b><small>${t('used')}</small></div></div>
+    ${charms.some((c) => c.way === 'gift') ? fromFriends() : ''}
     ${group(t('Everyday'), found(shelf.everyday), [...shelf.everyday, ...old].map((k) => [k, t('not found yet')]))}
     ${group(t('Micro-seasons'), found(shelf.season.map((x) => x.key)), shelf.season.map((x) => [x.key, x.now || zh ? when(x) : span(x)]), nowHtml)}
     ${group(t('Holidays'), found(shelf.holiday.map((x) => x.key)), shelf.holiday.map((x) => [x.key, x.now ? t('today') : x.date ? mdShort(x.date) : '']), `<p class="rn">${t('Open Flow Day on the day and it hangs itself on Today.')}</p>`)}
     ${group(t('Super lucky'), t('very rare'), shelf.lucky.map((k) => [k, t('not found yet')]))}`, 'lkpanel pz-shelf');
+  $$('.pz-shelf [data-gid]').forEach((b) => b.addEventListener('click', () => pouchSheet(b.dataset.k, true)));
   $$('.pz-shelf [data-k]').forEach((b) => b.addEventListener('click', () => pouchSheet(b.dataset.k, true)));
+}
+// pouches friends sent you: each one with who it's from (and their note), newest first
+function fromFriends() {
+  const g = charms.filter((c) => c.way === 'gift'), rows = [];
+  const cells = g.map((c) => [`<button type="button" data-gid="${c.id}" data-k="${c.design}" class="${c.status === 'used' ? 'used' : ''}" aria-label="${esc(pouchName(c.design))}"><img src="${art(c.design)}" alt="" loading="lazy"><span class="gift-bow">✦</span></button>`,
+    `<div>${esc(dname(c.design))}<small>${t('from {name}', { name: esc(c.from || t('a friend')) })}</small></div>`]);
+  for (let i = 0; i < cells.length; i += 4) rows.push(`<div class="rk">${cells.slice(i, i + 4).map((x) => x[0]).join('')}</div><div class="rl">${cells.slice(i, i + 4).map((x) => x[1]).join('')}</div>`);
+  return `<div class="rh"><b>${t('From friends')}</b><span>${g.length ? t('{n} received', { n: g.length }) : ''}</span></div>${g.length ? rows.join('') : `<p class="rn">${t('When a friend sends you a lucky pouch, it shows up here with their name.')}</p>`}`;
 }
 // tap a pouch you have: see it, and hang it on Today
 function pouchSheet(k, back = false) {
@@ -424,9 +522,10 @@ function reveal(r, quiet = false) {
   const col = { lucky: ['#7bc96f', '#f29bd0', '#8ec5ff', '#ffd56b'], season: ['#9cc7ec', '#ffffff', '#e05a4f'], everyday: ['#e8b23a', '#f7c9a8'] }[kind];
   const n = kind === 'everyday' ? 14 : 26, burst = Array.from({ length: n }, (_, i) => { const g = (i / n) * 6.283, d = 90 + (i % 3) * 30; return `<i style="--x:${Math.round(Math.cos(g) * d)}px;--y:${Math.round(Math.sin(g) * d)}px;--d:${(i % 4) * 0.05}s;--s:${14 + (i % 3) * 6}px;--c:${col[i % col.length]}">${i % 2 ? '✦' : '✧'}</i>`; }).join('');
   const ray = { everyday: '#f6e3b4', season: '#cfe3f6', lucky: '#bfe6b3' }[kind];
-  const line = lucky ? t('The rarest pouch of all. Big luck is turning your way.') : kind === 'season' ? seasonLine(k)
+  const gift = a.from != null && a.way === 'gift';
+  const line = gift ? t('Luck is here, from {name} ✦', { name: a.from || t('a friend') }) : lucky ? t('The rarest pouch of all. Big luck is turning your way.') : kind === 'season' ? seasonLine(k)
     : isNew ? t('A new color for your shelf.') : t('You have {n} of these now.', { n: r.same });
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t("This week's pouch")}</p>
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${gift ? t('A gift from {name}', { name: esc(a.from || t('A friend')) }) : t("This week's pouch")}</p>
     <div class="pz-stage" style="--ray:${ray}">${kind !== 'everyday' ? '<span class="pz-rays"></span>' : ''}<span class="pz-burst">${burst}</span><img class="pz-reveal" src="${art(k)}" alt=""></div>
     <p class="pz-name">${esc(pouchName(k))}${isNew ? `<span class="pz-new">${t('NEW')}</span>` : ''}</p><span class="pz-tag pz-${kind}">${TAG(kind)}</span>
     <p class="lk-c">${esc(line)}</p><p class="lk-c pz-bonus">${t('Adds +{n} to the day you hang it.', { n: r.amulet.bonus || 2 })}</p>

@@ -16,7 +16,7 @@ import { iosApp, plusHidden } from './core.js';
 import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, loading, failed, elStyle, elOf, you, data, openSheet, closeSheet, t, zh, lang, shareLink } from './core.js';
 import { needAccount, takeDraft } from './onboard.js';
 import { shareImage } from './share.js';
-import { growHtml, bindGrow, loadLuck, pouchReady, openPouch, breatheSheet } from './luck.js';
+import { growHtml, bindGrow, loadLuck, pouchReady, openPouch, breatheSheet, giftSendSheet } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
 
 const TUBE = 'art/luck/oracle-tube.webp', BLOCKS = 'art/luck/moon-blocks.webp';
@@ -67,8 +67,9 @@ export async function pageOracle(tab, act) { // act 'breathe': open Breathe at o
   };
   $('#tabAsk').addEventListener('click', () => pick(false));
   $('#tabGrow').addEventListener('click', () => pick(true));
-  bindGrow(); loadLuck();
+  const loaded = loadLuck(); bindGrow();
   if (act === 'breathe') { history.replaceState(null, '', '#/oracle?tab=grow'); breatheSheet(); }
+  if (act === 'gift') { history.replaceState(null, '', '#/oracle?tab=grow'); loaded.then(giftSendSheet); } // from the members' card: give this week's pouch
   try {
     const td = S.today && S.today.date === localDay() ? S.today : await data.today(localDay());
     if (!$('#orc')) return;

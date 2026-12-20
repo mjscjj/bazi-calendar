@@ -376,6 +376,23 @@ CREATE TABLE IF NOT EXISTS pouch_grants (
   created_at TEXT NOT NULL,
   UNIQUE(user_id, week)
 );
+-- 送好运锦囊：专属会员每周多一个，只能送人。week 是周一的日期；送出去时记 to_id（直接送给朋友）或者只有 token（发链接，谁先领算谁的）。
+-- from_name 是送出时写的署名（注销后清空，显示成「一位朋友」）；对方打开后 amulet_id 指向开出来的那个福袋
+CREATE TABLE IF NOT EXISTS pouch_gifts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  from_id INTEGER NOT NULL,
+  week TEXT NOT NULL,
+  from_name TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  token TEXT UNIQUE,
+  to_id INTEGER,
+  sent_at TEXT,
+  claimed_at TEXT,
+  amulet_id INTEGER,
+  created_at TEXT NOT NULL,
+  UNIQUE(from_id, week)
+);
+CREATE INDEX IF NOT EXISTS pouch_gifts_to ON pouch_gifts(to_id);
 CREATE TABLE IF NOT EXISTS chat_msgs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,

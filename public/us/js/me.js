@@ -43,6 +43,8 @@ function sigState() {
   const month = localDay().slice(0, 7), day = localDay(), member = !!S.me.access?.memberUntil;
   const song = kept('songCard'), map = kept('mapCard'), name = zh ? null : kept('nameCard'), read = kept('readCard');
   const bd = kept('bdayCard'), bday = member && bd?.key === `${S.me.user.id}|${day}` ? bd.b : null;
+  // this week's pouch for giving (paying members): a dot while it waits; the last two days of the week it leads, so it isn't wasted
+  const gc = kept('giftCard'), gLeft = gc?.unsent && gc.last ? daysTo(gc.last) : null;
   const trip = map?.trip && daysTo(map.trip) >= 0 && daysTo(map.trip) <= TRIP_DAYS ? map.trip : null;
   const news = { // what each part has that is new, as a token: the same token is the same piece of news
     bday: bday ? bdayKey(bday) : null,
@@ -51,11 +53,12 @@ function sigState() {
     name: name?.again ? 'again|' + name.full : name?.ready ? 'ready' : null,
     read: read?.key === `${S.me.user.id}|${day}` && read.left > 0 ? day : null,
     pet: S.me?.pet ? day : null, // your companion says hello once a day
+    gift: gLeft == null || gLeft < 0 ? null : gLeft <= 1 ? `due|${gc.last}|${gLeft}` : `week|${gc.last}`,
   };
   const seen = store.get('sigSeen') || {};
   // the companion greets you first each day; once you have talked, anything new leads, and it comes back when nothing is
-  const lead = ['bday', 'pet', 'song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k]) || (news.pet ? 'pet' : news.read ? 'read' : 'song');
-  return { month, member, song: song?.key === `${S.me.user.id}|${month}` ? song.r : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, bday, news, seen, lead };
+  const lead = ['bday', 'gift', 'pet', 'song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k] && (k !== 'gift' || news.gift.startsWith('due'))) || (news.pet ? 'pet' : news.read ? 'read' : 'song');
+  return { month, member, gLeft, song: song?.key === `${S.me.user.id}|${month}` ? song.r : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, bday, news, seen, lead };
 }
 // The companion's card: it bobs and blinks, says a line for today, and offers questions to ask it. Tapping it gets
 // another line (and a hop); tapping the words or a question opens the chat with it
@@ -97,6 +100,8 @@ function bindPetLead() {
 function sigLead(s) {
   const k = s.lead;
   if (k === 'pet') return petLead();
+  if (k === 'gift') return `<a class="sg-lead sg-l-gift" id="sigLead" data-k="gift" href="#/luck?tab=grow&do=gift"><span class="sl-pic"><img src="art/luck/gift-pouch.webp" alt=""></span>
+      <span class="sl-x"><small>✦ ${t('Send Luck')}</small><b>${s.gLeft === 0 ? t('Last day to give it') : t('1 day left to give it')}</b><i>${t('Send this week’s pouch to a good friend')}</i></span><span class="sl-pill">${t('Send luck')}</span></a>`;
   const mon = MONTHS[Number(s.month.slice(5)) - 1];
   const wrap = (cls, style, vis, eye, head, line, go) => `<a class="sg-lead sg-l-${cls}" id="sigLead" data-k="${k}" href="#/${{ bday: 'friends', song: 'music', map: 'map', name: 'name', read: 'oracle' }[k]}"${style ? ` style="${style}"` : ''}>
         ${vis}<span class="sl-x">${eye ? `<small>${eye}</small>` : ''}<b>${head}</b><i>${line}</i></span>${go}</a>`;
@@ -126,7 +131,7 @@ document.addEventListener('pet-changed', () => {
 function sigIcons(s) {
   // two marks for guests: a lock where nothing is free, a light "trial" tag where part of it is free to try
   const dot = (k) => (s.news[k] && k !== s.lead && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
-  const mark = (k) => (s.member ? dot(k) : k === 'song' || k === 'map' ? `<i class="si-lock">${LOCK}</i>`
+  const mark = (k) => (s.member ? dot(k) : k === 'song' || k === 'map' || k === 'gift' ? `<i class="si-lock">${LOCK}</i>`
     : k === 'read' || k === 'match' || k === 'home' ? `<i class="si-try">${t('Trial')}</i>${dot(k)}` : dot(k));
   const all = [
     ...(zh ? [] : [['name', 'name', pic('sig-name'), t('Chinese Name'), '']]),
@@ -135,6 +140,7 @@ function sigIcons(s) {
     ['read', 'oracle', TUBE, t('Soul Guide'), ''],
     ['match', 'friends', pic('sig-match'), t('Match Profiles'), ''],
     ['home', 'house', pic('sig-home'), t('Home Harmony'), ''],
+    ['gift', s.member ? 'luck?tab=grow&do=gift' : 'plus', `<img class="si-pic" src="art/luck/gift-pouch.webp" alt="" width="46" height="46">`, t('Send Luck'), ''],
   ];
   // your companion comes first: the one icon that is yours alone; it opens its sheet (members switch and dress it up)
   const p = S.me?.pet;
@@ -158,13 +164,14 @@ function sigPaint() {
 // ask each part what it has now; the band is painted again as the answers come
 function sigFill() {
   sigWas = ''; sigPaint();
-  const uid = S.me.user.id, month = localDay().slice(0, 7), day = localDay();
+  const uid = S.me.user.id, month = localDay().slice(0, 7), day = localDay(), s0 = sigState();
   const jobs = [
     api('GET', 'music').then((m) => { if (m.month !== month) return; const { lead, second, third, guest } = m.recipe; store.set('songCard', { key: `${uid}|${month}`, r: { lead, second, third, guest } }); }),
     api('GET', 'map').then((m) => {
       const best = m.guide.live[0] || m.mine, trip = (m.best || []).map((x) => x.date).filter((d) => daysTo(d) >= 0 && daysTo(d) <= TRIP_DAYS).sort()[0];
       store.set('mapCard', { key: String(uid), top: placeName(best), id: best.id, els: best.els, icon: best.icon, trip: trip || null });
     }),
+    s0.member ? api('GET', 'gifts').then((g) => store.set('giftCard', { key: String(uid), unsent: !!g.mine && !g.mine.sent, last: g.last })) : null,
     zh ? null : api('GET', 'name').then((r) => { const n = r.name, c = n?.unlocked && n.chosen != null ? n.candidates[n.chosen] : null;
       store.set('nameCard', { key: String(uid), ready: !!n && !c, again: !!c && !n.keptUntil, full: c?.full || null, pinyin: c?.pinyin || null }); }),
     (S.today && S.today.date === day ? Promise.resolve(S.today) : data.today(day)).then((td) => { store.set('bdayCard', { key: `${uid}|${day}`, b: td.bday || null }); const max = td.oracle?.max || 1, used = (td.draws || (td.draw ? [td.draw] : [])).length; store.set('readCard', { key: `${uid}|${day}`, left: Math.max(0, max - used), max }); }),

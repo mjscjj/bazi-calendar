@@ -1,0 +1,63 @@
+// Lucky pouches as gifts: paying members get one extra pouch a week that can only be given; a friend gets it directly,
+// or anyone by link (first to take it); opening it draws a pouch like any other, and it remembers who sent it.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { openDb } from '../server/db.js';
+import { createServer } from '../server/app.js';
+
+let s, db, base, seq = 0;
+before(async () => {
+  db = openDb(':memory:');
+  s = createServer({ db, log: { info() {}, error() {} }, env: { BASE_PATH: '/', US_EDITION: '1', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1' } });
+  await new Promise((r) => s.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${s.address().port}`;
+});
+after(() => { s.closeAllConnections?.(); s.close(); });
+async function person(email, member = false) {
+  let cookie = ''; const ip = '10.8.2.' + (++seq);
+  const c = async (method, p, body) => { const res = await fetch(base + p, { method, headers: { 'Content-Type': 'application/json', Cookie: cookie, 'X-Forwarded-For': ip }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const sc = res.headers.getSetCookie(); if (sc.length) cookie = sc.map((x) => x.split(';')[0]).filter((x) => !x.endsWith('=')).join('; ') || cookie; return { status: res.status, data: await res.json().catch(() => null) }; };
+  assert.equal((await c('POST', '/api/auth/register', { username: email, password: 'gift-pass12', agree: true, birth: { date: '1990-05-0' + (seq % 9 + 1), cal: 'solar' } })).status, 200);
+  c.id = db.get('SELECT id FROM users WHERE username = ?', email).id;
+  if (member) db.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 30 * 864e5).toISOString(), c.id);
+  return c;
+}
+
+test('only paying members have a pouch to give; a friend receives it, opens it, and the shelf says who sent it', async () => {
+  const free = await person('gift-free@example.com'), m = await person('gift-member@example.com', true), f = await person('gift-friend@example.com');
+  assert.equal((await free('GET', '/api/gifts')).data.mine, null, 'no pouch to give without membership');
+  assert.equal((await free('POST', '/api/gifts/send', { from: 'Ann' })).status, 402);
+  db.run('INSERT INTO friend_links(a, b, created_at) VALUES(?,?,?)', m.id, f.id, new Date().toISOString());
+  const g = (await m('GET', '/api/gifts')).data;
+  assert.equal(g.mine.sent, false); assert.deepEqual(g.friends.map((x) => x.id), [f.id]);
+  assert.equal((await m('POST', '/api/gifts/send', { to: free.id, from: 'Mia' })).status, 400, 'not a friend');
+  assert.equal((await m('POST', '/api/gifts/send', { to: f.id, from: '' })).status, 400, 'needs a name');
+  const sent = (await m('POST', '/api/gifts/send', { to: f.id, from: 'Mia', note: 'Good luck tomorrow' })).data;
+  assert.equal(sent.mine.sent, true); assert.ok(sent.mine.to);
+  assert.equal((await m('POST', '/api/gifts/send', { from: 'Mia' })).status, 409, 'one a week');
+  const w = (await f('GET', '/api/gifts')).data.waiting;
+  assert.equal(w.length, 1); assert.deepEqual([w[0].from, w[0].note], ['Mia', 'Good luck tomorrow']);
+  assert.equal((await free('POST', `/api/gifts/${w[0].id}/open`)).status, 404, 'only the one it was sent to opens it');
+  const o = (await f('POST', `/api/gifts/${w[0].id}/open`)).data;
+  assert.equal(o.amulet.way, 'gift'); assert.equal(o.amulet.from, 'Mia'); assert.equal(o.gifts.waiting.length, 0);
+  const shelf = (await f('GET', '/api/amulets')).data.list.find((a) => a.way === 'gift');
+  assert.equal(shelf.from, 'Mia'); assert.equal(shelf.status, 'ready', 'it can be hung like any pouch');
+  assert.equal((await f('POST', `/api/amulets/${shelf.id}/hang`)).status, 200);
+});
+
+test('by link: the first one to take it gets it, never the sender; deleting the sender keeps opened gifts but drops the name', async () => {
+  const m = await person('gift-link@example.com', true), a = await person('gift-a@example.com'), b = await person('gift-b@example.com');
+  const r = (await m('POST', '/api/gifts/send', { from: 'Leo' })).data; const tok = r.mine.token;
+  assert.ok(tok);
+  const pub = await fetch(`${base}/api/gifts/link/${tok}`).then((x) => x.json()); assert.deepEqual([pub.from, pub.taken], ['Leo', false]);
+  assert.equal((await m('POST', `/api/gifts/link/${tok}/claim`)).status, 409, 'not your own');
+  assert.equal((await a('POST', `/api/gifts/link/${tok}/claim`)).status, 200);
+  assert.equal((await b('POST', `/api/gifts/link/${tok}/claim`)).status, 409, 'already taken');
+  assert.deepEqual((await m('GET', '/api/gifts')).data.friends, [], 'this week’s is gone, so no friend list to pick from');
+  assert.ok(db.get('SELECT 1 x FROM friend_links WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', m.id, a.id, a.id, m.id), 'taking a gift makes the two friends');
+  assert.equal((await m('GET', '/api/gifts')).data.mine.claimed, true);
+  const w = (await a('GET', '/api/gifts')).data.waiting[0]; await a('POST', `/api/gifts/${w.id}/open`);
+  assert.equal((await m('POST', '/api/me/delete', { password: 'gift-pass12' })).status, 200);
+  const kept = (await a('GET', '/api/amulets')).data.list.find((x) => x.way === 'gift');
+  assert.ok(kept, 'the opened pouch stays'); assert.equal(kept.from, '', 'without the deleted sender’s name');
+  assert.equal((await fetch(`${base}/api/gifts/link/${tok}`)).status, 200);
+});
