@@ -1,4 +1,5 @@
 import { allowAI } from './ai-permissions.js';
+import { petCardHtml, bindPetCard } from './pet.js';
 import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits.js';
 import { phaseOf, PHASE_LEVEL } from './phases.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
@@ -128,11 +129,13 @@ export async function pageMe(want) {
       ${!S.me && !zh && !plusHidden() ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
     </div>
     ${S.me && !plusHidden() ? signature() : ''}
+    ${S.me?.pet ? petCardHtml() : ''}
     <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')], ['trail', t('Footprints')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
     <div id="meBody"></div>
     </div>`;
   $('#meSave')?.addEventListener('click', () => needAccount());
   if (S.me && !plusHidden()) sigFill();
+  bindPetCard();
   $$('.me-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.tab === 'trail' && needAccount(t('Create a free account to keep your footprints.'))) return;
     tab = b.dataset.tab; store.set('meTab', tab); $$('.me-tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); track('us_me_tab', { tab }); drawTab();

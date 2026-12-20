@@ -448,6 +448,9 @@ const COLUMNS = [
   ['events', 'ip', 'TEXT'], // 访问来源 IP 和浏览器 UA：后台分真实用户和测试；90 天后清空
   ['events', 'ua', 'TEXT'],
   ['users', 'home_place', 'INTEGER'], // 旺运地图的出发城市（server/places.json 里的编号）；没选过是空的，按时区猜
+  ['users', 'pet_kind', 'TEXT'], // 小伙伴（AI 的宠物形象）：会员挑的那只；没挑过、不是会员时用最缺五行的第一只
+  ['users', 'pet_name', 'TEXT'], // 给它起的名字，谁都能起
+  ['users', 'pet_outfit', 'TEXT'], // 会员给它换的装
   ['users', 'map_cities', 'TEXT'], // 旺运地图里自己加的、想看合不合的城市：编号的 JSON 数组，新加的在前，最多 12 个
 ];
 

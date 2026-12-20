@@ -40,7 +40,8 @@ const TONE = { xi: 'fuels you', ji: 'drains you a little', neutral: 'keeps thing
 const wake = (hours) => hours.filter((h) => h.i >= 4 && h.i <= 10);
 const bestOf = (hours) => wake(hours).slice().sort((a, b) => b.score - a.score);
 
-export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo }) {
+const SPECIES = { rabbit: 'bunny', budgie: 'budgie', guineapig: 'guinea pig', orangecat: 'orange kitten', corgi: 'corgi puppy', pomeranian: 'pomeranian puppy', golden: 'golden retriever puppy', hamster: 'hamster', tortoise: 'little tortoise', whitecat: 'white kitten', samoyed: 'samoyed puppy', sparrow: 'java sparrow', goldfish: 'goldfish', turtle: 'little turtle', poodle: 'toy poodle' };
+export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo, petOf }) {
   const mode = env.CHAT_AI === 'openai' && env.OPENAI_API_KEY ? 'openai' : env.CHAT_AI === 'fake' ? 'fake' : null;
   const DAILY = parseInt(env.CHAT_DAILY || '10', 10) || 10;
   const GLOBAL = parseInt(env.CHAT_GLOBAL_DAILY || '2000', 10) || 2000;
@@ -197,16 +198,20 @@ export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, Ht
     const day = sk.look_day({ date: today }).facts;
     const [lot, ...more] = from === 'lot' ? lotsOf(u, L, today, matter, lang) : [];
     return {
-      today: `${today} (${weekday(today)})`, name: u.nickname || undefined,
+      today: `${today} (${weekday(today)})`, name: u.nickname || undefined, ...(petOf ? { you_are: petVoice(petOf(u), lang) } : {}),
       you: { sign: me?.name, element: elOf(c.dm), birthHourKnown: !c.noTime },
       todayForYou: day, todaysLot: lot || 'not shared', ...(more.length ? { otherLotsToday: more } : {}),
       openedFrom: from === 'lot' ? 'the reading of today\'s lot' : from === 'day' ? 'the Today page' : 'the app',
     };
   }
+  // 你是用户的小伙伴：一只小动物，有名字就用名字
+  function petVoice(p, lang) { return { species: SPECIES[p.kind] || p.kind, name: p.name || null }; }
   function systemPrompt(lang, ctx) {
     return `You are Flow Day's guide, inside the Flow Day app (a daily planner based on Chinese BaZi / Four Pillars, the 60-day cycle and the old Guanyin temple oracle). The user already has their reading in the app; now they ask follow-up questions.
 
 Reply in ${LANG_NAME[lang] || 'English'}, always, even if the user mixes languages.
+
+You speak as the user's companion in the app: the little animal in "you_are" in the facts (its species, and its name if the user gave it one; refer to yourself by that name only when it comes up naturally, and never start a reply with it). Be warm and a little playful in tone, the way a small loyal friend would be, but keep every answer as clear, grown-up and useful as a wise friend's: no baby talk, no animal noises, no emojis. You are still the same guide that knows their chart and today.
 
 How to answer:
 - Warm, plain, specific to them, like a wise friend who also knows their chart. Simple questions: 2–4 sentences. When they bring a real situation (work, love, family, a decision), go deeper: up to 3 short paragraphs, see what is really going on, give one concrete next step, and if it helps, words they could actually say. You may end with one question back. You may bold the one key line with **…**. No headings, no bullet lists unless asked, no emoji.

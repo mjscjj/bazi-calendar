@@ -24,6 +24,8 @@ import { makeChat, usContent } from './chat.js';
 import { appleIAP } from './apple-iap.js';
 import { registerNames } from './names.js';
 import { registerHome } from './home.js';
+import { petOf } from './pet.js';
+import { registerPet } from './pet.js';
 import { makeLotReader } from './lot-reading.js';
 import { parseIcs, fetchIcs, normalizeUrl, makeUrlBox } from './extcal.js';
 import { THEME, bestHours, hhShort } from '../public/js/data.js';
@@ -787,7 +789,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     if (!u) return { user: null, pay: paymentOptions(), ...methods, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);
-    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), ...methods, linked: oauth.linked(u.id), appleSubscription: !!u.iap?.active, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
+    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), ...methods, linked: oauth.linked(u.id), appleSubscription: !!u.iap?.active, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) , pet: u.birth_date ? petOf(u, chartOf(u), paidPlus(u)) : null };
   });
   route('PUT', '/api/me/profile', async ({ req, res, body }) => {
     const u = requireUser(req);
@@ -1064,7 +1066,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     return todayFor(DEMO_BIRTH, null, validDay(q.get('date')), { name: DEMO_NAME, demo: true, plans: [], draw: null });
   });
   // Ask Flow Day（server/chat.js）：解签要用它算「那一天对你怎样」，接口在后面和别的一起注册
-  const chatApi = makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo });
+  const chatApi = makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo, petOf: (u) => petOf(u, chartOf(u), paidPlus(u)) });
   let names = null; // 中文名（server/names.js，后面注册）：签卡上盖名章
   // ----- 每日一签：默念所求 → 摇签（先只知道签号）→ 掷筊向神明确认 → 解签 -----
   // status：pending 摇出了签、还没掷出圣杯；done 圣杯，签文可以看；
@@ -2175,6 +2177,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
 
   // AI 追问（美国版）：一天一段对话，技能由规则算，见 server/chat.js
   chatApi(route);
+  registerPet({ route, db, requireUser, chartOf, paidPlus, HttpError, bad });
   registerHome({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, requireSharing, chartOf, nowIso, bjDay, paidPlus, limit });
   names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
 

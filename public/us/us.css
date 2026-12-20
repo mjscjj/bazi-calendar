@@ -1235,3 +1235,40 @@ i.nc-slot { background: none; box-shadow: inset 0 0 0 1.5px rgba(37, 48, 74, .16
 .topback:active { transform: scale(.94); }
 .top .brand { margin-right: auto; }
 @media (max-width: 520px) { body.has-back .top .brand .logo { display: none; } }
+/* the companion: its face on the ask boxes and the chat, and its own sheet */
+.pet-av { width: 40px; height: 40px; object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px rgba(60, 45, 30, .15)); }
+.pet-av.sm { width: 34px; height: 34px; margin: -6px 0; }
+.askbox-h .pet-av.sm { margin-right: 2px; }
+.chat-pet { flex: none; padding: 0; border: 0; background: var(--el-tint, #f6ecd9); border-radius: 50%; width: 46px; height: 46px; display: grid; place-items: center; cursor: pointer; }
+.chat-pet .pet-av { width: 42px; height: 42px; }
+.chat-hello .pet-hello { width: 132px; height: 132px; object-fit: contain; border-radius: 0; }
+.petpanel .pet-sheet { display: grid; gap: 12px; padding: 4px 0 8px; }
+.pet-big { display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, var(--el-tint, #fbefe2), transparent 70%); border-radius: 24px; padding: 6px 0; }
+.pet-big img { width: 200px; height: 200px; object-fit: contain; animation: petBob 3.2s ease-in-out infinite; }
+@keyframes petBob { 50% { transform: translateY(-5px) rotate(-1.5deg); } }
+@media (prefers-reduced-motion: reduce) { .pet-big img { animation: none; } }
+.pet-name { display: flex; gap: 8px; } .pet-name .input { flex: 1; text-align: center; font-weight: 700; font-size: 18px; }
+.pet-why { margin: 0; text-align: center; color: var(--ink-2); font-size: 14.5px; }
+.petpanel .label { margin: 6px 0 -4px; display: flex; align-items: center; gap: 8px; }
+.pet-lock { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #b8862f; background: #fbf1dc; border-radius: 99px; padding: 2px 8px; text-transform: none; }
+.pet-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pet-wear { grid-template-columns: repeat(4, 1fr); }
+.pet-pick button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card, #fffdf8); color: var(--ink); font: 600 12.5px/1.2 var(--sans); cursor: pointer; position: relative; }
+.pet-pick button img { width: 64px; height: 64px; object-fit: contain; }
+.pet-pick button.on { border-color: var(--ink); background: var(--el-tint, #fbefe2); }
+.pet-pick button.locked img { filter: grayscale(.35) opacity(.75); }
+.pet-pick button.locked::after { content: ''; position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; background: no-repeat center / 12px url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23a08a6a" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'); }
+.me2 .card.pet-card, .card.pet-card { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 10px; align-items: center; width: 100%; padding: 8px 14px 8px 10px; text-align: left; cursor: pointer; color: var(--ink); font: inherit; }
+.pet-card img { width: 44px; height: 44px; object-fit: contain; }
+.pet-card > span:nth-child(2) { display: grid; min-width: 0; }
+.pet-card .label { margin: 0; font-size: 11.5px; } .pet-card b { font: 800 16px/1.2 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pet-card em { font-style: normal; font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+.pet-card .go { font-size: 20px; color: var(--ink-3); }
+.pet-whybox { background: var(--card, #fffdf8); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; display: grid; gap: 8px; }
+.pet-whybox .label { margin: 0; }
+.pet-whybox p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.pet-mix { display: grid; gap: 5px; }
+.pet-mix > div { display: grid; grid-template-columns: 54px 1fr 38px; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.pet-mix i { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; } .pet-mix i b { display: block; height: 100%; border-radius: 99px; }
+.pet-mix em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+.pet-mix .low { color: var(--ink); font-weight: 800; } .pet-mix .low i { outline: 2px solid #e2703a; outline-offset: 1px; }

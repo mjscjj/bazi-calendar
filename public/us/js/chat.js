@@ -7,11 +7,13 @@ import { allowAI } from './ai-permissions.js';
 import { $, $$, esc, S, api, t, zh, lang, track, toast, buzz, sfx, reduced, fmt, localDay, hourRange, level, tenName, toneWord, toneOf, theme, byGz, art, signName, you, openSheet, closeSheet, ring, ApiError, elStyle, elOf } from './core.js';
 import { needAccount, takeDraft } from './onboard.js';
 import { pairEn } from './friends.js';
+import { pet, petName, petFace, petSrc, species, openPet } from './pet.js';
 
 const BLOCKS = { sheng: 'art/luck/moon-blocks.webp', xiao: 'art/luck/jiao-both-flat.webp', yin: 'art/luck/jiao-both-round.webp' }, HELD = 'art/luck/jiao-held.webp';
 const ORDER = [3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2]; // the hour band runs from 5 AM
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
 let st = null; // { from, left, daily, busy, list }
+let petBack = null; // the chat to reopen when the companion sheet (opened from the chat) closes
 
 // line icons for the skills (stroke, no fill)
 const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -41,12 +43,15 @@ const SKILLS = () => [
 
 // ---------- entry: a small "ask about…" box with three starters, placed under the lot and on Today ----------
 // matter: which of today's lots (members can ask about up to three matters a day), so the chat starts from that one
+const askHead = (lot) => `${pet() ? petFace(pet(), 'pet-av sm') : ICON.spark}<b>${pet() ? (lot ? t('Talk this lot over with {name}', { name: esc(petName()) }) : t('Talk your day over with {name}', { name: esc(petName()) })) : lot ? t('Ask about this lot') : t('Ask about your day')}</b><span class="ai-tag">AI</span>`;
+// a new name or look for the companion shows on the ask boxes already on the page
+document.addEventListener('pet-changed', () => $$('.askbox').forEach((f) => { f.querySelector('.askbox-h').innerHTML = askHead(f.dataset.from === 'lot'); }));
 export function askBoxHtml(kind, matter) {
   const lot = kind === 'lot';
   const starters = lot ? [t('What does this lot mean for me?'), t('What should I do first?'), t('Toss the blocks for me')]
     : [t('Why is today like this?'), t('When is my best time today?'), t('How is tomorrow for me?')];
   return `<form class="askbox" data-from="${lot ? 'lot' : 'day'}"${lot && matter ? ` data-matter="${+matter}"` : ''}>
-    <p class="askbox-h">${ICON.spark}<b>${lot ? t('Ask about this lot') : t('Ask about your day')}</b><span class="ai-tag">AI</span></p>
+    <p class="askbox-h">${askHead(lot)}</p>
     <div class="askbox-row"><input class="input" name="q" maxlength="300" autocomplete="off" placeholder="${lot ? t('Ask anything about it…') : t('Ask anything about today…')}" aria-label="${lot ? t('Ask about this lot') : t('Ask about your day')}"><button class="askbox-go" aria-label="${t('Ask')}">${ICON.send}</button></div>
     <div class="askbox-chips">${starters.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div></form>`;
 }
@@ -67,10 +72,12 @@ export async function openChat({ from = '', text = '', matter = 0 } = {}) {
   if (needAccount(t('Create a free account to ask Flow Day. Ten questions a day, free.'), 'today', text ? { question: text } : null)) return;
   track('us_chat_open', { from: from || 'app', q: !!text });
   st = { from, matter, left: null, daily: 10, busy: false, list: [] };
-  openSheet(`<div class="chat-head"><span class="chat-av">${ICON.spark}</span><div><b>${t('Ask Flow Day')}</b><small>${t('AI that knows your chart and today')}</small></div><button class="x" aria-label="${t('Close')}">×</button></div>
+  const p = pet();
+  openSheet(`<div class="chat-head">${p ? `<button type="button" class="chat-pet" id="chatPet" aria-label="${esc(t('Your companion'))}">${petFace(p)}</button><div><b>${esc(petName(p))}</b><small>${esc(t('Your {animal} · knows your chart and today', { animal: species(p.kind) }))}</small></div>` : `<span class="chat-av">${ICON.spark}</span><div><b>${t('Ask Flow Day')}</b><small>${t('AI that knows your chart and today')}</small></div>`}<button class="x" aria-label="${t('Close')}">×</button></div>
     <div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-wait"><i></i><i></i><i></i></div></div>
     <form class="chat-in" id="chatIn"><textarea id="chatQ" rows="1" maxlength="300" placeholder="${t('Ask a question…')}" aria-label="${t('Ask a question')}"></textarea><button class="chat-send" id="chatSend" aria-label="${t('Send')}">${ICON.send}</button></form>
     <p class="chat-foot" id="chatFoot">${t('AI-generated, for reflection, not prediction.')}</p>`, 'chatpanel', () => { st = null; }).setAttribute('style', elStyle(elOf(you())));
+  $('#chatPet')?.addEventListener('click', () => { const back = { from, matter }; openPet(); petBack = back; });
   const q = $('#chatQ');
   const grow = () => { q.style.height = 'auto'; q.style.height = Math.min(120, q.scrollHeight) + 'px'; };
   q.addEventListener('input', grow);
@@ -98,7 +105,7 @@ function drawAll() {
 }
 function emptyHtml() {
   const me = you();
-  return `<div class="chat-hello"><img src="${art(me)}" alt="" width="1536" height="1024"><p>${st.from === 'lot' ? t('I’ve read your lot and your day. What would you like to know?') : t('I know your sign, your day and your hours. Ask me anything — or try a skill:')}</p></div>
+  return `<div class="chat-hello">${pet() ? `<img class="pet-hello" src="${petSrc()}" alt="" width="320" height="320">` : `<img src="${art(me)}" alt="" width="1536" height="1024">`}<p>${st.from === 'lot' ? t('I’ve read your lot and your day. What would you like to know?') : t('I know your sign, your day and your hours. Ask me anything — or try a skill:')}</p></div>
     <div class="chat-skills">${SKILLS().map(([k, label, say, now], i) => `<button type="button" data-i="${i}" class="sk-${k}">${ICON[k]}<span>${esc(label)}</span></button>`).join('')}</div>`;
 }
 function bindChips(root) {
@@ -284,3 +291,6 @@ function breathe(b) {
   };
   step();
 }
+
+// back from the companion sheet to the chat it was opened from
+document.addEventListener('pet-closed', () => { if (petBack) { const b = petBack; petBack = null; openChat(b); } });
