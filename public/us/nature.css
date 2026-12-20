@@ -1621,3 +1621,34 @@ button.mc-score { border:0; font-family:var(--sans); cursor:pointer; -webkit-tap
 .pl-qs button:hover { background:#fff; } .pl-qs button:active { transform:scale(.96); }
 @media (min-width: 700px) { .sg-l-pet { height:auto; } .pl-pet, .pl-pet img { width:96px; height:96px; } .pl-say { font-size:15px; } }
 @media (prefers-reduced-motion: reduce) { .pl-pet img, .pl-pet::after, .sg-l-pet::before, .pl-dots i { animation:none !important; } }
+/* the membership page in the member card's look: navy and gold up top, the same pictures on the feature cards */
+.nat-hero.sig-look { background:radial-gradient(120% 90% at 100% 0%, rgba(214,178,110,.26), transparent 55%), radial-gradient(90% 70% at 0% 100%, rgba(120,140,200,.18), transparent 60%), linear-gradient(160deg, #2e3a5a, #1e2640); box-shadow:inset 0 0 0 1px rgba(214,178,110,.4), 0 14px 32px rgba(30,38,64,.25); color:#f4ead6; }
+.sig-look .nat-portrait { background:conic-gradient(from 200deg, #e8c66a, #fff6dc, #c9962e, #fff6dc, #e8c66a); box-shadow:0 8px 22px rgba(0,0,0,.35); }
+.sig-look .nat-star { color:#e3c27e; }
+.sig-look .nat-brand { color:#e3c27e; letter-spacing:.08em; text-transform:none; font-size:13px; }
+.sig-look .nat-h { color:#fbf3e2; } .sig-look .nat-sub { color:#d9c9a6; }
+.sig-look .nat-chips span { background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(227,194,126,.35); }
+.sig-look .nat-chips small { color:#c9bb9c; } .sig-look .nat-chips b { color:#f3d58f; }
+.sig-look .nat-cta { background:linear-gradient(135deg, #f6e1ad, #d9b36a) !important; border-color:transparent !important; color:#2a2112 !important; box-shadow:0 10px 24px -10px rgba(217,179,106,.8); }
+.sig-look .nat-price { color:#c9bb9c; }
+.nat-card .nat-ic { width:56px; height:56px; border-radius:19px; flex:none; } .nat-card .nat-ic .si-pic { width:52px; height:52px; }
+.nat-card:hover .nat-ic { transform:translateY(-2px); } .nat-card:hover .si-pic { transform:scale(1.08) rotate(-4deg); }
+.nat-ic.si-home { background:linear-gradient(150deg, #e9ecf8, #b9c3e6); } .nat-ic.si-pet { background:linear-gradient(150deg, #fff4e2, #ffd9b8); }
+.nat-card.nat-pet { cursor:pointer; }
+.nat-tag.on { background:#27324a; color:#f3d58f; box-shadow:0 0 0 1px rgba(217,179,106,.6); }
+.nat-tag.try { background:#27324a; color:#f3ddb0; box-shadow:0 0 0 1.5px #d9b36a; }
+.nat-tag.lock { background:linear-gradient(135deg, #f3ddb0, #d9b36a); color:#2a2112; }
+.nat-card em { color:#9a6b1f; }
+[data-theme=dark] .nat-hero.sig-look { background:radial-gradient(120% 90% at 100% 0%, rgba(214,178,110,.26), transparent 55%), linear-gradient(160deg, #2e3a5a, #1e2640); }
+[data-theme=dark] .sig-look .nat-chips span { background:rgba(255,255,255,.07); }
+[data-theme=dark] .nat-card em { color:#e3c27e; }
+.nat-ic.si-name { background:linear-gradient(150deg, #e9f3ff, #bcd8f4); } .nat-ic.si-song { background:linear-gradient(150deg, #ffeedd, #ffc4b0); } .nat-ic.si-map { background:linear-gradient(150deg, #e6f6ee, #b9e2d4); }
+.nat-ic.si-read { background:linear-gradient(150deg, #fff1d6, #ffd3a0); } .nat-ic.si-match { background:linear-gradient(150deg, #ffeaf0, #f9bfd2); }
+.nat-chips button { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:84px; padding:8px 12px; border:0; border-radius:14px; font:inherit; cursor:pointer; background:#fffdf7cc; box-shadow:0 1px 3px #0001; }
+.sig-look .nat-chips button { background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(227,194,126,.35); } .sig-look .nat-chips button:hover { background:rgba(255,255,255,.13); }
+.nat-chips small { display:inline-flex; align-items:center; gap:4px; }
+.nat-q { display:inline-grid; place-items:center; width:13px; height:13px; border-radius:50%; font:800 9px/1 var(--sans); font-style:normal; color:#27324a; background:#e3c27e; }
+.nat-nums { list-style:none; margin:14px 0 4px; padding:0; display:grid; gap:6px; }
+.nat-nums li { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:12px; background:var(--soft); }
+.nat-nums li b { font:800 16px/1 var(--sans); letter-spacing:.04em; }
+.nat-nums li.on { background:#27324a; color:#f4ead6; box-shadow:0 0 0 1.5px #d9b36a; } .nat-nums li.on b { color:#f3d58f; }

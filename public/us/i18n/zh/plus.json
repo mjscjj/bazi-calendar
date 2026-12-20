@@ -45,5 +45,15 @@
  "Preparing checkout…": "正在准备付款…",
  "Why a different currency?": "为什么结账时币种不同？",
  "Gumroad may show local currency. For example, ¥ can mean Japanese yen (JPY). Check the currency and total at checkout, or switch to USD.": "Gumroad 可能显示当地货币。比如 ¥ 也可能代表日元（JPY）。付款前请核对币种和总额，也可以在结账页切换到美元（USD）。",
- "Up to three different matters a day, each with its own lot and Flow Day Master's reading": "一天最多问三件不同的事，每件各求一支签，还有解签"
+ "Up to three different matters a day, each with its own lot and Flow Day Master's reading": "一天最多问三件不同的事，每件各求一支签，还有解签",
+ "Companion Pet": "专属宠物",
+ "Picked from your birthday. Choose from three, and dress it up.": "按你的生日挑选，三只任选，还能换装。",
+ "With you now: {name}": "正陪着你：{name}",
+ "One, named by you": "一只，可起名",
+ "Three to choose, with outfits": "三只任选，可换装",
+ "Tuned to your lucky {el}": "按你的幸运元素「{el}」谱写",
+ "Lucky numbers": "幸运数字",
+ "Your lucky numbers": "你的幸运数字",
+ "They come from the River Chart (Hetu), one of the oldest diagrams in Chinese thought. It gives the numbers 1 to 10 to the five elements: the first number is where an element begins, the second, five later, is where it grows full.": "来自《河图》，中国最古老的图式之一。它把 1 到 10 配给五行：前一个数是这个元素生起的地方，后一个数（多 5）是它长成的地方。",
+ "Yours follow your lucky element, {el}, so they stay the same every day.": "你的幸运数字跟着你的幸运元素「{el}」，每天都不变。"
 }

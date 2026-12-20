@@ -11,9 +11,10 @@ import { iosApp } from './core.js';
 //            into the Alipay app; inside WeChat and other app browsers, a hint to open the page in a real browser first.
 // New paid features (your Chinese name first) ignore the beta's everyone-is-a-member: they need real paid membership or a
 // one-time purchase. buyOnce() runs the same checkout for a one-time purchase (see name.js).
-import { $, $$, esc, S, api, toast, openSheet, closeSheet, track, fmt, loading, t, zh, IN_APP, IN_APP_NAME, you, elOf, elStyle, art } from './core.js';
+import { $, $$, esc, S, api, toast, openSheet, openHelp, closeSheet, track, fmt, loading, t, zh, IN_APP, IN_APP_NAME, you, elOf, elStyle, art } from './core.js';
 import { needAccount, takeDraft } from './onboard.js';
 import { feedbackSheet } from './settings.js';
+import { petSrc, petName, openPet } from './pet.js';
 
 const view = () => $('#view');
 const money = (cents, cur) => (cur === 'USD' ? 'US$' : '¥') + (cents / 100).toFixed(2).replace(/\.00$/, '');
@@ -36,13 +37,13 @@ export async function pagePlus() {
   const member = Date.parse(a.memberUntil) > Date.now(), mine = m.mine, p = you();
   // what a month costs on the yearly plan, in the currency this reader will most likely pay in
   const cny = zh && ali, perMonth = cny ? money(Math.round(ali.yearly.cents / 12), 'CNY') : g ? money(Math.round(g.yearly / 12), 'USD') : null;
-  const teasers = mine ? [[t('Lucky element'), elName(mine.luck)], [t('Lucky direction'), dirName(mine.luck)], [t('Your mode'), modeName(mine.luck)]] : [];
-  const hero = `<div class="card nat-hero">
+  const teasers = mine ? [[t('Lucky element'), elName(mine.luck)], [t('Lucky direction'), dirName(mine.luck)], [t('Lucky numbers'), luckyNums(mine.luck)]] : [];
+  const hero = `<div class="card nat-hero sig-look">
     <div class="nat-portrait${member ? ' on' : ''}">${p ? `<img src="${art(p)}" alt="">` : ''}<span class="nat-star" aria-hidden="true">✦</span></div>
-    ${member ? '' : `<p class="nat-brand">${BRAND()}</p>`}
+    <p class="nat-brand"><span aria-hidden="true">✦</span> ${BRAND()}</p>
     <h2 class="nat-h">${member ? t("You're a {brand} member", { brand: BRAND() }) : t('Made from your birthday. Waiting for you to open it.')}</h2>
     <p class="nat-sub">${member ? t('Yours until {date}. Everything below is open to you.', { date: day(a.memberUntil) }) : p ? t('Your music, your map, your readings: already made for {name}.', { name: esc(p.name) }) : t('Your music, your map, your readings: shaped by the day you were born.')}</p>
-    ${teasers.length ? `<div class="nat-chips">${teasers.map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('')}</div>` : ''}
+    ${teasers.length ? `<div class="nat-chips">${teasers.map(([k, v], i) => (i === 2 ? `<button type="button" id="natNums" aria-haspopup="dialog"><small>${k}<i class="nat-q" aria-hidden="true">?</i></small><b>${v}</b></button>` : `<span><small>${k}</small><b>${v}</b></span>`)).join('')}</div>` : ''}
     ${!member && (ali || g) ? `<a class="btn block nat-cta" href="#plusPlans">${t('Unlock {brand}', { brand: BRAND() })}</a>${perMonth ? `<p class="nat-price">${t('From {p} a month, paid yearly · cancel any time', { p: perMonth })}</p>` : ''}` : ''}
   </div>`;
   const planCard = (k) => {
@@ -69,6 +70,8 @@ export async function pagePlus() {
   bindCard(pagePlus);
   $('.nat-cta')?.addEventListener('click', (e) => { e.preventDefault(); $('#plusPlans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); track('us_plus_cta'); });
   $('#plusFeedback')?.addEventListener('click', feedbackSheet);
+  $('#natNums')?.addEventListener('click', () => numsHelp(mine.luck));
+  $('.nat-card.nat-pet')?.addEventListener('click', () => { track('us_pet_open', { from: 'plus' }); openPet(); });
   // Mark the previous choice, but leave checkout to a fresh tap after sign-in.
   const selected = takeDraft('plus')?.plan;
   view().querySelectorAll('[data-plan]').forEach(b => {
@@ -92,38 +95,41 @@ export const elName = (i) => ELS()[i] ?? '';
 // a lucky direction from the first favorable element (wood east, fire south, metal west, water north, earth the two corners)
 const DIRS = () => [t('East'), t('South'), t('Northeast & Southwest'), t('West'), t('North')];
 const dirName = (i) => DIRS()[i] ?? '';
-const DIR_DEG = [90, 180, 45, 270, 0];
-// the five old modes of Chinese music, one per element of your day master (gong earth, shang metal, jue wood, zhi fire, yu water)
-const MODES = () => [t('Jue mode'), t('Zhi mode'), t('Gong mode'), t('Shang mode'), t('Yu mode')];
-const modeName = (i) => MODES()[i] ?? '';
+// your lucky numbers: the old River Chart pairs for your lucky element (wood 3·8, fire 2·7, earth 5·0, metal 4·9, water 1·6).
+// They stay the same every day, unlike the day's lucky colors on Today
+const NUMS = ['3 · 8', '2 · 7', '5 · 10', '4 · 9', '1 · 6'];
+const luckyNums = (i) => NUMS[i] ?? '';
+// where the numbers come from, with all five pairs and yours marked (River Chart order: water, fire, wood, metal, earth)
+function numsHelp(i) {
+  openHelp(t('Your lucky numbers'), `<p>${t('They come from the River Chart (Hetu), one of the oldest diagrams in Chinese thought. It gives the numbers 1 to 10 to the five elements: the first number is where an element begins, the second, five later, is where it grows full.')}</p>
+    <p>${t('Yours follow your lucky element, {el}, so they stay the same every day.', { el: elName(i) })}</p>
+    <ul class="nat-nums">${[4, 1, 0, 3, 2].map((k) => `<li${k === i ? ' class="on"' : ''}><span>${elName(k)}</span><b>${NUMS[k]}</b></li>`).join('')}</ul>`);
+  track('us_plus_nums');
+}
 const CHECK = '<i class="pc-yes" aria-label="✓">✓</i>';
 const LOCK = '<svg class="pc-no" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-// what membership opens, each with a small picture and, where we know it, a line that's already about you
+// what membership opens, each with the member card's own picture and, where we know it, a line that's already about you.
+// Guests see the member card's two marks: a lock where nothing is free, "Trial" where part of it is free to try
 function showcase(member, mine) {
-  const deg = mine ? DIR_DEG[mine.luck] : 30;
-  const pics = {
-    song: `<span class="np np-song" aria-hidden="true">${[5, 9, 14, 8, 12, 6, 10, 15, 7, 11].map((h, i) => `<i style="--h:${h}px;--d:${i * 0.11}s"></i>`).join('')}</span>`,
-    compass: `<span class="np np-compass" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><text x="24" y="9.5" text-anchor="middle" font-size="6" font-weight="800" fill="currentColor" opacity=".6">N</text><g style="transform:rotate(${deg}deg);transform-origin:24px 24px"><path d="M24 8 L28 24 L24 22 L20 24 Z" fill="var(--el)"/><path d="M24 40 L28 24 L24 26 L20 24 Z" fill="currentColor" opacity=".25"/></g><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span>`,
-    oracle: `<span class="np np-lots" aria-hidden="true"><i></i><i></i><i></i></span>`,
-    kindred: `<span class="np np-kin" aria-hidden="true"><i></i><i></i></span>`,
-    home: `<span class="np np-home" aria-hidden="true"><svg viewBox="0 0 48 48">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M24 24 L${24 + 20 * Math.sin((a - 22.5) * Math.PI / 180)} ${24 - 20 * Math.cos((a - 22.5) * Math.PI / 180)} A20 20 0 0 1 ${24 + 20 * Math.sin((a + 22.5) * Math.PI / 180)} ${24 - 20 * Math.cos((a + 22.5) * Math.PI / 180)} Z" fill="${mine && Math.abs(((a - deg + 540) % 360) - 180) <= 45 ? 'var(--el)' : 'currentColor'}" opacity="${mine && Math.abs(((a - deg + 540) % 360) - 180) <= 45 ? '.85' : '.12'}" stroke="var(--card)" stroke-width="1"/>`).join('')}<path d="M17 27 L24 20 L31 27 V33 H17 Z" fill="var(--card)" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>`,
-    name: `<span class="np np-seal" aria-hidden="true"><b>${zh ? '印' : '名'}</b></span>`,
-  };
+  const pic = (k) => `<img class="si-pic" src="art/luck/${k}.webp" alt="" width="46" height="46">`, pet = S.me?.pet;
   const cards = [
-    ['song', t('Soul Music'), t('Music written from your birthday, new every month.'), mine ? t('Plays in the {mode}', { mode: modeName(mine.luck) }) : '', '#/music'],
-    ['compass', t('Lucky Cities'), t('Where to travel and when, starting from your city.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', '#/map'],
-    ['oracle', t('Soul Guide'), t('Bring three matters a day. Each one gets a deep look, just for you.'), t('3 readings a day'), '#/oracle'],
-    ['kindred', t('Match Profiles'), t('Add anyone by their birthday and see how you fit. No invite needed.'), '', '#/friends'],
-    ['home', t('Home Harmony'), t('A few changes to your layout, and life runs smoother. Your floor plan scored, with what to move.'), '', '#/house'],
-    ...(zh ? [] : [['name', t('Your Chinese Name'), t('A real name made from your birthday, brushed and sealed, with a matching avatar.'), '', '#/name']]),
+    ...(pet ? [['pet', `<img class="si-pic" src="${petSrc(pet)}" alt="" width="46" height="46">`, t('Companion Pet'), t('Picked from your birthday. Choose from three, and dress it up.'), t('With you now: {name}', { name: esc(petName(pet)) }), '', 1]] : []),
+    ['song', pic('sig-music'), t('Soul Music'), t('Music written from your birthday, new every month.'), mine ? t('Tuned to your lucky {el}', { el: elName(mine.luck) }) : '', '#/music', 0],
+    ['map', pic('sig-map'), t('Lucky Cities'), t('Where to travel and when, starting from your city.'), mine ? t('Your direction: {dir}', { dir: dirName(mine.luck) }) : '', '#/map', 0],
+    ['read', pic('oracle-tube'), t('Soul Guide'), t('Bring three matters a day. Each one gets a deep look, just for you.'), t('3 readings a day'), '#/oracle', 1],
+    ['match', pic('sig-match'), t('Match Profiles'), t('Add anyone by their birthday and see how you fit. No invite needed.'), '', '#/friends', 1],
+    ['home', pic('sig-home'), t('Home Harmony'), t('A few changes to your layout, and life runs smoother. Your floor plan scored, with what to move.'), '', '#/house', 1],
+    ...(zh ? [] : [['name', pic('sig-name'), t('Your Chinese Name'), t('A real name made from your birthday, brushed and sealed, with a matching avatar.'), '', '#/name', 0]]),
   ];
-  return `<div class="nat-grid">${cards.map(([k, name, line, mineLine, href, fresh]) => `<${href ? `a href="${href}"` : 'div'} class="card nat-card nat-${k}">
-    ${pics[k]}<span class="nat-tag${member ? ' on' : ''}">${member ? (fresh ? t('Soon') : t('Unlocked')) : LOCK}</span>
+  const tag = (trial) => (member ? `<span class="nat-tag on">✦ ${t('Unlocked')}</span>` : trial ? `<span class="nat-tag try">${t('Trial')}</span>` : `<span class="nat-tag lock">${LOCK}</span>`);
+  return `<div class="nat-grid">${cards.map(([k, vis, name, line, mineLine, href, trial]) => `<${href ? `a href="${href}"` : 'div'} class="card nat-card nat-${k}">
+    <span class="si-c nat-ic si-${k}">${vis}</span>${tag(trial)}
     <b>${name}</b><small>${line}</small>${mineLine ? `<em>${mineLine}</em>` : ''}</${href ? 'a' : 'div'}>`).join('')}</div>`;
 }
 // Free and the membership side by side, for the careful reader (folded away under the cards)
 function compare(member) {
   const rows = [
+    ...(S.me?.pet ? [[t('Companion Pet'), t('One, named by you'), t('Three to choose, with outfits')]] : []),
     [t('Soul Guide'), t('1 matter a day'), t('3 a day, each read for you')],
     [t('Match Profiles'), t('Invite them first'), t('Add anyone by birthday')],
     [t('Lucky Cities'), t('Your direction'), t('Places to go and the best days')],
