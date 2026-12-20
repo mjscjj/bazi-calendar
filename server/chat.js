@@ -40,7 +40,7 @@ const TONE = { xi: 'fuels you', ji: 'drains you a little', neutral: 'keeps thing
 const wake = (hours) => hours.filter((h) => h.i >= 4 && h.i <= 10);
 const bestOf = (hours) => wake(hours).slice().sort((a, b) => b.score - a.score);
 
-const SPECIES = { rabbit: 'bunny', budgie: 'budgie', guineapig: 'guinea pig', orangecat: 'orange kitten', corgi: 'corgi puppy', pomeranian: 'pomeranian puppy', golden: 'golden retriever puppy', hamster: 'hamster', tortoise: 'little tortoise', whitecat: 'white kitten', samoyed: 'samoyed puppy', sparrow: 'java sparrow', goldfish: 'goldfish', turtle: 'little turtle', poodle: 'toy poodle' };
+const SPECIES = { rabbit: "bunny", budgie: "budgie", guineapig: "guinea pig", cockatiel: "cockatiel", bordercollie: "border collie", orangecat: "orange kitten", corgi: "corgi", pomeranian: "pomeranian", shiba: "shiba", gecko: "leopard gecko", golden: "golden pup", hamster: "hamster", tortoise: "tortoise", pug: "pug", ragdoll: "ragdoll", whitecat: "white kitten", samoyed: "samoyed", sparrow: "java sparrow", bichon: "bichon", siamese: "siamese", chinchilla: "chinchilla", russianblue: "russian blue", goldfish: "goldfish", turtle: "little turtle", poodle: "poodle", koi: "koi", betta: "betta", blackcat: "black kitten", bluecat: "british blue", husky: "husky" };
 export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, HttpError, bad, limit, bjDay, nowIso, requireUser, access, chartOf, friendsOf, priceInfo, petOf }) {
   const mode = env.CHAT_AI === 'openai' && env.OPENAI_API_KEY ? 'openai' : env.CHAT_AI === 'fake' ? 'fake' : null;
   const DAILY = parseInt(env.CHAT_DAILY || '10', 10) || 10;
