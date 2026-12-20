@@ -301,5 +301,9 @@
  "Match": "合拍",
  "Until {date}": "至 {date}",
  "Chinese Name": "中文名",
- "Trial": "试用"
+ "Trial": "试用",
+ "Plenty": "最旺",
+ "Short": "最缺",
+ "Outer arrows: each feeds the next": "外圈绿箭头：相生，一个养着下一个",
+ "Inner star: each keeps another in check": "内圈红线：相克，一个管着另一个"
 }

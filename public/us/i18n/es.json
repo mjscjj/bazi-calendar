@@ -2305,5 +2305,9 @@
  "Lucky numbers": "Números de la suerte",
  "Your lucky numbers": "Tus números de la suerte",
  "They come from the River Chart (Hetu), one of the oldest diagrams in Chinese thought. It gives the numbers 1 to 10 to the five elements: the first number is where an element begins, the second, five later, is where it grows full.": "Vienen del Diagrama del Río (Hetu), uno de los más antiguos del pensamiento chino. Reparte los números del 1 al 10 entre los cinco elementos: el primero es donde nace un elemento; el segundo, cinco más, es donde madura.",
- "Yours follow your lucky element, {el}, so they stay the same every day.": "Los tuyos siguen a tu elemento de la suerte, {el}, así que no cambian de un día a otro."
+ "Yours follow your lucky element, {el}, so they stay the same every day.": "Los tuyos siguen a tu elemento de la suerte, {el}, así que no cambian de un día a otro.",
+ "Plenty": "De sobra",
+ "Short": "Falta",
+ "Outer arrows: each feeds the next": "Flechas de fuera: cada uno alimenta al siguiente",
+ "Inner star: each keeps another in check": "Estrella de dentro: cada uno frena a otro"
 }
