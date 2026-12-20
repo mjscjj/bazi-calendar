@@ -56,11 +56,18 @@ export function openPet(onChange) {
       <form class="pet-name" id="petName"><input class="input" name="n" maxlength="12" autocomplete="off" value="${esc(q.name || '')}" placeholder="${esc(species(q.kind))}" aria-label="${t('Give it a name')}"><button class="btn sm">${t('Save')}</button></form>
       <p class="pet-why">${t('Picked from your birthday: one that suits your nature, and brings the {el} you have least of.', { el: t(q.el) })}</p>
       ${whyHtml(q)}
-      ${hide ? '' : `<p class="label">${t('Your three companions')}${lock ? ` <span class="pet-lock">✦ ${t('Signature')}</span>` : ''}</p>
-      <div class="pet-pick">${q.options.map((k) => `<button type="button" data-kind="${k}" class="${k === q.kind ? 'on' : ''}${lock && k !== q.kind ? ' locked' : ''}"><img src="${petSrc(q, k, null)}" alt="" width="320" height="320"><span>${esc(species(k))}</span></button>`).join('')}</div>
-      <p class="label">${t('Outfits')}${lock ? ` <span class="pet-lock">✦ ${t('Signature')}</span>` : ''}</p>
-      <div class="pet-pick pet-wear">${[null, ...Object.keys(OUTFIT)].map((o) => `<button type="button" data-outfit="${o || ''}" class="${(q.outfit || null) === o ? 'on' : ''}${lock && o ? ' locked' : ''}"><img src="${petSrc(q, q.kind, o)}" alt="" width="320" height="320"><span>${o ? t(OUTFIT[o]) : t('Just me')}</span></button>`).join('')}</div>
-      ${lock ? `<a class="btn block" href="#/plus" id="petPlus">${t('Switch and dress up with Signature')}</a>` : ''}`}
+      ${hide ? '' : lock ? `<div class="pet-more">
+        <div class="pet-veil" aria-hidden="true">
+          <p class="label">${t('Your three companions')}</p>
+          <div class="pet-pick">${q.options.map((k) => `<span class="${k === q.kind ? 'on' : ''}"><img src="${petSrc(q, k, null)}" alt="" width="320" height="320"><span>${esc(species(k))}</span></span>`).join('')}</div>
+          <p class="label">${t('Outfits')}</p>
+          <div class="pet-pick pet-wear">${Object.keys(OUTFIT).map((o) => `<span><img src="${petSrc(q, q.kind, o)}" alt="" width="320" height="320"><span>${t(OUTFIT[o])}</span></span>`).join('')}</div>
+        </div>
+        <div class="pet-unlock"><b>✦ ${t('Unlock more companions')}</b><p>${t('Two more picked for your nature, three outfits, and every Signature feature.')}</p><a class="btn" href="#/plus" id="petPlus">${t('Become a member')}</a></div>
+      </div>` : `<p class="label">${t('Your three companions')}</p>
+      <div class="pet-pick">${q.options.map((k) => `<button type="button" data-kind="${k}" class="${k === q.kind ? 'on' : ''}"><img src="${petSrc(q, k, null)}" alt="" width="320" height="320"><span>${esc(species(k))}</span></button>`).join('')}</div>
+      <p class="label">${t('Outfits')}</p>
+      <div class="pet-pick pet-wear">${[null, ...Object.keys(OUTFIT)].map((o) => `<button type="button" data-outfit="${o || ''}" class="${(q.outfit || null) === o ? 'on' : ''}"><img src="${petSrc(q, q.kind, o)}" alt="" width="320" height="320"><span>${o ? t(OUTFIT[o]) : t('Just me')}</span></button>`).join('')}</div>`}
     </div>`;
   };
   const sheet = openSheet(draw(), 'petpanel', () => document.dispatchEvent(new Event('pet-closed')));

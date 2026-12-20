@@ -1272,3 +1272,15 @@ i.nc-slot { background: none; box-shadow: inset 0 0 0 1.5px rgba(37, 48, 74, .16
 .pet-mix i { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; } .pet-mix i b { display: block; height: 100%; border-radius: 99px; }
 .pet-mix em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
 .pet-mix .low { color: var(--ink); font-weight: 800; } .pet-mix .low i { outline: 2px solid #e2703a; outline-offset: 1px; }
+/* the companion on the member card, and the part of its sheet a membership unlocks */
+.si-pet .si-c { background: linear-gradient(150deg, #fff4e2, #ffd9b8); }
+button.si { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
+@media (max-width: 699px) { .sig .si-row .si { flex: 0 0 66px; } }
+.pet-more { position: relative; border-radius: 18px; overflow: hidden; }
+.pet-veil { display: grid; gap: 12px; padding: 4px 2px 8px; filter: blur(2.5px); opacity: .92; pointer-events: none; user-select: none; }
+.pet-veil .pet-pick > span { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card, #fffdf8); font: 600 12.5px/1.2 var(--sans); }
+.pet-veil .pet-pick img { width: 64px; height: 64px; object-fit: contain; }
+.pet-veil .pet-wear { grid-template-columns: repeat(3, 1fr); }
+.pet-unlock { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 16px; text-align: center; background: radial-gradient(ellipse at 50% 55%, rgba(250, 246, 239, .9) 0, rgba(250, 246, 239, .75) 38%, rgba(250, 246, 239, .15) 75%); }
+.pet-unlock b { font: 800 17px/1.3 var(--sans); color: #b8862f; } .pet-unlock p { margin: 0; max-width: 280px; font-size: 14px; color: var(--ink-2); }
+[data-theme=dark] .pet-unlock { background: linear-gradient(180deg, rgba(30, 28, 25, .35), rgba(30, 28, 25, .85) 55%); }
