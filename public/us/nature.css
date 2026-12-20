@@ -1652,3 +1652,5 @@ button.mc-score { border:0; font-family:var(--sans); cursor:pointer; -webkit-tap
 .nat-nums li { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:12px; background:var(--soft); }
 .nat-nums li b { font:800 16px/1 var(--sans); letter-spacing:.04em; }
 .nat-nums li.on { background:#27324a; color:#f4ead6; box-shadow:0 0 0 1.5px #d9b36a; } .nat-nums li.on b { color:#f3d58f; }
+/* questions: up to two rows, and only the ones that fit whole show, so none is cut by the card's edge */
+.pl-qs { flex-wrap:wrap; overflow:hidden; max-height:64px; margin-right:0; padding-right:0; }

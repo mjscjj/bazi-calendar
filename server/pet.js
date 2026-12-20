@@ -1,6 +1,6 @@
 // 小伙伴（AI 的宠物形象）：30 只平常家里能养的宠物（猫狗鱼鸟兔……），每只有五行（看毛色、习性）和性子。
-// 挑三只：先看合不合日柱的性子（日干给一样、日支给一样，日支那样是「想要什么样的伙伴」，分量重），
-// 第一只一定补得上最缺的五行；后两只性子最合的，补得上最缺的、或者是喜用的加分。
+// 挑三只：一猫一狗一只别的（鱼鸟兔鼠龟），每类先补最缺的五行，再看合不合日柱的性子（日干给一样、日支给一样，
+// 日支那样是「想要什么样的伙伴」，分量重）。第一只一定补得上最缺的五行（只有缺木时猫里没有木的，那只猫就排后面）。
 // 免费：固定第一只，可以起名；专属会员（真付费）：三只里随便换，还能换装。
 // 对话（server/chat.js）用它的名字和物种说话；页面上「找 XX 聊聊」的入口、对话框的头像都是它。
 
@@ -26,11 +26,18 @@ export function weakest(c) {
 export function fitOf(gz, kind) { const tags = PET[kind][1].split(' '); return (tags.includes(BRANCH_WANTS[gz[1]]) ? 2 : 0) + (tags.includes(STEM_WANTS[gz[0]]) ? 1 : 0); }
 // 分数一样时按日柱和宠物算个固定的顺序，别让排在名单前面的那几只总被挑中
 const tie = (gz, k) => { let h = 7; for (const ch of gz + k) h = (h * 31 + ch.codePointAt(0)) % 1000003; return h / 1000003; };
+// 三只一定是三类：一只猫、一只狗、一只别的（鱼、鸟、兔鼠、龟蜥）。每类里先挑补得上最缺五行的，再看性子合不合、是不是喜用。
+// 三只按这个分排，第一只（免费固定的那只）就是补得上最缺五行、性子又最合的
+export const KIND_OF = (k) => (CATS.includes(k) ? 'cat' : DOGS.includes(k) ? 'dog' : 'other');
+const CATS = ['orangecat', 'ragdoll', 'whitecat', 'siamese', 'russianblue', 'blackcat', 'bluecat'];
+const DOGS = ['bordercollie', 'corgi', 'pomeranian', 'shiba', 'golden', 'pug', 'samoyed', 'bichon', 'poodle', 'husky'];
+const OTHER_FIRST = 2;
 export function pick3(c) {
-  const gz = c.pillars[2], low = weakest(c), kinds = Object.keys(PET), by = (f) => (a, b) => (f(b) - f(a)) || (tie(gz, a) - tie(gz, b));
-  const first = kinds.filter((k) => PET[k][0] === low).sort(by((k) => fitOf(gz, k)))[0];
-  const score = (k) => fitOf(gz, k) + (PET[k][0] === low ? 1.5 : 0) + (c.xi.includes(PET[k][0]) ? 0.5 : 0);
-  return [first, ...kinds.filter((k) => k !== first).sort(by(score)).slice(0, 2)];
+  const gz = c.pillars[2], low = weakest(c), by = (f) => (a, b) => (f(b) - f(a)) || (tie(gz, a) - tie(gz, b));
+  const score = (k) => (PET[k][0] === low ? 10 : 0) + fitOf(gz, k) + (c.xi.includes(PET[k][0]) ? 0.5 : 0);
+  const best = (group) => Object.keys(PET).filter((k) => KIND_OF(k) === group).sort(by(score))[0];
+  // 排第一的（免费那只）让「别的」那类更容易上：鱼鸟兔龟比猫狗少见，也更像「为你挑的」
+  return ['cat', 'dog', 'other'].map(best).sort(by((k) => score(k) + (KIND_OF(k) === 'other' ? OTHER_FIRST : 0)));
 }
 
 export function petOf(u, c, paid) {

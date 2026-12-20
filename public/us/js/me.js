@@ -118,7 +118,11 @@ function sigLead(s) {
 // each icon is labelled with its feature's own name (the same names as the membership page), on up to two lines
 function bindSigPet() { $('#sigPet')?.addEventListener('click', () => { track('us_pet_open', { from: 'sig' }); openPet(); }); }
 // a new name or look shows on the member card right away
-document.addEventListener('pet-changed', () => { const b = $('#sigPet'), p = S.me?.pet; if (b && p) { b.querySelector('img').src = petSrc(p); b.querySelector('small').textContent = petName(p); } });
+document.addEventListener('pet-changed', () => {
+  const p = S.me?.pet; if (!p) return;
+  const b = $('#sigPet'); if (b) { b.querySelector('img').src = petSrc(p); b.querySelector('small').textContent = petName(p); }
+  const l = $('#sigLead.sg-l-pet'); if (l) { l.querySelector('.pl-pet img').src = petSrc(p); l.querySelector('.pl-x small b').textContent = petName(p); }
+});
 function sigIcons(s) {
   // two marks for guests: a lock where nothing is free, a light "trial" tag where part of it is free to try
   const dot = (k) => (s.news[k] && k !== s.lead && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');

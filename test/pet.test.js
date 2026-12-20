@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { openDb } from '../server/db.js';
 import { createServer } from '../server/app.js';
 import { chart } from '../server/engine.js';
-import { weakest, petOf, pick3, fitOf, PET } from '../server/pet.js';
+import { weakest, petOf, pick3, PET, KIND_OF } from '../server/pet.js';
 
 test('three pets fit the day sign; the first carries the weakest element; free gets the first', () => {
   const c = chart({ date: '1988-08-08' });
@@ -13,7 +13,9 @@ test('three pets fit the day sign; the first carries the weakest element; free g
   const o = pick3(c);
   assert.equal(o.length, 3); assert.equal(new Set(o).size, 3);
   assert.equal(PET[o[0]][0], 1, 'the first one carries Fire');
-  assert.ok(fitOf(c.pillars[2], o[0]) >= Math.max(...Object.keys(PET).filter((k) => PET[k][0] === 1).map((k) => fitOf(c.pillars[2], k))), 'and fits the day sign best among the Fire ones');
+  assert.deepEqual(o.map(KIND_OF).sort(), ['cat', 'dog', 'other'], 'a cat, a dog and one more kind');
+  assert.ok(o.every((k) => PET[k][0] === 1), 'Fire is short, and every kind has a Fire one, so all three carry Fire');
+  assert.equal(KIND_OF(o[0]), 'other', 'all three carry Fire, so the one that is not a cat or a dog comes first');
   const free = petOf({ pet_kind: o[2], pet_outfit: 'scarf', pet_name: 'Ember' }, c, false);
   assert.deepEqual([free.kind, free.outfit, free.name, free.canChange, free.el, free.gz], [o[0], null, 'Ember', false, 'Fire', c.pillars[2]]);
   const paid = petOf({ pet_kind: o[2], pet_outfit: 'scarf' }, c, true);
@@ -23,8 +25,8 @@ test('three pets fit the day sign; the first carries the weakest element; free g
   assert.equal(weakest({ force: [1, 1, 2, 2, 2], xi: [1] }), 1, 'a tie goes to the favourable element');
   const sum = Object.values(free.mix).reduce((x, y) => x + y, 0); assert.ok(sum >= 98 && sum <= 102, 'the mix adds up to about 100%'); assert.equal(Math.min(...Object.values(free.mix)), free.mix.Fire);
   // across many birthdays no pet is left out, and none takes over
-  const seen = {}; for (let y = 1960; y < 2010; y++) for (let m = 1; m <= 12; m++) for (const k of pick3(chart({ date: `${y}-${String(m).padStart(2, '0')}-15` }))) seen[k] = (seen[k] || 0) + 1;
-  assert.equal(Object.keys(seen).length, Object.keys(PET).length); assert.ok(Math.max(...Object.values(seen)) < 600 * 3 * 0.12);
+  const kinds = new Set(); const seen = {}; let firsts = 0; for (let y = 1960; y < 2010; y++) for (let m = 1; m <= 12; m++) { const o3 = pick3(chart({ date: `${y}-${String(m).padStart(2, '0')}-15` })); kinds.add(o3.map(KIND_OF).sort().join()); if (KIND_OF(o3[0]) === 'other') firsts++; for (const k of o3) seen[k] = (seen[k] || 0) + 1; }
+  assert.deepEqual([...kinds], ['cat,dog,other'], 'always three kinds'); assert.ok(firsts > 600 * 0.7, 'fish, birds and small pets lead most often'); assert.equal(Object.keys(seen).length, Object.keys(PET).length); assert.ok(Math.max(...Object.values(seen)) < 600 * 3 * 0.12);
 });
 
 let s, db, base, sent = [];
