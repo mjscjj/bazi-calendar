@@ -119,6 +119,7 @@ function showcase(member, mine) {
     ['read', pic('oracle-tube'), t('Soul Guide'), t('Bring three matters a day. Each one gets a deep look, just for you.'), t('3 readings a day'), '#/oracle', 1],
     ['match', pic('sig-match'), t('Match Profiles'), t('Add anyone by their birthday and see how you fit. No invite needed.'), '', '#/friends', 1],
     ['home', pic('sig-home'), t('Home Harmony'), t('A few changes to your layout, and life runs smoother. Your floor plan scored, with what to move.'), '', '#/house', 1],
+    ['career', pic('sig-career'), t('Career Compass'), t('The fields that suit you, how you like to work, and your best year to change jobs.'), '', '#/career', 0],
     ...(zh ? [] : [['name', pic('sig-name'), t('Your Chinese Name'), t('A real name made from your birthday, brushed and sealed, with a matching avatar.'), '', '#/name', 0]]),
   ];
   const tag = (trial) => (member ? `<span class="nat-tag on">✦ ${t('Unlocked')}</span>` : trial ? `<span class="nat-tag try">${t('Trial')}</span>` : `<span class="nat-tag lock">${LOCK}</span>`);
@@ -136,6 +137,7 @@ function compare(member) {
     [t('Soul Music'), t('The recipe only'), t('A new song every month')],
     ...(zh ? [] : [[t('Your Chinese Name'), t('Surname only'), t('Included, with avatar and wallpaper')]]),
     [t('Home Harmony'), '—', t('Your floor plan scored, with what to move')],
+    [t('Career Compass'), t('Your talent type'), t('Fields, work style and your best year to move')],
     [t('Everything else'), CHECK, CHECK],
   ];
   const cell = (v) => (v === LOCK || v === CHECK ? v : `<span>${v}</span>`);

@@ -1,6 +1,7 @@
 import { allowAI } from './ai-permissions.js';
 import { petCardHtml, bindPetCard, petSrc, petName, openPet } from './pet.js';
 import { openChat } from './chat.js';
+import { TYPE as CAREER_TYPE } from './career.js';
 import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits.js';
 import { phaseOf, PHASE_LEVEL } from './phases.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
@@ -54,10 +55,11 @@ function sigState() {
     read: read?.key === `${S.me.user.id}|${day}` && read.left > 0 ? day : null,
     pet: S.me?.pet ? day : null, // your companion says hello once a day
     gift: gLeft == null || gLeft < 0 ? null : gLeft <= 1 ? `due|${gc.last}|${gLeft}` : `week|${gc.last}`,
+    career: plusHidden() ? null : 'v1', // new: leads once, for members and not, until you open it
   };
   const seen = store.get('sigSeen') || {};
   // the companion greets you first each day; once you have talked, anything new leads, and it comes back when nothing is
-  const lead = ['bday', 'gift', 'pet', 'song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k] && (k !== 'gift' || news.gift.startsWith('due'))) || (news.pet ? 'pet' : news.read ? 'read' : 'song');
+  const lead = ['bday', 'gift', 'career', 'pet', 'song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k] && (k !== 'gift' || news.gift.startsWith('due'))) || (news.pet ? 'pet' : news.read ? 'read' : 'song');
   return { month, member, gLeft, song: song?.key === `${S.me.user.id}|${month}` ? song.r : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, bday, news, seen, lead };
 }
 // The companion's card: it bobs and blinks, says a line for today, and offers questions to ask it. Tapping it gets
@@ -103,7 +105,7 @@ function sigLead(s) {
   if (k === 'gift') return `<a class="sg-lead sg-l-gift" id="sigLead" data-k="gift" href="#/luck?tab=grow&do=gift"><span class="sl-pic"><img src="art/luck/gift-pouch.webp" alt=""></span>
       <span class="sl-x"><small>✦ ${t('Send Luck')}</small><b>${s.gLeft === 0 ? t('Last day to give it') : t('1 day left to give it')}</b><i>${t('Send this week’s pouch to a good friend')}</i></span><span class="sl-pill">${t('Send luck')}</span></a>`;
   const mon = MONTHS[Number(s.month.slice(5)) - 1];
-  const wrap = (cls, style, vis, eye, head, line, go) => `<a class="sg-lead sg-l-${cls}" id="sigLead" data-k="${k}" href="#/${{ bday: 'friends', song: 'music', map: 'map', name: 'name', read: 'oracle' }[k]}"${style ? ` style="${style}"` : ''}>
+  const wrap = (cls, style, vis, eye, head, line, go) => `<a class="sg-lead sg-l-${cls}" id="sigLead" data-k="${k}" href="#/${{ bday: 'friends', song: 'music', map: 'map', name: 'name', read: 'oracle', career: 'career' }[k]}"${style ? ` style="${style}"` : ''}>
         ${vis}<span class="sl-x">${eye ? `<small>${eye}</small>` : ''}<b>${head}</b><i>${line}</i></span>${go}</a>`;
   const go = (cls = '') => `<span class="sl-go ${cls}" aria-hidden="true">${ARROW}</span>`;
   if (k === 'bday') return wrap('bday', '', big('gift-box'), '', bdayWhen(s.bday), t('Gift idea: {idea}', { idea: giftIdea(s.bday.want) }), go('ink'));
@@ -113,6 +115,9 @@ function sigLead(s) {
       `<span class="sl-cal" aria-hidden="true"><em>${zh ? mon : mon.slice(0, 3)}</em><b>${d.getDate()}</b></span>`); }
   if (k === 'name') { const again = s.name.again;
     return wrap('name', '', big('sig-name'), t('Pick a Chinese name'), again ? t('A new name?') : t('Three names ready'), again ? t('Your 30 days are up') : t('Choose the one that is yours'), go('ink')); }
+  if (k === 'career') { const ty = CAREER_TYPE[you()?.cn?.[0]];
+    return wrap('career', '', big('sig-career', s.member ? '' : `<i class="sl-lock">${LOCK}</i>`), `✦ ${t('Career Compass')} · ${t('New')}`, ty ? t('You are {type} at work', { type: t(ty[0]) }) : t('Your talent at work'),
+      s.member ? t('The fields that suit you, how you work, and your best year to change jobs') : t('Your talent type is free. See which fields suit you'), go('ink')); }
   if (k === 'read') return wrap('read', '', big('oracle-tube'), t('Soul Guide'), s.read.left === 1 ? t('1 reading left today') : t('{n} readings left today', { n: s.read.left }), t('Bring a matter and ask'), go('gold'));
   const fresh = s.member && !!s.news.song, seed = Number(s.month.slice(5));
   if (!s.member) return wrap('song gold', '', `${bars(seed)}${big('sig-music', `<i class="sl-lock">${LOCK}</i>`)}`, t('Soul Music'), esc(seasonOf(s.month)),
@@ -131,7 +136,7 @@ document.addEventListener('pet-changed', () => {
 function sigIcons(s) {
   // two marks for guests: a lock where nothing is free, a light "trial" tag where part of it is free to try
   const dot = (k) => (s.news[k] && k !== s.lead && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
-  const mark = (k) => (s.member ? dot(k) : k === 'song' || k === 'map' || k === 'gift' ? `<i class="si-lock">${LOCK}</i>`
+  const mark = (k) => (s.member ? dot(k) : k === 'song' || k === 'map' || k === 'gift' || k === 'career' ? `<i class="si-lock">${LOCK}</i>`
     : k === 'read' || k === 'match' || k === 'home' ? `<i class="si-try">${t('Trial')}</i>${dot(k)}` : dot(k));
   const all = [
     ...(zh ? [] : [['name', 'name', pic('sig-name'), t('Chinese Name'), '']]),
@@ -140,6 +145,7 @@ function sigIcons(s) {
     ['read', 'oracle', TUBE, t('Soul Guide'), ''],
     ['match', 'friends', pic('sig-match'), t('Match Profiles'), ''],
     ['home', 'house', pic('sig-home'), t('Home Harmony'), ''],
+    ['career', 'career', pic('sig-career'), t('Career Compass'), ''],
     ['gift', s.member ? 'luck?tab=grow&do=gift' : 'plus', `<img class="si-pic" src="art/luck/gift-pouch.webp" alt="" width="46" height="46">`, t('Send Luck'), ''],
   ];
   // your companion comes first: the one icon that is yours alone; it opens its sheet (members switch and dress it up)

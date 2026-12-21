@@ -46,13 +46,13 @@ async function loadMe() {
   if (!S.me) { const g = store.get('guest'); if (g?.gz && byGz(g.gz)) S.guest = { ...g, p: byGz(g.gz) }; }
 }
 
-const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'me', 'settings', 'music', 'map']; // a birthday is enough
+const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'me', 'settings', 'music', 'map', 'career']; // a birthday is enough
 const ACCOUNT = ['collection', 'recap', 'lockscreen']; // these keep things, so they need an account
 const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'mail', 'needbirth'];
 const WITH_FOOT = ['home', 'terms', 'privacy', 'sign', 'sixty', 'how'];
 let lastPath = '', firstRender = false, lastFd = 0, upFd = 0;
 // where Back goes when there is no in-app page to go back to (the page was opened from a link or a reload)
-const PARENT = { me: '#/today', settings: '#/me', recap: '#/me', lockscreen: '#/me', plus: '#/me', name: '#/me', house: '#/me', music: '#/me', map: '#/me', pair: '#/friends', how: '#/', sixty: '#/', terms: '#/', privacy: '#/', sign: '#/' };
+const PARENT = { me: '#/today', settings: '#/me', recap: '#/me', lockscreen: '#/me', plus: '#/me', name: '#/me', house: '#/me', career: '#/me', music: '#/me', map: '#/me', pair: '#/friends', how: '#/', sixty: '#/', terms: '#/', privacy: '#/', sign: '#/' };
 function backTo(page, q) {
   if (page === 'today' && q.get('d')) return '#/today';
   if (page === 'calendar' && q.get('t')) return '#/calendar';
@@ -99,6 +99,7 @@ function render() {
   else if (page === 'plus') pagePlus();
   else if (page === 'name') pageName();
   else if (page === 'house') import('./js/house.js').then((m) => m.pageHouse()); // Home Harmony: loaded on first visit
+  else if (page === 'career') import('./js/career.js').then((m) => m.pageCareer()); // Career Compass: loaded on first visit
   else if (page === 'music') import('./js/music.js').then((m) => m.pageMusic(q.get('m'))); // loaded on first visit: it carries the song maker
   else if (page === 'map') import('./js/map.js').then((m) => m.pageMap()); // loaded on first visit, like the song
   else if (page === 'collection') { location.replace('#/recap'); return; } // the old collection of 60 is gone; the month recap took its place

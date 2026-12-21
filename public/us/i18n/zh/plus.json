@@ -55,5 +55,7 @@
  "Lucky numbers": "幸运数字",
  "Your lucky numbers": "你的幸运数字",
  "They come from the River Chart (Hetu), one of the oldest diagrams in Chinese thought. It gives the numbers 1 to 10 to the five elements: the first number is where an element begins, the second, five later, is where it grows full.": "来自《河图》，中国最古老的图式之一。它把 1 到 10 配给五行：前一个数是这个元素生起的地方，后一个数（多 5）是它长成的地方。",
- "Yours follow your lucky element, {el}, so they stay the same every day.": "你的幸运数字跟着你的幸运元素「{el}」，每天都不变。"
+ "Yours follow your lucky element, {el}, so they stay the same every day.": "你的幸运数字跟着你的幸运元素「{el}」，每天都不变。",
+ "The fields that suit you, how you like to work, and your best year to change jobs.": "适合你的行业、你的工作方式，还有换工作的好年份。",
+ "Fields, work style and your best year to move": "行业、工作方式和换工作的好年份"
 }

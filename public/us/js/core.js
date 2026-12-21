@@ -190,7 +190,7 @@ export const iosApp = () => window.Capacitor?.getPlatform?.() === 'ios' || !!win
 // that is for sale is shown or named, so someone who isn't a member sees a free app with no locks. A membership bought
 // on the website still opens everything. PLUS_PAGES are the pages that only make sense with a way to become a member.
 export const plusHidden = () => iosApp() && !S.applePurchases && !(Date.parse(S.me?.access?.memberUntil) > Date.now());
-export const PLUS_PAGES = ['plus', 'name', 'house', 'music', 'map'];
+export const PLUS_PAGES = ['plus', 'name', 'house', 'music', 'map', 'career'];
 export const IN_APP = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|MicroMessenger|Line\/|Snapchat|Pinterest|Twitter|; wv\)/.test(UA);
 export const IN_APP_NAME = (() => { const m = UA.match(/Instagram|TikTok|musical_ly|FBAN|FBAV|FB_IAB|MicroMessenger|Snapchat|Pinterest|Twitter|Line\//); return m ? ({ musical_ly: 'TikTok', FBAN: 'Facebook', FBAV: 'Facebook', FB_IAB: 'Facebook', MicroMessenger: 'WeChat', Twitter: 'X', 'Line/': 'LINE' })[m[0]] || m[0] : ''; })();
 export const ageOf = (date) => { const [y, m, d] = date.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };

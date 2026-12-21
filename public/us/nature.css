@@ -1775,5 +1775,63 @@ button.mc-score { border:0; font-family:var(--sans); cursor:pointer; -webkit-tap
 .lvb-why { margin:8px 14px 0; padding:8px 10px; border-radius:12px; background:color-mix(in srgb, var(--c) 8%, var(--card)); font-size:12.5px; line-height:1.5; color:var(--ink-2); }
 .lvb-less .lvb-top img { filter:grayscale(.5) opacity(.8); } 
 
+/* Career Compass (js/career.js): a hero in your element's colour with its mascot, then cute ranked field cards, two work-style bars, three year cards */
+.career .cr-hero { position:relative; overflow:hidden; text-align:center; padding:22px 18px 20px; border-radius:28px; color:#2a2112;
+  background:radial-gradient(130% 90% at 50% 0%, color-mix(in srgb, var(--c) 30%, #fff) 0%, color-mix(in srgb, var(--c) 12%, #fff8ec) 55%, #fff8ec 100%); box-shadow:0 14px 30px -18px color-mix(in srgb, var(--c) 80%, #000), inset 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent); }
+.cr-eye { position:relative; margin:4px 0 0; font:800 12px/1.2 var(--sans); letter-spacing:.06em; color:color-mix(in srgb, var(--c) 70%, #3a2a1a); }
+.cr-hero h2 { position:relative; margin:4px 0 2px; font:900 30px/1.15 var(--sans); color:color-mix(in srgb, var(--c) 55%, #2a1a0a); }
+.cr-line { position:relative; margin:0 auto; max-width:320px; font-size:15px; line-height:1.45; color:#5a4632; }
+.cr-str { position:relative; display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:12px; } .cr-str span { padding:6px 12px; border-radius:99px; background:#fff; font:800 13px/1.2 var(--sans); color:color-mix(in srgb, var(--c) 70%, #2a1a0a); box-shadow:0 3px 8px -5px rgba(90,50,20,.4); }
+.cr-watch { position:relative; margin:10px 0 0; font-size:12.5px; color:#8a6a4a; }
+.cr-sec { margin-top:22px; } .cr-sec > .h3 { margin:0 2px 2px; } .cr-lede { margin:0 2px 10px; color:var(--ink-2); }
+.cr-field { display:grid; grid-template-columns:64px 1fr; gap:12px; align-items:center; margin-top:8px; padding:12px 14px; border-radius:20px; background:color-mix(in srgb, var(--c) 11%, var(--card)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent); }
+.cr-field img { width:64px; height:64px; object-fit:contain; filter:drop-shadow(0 4px 5px rgba(90,50,20,.2)); }
+.cr-fh { display:flex; align-items:center; gap:8px; margin:0; } .cr-fh b { font:900 17px/1.2 var(--sans); color:color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.cr-rank { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; flex:none; font:900 12px/1 var(--sans); color:#fff; background:color-mix(in srgb, var(--c) 85%, #000 8%); }
+.cr-fh em { font:800 13px/1 var(--sans); font-style:normal; color:color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.cr-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; } .cr-chips span { padding:4px 10px; border-radius:99px; background:var(--card); font:700 12.5px/1.3 var(--sans); color:var(--ink); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent); }
+.cr-roles { margin:7px 0 0; font-size:13px; line-height:1.45; color:var(--ink-2); }
+.cr-avoid { background:repeating-linear-gradient(-45deg, color-mix(in srgb, #d9644f 7%, var(--card)) 0 10px, color-mix(in srgb, #d9644f 11%, var(--card)) 10px 20px); box-shadow:inset 0 0 0 1px #f0c9bf; } .cr-avoid img { filter:grayscale(.5) opacity(.75); } .cr-avoid .cr-fh b { color:#b5503c; }
+.cr-tag { padding:3px 9px; border-radius:99px; background:#fff; font-size:12px !important; }
+.cr-style { margin-top:8px; padding:12px 14px; border-radius:18px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); } .cr-style.cr-first { background:linear-gradient(135deg, #fff1d6, var(--card)); box-shadow:inset 0 0 0 1px #f0d9a8; }
+.cr-sh { display:flex; align-items:center; gap:10px; } .cr-sh b { font:900 16px/1.2 var(--sans); min-width:92px; } .cr-bar { flex:1; height:10px; border-radius:99px; background:var(--soft); overflow:hidden; } .cr-bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, #f4c24f, #e9883a); }
+.cr-sh em { font:800 13px/1 var(--sans); font-style:normal; color:var(--ink-2); } .cr-style p { margin:6px 0 0; font-size:13.5px; line-height:1.5; color:var(--ink-2); }
+.cr-years { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; } @media (max-width: 560px) { .cr-years { grid-template-columns:1fr; } }
+.cr-year { padding:12px 14px; border-radius:18px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); } .cr-year small { font:800 13px/1.2 var(--sans); color:var(--ink-2); }
+.cr-year.now { box-shadow:inset 0 0 0 2px #e9b04a; background:linear-gradient(160deg, #fff6e2, var(--card)); }
+.cr-tone { display:inline-block; margin-left:8px; padding:2px 9px; border-radius:99px; font:800 11.5px/1.4 var(--sans); background:#eef0e8; color:#5a6b4a; } .tone-xi .cr-tone { background:#e1f1d8; color:#3f7a2e; } .tone-ji .cr-tone { background:#fbe2dc; color:#b5503c; }
+.cr-year p { margin:6px 0 0; font-size:14px; line-height:1.45; }
+.career .hint { margin-top:18px; }
+@media (min-width: 900px) { .career #crBody { max-width:760px; margin:0 auto; } }
 .lvb-much { margin:12px 14px 0; padding:10px 12px; border-radius:14px; background:#fff1ed; box-shadow:inset 0 0 0 1px #f3cfc5; font:700 13.5px/1.5 var(--sans); color:#8a3e2c; }
 .lvb-less .lvb-sec:last-child, .lvb-less .lvb-why:last-child { margin-bottom:16px; }
+.cr-fits { flex:none; padding:2px 8px; border-radius:99px; background:#e1f1d8; color:#3f7a2e; font:800 11px/1.4 var(--sans); }
+.cr-decade { margin:0 0 8px; padding:12px 14px; border-radius:18px; background:linear-gradient(135deg, #eef3fb, var(--card)); box-shadow:inset 0 0 0 1px #d6e2f2; } .cr-decade small { font:800 12px/1.2 var(--sans); color:#4a6a9a; } .cr-decade p { margin:4px 0 0; font:700 14.5px/1.45 var(--sans); }
+.cr-jump { display:flex; gap:12px; align-items:center; margin:0 0 8px; padding:12px 14px; border-radius:18px; color:#4a2e12; background:linear-gradient(135deg, #fff6dc, #ffe1b0); box-shadow:inset 0 0 0 1.5px #f2c46e; }
+.cr-jump-y { flex:none; display:grid; justify-items:center; padding:7px 12px 8px; border-radius:14px; background:linear-gradient(160deg, #f9b54a, #ec7f3a); color:#fff; font:900 20px/1 var(--sans); box-shadow:0 6px 12px -6px #d9762e; } .cr-jump-y small { font-size:12px; line-height:1; opacity:.9; }
+.cr-jump b { font:900 15px/1.3 var(--sans); color:#5a3410; } .cr-jump p { margin:3px 0 0; font-size:13px; line-height:1.45; color:#7a5530; }
+.cr-move { display:inline-block; margin-left:6px; padding:2px 9px; border-radius:99px; font:800 11.5px/1.4 var(--sans); background:#fff0cf; color:#9a6a12; }
+.cr-year.jump { box-shadow:inset 0 0 0 2px #f2a94a; } .cr-under { margin:4px 0 0 !important; font-size:13px !important; color:var(--ink-2); }
+.career .cr-hero { padding:0 0 20px; }
+.cr-pic { display:block; width:100%; height:230px; object-fit:cover; object-position:50% 35%; border-radius:28px 28px 0 0; }
+.cr-hx { padding:14px 18px 0; } .cr-hx .cr-eye { margin-top:0; }
+.cr-rk { padding:2px 9px; border-radius:99px; background:#fff; font:800 11.5px/1.4 var(--sans); color:color-mix(in srgb, var(--c) 70%, var(--ink)); }
+.cr-fwhy { margin:6px 0 0; font-size:13px; line-height:1.5; color:var(--ink-2); }
+.cr-lab { margin:9px 0 0; font:800 11px/1 var(--sans); letter-spacing:.04em; color:color-mix(in srgb, var(--c) 65%, var(--ink-3)); } .cr-lab + .cr-chips { margin-top:5px; } .cr-lab + .cr-roles { margin-top:4px; color:var(--ink); }
+.cr-swhy { margin:8px 0 0 !important; padding:8px 10px; border-radius:12px; background:rgba(255,255,255,.7); font-size:13px !important; color:var(--ink-2); }
+
+/* Career Compass for non-members: what's behind the door, row by row */
+.cr-tease { margin-top:18px; padding:16px 14px; border-radius:24px; background:linear-gradient(170deg, #fff7e6, var(--card)); box-shadow:inset 0 0 0 1px #f0dcb4, 0 12px 26px -18px rgba(120,80,20,.5); }
+.cr-t-h { margin:0 2px 10px; font:900 17px/1.3 var(--sans); color:#4a3218; }
+.cr-t-row { display:grid; grid-template-columns:86px 1fr 26px; gap:10px; align-items:center; padding:10px 8px; border-top:1px dashed #ecd8b2; } .cr-t-row:first-of-type { border-top:0; }
+.cr-t-row b { display:block; font:800 14.5px/1.35 var(--sans); } .cr-t-row small { display:block; margin-top:2px; font-size:12.5px; color:var(--ink-2); }
+.cr-t-pics { display:flex; justify-content:center; } .cr-t-pics img { width:36px; height:36px; object-fit:contain; margin-left:-8px; filter:brightness(0) opacity(.18); } .cr-t-pics img:first-child { margin-left:0; }
+.cr-t-q, .cr-t-y { justify-self:center; display:grid; place-items:center; min-width:44px; height:40px; padding:0 8px; border-radius:12px; background:#f3e6cc; color:#b08a4a; font:900 18px/1 var(--sans); }
+.cr-t-lock { color:#c9a15a; } .cr-t-lock svg { width:20px; height:20px; display:block; }
+#view .cr-t-go { display:block; margin-top:12px; height:46px; line-height:46px; text-align:center; border-radius:99px; background:linear-gradient(135deg, #f6e1ad, #d9b36a); color:#2a2112; font:900 15px/46px var(--sans); text-decoration:none; }
+/* the member card's lead for Career Compass: warm amber, the compass */
+.sg-l-career { background:linear-gradient(120deg, #ffe7ad, #f7b866 55%, #ef9466); color:#3a2208; } .sg-l-career .sl-x small { color:#7a3e10; opacity:1; } .sg-l-career .sl-x i { color:#5a3a1a; opacity:1; }
+.sg-l-career::before { content:''; position:absolute; right:-30px; top:-40px; width:150px; height:150px; border-radius:50%; background:radial-gradient(closest-side, rgba(255,255,255,.55), transparent); }
+
+.cr-sh .cr-lvl { margin-left:auto; display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:99px; font:800 12px/1.4 var(--sans); background:#f6ead2; color:#8a5a1a; }
+.cr-lvl i { font-style:normal; font-size:9px; letter-spacing:1px; color:#e9a03a; } .cr-lvl.l3 { background:linear-gradient(135deg, #f9c46a, #ee9446); color:#fff; } .cr-lvl.l3 i { color:#fff; } .cr-lvl.l1 { background:#f1efe8; color:#7a7466; } .cr-lvl.l1 i { color:#b8b0a0; }
