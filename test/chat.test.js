@@ -107,7 +107,7 @@ test('OpenAI Responses: streamed skill call, then streamed text; the suggestions
   assert.match(calls[1].instructions, /Simplified Chinese/, 'the rules go with every round');
   // the model got the day's facts back in Chinese words from the app
   const tool = calls[1].input[0];
-  assert.match(tool.output, /"level":"[顺稳平低留慎小]/u);
+  assert.match(tool.output, /"level":"[极顺稳平低留慎小]/u);
   const row = db.get("SELECT * FROM chat_msgs WHERE role = 'assistant'");
   assert.equal(row.tok_in, 2200);
   assert.equal(row.tok_cached, 800);

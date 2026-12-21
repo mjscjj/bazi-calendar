@@ -4477,6 +4477,20 @@
     "5": "No renovating or drilling this year.",
     "7": "Keep valuables elsewhere."
    }
+  },
+  "tags": {
+   "Wood": "Green · Sour",
+   "Fire": "Red · Bitter",
+   "Earth": "Yellow · Sweet",
+   "Metal": "White · Pungent",
+   "Water": "Black · Salty"
+  },
+  "why": {
+   "Wood": "In Chinese tradition Wood is green and sour, the taste of spring and new growth: fresh greens, sprouts and a little sourness.",
+   "Fire": "Fire is red and bitter, the warmth of summer: red, warm, cooked foods with a touch of bitterness.",
+   "Earth": "Earth is yellow and gently sweet, the steady centre: grains, pumpkin and sweet potato, eaten on time.",
+   "Metal": "Metal is white and pungent, like crisp autumn air: pears, white radish and rice, with a little ginger and scallion.",
+   "Water": "Water is black and salty, the deep of winter: dark foods like black sesame and black beans, food from the sea, and warm soups."
   }
  },
  "phases": [

@@ -43,17 +43,19 @@ const SKILLS = () => [
 
 // ---------- entry: a small "ask about…" box with three starters, placed under the lot and on Today ----------
 // matter: which of today's lots (members can ask about up to three matters a day), so the chat starts from that one
-const askHead = (lot) => `${pet() ? petFace(pet(), 'pet-av sm') : ICON.spark}<b>${pet() ? (lot ? t('Talk this lot over with {name}', { name: esc(petName()) }) : t('Talk your day over with {name}', { name: esc(petName()) })) : lot ? t('Ask about this lot') : t('Ask about your day')}</b><span class="ai-tag">AI</span>`;
 // a new name or look for the companion shows on the ask boxes already on the page
-document.addEventListener('pet-changed', () => $$('.askbox').forEach((f) => { f.querySelector('.askbox-h').innerHTML = askHead(f.dataset.from === 'lot'); }));
+document.addEventListener('pet-changed', () => $$('.askbox').forEach((f) => { const lot = f.dataset.from === 'lot'; f.querySelector('.askbox-h').innerHTML = askFace(); f.q.placeholder = askHint(lot); }));
+// the compact box: the companion on the left with an AI tag, the question line and one row of starters beside it
+const askFace = () => `${pet() ? petFace(pet(), 'pet-av') : ICON.spark}<span class="ai-tag">AI</span>`;
+const askHint = (lot) => (pet() ? (lot ? t('Ask {name} about this lot…', { name: petName() }) : t('Ask {name} about today…', { name: petName() })) : lot ? t('Ask anything about it…') : t('Ask anything about today…'));
 export function askBoxHtml(kind, matter) {
   const lot = kind === 'lot';
   const starters = lot ? [t('What does this lot mean for me?'), t('What should I do first?'), t('Toss the blocks for me')]
     : [t('Why is today like this?'), t('When is my best time today?'), t('How is tomorrow for me?')];
   return `<form class="askbox" data-from="${lot ? 'lot' : 'day'}"${lot && matter ? ` data-matter="${+matter}"` : ''}>
-    <p class="askbox-h">${askHead(lot)}</p>
-    <div class="askbox-row"><input class="input" name="q" maxlength="300" autocomplete="off" placeholder="${lot ? t('Ask anything about it…') : t('Ask anything about today…')}" aria-label="${lot ? t('Ask about this lot') : t('Ask about your day')}"><button class="askbox-go" aria-label="${t('Ask')}">${ICON.send}</button></div>
-    <div class="askbox-chips">${starters.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div></form>`;
+    <span class="askbox-h" aria-hidden="true">${askFace()}</span>
+    <div class="askbox-main"><div class="askbox-row"><input class="input" name="q" maxlength="300" autocomplete="off" placeholder="${esc(askHint(lot))}" aria-label="${lot ? t('Ask about this lot') : t('Ask about your day')}"><button class="askbox-go" aria-label="${t('Ask')}">${ICON.send}</button></div>
+    <div class="askbox-chips">${starters.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div></div></form>`;
 }
 export function bindAskBox(root) {
   const f = root?.querySelector('.askbox'); if (!f) return;

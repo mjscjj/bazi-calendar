@@ -4477,6 +4477,20 @@
         "5": "Nada de remodelar ni taladrar este año.",
         "7": "Guarda tus objetos de valor en otro lugar."
       }
+    },
+    "tags": {
+      "Wood": "Verde · Ácido",
+      "Fire": "Rojo · Amargo",
+      "Earth": "Amarillo · Dulce",
+      "Metal": "Blanco · Picante",
+      "Water": "Negro · Salado"
+    },
+    "why": {
+      "Wood": "En la tradición china, la Madera es verde y ácida, el sabor de la primavera: verduras frescas, brotes y un toque ácido.",
+      "Fire": "El Fuego es rojo y amargo, el calor del verano: comidas rojas, calientes y cocinadas, con un toque amargo.",
+      "Earth": "La Tierra es amarilla y suavemente dulce, el centro estable: cereales, calabaza y boniato, a sus horas.",
+      "Metal": "El Metal es blanco y picante, como el aire fresco de otoño: peras, rábano blanco y arroz, con un poco de jengibre y cebolleta.",
+      "Water": "El Agua es negra y salada, lo profundo del invierno: alimentos oscuros como sésamo negro y frijoles negros, comida del mar y sopas calientes."
     }
   },
   "phases": [

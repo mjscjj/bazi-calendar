@@ -322,17 +322,17 @@ function years(ch) {
 function lifeTab(box, ch, card) {
   const L = S.C.life, xi = (ch.xi || []).map((i) => EL[i]), ji = (ch.ji || []).map((i) => EL[i]);
   const ji1 = [...ji].sort((a, b) => (card.force?.find((f) => WX[f.el] === b)?.pct || 0) - (card.force?.find((f) => WX[f.el] === a)?.pct || 0))[0];
-  box.innerHTML = `<div class="me-grid">
-    <div class="card life">
-      <p class="label">${t('Eat')}</p><h3 class="h3">${t('Foods that fuel you')}</h3>
-      ${xi.map((e) => `<div class="lrow">${elDot(e)}<div><b>${t(e)}</b><p>${esc(L.foods[e])}</p></div></div>`).join('')}
-      ${ji1 ? `<div class="lrow easy">${elDot(ji1)}<div><b>${t('Less of')}</b><p>${esc(L.easy[ji1])}</p></div></div>` : ''}
-    </div>
-    <div class="card life">
-      <p class="label">${t('Body')}</p><h3 class="h3">${t('Care and movement')}</h3>
-      ${xi.map((e) => `<div class="lrow">${elDot(e)}<div><p>${esc(L.body[e])}</p><p class="small"><b>${t('Move')}</b> · ${esc(L.move[e])}</p></div></div>`).join('')}
-      <p class="hint">${esc(L.disclaimer)}</p>
-    </div></div>`;
+  // one card per element to top up, its mascot (the same as the circle on Your chart) on top: what to eat and why, care, movement.
+  // Swiped on a phone, side by side on a computer; the last card is what to have less of
+  const col = (e) => S.C.elements[e].color, pic = (e) => `<img src="art/luck/el-${e.toLowerCase()}.webp" alt="" width="96" height="96">`;
+  box.innerHTML = `<div class="lvb"><p class="lvb-lede">${t('The elements to top up, one card each.')}</p><div class="lvb-deck">${xi.map((e, i) => `<article class="lvb-card" style="--c:${col(e)}">
+      <div class="lvb-top"><span class="lvb-n">${i + 1}/${xi.length}</span>${pic(e)}<b>${t(e)}</b><span class="lvb-tags">${esc(L.tags[e])}</span></div>
+      <div class="lvb-sec"><i>${t('Eat')}</i><p>${esc(L.foods[e])}</p></div>
+      <p class="lvb-why">${esc(L.why[e])}</p>
+      <div class="lvb-sec"><i>${t('Care')}</i><p>${esc(L.body[e])}</p></div>
+      <div class="lvb-sec"><i>${t('Move')}</i><p>${esc(L.move[e])}</p></div></article>`).join('')}
+      ${ji1 ? `<article class="lvb-card lvb-less" style="--c:#d9644f"><div class="lvb-top">${pic(ji1)}<b>${t('Less of')}</b><span class="lvb-tags">${t(ji1)}</span></div><div class="lvb-sec"><p>${esc(L.easy[ji1])}</p></div></article>` : ''}</div>
+      <p class="hint">${esc(L.disclaimer)}</p></div>`;
 }
 
 // ---------- your footprints: what you've done in Flow Day, each opening its history ----------
