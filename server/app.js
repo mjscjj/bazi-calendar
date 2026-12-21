@@ -929,7 +929,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const lots = db.all("SELECT day, lot_no, question FROM draws WHERE user_id = ? AND day LIKE ? AND status = 'done' AND burned_at IS NULL ORDER BY day DESC, matter DESC", u.id, like).map((r) => ({ day: r.day, question: r.question, ...C.lot(r.lot_no, 0) }));
     const bestLot = lots.slice().sort((a, b) => (RANK[b.grade] || 0) - (RANK[a.grade] || 0))[0] || null;
     return {
-      month, y: yy, m: mm, inProgress: month === cur, name: u.nickname, card: C.energyCard(c),
+      month, y: yy, m: mm, inProgress: month === cur, first: u.created_at.slice(0, 7), name: u.nickname, card: C.energyCard(c),
       opened: opened.length, longest, days, len: new Date(Date.UTC(yy, mm, 0)).getUTCDate(), moods, notes,
       best, lots: lots.length, bestLot: bestLot && { no: bestLot.no, grade: bestLot.grade, title: bestLot.title, keyword: bestLot.keyword, day: bestLot.day },
       deeds: db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ? AND day LIKE ?', u.id, like).n,

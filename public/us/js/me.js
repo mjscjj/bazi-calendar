@@ -594,7 +594,7 @@ export async function pageRecap(month) {
   const best = r.best && r.best.day ? r.best : null, prev = new Date(r.y, r.m - 2, 1), next = new Date(r.y, r.m, 1);
   const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   view().innerHTML = `<div class="page recap" style="${elStyle(elOf(you()))}">
-    <div class="monthbar"><a class="navbtn" href="#/recap?m=${ym(prev)}" aria-label="${t('Previous month')}">‹</a><p class="label">${r.inProgress ? t('So far this month') : t('Your month')}</p>${r.inProgress ? '<span class="navbtn ghostspace"></span>' : `<a class="navbtn" href="#/recap?m=${ym(next)}" aria-label="${t('Next month')}">›</a>`}</div>
+    <div class="monthbar rc-bar"><p class="label">${r.inProgress ? t('So far this month') : t('Looking back')}</p><span class="rc-mons">${r.first && ym(prev) < r.first ? '' : `<a class="rc-mon" href="#/recap?m=${ym(prev)}" aria-label="${t('Previous month')}">‹ ${zh ? MONTHS[prev.getMonth()] : MONTHS[prev.getMonth()].slice(0, 3)}</a>`}${r.inProgress ? '' : `<a class="rc-mon" href="#/recap?m=${ym(next)}" aria-label="${t('Next month')}">${zh ? MONTHS[next.getMonth()] : MONTHS[next.getMonth()].slice(0, 3)} ›</a>`}</span></div>
     <h1 class="display">${t('Your {month}', { month: name })}</h1>
     <div class="card stats" style="margin-top:16px"><a><b data-n="${r.opened}">0</b><span>${t('days opened')}</span></a><a><b data-n="${r.longest}">0</b><span>${t('days in a row')}</span></a><a><b data-n="${r.notes}">0</b><span>${t('moods logged')}</span></a></div>
     <div class="sec"><div id="lines3"><div class="skeleton" style="height:190px;border-radius:18px"></div></div><small class="l3-note" id="l3Note" hidden></small></div>
