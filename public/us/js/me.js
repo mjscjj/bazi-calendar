@@ -331,7 +331,10 @@ function lifeTab(box, ch, card) {
       <p class="lvb-why">${esc(L.why[e])}</p>
       <div class="lvb-sec"><i>${t('Care')}</i><p>${esc(L.body[e])}</p></div>
       <div class="lvb-sec"><i>${t('Move')}</i><p>${esc(L.move[e])}</p></div></article>`).join('')}
-      ${ji1 ? `<article class="lvb-card lvb-less" style="--c:#d9644f"><div class="lvb-top">${pic(ji1)}<b>${t('Less of')}</b><span class="lvb-tags">${t(ji1)}</span></div><div class="lvb-sec"><p>${esc(L.easy[ji1])}</p></div></article>` : ''}</div>
+      ${ji1 ? `<article class="lvb-card lvb-less" style="--c:#d9644f"><div class="lvb-top">${pic(ji1)}<b>${t('Less of')}</b><span class="lvb-tags">${t(ji1)} · ${esc(L.tags[ji1])}</span></div>
+        <p class="lvb-much">${t('Your {el} is already strong ({pct}% of your five). More of it tips you off balance, so go easy on what feeds it.', { el: t(ji1), pct: card.force?.find((f) => WX[f.el] === ji1)?.pct ?? '' })}</p>
+        <div class="lvb-sec"><i>${t('Eat')}</i><p>${esc(L.easy[ji1])}</p></div>
+        <p class="lvb-why">${esc(L.easyWhy[ji1])}</p></article>` : ''}</div>
       <p class="hint">${esc(L.disclaimer)}</p></div>`;
 }
 

@@ -2357,5 +2357,6 @@
  "Ask {name} about today…": "Pregúntale a {name} sobre hoy…",
  "Ask {name} about this lot…": "Pregúntale a {name} sobre este papel…",
  "Care": "Cuidado",
- "The elements to top up, one card each.": "Los elementos que te conviene reforzar, una tarjeta cada uno."
+ "The elements to top up, one card each.": "Los elementos que te conviene reforzar, una tarjeta cada uno.",
+ "Your {el} is already strong ({pct}% of your five). More of it tips you off balance, so go easy on what feeds it.": "Tu {el} ya es fuerte ({pct}% de tus cinco). Más te desequilibra, así que modera lo que lo alimenta."
 }

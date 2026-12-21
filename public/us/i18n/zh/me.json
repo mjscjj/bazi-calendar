@@ -313,5 +313,6 @@
  "Ask {name} about today…": "问问{name}今天的事…",
  "Ask {name} about this lot…": "问问{name}这支签…",
  "Care": "养护",
- "The elements to top up, one card each.": "你需要补的五行，一个一张卡。"
+ "The elements to top up, one card each.": "你需要补的五行，一个一张卡。",
+ "Your {el} is already strong ({pct}% of your five). More of it tips you off balance, so go easy on what feeds it.": "你的{el}已经偏多（占五行的 {pct}%），再补就失衡了，所以给它添能量的东西要少吃。"
 }

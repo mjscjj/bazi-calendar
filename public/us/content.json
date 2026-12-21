@@ -4491,6 +4491,13 @@
    "Earth": "Earth is yellow and gently sweet, the steady centre: grains, pumpkin and sweet potato, eaten on time.",
    "Metal": "Metal is white and pungent, like crisp autumn air: pears, white radish and rice, with a little ginger and scallion.",
    "Water": "Water is black and salty, the deep of winter: dark foods like black sesame and black beans, food from the sea, and warm soups."
+  },
+  "easyWhy": {
+   "Wood": "Wood is about growing and rising, and night is when it should rest. Greasy late-night food keeps your body working when it should wind down, and stirs Wood up more.",
+   "Fire": "Fire is heat and bitterness. Spicy and deep-fried food are heat on a plate, and coffee is bitter and revs you up, so each adds Fire and leaves you more wired and restless.",
+   "Earth": "Earth is sweetness and digestion. Sweets and heavy, rich food are the hardest to digest, and with Earth already strong they leave you slow and sluggish.",
+   "Metal": "Metal is pungency and dryness. Very spicy food and dry roasted snacks are both, so with Metal already strong they leave you parched and scratchy.",
+   "Water": "Water is salt and cold. Icy drinks chill you and salty food adds more Water, so with it already strong you feel colder and more tired."
   }
  },
  "phases": [

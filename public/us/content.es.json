@@ -4491,6 +4491,13 @@
       "Earth": "La Tierra es amarilla y suavemente dulce, el centro estable: cereales, calabaza y boniato, a sus horas.",
       "Metal": "El Metal es blanco y picante, como el aire fresco de otoño: peras, rábano blanco y arroz, con un poco de jengibre y cebolleta.",
       "Water": "El Agua es negra y salada, lo profundo del invierno: alimentos oscuros como sésamo negro y frijoles negros, comida del mar y sopas calientes."
+    },
+    "easyWhy": {
+      "Wood": "La Madera es crecer y subir, y la noche es para descansar. La comida grasienta de madrugada hace trabajar al cuerpo cuando debería parar, y altera aún más la Madera.",
+      "Fire": "El Fuego es calor y amargor. Lo picante y lo frito son calor en el plato, y el café es amargo y te acelera: todo suma Fuego y te deja más inquieto.",
+      "Earth": "La Tierra es dulzor y digestión. Los dulces y la comida pesada cuestan más de digerir y, con la Tierra ya fuerte, te dejan lento y pesado.",
+      "Metal": "El Metal es picante y sequedad. Lo muy picante y los snacks tostados son ambas cosas, así que con el Metal ya fuerte te dejan la boca y la garganta secas.",
+      "Water": "El Agua es sal y frío. Las bebidas heladas te enfrían y lo salado suma Agua, así que con ella ya fuerte sientes más frío y cansancio."
     }
   },
   "phases": [
