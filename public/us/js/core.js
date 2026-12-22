@@ -193,6 +193,10 @@ export const iosApp = () => window.Capacitor?.getPlatform?.() === 'ios' || !!win
 export const isMember = () => Date.parse(S.me?.access?.memberUntil) > Date.now();
 export const plusHidden = () => iosApp() && !S.applePurchases && !isMember();
 export const PLUS_PAGES = ['plus', 'name'];
+// "Take Photo" in the picture chooser ends an app that never declared the camera. Builds that did say so in their user
+// agent (from 1.0.6 build 13); in an older one a floor plan can't be added, so Home Harmony waits for the update.
+export const canPickPicture = () => !iosApp() || UA.includes('FlowDayCamera');
+export const houseHidden = () => !canPickPicture() && !isMember();
 // The membership's mark over a feature's title, and the one way in to membership a free page has: a card at its end that
 // says what a member sees here. Neither shows where membership is hidden.
 export const sigEyebrow = () => (plusHidden() ? '' : `<p class="eyebrow">✦ ${t('Flow Day Signature')}</p>`);

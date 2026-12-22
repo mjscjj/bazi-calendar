@@ -32,6 +32,8 @@ shell/build.sh
 
 付费团队 `8342344NJF`。美国版在 App Store Connect 叫「Flow Day: Daily Luck」（「Flow Day」已被占用），Apple ID 6848499195，内部测试组 `Internal`（自动分发）。每次上传先把 `CURRENT_PROJECT_VERSION` 加 1，再在 mac1 上用 Release 归档，以 `method=app-store-connect`、`destination=upload` 导出，同时关掉符号上传，因为符号里会带本机路径。内部测试不用审核，测试员在 TestFlight 里接受邀请后安装。
 
+网页里的选图框总会带「拍照」，App 没在 Info.plist 写 `NSCameraUsageDescription` 时点它会直接闪退。1.0.6 (13) 起写了，并在 `capacitor.config.json` 用 `appendUserAgent: FlowDayCamera` 告诉网页；更早的包里网页不放旺宅设计的上传（`core.js` 的 `canPickPicture`）。
+
 ## 真机
 
 用数据线将解锁的 iPhone 连接到 mac1，在手机确认信任电脑，等待 Xcode 配对。已配对的设备可以在同一 Wi-Fi 下无线连接。在「设置 → 隐私与安全性 → 开发者模式」打开开关，重启后确认。美国工程的 App target 选择个人团队和自动签名，选对应 iPhone 后运行。如提示不受信任，去「设置 → 通用 → VPN 与设备管理」信任开发者。免费描述文件从签发起 7 天过期，届时重新构建安装。

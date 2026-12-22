@@ -19,7 +19,7 @@ async function run(lang, who) {
     env: { US_EDITION: '1', BASE_PATH: '/', PUBLIC_URL: 'https://flowday.mindflow.zone', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1', MEMBER_FOR_ALL: '1', CHAT_AI: 'fake' } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, tag = `${lang}-${who}`;
-  const ctx = await browser.newContext({ viewport: { width: +(process.env.WIDTH || 390), height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: process.env.DARK ? 'dark' : 'light', reducedMotion: 'reduce', timezoneId: 'America/New_York' });
+  const ctx = await browser.newContext({ viewport: { width: +(process.env.WIDTH || 390), height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: process.env.DARK ? 'dark' : 'light', reducedMotion: 'reduce', ...(who === 'app' ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowDayCamera' } : {}), timezoneId: 'America/New_York' });
   const p = await ctx.newPage(), errors = [];
   p.setDefaultTimeout(15000); p.on('pageerror', (e) => errors.push(e.message));
   if (who === 'app') await p.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }; });
@@ -59,7 +59,7 @@ async function run(lang, who) {
     if (who !== 'member') assert.equal(await p.locator('.gd-list li').count(), 1);
     await p.click('.gd-list button'); await p.waitForSelector('#sheet #mcScore'); assert.equal(await p.locator('#sheet #mcUnlock').count(), 0);
     await p.click('#sheet .x'); await p.click('#mpStrip button.mp-tile'); await p.waitForSelector('#sheet #mcScore'); await p.click('#sheet .x');
-    assert.equal(await p.locator('#mcFind').count(), who === 'app' ? 0 : 1);
+    assert.equal(await p.locator('#mcFind').count(), who === 'app' ? 0 : 1); assert.equal(await p.isVisible('.mp-bands'), who !== 'app');
 
     // Career Compass
     await open('career', '.cr-field'); assert.equal(await p.locator('.cr-field').count() > 1, who === 'member'); await wayIn('career'); await clean('career'); await shot('career');

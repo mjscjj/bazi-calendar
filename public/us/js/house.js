@@ -5,7 +5,7 @@
 // server's (server/home.js); this page draws the plan, lets it be edited, and says the findings in words.
 // Someone who isn't a member can have one floor plan read: the score, and the one change that helps most. The rest of the
 // reading (every change, the four parts, this year's map, the home after) is for members.
-import { $, $$, esc, S, api, t, zh, toast, track, buzz, loading, failed, elStyle, openSheet, closeSheet, sigEyebrow, upsell } from './core.js';
+import { $, $$, esc, S, api, t, zh, toast, track, buzz, loading, failed, elStyle, openSheet, closeSheet, sigEyebrow, upsell, canPickPicture } from './core.js';
 import { allowAI } from './ai-permissions.js';
 
 const view = () => $('#view');
@@ -136,7 +136,7 @@ function draw() {
 function start(el) {
   el.innerHTML = `<div class="hs-hero card"><img src="art/luck/sig-home.webp" alt="" width="120" height="120"><div><h2 class="h2">${t('Live in a home that lifts you')}</h2><p class="muted">${t('A few changes to your layout, and life runs smoother. We read your floor plan, score it, and show you exactly what to move.')}</p></div></div>
     <div class="hs-gains"><span><b>${t('Sleep deeper')}</b>${t('the bed in your best spot')}</span><span><b>${t('Focus longer')}</b>${t('a desk with your back covered')}</span><span><b>${t('Luck stays')}</b>${t('energy that stays, not rushes out')}</span></div>
-    <div class="hs-ways">
+    ${canPickPicture() ? `<div class="hs-ways">
       <button class="hs-way up" id="hsUp" ${st.canRead ? '' : 'disabled'}><b>${t('Upload your floor plan')}</b><span>${t('An agent’s plan, an app screenshot or a sketch on paper: any home, any size. We read the rooms and furniture for you.')}</span><span class="hs-upbtn">${t('Choose a picture')}</span></button>
       <input type="file" id="hsFile" accept="image/jpeg,image/png,image/webp" hidden>
       <div class="hs-way sketch"><b>${t('No floor plan? Sketch it')}</b><ol>
@@ -144,9 +144,9 @@ function start(el) {
         <li>${t('Mark the front door and the windows.')}</li>
         <li>${t('Draw the bed, mirrors, sofa, desk and stove where they are.')}</li>
         <li>${t('Add an arrow for north if you know it, then take a photo.')}</li></ol></div>
-    </div><p class="hint" style="text-align:center">${st.member ? '' : t('You can have one floor plan read, so choose a clear picture.') + (zh ? '' : ' ')}${t('Your plan stays in your account. Only you can see it.')}</p>`;
-  $('#hsUp').addEventListener('click', () => $('#hsFile').click());
-  $('#hsFile').addEventListener('change', (e) => e.target.files[0] && upload(e.target.files[0]));
+    </div>` : `<div class="card"><p style="margin:0">${t('Add your floor plan on the Flow Day website, and it shows up here.')}</p></div>`}<p class="hint" style="text-align:center">${st.member ? '' : t('You can have one floor plan read, so choose a clear picture.') + (zh ? '' : ' ')}${t('Your plan stays in your account. Only you can see it.')}</p>`;
+  $('#hsUp')?.addEventListener('click', () => $('#hsFile').click());
+  $('#hsFile')?.addEventListener('change', (e) => e.target.files[0] && upload(e.target.files[0]));
 }
 // shrink the picture in the browser (longest side 1400), then let the model read it
 async function upload(file) {

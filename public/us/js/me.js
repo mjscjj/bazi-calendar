@@ -8,7 +8,7 @@ import { phaseOf, PHASE_LEVEL } from './phases.js';
 // with what this one means. Also all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
 import { $, $$, esc, S, api, store, track, toast, openHelp, helpButton, reduced, buzz, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
-  WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, isMember, plusHidden, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
+  WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, isMember, plusHidden, houseHidden, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
@@ -139,7 +139,7 @@ function sigIcons(s) {
     ['map', 'map', pic('sig-map'), t('Lucky Cities'), ''],
     ['read', 'oracle', TUBE, t('Soul Guide'), ''],
     ['match', 'friends', pic('sig-match'), t('Match Profiles'), ''],
-    ['home', 'house', pic('sig-home'), t('Home Harmony'), ''],
+    ...(houseHidden() ? [] : [['home', 'house', pic('sig-home'), t('Home Harmony'), '']]),
     ['career', 'career', pic('sig-career'), t('Career Compass'), ''],
     ...(s.member ? [['gift', 'luck?tab=grow&do=gift', `<img class="si-pic" src="art/luck/gift-pouch.webp" alt="" width="46" height="46">`, t('Send Luck'), '']] : []),
   ];

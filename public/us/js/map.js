@@ -305,12 +305,12 @@ export async function pageMap() {
           <span class="mp-el"><b>${glyph(el)}</b>${t('{el}, your first lucky element', { el: elName(el) })}<i aria-hidden="true">?</i></span></button>
         <button type="button" class="mp-from" id="mpFrom">${PIN}<span>${t('From {city}', { city: `<b>${esc(nameOf(m.home))}</b>` })}</span><i>${t('Change')}</i></button>
       </div>
-      <div class="mp-bands"${solo ? ' hidden' : ''} role="tablist" aria-label="${t('How far')}">${BAND_NAMES().map((n, i) => `<button type="button" role="tab" data-b="${i}" aria-selected="${i === st.band}"><b>${n}</b><small>${reachOf(i)}</small></button>`).join('')}</div>
+      <div class="mp-bands"${solo ? ' style="display:none"' : ''} role="tablist" aria-label="${t('How far')}">${BAND_NAMES().map((n, i) => `<button type="button" role="tab" data-b="${i}" aria-selected="${i === st.band}"><b>${n}</b><small>${reachOf(i)}</small></button>`).join('')}</div>
       <div class="mp-strip" id="mpStrip"></div>
     </div>
     ${m.home.guessed ? `<p class="mp-guess">${t('We guessed {city} from your time zone.', { city: esc(nameOf(m.home)) })} <button type="button" class="mp-link" id="mpFrom2">${t('Not where you live? Change it')}</button></p>` : ''}
     </div><div class="mp-right">
-    <div class="sec gd-sec"><div class="sec-h"><h2 class="h3">${t('Where life flows for you')}</h2></div>
+    <div class="sec gd-sec"${m.guide.live.length + m.guide.care.length ? '' : ' style="display:none"'}><div class="sec-h"><h2 class="h3">${t('Where life flows for you')}</h2></div>
       ${m.guide.live.length ? `<p class="gd-h good"><i>♥</i>${t('Good to live in, good to visit')}</p>${guideList(m.guide.live, true)}` : ''}
       ${m.guide.care.length ? `<p class="gd-h care"><i>!</i>${t('Take more care here')}</p>${guideList(m.guide.care, false)}` : ''}</div>
     <div class="sec mc-sec"><div class="sec-h"><h2 class="h3">${t('Does a city suit you?')}</h2></div>

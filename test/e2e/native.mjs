@@ -82,7 +82,7 @@ try {
     if (!deny) {
       // nothing for sale in the app while in-app purchase is off: no way to membership, no locked buttons
       await p.goto(base + '/#/me'); await p.waitForSelector('#sig');
-      assert.equal(await p.locator('#sig a[href="#/plus"], #sig a[href="#/name"]').count(), 0, 'the features, without the way to membership');
+      assert.equal(await p.locator('#sig a[href="#/plus"], #sig a[href="#/name"], #sig a[href="#/house"]').count(), 0, 'the features, without the way to membership');
       await p.goto(base + '/#/me?tab=trail'); await p.waitForSelector('.me-links');
       assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership link on You');
       await p.goto(base + '/#/settings'); await p.waitForSelector('[data-a=out]');
@@ -90,7 +90,7 @@ try {
       assert.equal(await p.locator('#getApp').count(), 0, 'no App Store link inside the app');
       await p.goto(base + '/#/friends'); await p.waitForSelector('#invite');
       assert.equal(await p.locator('#addKin').count(), 1, 'one person by birthday is free');
-      for (const pg of ['plus', 'name']) {
+      for (const pg of ['plus', 'name', 'house']) { // this shell never declared the camera: picking a picture could end the app, so no floor plans
         await p.goto(base + '/#/' + pg); await p.waitForFunction(() => location.hash === '#/me');
       }
       await p.goto(base + '/#/terms'); await p.waitForSelector('#view h1');

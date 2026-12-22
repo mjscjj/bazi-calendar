@@ -7,7 +7,8 @@
 		"url": "https://flowday.mindflow.zone/"
 	},
 	"ios": {
-		"contentInset": "never"
+		"contentInset": "never",
+		"appendUserAgent": "FlowDayCamera"
 	},
 	"packageClassList": [],
 	"loggingBehavior": "none"
