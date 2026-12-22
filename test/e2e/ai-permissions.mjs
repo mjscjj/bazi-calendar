@@ -73,11 +73,12 @@ try {
     assert.deepEqual(calls, ['chat', 'recap']);
     if (lang === 'en' || lang === 'es') {
       await p.goto(base + '#/name');
-      await p.fill('#nmForm [name=given]', 'Emily');
-      await p.fill('#nmForm [name=family]', 'Smith');
-      await p.click('#nmForm button[type=submit]');
+      await p.waitForSelector('.nc-fam');
+      for (const fam of await p.locator('.nc-fam').all()) while (!(await fam.locator('em.ok').count())) await fam.locator('.nc-ch[aria-pressed=false]').first().click();
+      const inHand = await p.locator('.nc-slot[data-drop]').count();
+      await p.click('#ncNext');
       await p.click('.ai-choice [value=no]');
-      assert.equal(await p.inputValue('#nmForm [name=given]'), 'Emily');
+      assert.equal(await p.locator('.nc-slot[data-drop]').count(), inHand);
       assert.deepEqual(calls, ['chat','recap']);
     }
     await p.goto(base + '#/settings');

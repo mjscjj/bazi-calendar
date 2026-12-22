@@ -61,3 +61,15 @@ test('by link: the first one to take it gets it, never the sender; deleting the 
   assert.ok(kept, 'the opened pouch stays'); assert.equal(kept.from, '', 'without the deleted sender’s name');
   assert.equal((await fetch(`${base}/api/gifts/link/${tok}`)).status, 200);
 });
+
+test('two people who gave a pouch in the same week can both delete their accounts', async () => {
+  const a = await person('leaving-a@example.com', true), b = await person('leaving-b@example.com', true), f = await person('staying@example.com');
+  for (const giver of [a, b]) {
+    const sent = await giver('POST', '/api/gifts/send', { from: 'Lee' });
+    const got = await f('POST', `/api/gifts/link/${sent.data.mine.token}/claim`, {});
+    assert.equal((await f('POST', `/api/gifts/${got.data.waiting[0].id}/open`, {})).status, 200);
+  }
+  for (const giver of [a, b]) assert.equal((await giver('POST', '/api/me/delete', { password: 'gift-pass12' })).status, 200);
+  const list = (await f('GET', '/api/amulets')).data.list.filter((x) => x.way === 'gift');
+  assert.deepEqual(list.map((x) => x.from), ['', '']); // the pouches stay, without a name
+});

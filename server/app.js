@@ -705,7 +705,8 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       for (const t of ['sessions', 'apple_grants', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks', 'kin', 'home_plans']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
       // 送出去还没被打开的锦囊收回；已经打开的留在对方收纳架上，署名清掉
       db.run('DELETE FROM pouch_gifts WHERE (from_id = ? AND amulet_id IS NULL) OR to_id = ?', uid, uid);
-      db.run("UPDATE pouch_gifts SET from_id = 0, from_name = '' WHERE from_id = ?", uid);
+      // week 换成这一行自己的编号：(from_id, week) 不能重复，不换的话同一周送过的第二个人就注销不了
+      db.run("UPDATE pouch_gifts SET from_id = 0, from_name = '', week = 'gone#' || id WHERE from_id = ?", uid);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', uid, uid);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', uid, uid);
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', uid);

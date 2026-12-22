@@ -159,7 +159,7 @@ let sigWas = '';
 function sigPaint() {
   const el = $('#sig'); if (!el) return;
   const html = signature();
-  if (html !== sigWas) { el.outerHTML = html; sigWas = html; bindSigPet(); bindPetLead(); }
+  if (html !== sigWas) { el.outerHTML = html; sigWas = html; bindSigPet(); bindPetLead(); } else return;
   $('#sigLead')?.addEventListener('click', (e) => { const k = e.currentTarget.dataset.k, s = sigState(); if (k === 'bday') store.set('giftOpen', s.bday.kin); if (s.news[k] && k !== 'read') store.set('sigSeen', { ...s.seen, [k]: s.news[k] }); track('us_me_sig', { lead: k }); });
 }
 // ask each part what it has now; the band is painted again as the answers come

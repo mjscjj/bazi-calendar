@@ -1236,18 +1236,8 @@ div.pz-today { background:color-mix(in srgb, #fbe3cf 55%, var(--card)); } .pz-to
 .sg-tile b { font-size:17px; line-height:1.3; } .sg-tile span { position:relative; font-size:12.5px; line-height:1.4; opacity:.92; }
 .sg-tile .sg-new { display:inline-block; margin-left:6px; background:#fff; color:#1d1a16; font-size:10.5px; padding:0 6px; letter-spacing:0; text-transform:none; vertical-align:1px; }
 .sg-sign { text-align:center; padding:24px; } .sg-sign p { margin:0 0 14px; }
-/* the way into Soul Music on You: this month's song as a small player, in the song's three colours (your own until they load) */
-  background:linear-gradient(115deg, rgba(255,255,255,.16), rgba(255,255,255,0) 42%), linear-gradient(rgba(28,20,10,.07), rgba(28,20,10,.07)), radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--y) 85%, #000 10%), transparent 60%), radial-gradient(70% 120% at 62% 0%, color-mix(in srgb, var(--s) 80%, #000 10%), transparent 62%), radial-gradient(90% 150% at 100% 100%, color-mix(in srgb, var(--m) 85%, #000 10%), transparent 65%), color-mix(in srgb, var(--y) 55%, var(--m) 45%);
-  box-shadow:0 10px 22px color-mix(in srgb, var(--m) 28%, transparent); transition:transform .2s var(--ease), box-shadow .2s var(--ease); }
-.ms-disc { position:relative; width:60px; height:60px; padding:3px; border-radius:50%; background:rgba(255,255,255,.3); box-shadow:0 6px 16px rgba(0,0,0,.26); }
-.ms-disc img { display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; animation:sgspin 28s linear infinite; animation-play-state:paused; }
-.song-on .ms-disc img { animation-play-state:running; }
-.ms-text { position:relative; min-width:0; display:grid; gap:1px; text-shadow:0 1px 2px rgba(0,0,0,.22), 0 1px 10px rgba(0,0,0,.2); }
+/* the play button on the song's card on You (me.js) */
 .ms-text small { display:flex; flex-wrap:wrap; column-gap:7px; font-size:11.5px; line-height:1.35; font-weight:800; letter-spacing:.06em; text-transform:uppercase; } .ms-text small span + span { font-weight:600; opacity:.88; } /* the month drops to its own line when the two don't fit */
-.ms-text b { font:800 21px/1.2 var(--sans); margin:1px 0; }
-.ms-disc em { position:absolute; z-index:1; top:-5px; right:-9px; font:800 11px/1.65 var(--sans); background:#fff; color:#1d1a16; padding:0 7px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.22); white-space:nowrap; } /* a new song, not played yet */
-.ms-text i { font-style:normal; font-size:13px; line-height:1.4; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; text-wrap:balance; }
-:lang(zh) .ms-text i { letter-spacing:.08em; }
 .ms-go { position:relative; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:#fff; color:color-mix(in srgb, var(--m) 80%, #000); box-shadow:0 6px 16px rgba(0,0,0,.22); }
 .ms-go svg { margin-left:2px; } .ms-go svg:only-child { margin:0; color:#4a443b; } /* the lock, for those who aren't members */
 @keyframes mspulse { to { box-shadow:0 0 0 14px rgba(255,255,255,0); } }

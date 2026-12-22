@@ -143,15 +143,15 @@ function sendGift() {
     <label class="gift-f"><span>${t('A note (optional)')}</span><input id="giftNote" maxlength="80" placeholder="${t('Good luck tomorrow ✦')}"></label>
     <button class="btn block lk-btn" id="giftGo">${t('Send luck')}</button>`, 'lkpanel pz-panel gift-panel');
   $$('.gift-to [data-to]').forEach((b) => b.addEventListener('click', () => { $$('.gift-to [data-to]').forEach((x) => x.classList.toggle('on', x === b)); to = b.dataset.to ? Number(b.dataset.to) : null; }));
-  $('#giftGo').addEventListener('click', async (e) => {
+  $('#giftGo').addEventListener('click', async () => {
     const from = $('#giftFrom').value.trim(); if (!from) { $('#giftFrom').focus(); toast(t('Add your name so they know who it’s from.')); return; }
-    e.currentTarget.disabled = true;
+    const btn = $('#giftGo'); btn.disabled = true;
     try {
       gifts = await api('POST', 'gifts/send', { to, from, note: $('#giftNote').value.trim() });
       track('us_gift_send', { link: to == null }); drawGifts(); store.set('giftCard', { key: String(S.me.user.id), unsent: false, last: gifts.last });
       if (to == null && gifts.mine?.token) { closeSheet(); shareGift(gifts.mine.token, from); }
       else { closeSheet(); toast(t('Sent to {name} ✦', { name: gifts.mine?.to || '' })); }
-    } catch (x) { e.currentTarget.disabled = false; toast(say(x, t("Couldn't do that. Try again."))); }
+    } catch (x) { btn.disabled = false; toast(say(x, t("Couldn't do that. Try again."))); }
   });
 }
 // open a friend's pouch: their note first, then shake it open like your own
@@ -179,10 +179,13 @@ export async function giftLanding() {
   const sp = new URLSearchParams(location.search), q = sp.get('gift');
   if (q) { store.set('giftToken', q); sp.delete('gift'); const rest = sp.toString(); try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch {} }
   const token = store.get('giftToken'); if (!token) return;
-  let g; try { g = await api('GET', `gifts/link/${encodeURIComponent(token)}`); } catch { store.del('giftToken'); toast(t('That lucky pouch is no longer there.')); return; }
+  let g; try { g = await api('GET', `gifts/link/${encodeURIComponent(token)}`); } catch (e) { if (e.status === 404) { store.del('giftToken'); toast(t('That lucky pouch is no longer there.')); } return; } // no connection: it is asked for again next time
   if (S.me) {
     try { await api('POST', `gifts/link/${encodeURIComponent(token)}/claim`); store.del('giftToken'); track('us_gift_claim'); location.hash = '#/luck?tab=grow'; }
-    catch (e) { store.del('giftToken'); toast(say(e, e?.data?.error === 'own' ? t('This is the pouch you sent.') : t('Someone else already opened this pouch.'))); }
+    catch (e) {
+      if (e.code !== 'own' && e.code !== 'taken') { toast(t("Couldn't do that. Try again.")); return; }
+      store.del('giftToken'); toast(e.code === 'own' ? t('This is the pouch you sent.') : t('Someone else already opened this pouch.'));
+    }
     return;
   }
   if (g.taken) { store.del('giftToken'); toast(t('Someone else already opened this pouch.')); return; }
@@ -240,7 +243,6 @@ function shelfSheet() {
     ${group(t('Micro-seasons'), found(shelf.season.map((x) => x.key)), shelf.season.map((x) => [x.key, x.now || zh ? when(x) : span(x)]), nowHtml)}
     ${group(t('Holidays'), found(shelf.holiday.map((x) => x.key)), shelf.holiday.map((x) => [x.key, x.now ? t('today') : x.date ? mdShort(x.date) : '']), `<p class="rn">${t('Open Flow Day on the day and it hangs itself on Today.')}</p>`)}
     ${group(t('Super lucky'), t('very rare'), shelf.lucky.map((k) => [k, t('not found yet')]))}`, 'lkpanel pz-shelf');
-  $$('.pz-shelf [data-gid]').forEach((b) => b.addEventListener('click', () => pouchSheet(b.dataset.k, true)));
   $$('.pz-shelf [data-k]').forEach((b) => b.addEventListener('click', () => pouchSheet(b.dataset.k, true)));
 }
 // pouches friends sent you: each one with who it's from (and their note), newest first

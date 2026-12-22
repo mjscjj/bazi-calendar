@@ -146,7 +146,7 @@ function start(el) {
         <li>${t('Add an arrow for north if you know it, then take a photo.')}</li></ol></div>
     </div>` : `<div class="card"><p style="margin:0">${t('Add your floor plan on the Flow Day website, and it shows up here.')}</p></div>`}<p class="hint" style="text-align:center">${st.member ? '' : t('You can have one floor plan read, so choose a clear picture.') + (zh ? '' : ' ')}${t('Your plan stays in your account. Only you can see it.')}</p>`;
   $('#hsUp')?.addEventListener('click', () => $('#hsFile').click());
-  $('#hsFile')?.addEventListener('change', (e) => e.target.files[0] && upload(e.target.files[0]));
+  $('#hsFile')?.addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) upload(f); }); // cleared, so the same picture can be chosen again
 }
 // shrink the picture in the browser (longest side 1400), then let the model read it
 async function upload(file) {

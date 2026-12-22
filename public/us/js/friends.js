@@ -100,7 +100,7 @@ export async function pageFriends() {
     const { list: real, opened = [], kin = [], canKin, inviteDays } = await api('GET', 'friends');
     // the free one is used: the way to add more is membership
     if (!canKin && !isMember() && $('#kinBox')) $('#kinBox').innerHTML = upsell(t('Add up to 50 people by birthday'), 'friends');
-    if (!plusHidden() && $('#inviteGift')) { $('#inviteGift').hidden = false; $('#inviteGift').textContent = t('When a friend joins and comes back another day, you both get {n} days of membership.', { n: inviteDays }); }
+    if (!plusHidden() && inviteDays && $('#inviteGift')) { $('#inviteGift').hidden = false; $('#inviteGift').textContent = t('When a friend joins and comes back another day, you both get {n} days of membership.', { n: inviteDays }); }
     const list = [...kin, ...real]; // Match Profiles you added first, newest on top
     const ok = list.filter((f) => f.pair);
     if (!$('#flist')) return;

@@ -161,7 +161,7 @@ async function make(body) {
   } catch (x) {
     clearInterval(tick);
     if (x.code === 'need_birth') { location.hash = '#/needbirth'; return; }
-    if (x.code === 'name_kept') { toast(t('Your name is kept until {date}.', { date: dateText(x.until) })); if (location.hash.startsWith('#/name')) draw(); return; }
+    if (x.code === 'name_kept') { toast(t('Your name is kept until {date}.', { date: dateText(x.data.until) })); if (location.hash.startsWith('#/name')) draw(); return; }
     if (location.hash.startsWith('#/name')) { toast(x.message); landing(); }
     return;
   }

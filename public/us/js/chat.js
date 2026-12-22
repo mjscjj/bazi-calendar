@@ -79,7 +79,7 @@ export async function openChat({ from = '', text = '', matter = 0 } = {}) {
     <div class="chat-log" id="chatLog" aria-live="polite"><div class="chat-wait"><i></i><i></i><i></i></div></div>
     <form class="chat-in" id="chatIn"><textarea id="chatQ" rows="1" maxlength="300" placeholder="${t('Ask a question…')}" aria-label="${t('Ask a question')}"></textarea><button class="chat-send" id="chatSend" aria-label="${t('Send')}">${ICON.send}</button></form>
     <p class="chat-foot" id="chatFoot">${t('AI-generated, for reflection, not prediction.')}</p>`, 'chatpanel', () => { st = null; }).setAttribute('style', elStyle(elOf(you())));
-  $('#chatPet')?.addEventListener('click', () => { const back = { from, matter }; openPet(); petBack = back; });
+  $('#chatPet')?.addEventListener('click', () => { const back = { from, matter, at: location.hash }; openPet(); petBack = back; });
   const q = $('#chatQ');
   const grow = () => { q.style.height = 'auto'; q.style.height = Math.min(120, q.scrollHeight) + 'px'; };
   q.addEventListener('input', grow);
@@ -295,4 +295,4 @@ function breathe(b) {
 }
 
 // back from the companion sheet to the chat it was opened from
-document.addEventListener('pet-closed', () => { if (petBack) { const b = petBack; petBack = null; openChat(b); } });
+document.addEventListener('pet-closed', () => { if (petBack) { const b = petBack; petBack = null; if (b.at === location.hash) openChat(b); } });

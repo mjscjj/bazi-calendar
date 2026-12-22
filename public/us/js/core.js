@@ -209,8 +209,8 @@ const apiMessage = (status, data) => (zh ? hz(data?.message && /[一-鿿]/.test(
   : t(ERR.find(([r]) => r.test(data?.message || ''))?.[1] || (status >= 500 ? 'Something went wrong. Please try again.' : data?.message && !/[一-鿿]/.test(data.message) ? data.message : 'Something went wrong.')));
 export class ApiError extends Error {
   constructor(status, data) {
-    super(data?.error === 'ai_permission' ? t('Review your AI permissions in Settings.') : apiMessage(status, data));
-    this.status = status; this.code = data?.error;
+    super(data?.error === 'ai_permission' ? t('Review your AI permissions in Settings.') : data?.error === 'account_changed' ? t('Account changed. Please reload.') : apiMessage(status, data));
+    this.status = status; this.code = data?.error; this.data = data;
     if (this.code === 'ai_permission' && S.me?.user.aiPermissions) S.me.user.aiPermissions[data.feature] = false;
   }
 }
