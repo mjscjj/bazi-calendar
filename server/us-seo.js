@@ -91,7 +91,12 @@ const jsonLd = (graph) => `<script type="application/ld+json">${JSON.stringify({
 }).replace(/</g, '\\u003c')}</script>`;
 const cta = '<a class="btn" href="/#/home">Find my day sign</a>';
 
-export function createUsSeo(content, publicUrl, pair, dayTz = 'America/Chicago', defaultLang = '') {
+// The iPhone app (App Store id) of this copy of the site. The app loads the US site, so only that copy points to it
+// (APP_STORE_ID overrides, '' turns it off). Safari on iPhone shows its Smart App Banner from the meta tag in head().
+export const appStoreIdOf = (env) => env.APP_STORE_ID ?? (/^https:\/\/flowday\.mindflow\.zone\/?$/.test(env.PUBLIC_URL || '') ? '6848499195' : '');
+export const appStoreUrl = (id) => (id ? `https://apps.apple.com/app/id${id}` : null);
+
+export function createUsSeo(content, publicUrl, pair, dayTz = 'America/Chicago', defaultLang = '', appStoreId = '') {
   const origin = new URL(publicUrl).origin;
   const url = (path) => origin + path;
   const signs = content.pillars.map((pillar) => {
@@ -128,7 +133,7 @@ export function createUsSeo(content, publicUrl, pair, dayTz = 'America/Chicago',
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:image" content="${esc(url(image))}">
 <meta name="twitter:card" content="summary_large_image">
-${jsonLd(graph)}`;
+${appStoreId ? `<meta name="apple-itunes-app" content="app-id=${esc(appStoreId)}">\n` : ''}${jsonLd(graph)}`;
   }
   const pageEntity = (type, path, name, summary) => ({
     '@type': type, '@id': url(path), url: url(path), name, description: summary,
@@ -172,7 +177,7 @@ ${head({ path, title, summary, image, graph: [website, entity] })}
     const day = dayFmt.format(new Date());
     if (homeCache.day !== day) {
       const t = content.pillars[cycleIndex(day)];
-      const body = homeTemplateHtml.replace('<main id="view"></main>', () => `<main id="view" data-ssr="${t.slug}">${landingHtml(content, t)}</main>`);
+      const body = homeTemplateHtml.replace('<main id="view"></main>', () => `<main id="view" data-ssr="${t.slug}">${landingHtml(content, t, undefined, appStoreUrl(appStoreId))}</main>`);
       homeCache = {
         day,
         guest: { type: htmlType, body: body.replace('<span class="topright" id="topRight"></span>', '<span class="topright" id="topRight"><a class="toplink" href="#/signin">Sign in</a></span>') },

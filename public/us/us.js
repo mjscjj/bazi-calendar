@@ -34,7 +34,7 @@ async function loadMe() {
   S.today = null; S.noBirth = false; S.guest = null;
   try {
     const m = await api('GET', 'me');
-    S.applePurchases = m.applePurchases; S.guestPay = m.pay; S.oauth = m.oauth || []; S.emailLink = !!m.emailLink; S.emailCode = !!m.emailCode; S.appleNative = !!m.appleNative;
+    S.applePurchases = m.applePurchases; S.guestPay = m.pay; S.oauth = m.oauth || []; S.emailLink = !!m.emailLink; S.emailCode = !!m.emailCode; S.appleNative = !!m.appleNative; S.appStore = m.appStore || null;
     const date = m.user?.birth?.date;
     if (m.user && !date) { S.me = null; S.noBirth = true; return; }
     S.me = date ? { ...m, p: pillarOf(date) } : null;

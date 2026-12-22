@@ -13,7 +13,8 @@ export const cycleIndex = (s) => { const [y, m, d] = s.split('-').map(Number); r
 
 // C: content.json; today: today's sign; t: the translator (the server leaves it out and gets English).
 // Kept as a parameter so this file stays pure: i18n.js reads window/localStorage.
-export function landingHtml(C, today, t = (s) => s) {
+// appStore: the iPhone app's App Store link on the copy of the site the app belongs to (not shown inside the app)
+export function landingHtml(C, today, t = (s) => s, appStore = null) {
   return `
     <div class="page landing split">
       <div>
@@ -23,6 +24,7 @@ export function landingHtml(C, today, t = (s) => s) {
         <form class="card ask" id="birthForm"><label class="label" for="bday" style="display:block;margin-bottom:8px">${t('Your birthday')}</label>
           <div class="row"><button type="button" class="input pickfield empty" id="bday" data-v="">${t('Select your birthday')}</button><button class="btn" type="submit">${t('Find my portrait')}</button></div>
           <p class="err"></p><p class="hint">${t('Free · no sign-up needed')} · <a href="#/signin">${t('I have an account')}</a></p></form>
+        ${appStore ? `<a class="ld-app" id="ldApp" href="${appStore}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>${t('Get the iPhone app')}</a>` : ''}
       </div>
       <div class="art hero"><img src="${mid(today.natureArt)}" alt="" width="720" height="720"><div class="tag"><span class="tagchip">${t('Today')} · ${today.name}</span></div></div>
       <div class="more">

@@ -207,6 +207,8 @@ body.has-tabs .tabs { display: flex; }
 .landing .display { margin-top: 12px; }
 .landing .ask { margin-top: 18px; }
 .landing .ask .hint { display: flex; gap: 6px; flex-wrap: wrap; }
+.landing .ld-app { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 14px; text-decoration: none; }
+.landing .ld-app svg { margin-top: -2px; }
 .landing .hero { margin-top: 16px; aspect-ratio: 4 / 3; }
 .features { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .feature { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }

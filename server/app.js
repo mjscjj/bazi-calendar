@@ -2,6 +2,7 @@
 import http from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { registerUsSite, ageOf, LANG_CODES, makeMailer } from './us-site.js';
+import { appStoreIdOf, appStoreUrl } from './us-seo.js';
 import { registerOAuth } from './oauth.js';
 import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 import crypto from 'node:crypto';
@@ -788,7 +789,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   route('GET', '/api/me', async ({ req }) => {
     const u = currentUser(req);
     const email = env.US_EDITION === '1' && mailer.live;
-    const methods = { applePurchases, oauth: oauth.list, appleNative: oauth.appleNative, emailLink: email, emailCode: email };
+    const methods = { applePurchases, oauth: oauth.list, appleNative: oauth.appleNative, emailLink: email, emailCode: email, appStore: appStoreUrl(appStoreIdOf(env)) };
     if (!u) return { user: null, pay: paymentOptions(), ...methods, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);

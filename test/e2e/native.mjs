@@ -20,6 +20,7 @@ try {
     await p.goto(base + '/?lang=en'); assert.equal(await signUp(p, 'web'), 200);
     await p.goto(base + '/#/settings'); await p.reload(); await p.waitForSelector('[data-a=lang]');
     assert.equal(await p.locator('[data-a=remind]').count(), 0, 'no reminder without the app');
+    assert.equal(await p.locator('#getApp').count(), 1, 'the browser offers the iPhone app');
     await p.close();
   }
   for (const deny of [false, true]) {
@@ -86,6 +87,7 @@ try {
       assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership link on You');
       await p.goto(base + '/#/settings'); await p.waitForSelector('[data-a=out]');
       assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership row in Settings');
+      assert.equal(await p.locator('#getApp').count(), 0, 'no App Store link inside the app');
       await p.goto(base + '/#/friends'); await p.waitForSelector('#invite');
       assert.equal(await p.locator('#addKin').count(), 0, 'no members-only button on Friends');
       for (const pg of ['plus', 'name', 'house', 'music', 'map']) {

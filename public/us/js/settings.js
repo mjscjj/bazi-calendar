@@ -1,7 +1,7 @@
 import { aiSettings, toggleAI } from './ai-permissions.js';
 // Settings: birth details (all picked, none typed), name, appearance, sounds, lock screen, calendar app, help and account.
 // Works for guests too: their birth details stay on this phone.
-import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh, plusHidden } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh, plusHidden, iosApp } from './core.js';
 import { pickDate, pickTime, pickCity, timeLabel, cityLabel, loadCityNames } from './pickers.js';
 import { needAccount, setGuest, loginMethods } from './onboard.js';
 import { applyTheme } from './me.js';
@@ -35,6 +35,7 @@ export function pageSettings() {
       <button data-a="lang"><span>${t('Language')}</span><small>${langName()} ›</small></button>
       <div class="setrow"><span>${t('Appearance')}</span>${seg('data-theme', [['light', t('Light')], ['dark', t('Dark')], ['auto', t('Auto')]], store.get('theme') || 'auto')}</div>
       <div class="setrow"><span>${t('Sounds')}</span>${seg('data-sound', [['1', t('On')], ['0', t('Off')]], soundOn() ? '1' : '0')}</div>
+      ${S.appStore && !iosApp() ? `<a href="${esc(S.appStore)}" target="_blank" rel="noopener" id="getApp"><span>${t('Get the iPhone app')}</span><small>App Store ›</small></a>` : ''}
       ${canReminder() ? `<button data-a="remind"><span>${t('Daily reminder')}</span><small id="remindVal">›</small></button>` : ''}
       ${S.me ? `<a href="#/lockscreen"><span>${t('Living lock screen')}</span><small>${t('Repainted every morning')} ›</small></a>
       <div class="setrow"><span>${t('Phone calendar')}</span><div class="btnrow"><button class="btn sm ghost" data-feed="apple">Apple</button><button class="btn sm ghost" data-feed="google">Google</button></div></div>` : ''}

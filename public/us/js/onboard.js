@@ -3,7 +3,7 @@ import { portraitIdentity, familyExplorer, wireFamily } from './portraits.js';
 // today for you → use the app as a guest. An account is asked for only when something needs saving.
 // Also sign in, password reset, a friend's invite link, and the "add your birthday" step.
 import { $, esc, S, api, pillarOf, ageOf, store, track, toast, buzz, reduced, localDay, fmt, byGz, signName, aSign, fullName, stemOf, elOf, art, elStyle, chipEl,
-  openSheet, closeSheet, WX, EL, anonId, countUp, data, level, theme, toneOf, bestHour, hourRange, ring, t, zh, lang, IN_APP, IN_APP_NAME } from './core.js';
+  openSheet, closeSheet, WX, EL, anonId, countUp, data, level, theme, toneOf, bestHour, hourRange, ring, t, zh, lang, IN_APP, IN_APP_NAME , iosApp } from './core.js';
 import { dateField, wireDateField, pickTime, pickCity, timeLabel, cityLabel } from './pickers.js';
 import { shareSign } from './share.js';
 import { landingHtml } from './landing.js';
@@ -15,9 +15,10 @@ const view = () => $('#view');
 export function pageLanding() {
   // the server already sent this exact page as the first paint; only draw it when it isn't there (or today differs)
   const today = pillarOf(localDay()), v = view();
-  if (lang !== 'en' || v.dataset.ssr !== today.slug) v.innerHTML = landingHtml(S.C, today, t); // the server's first paint is English
+  if (lang !== 'en' || v.dataset.ssr !== today.slug) v.innerHTML = landingHtml(S.C, today, t, iosApp() ? null : S.appStore); // the server's first paint is English
   // the strip of 60 paintings carries data-src: the server sends this page as the first paint of every page, and a signed-in
   // person opening Today would otherwise download a row of full-size paintings that are replaced before they are ever seen
+  if (iosApp()) $('#ldApp')?.remove(); // the server's first paint carries the App Store link; not inside the app itself
   v.querySelectorAll('.strip img[data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
   const f = $('#birthForm'), field = $('#bday'), err = f.querySelector('.err');
   const go = async () => {
