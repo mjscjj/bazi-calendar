@@ -78,11 +78,26 @@ async function person(email) {
 }
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-test('without paid membership: a sample reading, nothing else', async () => {
+test('without paid membership: one floor plan read, the score and the one change that helps most, nothing of the rest', async () => {
   const c = await person('free-home@example.com');
-  const g = (await c('GET', '/api/home')).data;
-  assert.equal(g.member, false); assert.ok(g.sample.steps.length); assert.equal(g.starters, undefined); assert.equal(g.report, undefined);
-  for (const [m, p, b] of [['POST', '/api/home/score', { plan: STARTERS.one }], ['POST', '/api/home/plan', { plan: STARTERS.one }], ['POST', '/api/home/read', { image: PNG }]]) assert.equal((await c(m, p, b)).status, 402, p);
+  let g = (await c('GET', '/api/home')).data;
+  assert.equal(g.member, false); assert.equal(g.report, null); assert.equal(g.canRead, true);
+  await c('PUT', '/api/me/ai', { feature: 'home', allow: true, userId: c.id });
+  // a picture that can't be read doesn't use it up; one that is read is kept, so leaving the page loses nothing
+  assert.equal((await c('POST', '/api/home/read', { image: 'data:text/html;base64,PHA+' })).status, 400);
+  assert.equal((await c('POST', '/api/home/read', { image: PNG })).status, 200);
+  assert.ok((await c('GET', '/api/home')).data.report);
+  const again = await c('POST', '/api/home/read', { image: PNG });
+  assert.equal(again.status, 402); assert.equal(again.data.error, 'need_plus');
+  // correcting the plan and scoring it again stays open
+  const saved = await c('POST', '/api/home/plan', { plan: STARTERS.one }); assert.equal(saved.status, 200);
+  const free = saved.data.report;
+  db.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 864e5).toISOString(), c.id);
+  const full = (await c('GET', '/api/home')).data.report;
+  assert.ok(full.steps.length > 1); assert.equal(free.before.total, full.before.total);
+  assert.deepEqual(Object.keys(free).sort(), ['before', 'heat', 'more', 'plan', 'steps', 'you']); assert.deepEqual(Object.keys(free.before).sort(), ['eight', 'facing', 'total']); assert.deepEqual(Object.keys(free.heat), ['before']);
+  assert.equal(free.steps.length, 1); assert.equal(free.more, full.steps.length - 1); assert.equal(free.steps[0].gain, Math.max(...full.steps.map((x) => x.gain))); assert.equal(free.steps[0].n, 1);
+  assert.equal((await c('POST', '/api/home/read', { image: PNG })).status, 200, 'a member can read another');
 });
 
 test('a member saves a plan, gets it back with the reading, and can remove it', async () => {
@@ -110,13 +125,14 @@ test('a member saves a plan, gets it back with the reading, and can remove it', 
 test('reading a picture needs the person’s permission, and sends only the picture', async () => {
   const c = await person('upload@example.com');
   db.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 30 * 864e5).toISOString(), c.id);
+  const before = reads.length;
   assert.equal((await c('POST', '/api/home/read', { image: PNG })).status, 403, 'not allowed yet');
-  assert.equal(reads.length, 0);
+  assert.equal(reads.length, before);
   await c('PUT', '/api/me/ai', { feature: 'home', allow: true, userId: c.id });
   assert.equal((await c('POST', '/api/home/read', { image: 'data:text/html;base64,PHA+' })).status, 400);
   const r = await c('POST', '/api/home/read', { image: PNG });
   assert.equal(r.status, 200); assert.equal(r.data.plan.rooms.length, STARTERS.two.rooms.length); assert.equal(r.data.northKnown, true);
-  const sent = JSON.stringify(reads[0].input);
+  const sent = JSON.stringify(reads[before].input);
   assert.ok(sent.includes(PNG)); assert.equal(sent.includes('upload@example.com'), false); assert.equal(sent.includes('1990'), false);
 });
 

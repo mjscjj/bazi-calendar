@@ -8,8 +8,6 @@
   "No big cities that way from here.": "从这里往这个方向，没有合适的大城市。",
   "No big cities that way within {d} of here. Try a longer trip.": "这个方向 {d}以内没有合适的城市，往远一点看看。",
   "Unlock {brand} to see them all": "开通{brand}，看全部地方",
-  "{n} days in the next three months are good for setting off. Members see which.": "未来三个月里，有 {n} 天适合你出发。开通会员后，可以看到是哪几天。",
-  "Members see the best days of the year to set off.": "开通会员后，可以看到全年适合出发的日子。",
   "The best three in the next three months": "未来三个月最好的三天",
   "Good days to set off, month by month": "每个月适合出发的日子",
   "No stand-out days this month. Go when it suits you.": "这个月没有特别突出的日子，方便的时候出发就好。",
@@ -31,8 +29,6 @@
   "A direction covers everything within 22.5° either side of it, measured from {city}. Distances are in a straight line.": "方位从{city}量起，正方向左右各 22.5° 以内都算；距离是直线距离。",
   "When to set off": "什么时候出发",
   "Head {dir}": "往{dir}走",
-  "Your direction": "你的旺运方位",
-  "Places to go and the best days": "值得去的地方和出发日",
   "{a}–{b}": "{a}–{b}",
   "over {d}": "{d}以外",
   "{n} ft": "{n} 英尺",
@@ -86,7 +82,6 @@
   "{el}, your first lucky element": "{el} · 你的第一幸运元素",
   "Does a city suit you?": "哪座城市合你",
   "Type a city: Tokyo, Paris, Chengdu…": "输入城市：东京、巴黎、成都…",
-  "Your own city is on us. Members see the match for any city.": "你住的城市免费看。开通会员后，任何城市都能看合不合。",
   "Not travelling? The same direction works close to home: walk or drive that way, or meet friends on that side of town.": "不出远门的时候，同一个方位在家门口也用得上：散步、兜风往那边走，约朋友也选在城市的那一边。",
   "Map outline from Natural Earth. Cities from GeoNames (CC BY 4.0) and Wikidata. Climate zones from Beck et al. 2018 (CC BY 4.0).": "地图轮廓来自 Natural Earth，城市数据来自 GeoNames（CC BY 4.0）和 Wikidata，气候分区来自 Beck 等 2018（CC BY 4.0）。",
   "Your city": "我的城市",
@@ -96,7 +91,6 @@
   "Where life flows for you": "去哪里更顺",
   "Good to live in, good to visit": "适合生活、适合旅行",
   "Take more care here": "去这些地方，多留意",
-  "Unlock {brand} for your full city guide": "开通{brand}，看完整城市指南",
   "Windy and restless for you. Keep a steady routine and sleep early.": "对你来说风气重、容易浮躁。作息稳一点，早点睡。",
   "Hot and bright for you. Drink plenty, rest at midday, and don’t overfill your days.": "对你来说火气偏旺。多喝水，中午歇一歇，行程别排太满。",
   "Heavy and damp for you. Eat light and keep moving.": "对你来说湿气偏重。吃清淡些，多走动。",
@@ -142,5 +136,6 @@
   "Scores stop at 18.": "最低记 18 分。",
   "This city’s elements, and what they do for you": "城市的元素，和给你的加减分",
   "your third lucky element": "第三幸运元素",
-  "neither lifts nor drains you": "对你不加不减"
+  "neither lifts nor drains you": "对你不加不减",
+ "Every city that suits you, how any city sits with you, and the best days to set off": "看所有适合你的城市、任何一座城市和你合不合，还有最适合出发的日子"
 }

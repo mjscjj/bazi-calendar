@@ -4,7 +4,7 @@ import { iosApp } from './core.js';
 // Your Chinese name: #/name, in English and Spanish only (Chinese readers don't need one; the page and its entries are
 // hidden in 中文). One page says what the name needs (how their five elements stand, which one or two a name should bring)
 // and offers a family of characters for each; they choose the ones they like. The server joins three names from those
-// characters only; the names stay there until unlocked (real paid membership includes it, or a one-time purchase).
+// characters only; the names stay there until unlocked (the yearly membership includes it, or a one-time purchase).
 // Choosing one keeps it for 30 days; after that they may choose again. Then: hear it, and a certificate to share.
 // Names made the earlier way (with a surname by the sound of their own name) still open, surname choice included.
 import { $, $$, esc, S, api, t, es, zh, lang, toast, track, loading, failed, buzz, you, store, shareLink, elStyle, openSheet, closeSheet } from './core.js';
@@ -223,7 +223,7 @@ function teaser(n) {
 // back to the characters, with the ones they chose last time in hand
 const surFold = (n) => `<details class="nc-fold" id="ncSurFold"><summary>${n.surname ? t('Surname: {c} {py}', { c: `<b class="nm-cjk">${esc(n.surname.c)}</b>`, py: esc(n.surname.py) }) : t('No surname: the given name on its own')}<i>${t('Change')}</i></summary>${surPicker(n)}</details>`;
 function again() { landing(); scrollTo(0, 0); }
-// how to unlock: included with real membership, or bought once (Gumroad and/or Alipay, prices from the server)
+// how to unlock: included with the yearly membership, or bought once (Gumroad and/or Alipay, prices from the server)
 function ways(o) {
   const box = $('#nmWays');
   if (!o.member && hasStore()) {
@@ -235,12 +235,12 @@ function ways(o) {
   const once = [o.gumroad != null && { key: 'gumroad', label: t('Card or PayPal'), price: money(o.gumroad, 'USD'), note: t('One payment, yours to keep') },
     o.alipay != null && { key: 'alipay', label: t('Alipay'), price: money(o.alipay, 'CNY'), note: t('One payment, yours to keep') }].filter(Boolean);
   if (o.member) {
-    box.innerHTML = `<button class="btn block" id="nmOpen">${t('Reveal my names')}</button><p class="hint" style="text-align:center;margin-top:6px">${t('Included with your Flow Day Plus membership.')}</p>`;
+    box.innerHTML = `<button class="btn block" id="nmOpen">${t('Reveal my names')}</button><p class="hint" style="text-align:center;margin-top:6px">${t('Included with your yearly membership.')}</p>`;
     $('#nmOpen').addEventListener('click', () => unlock());
     return;
   }
   box.innerHTML = once.map((w) => `<button class="card plan" data-way="${w.key}"><span class="pl-k">${t('Unlock · {way}', { way: w.label })} ›</span><span class="pl-p"><b>${w.price}</b></span><small>${w.note}</small></button>`).join('')
-    + (o.membership ? `<a class="nm-member" href="#/plus"><b>${t('Or become a member')}</b><span>${t('One Chinese name is included with Flow Day Plus')} ›</span></a>` : '')
+    + (o.membership ? `<a class="nm-member" href="#/plus"><b>${t('Or become a member')}</b><span>${t('The yearly membership includes one Chinese name')} ›</span></a>` : '')
     + (!once.length && !o.membership ? `<p class="hint">${t('Unlocking opens soon.')}</p>` : '');
   $$('[data-way]', box).forEach((b) => b.addEventListener('click', () => {
     const w = once.find((x) => x.key === b.dataset.way);

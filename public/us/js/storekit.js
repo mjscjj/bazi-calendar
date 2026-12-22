@@ -5,7 +5,7 @@ import { needAccount } from './onboard.js';
 const plugin = () => iosApp() && window.Capacitor?.Plugins?.FlowDayPurchase;
 const nativeStore = () => typeof plugin()?.products === 'function';
 export const hasStore = () => nativeStore() && S.applePurchases;
-export const BRAND = () => hasStore() ? 'Flow Day Plus' : t('Flow Day Signature');
+export const BRAND = () => t('Flow Day Signature');
 const ids = {
   yearly: 'zone.mindflow.flowday.plus.yearly',
   monthly: 'zone.mindflow.flowday.plus.monthly',
@@ -14,6 +14,8 @@ const ids = {
 const label = k => (k === 'name' ? t('Your Chinese Name') : k === 'yearly' ? t('Yearly') : t('Monthly'));
 const date = value => new Date(value).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' });
 const active = m => Date.parse(m.access.memberUntil) > Date.now();
+// What was asked for is theirs: membership, or the Chinese name (bought once, or included with a yearly plan).
+const owned = (m, name) => (name ? m.nameUnlocked || m.name?.member : active(m));
 const owner = () => S.me?.user.id;
 const wrongAccount = () => t('This purchase is linked to a different Flow Day account. Sign in with that account.');
 const waiting = () => t('Your purchase is syncing. No need to pay again.');
@@ -53,7 +55,7 @@ async function updateRenewal() {
 }
 function resume(m) {
   const p = pending;
-  if (!p || owner() !== p.uid || !(active(m) || (p.name && m.nameUnlocked))) return false;
+  if (!p || owner() !== p.uid || !owned(m, p.name)) return false;
   pending = null;
   if (!location.hash.startsWith('#/oracle')) S.today = null;
   if (location.hash === p.hash && p.panel.isConnected) {
@@ -155,7 +157,7 @@ export function offer(done, name = false) {
   async function load() {
     const m = (await syncStore()) || (await membership(uid));
     if (!panel.isConnected || uid !== owner()) return;
-    if (active(m) || (name && m.nameUnlocked)) {
+    if (owned(m, name)) {
       closeSheet();
       done();
       return;
@@ -175,17 +177,17 @@ export function offer(done, name = false) {
     if (!a.enabled || a.userId !== uid) throw new Error('Unavailable');
     const { products } = await plugin().products();
     if (!panel.isConnected || uid !== owner()) return;
-    const items = (name ? ['name', 'yearly', 'monthly'] : ['yearly', 'monthly'])
+    const items = (name ? ['name', 'yearly'] : ['yearly', 'monthly'])
       .map(k => ({ k, p: products.find(p => p.id === ids[k]) }))
       .filter(x => x.p?.displayPrice);
     if (!items.length) throw new Error('No products');
-    root.innerHTML = `<h2 class="h1">${name ? t('Your Chinese Name') : 'Flow Day Plus'}</h2>
-      <p class="muted">${name ? t('Buy once or get your name with Plus.') : t('Three readings a day, a new song each month and match profiles.')}</p>
+    root.innerHTML = `<h2 class="h1">${name ? t('Your Chinese Name') : BRAND()}</h2>
+      <p class="muted">${name ? t('Buy it once, or get it with a yearly membership.') : t('Ask more, see everything, and get something new every month.')}</p>
       <fieldset aria-label="${t('Choose your plan')}">${items
         .map(
           ({ k, p }, i) => `<label>
         <input type="radio" name="iap" value="${k}" ${i ? '' : 'checked'}>
-        <span>${k === 'name' ? t('One-time purchase') : 'Plus · ' + label(k)}</span>
+        <span>${k === 'name' ? t('One-time purchase') : label(k)}</span>
         <strong>${esc(p.displayPrice)}</strong></label>`,
         )
         .join('')}</fieldset>
@@ -209,7 +211,7 @@ export function offer(done, name = false) {
     root.onchange = refresh;
     $('#iapRestore', root).onclick = async () => {
       const current = await syncStore(true);
-      if (current && panel.isConnected && (active(current) || (name && current.nameUnlocked))) {
+      if (current && panel.isConnected && owned(current, name)) {
         closeSheet();
         done();
       }
@@ -223,7 +225,7 @@ export function offer(done, name = false) {
       try {
         const now = await membership(uid);
         if (!panel.isConnected) return;
-        if (active(now) || (name && now.nameUnlocked)) {
+        if (owned(now, name)) {
           closeSheet();
           done();
           return;
@@ -270,7 +272,7 @@ export function offer(done, name = false) {
     root.innerHTML = `<p class="muted">${unavailable()}</p><button class="btn block">${t('Restore purchases')}</button>`;
     $('button', root).onclick = async () => {
       const m = await syncStore(true);
-      if (m && panel.isConnected && (active(m) || (name && m.nameUnlocked))) {
+      if (m && panel.isConnected && owned(m, name)) {
         closeSheet();
         done();
       }

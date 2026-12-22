@@ -224,7 +224,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const allDay = (uid, t, summary, desc) => L.push('BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${dv(t)}`, `DTEND;VALUE=DATE:${dv(t + DAY)}`,
       `SUMMARY:${icsText(summary)}`, `DESCRIPTION:${icsText(desc)}`, 'TRANSP:TRANSPARENT', `URL:${url}`, 'END:VEVENT');
     const [ty, tm, td] = today.split('-').map(Number), t0 = Date.UTC(ty, tm - 1, td);
-    if (expired) allDay(`expired-${userId}@mindflow.zone`, t0, say(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期', 'Flow Day Plus terminó'), `${say(lang, 'Renew to bring your daily readings back.', '续费后每天的解读会回来。', 'Renueva para recuperar tus lecturas diarias.')}\n${url}`);
+    if (expired) allDay(`expired-${userId}@mindflow.zone`, t0, say(lang, 'Flow Day Signature has ended', 'Flow Day 专属会员已到期', 'Flow Day Signature terminó'), `${say(lang, 'Renew to bring your daily readings back.', '续费后每天的解读会回来。', 'Renueva para recuperar tus lecturas diarias.')}\n${url}`);
     else {
       // 日历软件不带时区，today 按 DAY_TZ 算；从前一天起给，西边时区的人晚上刷新时当天的还在
       for (let k = -1; k < days; k++) {
@@ -316,7 +316,7 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
     const { createCanvas } = await loadCanvas(), zh = isZh(lang);
     const cv = createCanvas(W, H), ctx = cv.getContext('2d'), k = W / 1179;
     ctx.fillStyle = '#16151A'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#F2F1EE'; ctx.textAlign = 'center';
-    ctx.font = zh ? `400 ${64 * k}px "Noto Serif CJK SC", "Noto Sans CJK SC"` : `400 ${72 * k}px "Instrument Serif"`; ctx.fillText(say(lang, 'Flow Day Plus has ended', 'Flow Day 会员已到期', 'Flow Day Plus terminó'), W / 2, H * 0.6);
+    ctx.font = zh ? `400 ${64 * k}px "Noto Serif CJK SC", "Noto Sans CJK SC"` : `400 ${72 * k}px "Instrument Serif"`; ctx.fillText(say(lang, 'Flow Day Signature has ended', 'Flow Day 专属会员已到期', 'Flow Day Signature terminó'), W / 2, H * 0.6);
     ctx.font = zh ? `500 ${32 * k}px "Noto Sans CJK SC"` : `500 ${32 * k}px Inter`; ctx.fillStyle = 'rgba(242,241,238,.7)'; ctx.fillText(say(lang, 'Renew to bring your daily lock screen back.', '续费后，每天的锁屏会回来。', 'Renueva para recuperar tu pantalla de bloqueo diaria.'), W / 2, H * 0.6 + 70 * k);
     return cv.encode('jpeg', 85);
   }

@@ -1,8 +1,7 @@
-import { hasStore, offer } from './storekit.js';
 // Friends: your people, how each of you is doing today, and who to reach; the painting each pair makes;
 // inviting; and the pair page after opening a friend's link.
 import { mid } from './artsize.js';
-import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen, plusHidden } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen, isMember, plusHidden, upsell } from './core.js';
 import { sendPairCard, sendDayCard } from './share.js';
 import { needAccount } from './onboard.js';
 import { dateField, pickDate } from './pickers.js';
@@ -88,19 +87,20 @@ export async function pageFriends() {
       <div class="phead"><p class="eyebrow">${t('Friends')}</p><h1 class="h1">${t('You and your friends')}</h1>
       <p class="sub">${t('Send a friend your link. Once they add their birthday, you’ll both see the painting you make together, how each other’s day is going, and good days to meet up.')}</p></div>
       <button class="btn block" id="invite">${t('Invite a friend')}</button>
-      ${plusHidden() ? '' : `<button class="btn ghost block kin-add" id="addKin">${t('Add by birthday')}<span class="kin-tag">✦ ${t('Members')}</span></button>
-      <p class="hint kin-note">${t('No invite needed: enter their birthday and see how you two fit.')}</p>`}
+      <p class="hint kin-note" id="inviteGift" hidden></p>
+      <div id="kinBox"><button class="btn ghost block kin-add" id="addKin">${t('Add by birthday')}</button>
+      <p class="hint kin-note">${t('No invite needed: enter their birthday and see how you two fit.')}</p></div>
       <div id="reach"></div>
     </div>
     <div id="flist">${S.me ? loading(160) : ''}</div></div></div>`;
   $('#invite').addEventListener('click', inviteSheet);
-  let canKin = false;
-  $('#addKin')?.addEventListener('click', () => (needAccount(t('Create a free account to save Match Profiles.')) ? null : canKin ? kinSheet() : kinLockedSheet()));
+  $('#addKin').addEventListener('click', () => (needAccount(t('Create a free account to save Match Profiles.')) ? null : kinSheet()));
   if (!S.me) { $('#flist').innerHTML = emptyHtml(); return; }
   try {
-    const { list: real, opened = [], kin = [], canKin: ck } = await api('GET', 'friends');
-    canKin = !!ck;
-    if (canKin && $('#addKin')) $('#addKin .kin-tag').textContent = `✦ ${t('Unlocked')}`;
+    const { list: real, opened = [], kin = [], canKin, inviteDays } = await api('GET', 'friends');
+    // the free one is used: the way to add more is membership
+    if (!canKin && !isMember() && $('#kinBox')) $('#kinBox').innerHTML = upsell(t('Add up to 50 people by birthday'), 'friends');
+    if (!plusHidden() && $('#inviteGift')) { $('#inviteGift').hidden = false; $('#inviteGift').textContent = t('When a friend joins and comes back another day, you both get {n} days of membership.', { n: inviteDays }); }
     const list = [...kin, ...real]; // Match Profiles you added first, newest on top
     const ok = list.filter((f) => f.pair);
     if (!$('#flist')) return;
@@ -234,7 +234,7 @@ function giftSheet(f, e, name) {
   $('#gfBack').addEventListener('click', () => friendSheet(f));
 }
 
-// Match Profiles (members): add anyone by name and birthday. It stays in your account; they get no message
+// Match Profiles: add anyone by name and birthday (one for free, up to 50 for members). It stays in your account; they get no message
 function kinSheet(name = '', date = '') {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">✦ ${t('Match Profiles')}</p><h2 class="h1">${t('Who do you want to check?')}</h2>
     <p class="muted" style="margin:0 0 12px">${t('Just their birthday. They won’t be told, and only you can see it.')}</p>
@@ -255,17 +255,6 @@ function kinSheet(name = '', date = '') {
     catch (x) { err.textContent = x.message; }
   });
 }
-function kinLockedSheet() {
-  if (hasStore()) return offer(async () => { await pageFriends(); if (location.hash.startsWith('#/friends')) kinSheet(); });
-  track('us_kin_locked');
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">✦ ${t('Flow Day Signature')}</p><h2 class="h1">${t('Match Profiles are for members')}</h2>
-    <p class="muted">${t('No invite needed: enter anyone’s birthday and see the painting you make, what you are to each other, how their day is going, and your best day together.')}</p>
-    <ul class="perks"><li>${t('A crush, a coworker, family: anyone')}</li><li>${t('Up to 50 people, only you can see them')}</li><li>${t('Free: invite a friend and see your match together')}</li></ul>
-    <a class="btn block" href="#/plus" style="margin-top:12px">${t('See {brand}', { brand: t('Flow Day Signature') })}</a>
-    <button class="btn ghost block" id="kinInvite" style="margin-top:10px">${t('Invite a friend instead')}</button>`);
-  $('#kinInvite').addEventListener('click', () => { closeSheet(); inviteSheet(); });
-}
-
 // ---------- a pair painting: #/pair/CODE (after opening an invite) ----------
 export function pagePair(code, reveal) {
   const pv = store.get('pairPreview');

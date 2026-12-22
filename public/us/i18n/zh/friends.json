@@ -71,7 +71,6 @@
  "This friend opened your link and saw this painting. Once they sign up, you’ll see their day next to yours and your best days to do things together.": "这位朋友打开了你的链接，看到了这幅画。对方注册后，就能看到 TA 每天的运势，和你们合拍日。",
  "my friend": "我的朋友",
  "Add by birthday": "按生日添加",
- "Members": "会员",
  "No invite needed: enter their birthday and see how you two fit.": "不用邀请，输入对方的生日，就能看你们合不合。",
  "Create a free account to save Match Profiles.": "先免费注册，才能保存合拍档案。",
  "By birthday": "生日添加",
@@ -84,13 +83,7 @@
  "Select their birthday": "选择 TA 的生日",
  "Their birthday": "TA 的生日",
  "Pick their birthday": "先选 TA 的生日",
- "Match Profiles are for members": "合拍档案是专属会员功能",
- "No invite needed: enter anyone’s birthday and see the painting you make, what you are to each other, how their day is going, and your best day together.": "不用邀请，输入任何人的生日，就能看到你们俩的画、你们是彼此的什么、TA 今天状态如何，以及两周内一起做事最好的一天。",
- "A crush, a coworker, family: anyone": "喜欢的人、同事、家人，谁都可以",
- "Up to 50 people, only you can see them": "最多 50 位，只有你自己看得到",
- "Free: invite a friend and see your match together": "免费版：邀请朋友加入后，一起看合拍结果",
  "See {brand}": "了解{brand}",
- "Invite a friend instead": "先邀请朋友",
  "Joined by invite": "邀请加入",
  "Relationship card": "关系卡",
  "Me": "我",
@@ -185,5 +178,7 @@
  "A special tea, coffee or wine": "一款特别的茶、咖啡或酒",
  "A perfume or a bath set": "一瓶香水或一套沐浴礼盒",
  "A getaway: a weekend by the water, a spa day": "一次小旅行：水边的周末，或一天的水疗",
- "drinks and anything dark or moody": "酒水，还有颜色暗沉、情绪低落的东西"
+ "drinks and anything dark or moody": "酒水，还有颜色暗沉、情绪低落的东西",
+ "Add up to 50 people by birthday": "按生日再加，最多 50 个人",
+ "When a friend joins and comes back another day, you both get {n} days of membership.": "朋友注册后，改天再打开一次，你们各得 {n} 天会员。"
 }

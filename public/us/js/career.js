@@ -3,9 +3,8 @@
 // on), how you like to work (which roles fill your other pillars), and what the next three years ask of your career.
 // Everything is worked out here from the chart Today already has; someone who isn't a member sees their talent type and
 // the first field, and the rest behind the way to membership.
-import { $, $$, esc, S, t, zh, track, store, you, art, signName, loading, failed, localDay, data, shishen, toneOf, plusHidden, GAN, ZHI, WX } from './core.js';
+import { $, $$, esc, S, t, zh, track, store, you, art, signName, loading, failed, localDay, data, shishen, toneOf, isMember, sigEyebrow, upsell, GAN, ZHI, WX } from './core.js';
 
-const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
 const here = () => location.hash.startsWith('#/career');
 const EL5 = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
 const mascot = (e) => `art/luck/el-${e.toLowerCase()}.webp`;
@@ -138,11 +137,11 @@ export function career(ch, card) {
 
 export async function pageCareer() {
   const v = $('#view');
-  v.innerHTML = `<div class="page career"><div class="phead"><p class="eyebrow">✦ ${t('Flow Day Signature')}</p><h1 class="h1">${t('Career Compass')}</h1></div><div id="crBody">${loading(380)}</div></div>`;
+  v.innerHTML = `<div class="page career"><div class="phead">${sigEyebrow()}<h1 class="h1">${t('Career Compass')}</h1></div><div id="crBody">${loading(380)}</div></div>`;
   let td; try { td = S.today && S.today.date === localDay() ? S.today : await data.today(localDay()); } catch (e) { if (here()) $('#crBody').innerHTML = failed(e.message); return; }
   if (!here()) return;
   S.today = td;
-  const member = Date.parse(S.me?.access?.memberUntil) > Date.now();
+  const member = isMember();
   track('us_career_open', { member });
   if (S.me) store.set('sigSeen', { ...(store.get('sigSeen') || {}), career: 'v1' }); // the member card stops pointing here once you've been
   draw(career(td.chart, td.card), member);
@@ -162,8 +161,8 @@ function draw(c, member) {
       <p class="cr-lab">${t('Jobs')}</p><p class="cr-roles">${t(FIELD[f.el][1])}</p></div></div>`;
   const lede = `<p class="small cr-lede">${t('{list} are the elements that fuel you. Work in their fields keeps you in balance; the higher, the more it helps.', { list: c.fields.map((f) => t(f.el)).join(zh ? '、' : ', ') })}</p>`;
   const rest = `
-    <section class="cr-sec"><h2 class="h3">${t('Fields that suit you')}</h2>${member ? lede : ''}
-      ${c.fields.slice(member ? 0 : 1).map((f, i) => field(f, member ? i : i + 1)).join('')}
+    <section class="cr-sec"><h2 class="h3">${t('Fields that suit you')}</h2>${lede}
+      ${c.fields.map(field).join('')}
       ${c.avoid ? `<div class="cr-field cr-avoid" style="--c:${col(c.avoid)}"><img src="${mascot(c.avoid)}" alt="" width="64" height="64"><div><p class="cr-fh"><b>${t('Less suited')}</b><em class="cr-tag">${t(c.avoid)}</em></p>
         <p class="cr-fwhy">${c.avoidPct >= 25 ? t('Your {el} is already strong ({pct}% of your five). Working in its fields tips you further off balance: fine as a hobby or a side role.', { el: t(c.avoid), pct: c.avoidPct }) : t('{el} drains you: it uses up the energy you are short of. Its fields are fine as a hobby or a side role.', { el: t(c.avoid) })}</p><div class="cr-chips">${FIELD[c.avoid][0].slice(0, 3).map((x) => `<span>${t(x)}</span>`).join('')}</div></div></div>` : ''}
     </section>
@@ -177,16 +176,11 @@ function draw(c, member) {
       ${c.jump ? `<div class="cr-jump"><span class="cr-jump-y"><small>↗</small>${c.jump.y}</span><div><b>${t('Your best year to change jobs')}</b><p>${t('In your next ten years, {y} is the kindest year of change. That year shakes your work base, so new jobs, teams and offers turn up; and the year fuels you, so a move tends to go well.', { y: c.jump.y })}</p></div></div>` : ''}
       <div class="cr-years">${c.years.map((y, i) => `<div class="cr-year tone-${y.tone}${i ? '' : ' now'}${c.jump?.y === y.y ? ' jump' : ''}"><small>${y.y}${i ? '' : ` · ${t('this year')}`}</small><span class="cr-tone">${y.tone === 'xi' ? t('Tailwind') : y.tone === 'ji' ? t('Pace yourself') : t('Even year')}</span>${c.jump?.y === y.y ? `<span class="cr-move">${t('Best year to change jobs')}</span>` : y.move ? `<span class="cr-move">${t('Change year')}</span>` : ''}
         <p>${t(YEAR[y.k])}</p><p class="cr-under">${t(UNDER[y.kb])}${y.move && c.jump?.y !== y.y ? (zh ? '' : ' ') + (y.score > 0 ? t('Your work base shifts: a good year to move.') : t('Your work base shifts: if you move, plan it well.')) : ''}</p></div>`).join('')}</div>
-    </section>
-    <p class="hint">${t('For reflection and fun, based on traditional Chinese five-element ideas. Your choices are yours.')}</p>`;
+    </section>`;
   const p = you();
   box.innerHTML = `<div class="cr-hero" style="--c:${col(c.el)}">${p ? `<img class="cr-pic" src="${art(p)}" alt="" width="1536" height="1024">` : ''}
       <div class="cr-hx"><p class="cr-eye">${p ? `${esc(signName(p))} · ` : ''}${t('Your talent type')}</p><h2>${t(name)}</h2><p class="cr-line">${t(line)}</p>
       <div class="cr-str">${strengths.map((s) => `<span>✦ ${t(s)}</span>`).join('')}</div><p class="cr-watch">${t('Watch out for: {x}', { x: t(watch) })}</p></div></div>
-    ${member ? rest : `<section class="cr-tease"><p class="cr-t-h">${t('Four more answers are waiting')}</p>
-      <div class="cr-t-row"><span class="cr-t-pics">${['Wood', 'Fire', 'Water'].map((e) => `<img src="${mascot(e)}" alt="" width="40" height="40">`).join('')}</span><div><b>${t('Which fields suit you best?')}</b><small>${t('Three fields, ranked, with jobs in each')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
-      <div class="cr-t-row"><span class="cr-t-q">?</span><div><b>${t('What kind of worker are you?')}</b><small>${t('Leader, expert, creator, dealmaker or independent')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
-      <div class="cr-t-row"><span class="cr-t-y">20??</span><div><b>${t('Which year should you change jobs?')}</b><small>${t('Your best year in the next ten')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
-      <div class="cr-t-row"><span class="cr-t-q">!</span><div><b>${t('Which fields drain you?')}</b><small>${t('The one to keep as a hobby')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
-      ${plusHidden() ? '' : `<a class="cr-t-go" href="#/plus">${t('Unlock with membership')}</a>`}</section>`}`;
+    ${member ? rest : `<section class="cr-sec"><h2 class="h3">${t('The field that suits you best')}</h2>${field(c.fields[0], 0)}</section>${upsell(t('All your fields, how you like to work, and your best year to change jobs'), 'career')}`}
+    <p class="hint">${t('For reflection and fun, based on traditional Chinese five-element ideas. Your choices are yours.')}</p>`;
 }

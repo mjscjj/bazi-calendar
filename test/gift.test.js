@@ -89,3 +89,16 @@ test('without paid membership there is no gift guide and no reminder', async () 
   assert.equal(after.kin.length, 1); assert.equal(after.kin[0].gift, undefined); assert.equal(after.list[0].gift, undefined);
   assert.equal((await today(a)).bday, null);
 });
+
+test('Match Profiles: one person for free, more for members; the ones already added stay', async () => {
+  const c = await person('one@example.com', '1990-03-12');
+  assert.equal((await c('GET', '/api/friends')).data.canKin, true);
+  const first = await c('POST', '/api/kin', { name: 'Ryan', date: '1988-05-02' });
+  assert.equal(first.status, 200); assert.ok(first.data.pair.best); assert.equal(first.data.gift, undefined);
+  assert.equal((await c('GET', '/api/friends')).data.canKin, false);
+  const more = await c('POST', '/api/kin', { name: 'Adam', date: '1991-05-02' });
+  assert.equal(more.status, 402); assert.equal(more.data.error, 'need_plus');
+  member(c); assert.equal((await c('POST', '/api/kin', { name: 'Adam', date: '1991-05-02' })).status, 200);
+  db.run('UPDATE users SET member_until = NULL WHERE id = ?', c.id);
+  const g = (await c('GET', '/api/friends')).data; assert.equal(g.kin.length, 2); assert.equal(g.canKin, false);
+});

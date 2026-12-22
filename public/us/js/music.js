@@ -3,15 +3,12 @@
 // and the month's own element as pictures (running water, distant bells, in thin mist). Under the player the page shows
 // why the song is yours without any music terms: what element you are, and one circle per element in the song, its size
 // its share: your lucky elements, then the month's element (yin or yang, 10%; 5% when it works against you).
-// Members hear the song, get a new one each month and keep the earlier months below. Everyone else gets a teaser, to make
-// them curious: the song's name is there, the player is locked, and the circles after the first are veiled (a misty
-// circle with a question mark). The server sends them the elements but nothing a song could be written from.
+// Everyone has a first song, from the month they joined. Members get a new one each month and keep the earlier months below.
 // The first 30 seconds are rendered first and start playing; the rest is written meanwhile and swapped in at the same spot.
 // Finished songs are kept on this device (IndexedDB), so they open at once next time.
-import { $, esc, S, api, t, you, art, elOf, stemOf, signName, elStyle, loading, MONTHS, LOCALE, track, store } from './core.js';
+import { $, esc, S, api, t, you, art, elOf, stemOf, signName, elStyle, loading, MONTHS, LOCALE, track, store, sigEyebrow, upsell } from './core.js';
 import { needAccount } from './onboard.js';
-import { hasStore, offer } from './storekit.js';
-import { BRAND, elName } from './plus.js';
+import { elName } from './plus.js';
 import { renderSong, writeSong, wavBlob, players } from './song.js';
 import { elColor, seasonOf, whereOf, poemOf, songColors, SCENE_IN } from './songname.js';
 
@@ -48,7 +45,7 @@ const paint = (e) => `--c:${elColor(e)};--on:${inkOn(elColor(e))}`;
 
 export async function pageMusic(want) {
   const p = you();
-  view().innerHTML = `<div class="page music" style="${elStyle(elOf(p))}"><div class="phead"><p class="eyebrow">${BRAND()}</p><h1 class="h1">${t('Soul Music')}</h1></div><div id="sgBody">${S.me ? loading(320) : ''}</div></div>`;
+  view().innerHTML = `<div class="page music" style="${elStyle(elOf(p))}"><div class="phead">${sigEyebrow()}<h1 class="h1">${t('Soul Music')}</h1></div><div id="sgBody">${S.me ? loading(320) : ''}</div></div>`;
   if (!S.me) {
     $('#sgBody').innerHTML = `<div class="card sg-sign"><p>${t('Your song is written from your birthday. Sign in to see it.')}</p><button class="btn" id="sgIn">${t('Sign in')}</button></div>`;
     $('#sgIn').addEventListener('click', () => needAccount(t('Your song is written from your birthday. Sign in to see it.'), 'music'));
@@ -57,65 +54,49 @@ export async function pageMusic(want) {
   let m;
   try { m = await api('GET', 'music' + (want ? `?m=${encodeURIComponent(want)}` : '')); } catch (x) { $('#sgBody').innerHTML = `<p class="muted">${esc(x.message)}</p>`; return; }
   if (!$('#sgBody')) return;
-  const latest = m.months[0]?.month, r = m.recipe, full = m.full, song = full ? writeSong(r) : null, st = r.style, who = full ? players(r) : null;
+  const latest = m.months[0]?.month, r = m.recipe, full = m.full, song = writeSong(r), st = r.style, who = players(r);
   const season = seasonOf(m.month), poem = poemOf(m.month, r), title = `${season} · ${poem}`, mo = monthName(m.month), mg = r.guest;
-  const key = `${m.month}|${r.seed}`, total = song?.length;
+  const key = `${m.month}|${r.seed}`, total = song.length;
   const meYang = stemOf(p).polarity === 'Yang'; // "you" is your day pillar: its element, yin or yang
   const wall = full ? m.months.map((x) => `<a class="sg-tile${x.month === m.month ? ' on' : ''}" href="#/music${x.month === latest ? '' : '?m=' + x.month}" style="--m:${elColor(x.guest)}"><em aria-hidden="true">${GLYPH[x.guest]}</em><small>${monthName(x.month)} · ${polName(x.yang, x.guest)}${x.month === latest ? `<i class="sg-new">${t('New')}</i>` : ''}</small><b>${esc(seasonOf(x.month))}</b><span>${esc(poemOf(x.month, r))}</span></a>`).join('') : '';
   // one circle per element in the song, its area its share
-  // (for someone who isn't a member the circles after the first are veiled: which elements they are is for members)
-  const mine3 = [[r.lead, r.shares[0]], [r.second, r.shares[1]], ...(r.third === null ? [] : [[r.third, r.shares[2]]])].map(([el, x], i) => [el, x, !full && i > 0]);
-  const orb = (el, share, name, cls = '', veiled = false) => (veiled
-    ? `<div class="sg-orb veil" style="--d:${Math.sqrt(share).toFixed(2)}" title="${t('Hidden')}"><i><b><u>?</u></b></i><strong>${share}%</strong></div>`
-    : `<div class="sg-orb${cls}" style="--d:${Math.sqrt(share).toFixed(2)};${paint(el)}" title="${esc(`${name} ${share}%`)}"><i><b>${GLYPH[el]}</b></i><strong>${share}%</strong>${name === GLYPH[el] ? '' : `<span>${name}</span>`}</div>`); // in Chinese the circle already says the element's name
+  const mine3 = [[r.lead, r.shares[0]], [r.second, r.shares[1]], ...(r.third === null ? [] : [[r.third, r.shares[2]]])];
+  const orb = (el, share, name, cls = '') => `<div class="sg-orb${cls}" style="--d:${Math.sqrt(share).toFixed(2)};${paint(el)}" title="${esc(`${name} ${share}%`)}"><i><b>${GLYPH[el]}</b></i><strong>${share}%</strong>${name === GLYPH[el] ? '' : `<span>${name}</span>`}</div>`; // in Chinese the circle already says the element's name
   const moName = polName(r.yang, mg);
-  let notes; // members: what the month's element is to you and where the name comes from. Others: what is kept back, and the way in
-  if (full) {
-    const inName = mine3.filter(([el]) => m.lucky.includes(el)).map(([el]) => SCENE_IN()[el]);
-    const fit = m.lucky.includes(mg) ? t('{month}’s {el} is one of your lucky elements.', { month: mo, el: moName }) : r.shares[3] < 10 ? t('{month}’s {el} isn’t your best match, so it only gets {n}%.', { month: mo, el: moName, n: r.shares[3] }) : '';
-    const hear = [play(who.lead), play(who.answer), ...(who.low ? [play(who.low)] : []), play(who.guest), SOUNDS.element()[r.lead], SOUNDS.season()[r.season]];
-    notes = `${fit ? `<p class="sg-note">${fit}</p>` : ''}
+  // what the month's element is to you and where the name comes from
+  const inName = mine3.filter(([el]) => m.lucky.includes(el)).map(([el]) => SCENE_IN()[el]);
+  const fit = m.lucky.includes(mg) ? t('{month}’s {el} is one of your lucky elements.', { month: mo, el: moName }) : r.shares[3] < 10 ? t('{month}’s {el} isn’t your best match, so it only gets {n}%.', { month: mo, el: moName, n: r.shares[3] }) : '';
+  const hear = [play(who.lead), play(who.answer), ...(who.low ? [play(who.low)] : []), play(who.guest), SOUNDS.element()[r.lead], SOUNDS.season()[r.season]];
+  const notes = `${fit ? `<p class="sg-note">${fit}</p>` : ''}
         ${inName.length ? `<p class="sg-note">${t('The name takes {yours} from your lucky elements and “{where}” from {month}.', { yours: listed(inName), where: whereOf(m.month), month: mo })}</p>` : ''}
         <p class="sg-hear"><small>${t('You’ll hear')}</small>${hear.map((x) => `<span>${x}</span>`).join('')}</p>`;
-  } else {
-    const n = r.shares[1] + r.shares[2];
-    notes = `<p class="sg-note">${mine3.length > 2 ? t('Two more elements are hidden. Together they make up {n}% of your song, and they’re in its name too.', { n }) : t('One more element is hidden. It makes up {n}% of your song, and it’s in its name too.', { n })}</p>
-        <a class="btn block sg-reveal" href="#/plus">${t('Unlock {brand} to reveal the rest', { brand: BRAND() })}</a>`;
-  }
   $('#sgBody').innerHTML = `
     <div class="card sg-player" style="${songColors(r)}">
       <div class="sg-aura" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="sg-disc"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" class="sg-track"/><circle cx="60" cy="60" r="56" class="sg-ring" pathLength="100"/></svg><img src="${art(p)}" alt=""></div>
-      <p class="sg-month">${t('Your song for {month}', { month: mo })}</p>
+      <p class="sg-month">${full ? t('Your song for {month}', { month: mo }) : t('Your first song · {month}', { month: mo })}</p>
       <h2 class="sg-title">${esc(season)}</h2>
       <p class="sg-poem">${esc(poem)}</p>
       <p class="sg-for">${t('Written only for {name}', { name: esc(p.name) })}</p>
-      ${full ? `<div class="sg-ctl"><button class="sg-play" id="sgPlay" aria-label="${t('Play')}"><svg viewBox="0 0 24 24" width="28" height="28"><path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></g></svg></button></div>
+      <div class="sg-ctl"><button class="sg-play" id="sgPlay" aria-label="${t('Play')}"><svg viewBox="0 0 24 24" width="28" height="28"><path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor"/><g class="i-pause" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></g></svg></button></div>
       <div class="sg-bar" id="sgBar" role="slider" tabindex="0" aria-label="${t('Position')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="sgFill"></i></div>
       <div class="sg-times"><span id="sgNow">0:00</span><span id="sgStatus"></span><span id="sgAll">${clock(total)}</span></div>
-      <a class="sg-breathe" id="sgBreathe" href="#/oracle?tab=grow&do=breathe"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.6" opacity=".55"/></svg>${t('Breathe with this song')}<i aria-hidden="true">›</i></a>` : `<a class="sg-unlock" href="#/plus"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>${t('Unlock {brand} to hear it', { brand: BRAND() })}</a>
-      <p class="sg-unlock-note">${t('Written from your birthday alone, about two minutes long, and a new one every month.')}</p>`}
+      <a class="sg-breathe" id="sgBreathe" href="#/oracle?tab=grow&do=breathe"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.6" opacity=".55"/></svg>${t('Breathe with this song')}<i aria-hidden="true">›</i></a>
     </div>
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('Why this song is yours')}</h2></div>
       <div class="card sg-why">
         <div class="sg-me" style="${paint(m.me)}"><b${meYang ? '' : ' class="yin"'}>${GLYPH[m.me]}</b><p><strong>${t('You are {el}', { el: polName(meYang, m.me) })}<em>${esc(p.cn)} · ${esc(signName(p))}</em></strong><span>${t('Your song is written from your lucky elements, the ones that help you most, with a touch of the month.')}</span></p></div>
         <p class="sg-k">${t('What your {month} song is made of', { month: mo })}</p>
-        <div class="sg-orbs" style="--max:${Math.sqrt(r.shares[0]).toFixed(2)};${[0, 1, 2, 3, 4].map((e) => `--e${e}:${elColor(e)}`).join(';')}" role="img" aria-label="${esc([...mine3.map(([el, x, veiled]) => `${veiled ? t('Hidden') : elName(el)} ${x}%`), `${mo}: ${moName} ${r.shares[3]}%`].join(', '))}">
-          <div class="sg-grp"><small>${t('Your lucky elements')}</small><div>${mine3.map(([el, x, veiled]) => orb(el, x, elName(el), '', veiled)).join('')}</div></div>
+        <div class="sg-orbs" style="--max:${Math.sqrt(r.shares[0]).toFixed(2)};${[0, 1, 2, 3, 4].map((e) => `--e${e}:${elColor(e)}`).join(';')}" role="img" aria-label="${esc([...mine3.map(([el, x]) => `${elName(el)} ${x}%`), `${mo}: ${moName} ${r.shares[3]}%`].join(', '))}">
+          <div class="sg-grp"><small>${t('Your lucky elements')}</small><div>${mine3.map(([el, x]) => orb(el, x, elName(el))).join('')}</div></div>
           <div class="sg-grp mo"><small>${mo}</small><div>${orb(mg, r.shares[3], moName, r.yang ? '' : ' yin')}</div></div>
         </div>
         ${notes}
       </div>
-      <p class="hint">${t('A new song arrives on the 1st of every month. Your lucky elements stay, but each month’s melody is written fresh, with its own instruments and pace.')}</p>
+      ${full ? `<p class="hint">${t('A new song arrives on the 1st of every month. Your lucky elements stay, but each month’s melody is written fresh, with its own instruments and pace.')}</p>` : ''}
     </div>
+    ${upsell(t('A new song on the 1st of every month, and all of them kept here'), 'music')}
     ${full ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Your songs')}</h2></div><div class="sg-wall">${wall}</div></div>` : ''}`;
-  if (!full && hasStore()) {
-    for (const link of document.querySelectorAll('#sgBody a[href="#/plus"]')) link.onclick = e => {
-      e.preventDefault();
-      offer(() => pageMusic(want));
-    };
-  }
-  if (!full) return; // nothing to play
   $('#sgBreathe').addEventListener('click', () => { store.set('calm', 'song'); store.set('calmSong', m.month); track('us_music_breathe'); }); // Breathe opens with this song chosen
   const page = $('.page.music'), btn = $('#sgPlay'), status = $('#sgStatus'), bar = $('#sgBar');
   const mine = () => audio?.dataset.key === key;

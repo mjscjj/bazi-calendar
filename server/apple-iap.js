@@ -140,9 +140,11 @@ export function appleIAP({ db, HttpError, verifyApple = verify }) {
     }
     const active = rows.filter(x => !x.revoked && x.plan !== 'name' && Math.max(x.expires, x.grace) > now);
     const current = active.find(x => x.env === prod) || active[0];
-    if (current && !(u.member_until > new Date().toISOString())) {
+    // The yearly plan includes one Chinese name; it is claimed on that purchase, so a refund takes it back.
+    const year = active.find(x => x.plan === 'yearly' && x.env === prod) || active.find(x => x.plan === 'yearly');
+    if (year) {
       u.claimAppleName = () =>
-        db.run('UPDATE iap_transactions SET name_claimed=1 WHERE env=? AND id=? AND revoked=0', current.env, current.id);
+        db.run('UPDATE iap_transactions SET name_claimed=1 WHERE env=? AND id=? AND revoked=0', year.env, year.id);
     }
     const sub = current || rows.find(x => x.plan !== 'name' && !x.revoked);
     return {

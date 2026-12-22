@@ -3,8 +3,9 @@
 // door, which way is north), and gets a reading: a score in four parts, where the energy from the door runs, what each of
 // the eight directions is good for, numbered changes drawn on the plan, and the score after them. The scoring is the
 // server's (server/home.js); this page draws the plan, lets it be edited, and says the findings in words.
-// Someone who isn't a member sees the reading of a sample home, with the way to membership.
-import { $, $$, esc, S, api, t, zh, toast, track, buzz, loading, failed, elStyle, openSheet, closeSheet } from './core.js';
+// Someone who isn't a member can have one floor plan read: the score, and the one change that helps most. The rest of the
+// reading (every change, the four parts, this year's map, the home after) is for members.
+import { $, $$, esc, S, api, t, zh, toast, track, buzz, loading, failed, elStyle, openSheet, closeSheet, sigEyebrow, upsell } from './core.js';
 import { allowAI } from './ai-permissions.js';
 
 const view = () => $('#view');
@@ -113,13 +114,13 @@ function planSvg(plan, o = {}) {
 // ---------- the page ----------
 let st = null, plan = null, mode = 'start', rep = null, show = 'before', stepOn = 0, sel = null, photo = null;
 export async function pageHouse() {
-  view().innerHTML = `<div class="page house"><div class="phead"><p class="eyebrow">✦ ${t('Flow Day Signature')}</p><h1 class="h1">${t('Home Harmony')}</h1></div><div id="hsBody">${loading(360)}</div></div>`;
+  view().innerHTML = `<div class="page house"><div class="phead">${sigEyebrow()}<h1 class="h1">${t('Home Harmony')}</h1></div><div id="hsBody">${loading(360)}</div></div>`;
   if (!S.me) { $('#hsBody').innerHTML = guest(); return; }
   try { st = await api('GET', 'home'); } catch (e) { if (here()) $('#hsBody').innerHTML = failed(e.message); return; }
   if (!here()) return;
   track('us_house_open', { member: st.member, saved: !!st.report });
-  rep = st.member ? st.report : st.sample; plan = rep ? JSON.parse(JSON.stringify(rep.plan)) : null;
-  mode = !st.member ? 'sample' : rep ? 'report' : 'start'; show = 'before'; stepOn = 0;
+  rep = st.report; plan = rep ? JSON.parse(JSON.stringify(rep.plan)) : null;
+  mode = rep ? 'report' : 'start'; show = 'before'; stepOn = 0;
   draw();
 }
 const guest = () => `<div class="card hs-hero"><img src="art/luck/sig-home.webp" alt="" width="120" height="120"><h2 class="h2">${t('Live in a home that lifts you')}</h2><p class="muted">${t('A few changes to your layout, and life runs smoother. We read your floor plan, score it, and show you exactly what to move.')}</p><a class="btn block" href="#/signin?next=%23%2Fhouse">${t('Sign in to start')}</a></div>`;
@@ -128,7 +129,7 @@ function draw() {
   const el = $('#hsBody'); if (!el) return;
   if (mode === 'start') return start(el);
   if (mode === 'edit') return editor(el);
-  report(el);
+  rep.after ? report(el) : freeReport(el); // the server sends the rest of the reading to members only
 }
 
 // ---------- start: upload or draw ----------
@@ -143,7 +144,7 @@ function start(el) {
         <li>${t('Mark the front door and the windows.')}</li>
         <li>${t('Draw the bed, mirrors, sofa, desk and stove where they are.')}</li>
         <li>${t('Add an arrow for north if you know it, then take a photo.')}</li></ol></div>
-    </div><p class="hint" style="text-align:center">${t('Your plan stays in your account. Only you can see it.')}</p>`;
+    </div><p class="hint" style="text-align:center">${st.member ? '' : t('You can have one floor plan read, so choose a clear picture.') + (zh ? '' : ' ')}${t('Your plan stays in your account. Only you can see it.')}</p>`;
   $('#hsUp').addEventListener('click', () => $('#hsFile').click());
   $('#hsFile').addEventListener('change', (e) => e.target.files[0] && upload(e.target.files[0]));
 }
@@ -156,7 +157,7 @@ async function upload(file) {
   catch { toast(t('That file could not be opened as a picture.')); return; }
   el.innerHTML = `<div class="card hs-reading"><div class="hs-scan"><img src="${url}" alt=""><i></i></div><h2 class="h3">${t('Reading your floor plan…')}</h2><p class="muted">${t('Measuring the walls, finding each room, the door, the bed, mirrors and seats, then checking it all once more. Up to a minute.')}</p></div>`;
   track('us_house_upload');
-  try { const r = await api('POST', 'home/read', { image: url }); if (!here()) return; plan = r.plan; photo = url; mode = 'edit'; sel = null; draw(); scrollTo(0, 0); if (!r.northKnown) toast(t('Check which way is north: the plan did not say.')); }
+  try { const r = await api('POST', 'home/read', { image: url }); if (!here()) return; plan = r.plan; photo = url; if (r.report) rep = r.report; mode = 'edit'; sel = null; draw(); scrollTo(0, 0); if (!r.northKnown) toast(t('Check which way is north: the plan did not say.')); }
   catch (x) { if (!here()) return; toast(x.message); mode = 'start'; draw(); }
 }
 
@@ -222,9 +223,9 @@ function wireEditor(el) {
   $('[data-add-door]', el).onclick = () => { const c = centre(plan); plan.doors.push({ ...wallOf(plan, { x: c[0], y: c[1] }), main: false }); sel = 'd' + (plan.doors.length - 1); editor(el); };
   $('[data-add-win]', el).onclick = () => { const bb = box(plan); plan.windows.push({ x: bb.x0 + bb.w / 2, y: bb.y0 }); sel = 'w' + (plan.windows.length - 1); editor(el); };
   $$('[data-up]', el).forEach((b) => b.onclick = () => { plan.north = (360 - DIR8.indexOf(b.dataset.up) * 45) % 360; editor(el); });
-  $('#hsBack').onclick = () => { mode = rep && st.member && st.report ? 'report' : 'start'; if (mode === 'report') plan = JSON.parse(JSON.stringify(rep.plan)); draw(); };
+  $('#hsBack').onclick = () => { mode = rep ? 'report' : 'start'; if (mode === 'report') plan = JSON.parse(JSON.stringify(rep.plan)); draw(); };
   $('#hsGo').onclick = async (e) => { e.target.disabled = true; e.target.textContent = t('Scoring…');
-    try { const r = await api('POST', 'home/plan', { plan: { ...plan, doors: plan.doors.filter((d) => !d.auto) } }); rep = r.report; st.report = rep; plan = JSON.parse(JSON.stringify(rep.plan)); mode = 'report'; show = 'before'; stepOn = 0; track('us_house_score', { before: rep.before.total, after: rep.after.total }); draw(); scrollTo(0, 0); }
+    try { const r = await api('POST', 'home/plan', { plan: { ...plan, doors: plan.doors.filter((d) => !d.auto) } }); rep = r.report; plan = JSON.parse(JSON.stringify(rep.plan)); mode = 'report'; show = 'before'; stepOn = 0; track('us_house_score', { before: rep.before.total, after: rep.after?.total }); draw(); scrollTo(0, 0); }
     catch (x) { toast(x.message); e.target.disabled = false; e.target.textContent = t('Score my home'); } };
 }
 
@@ -233,15 +234,33 @@ const ring = (n, cls = '') => `<span class="hs-ring ${cls}" style="--p:${n}"><b>
 const grade = (n) => (n >= 85 ? t('In harmony') : n >= 70 ? t('Mostly settled') : n >= 55 ? t('Room to improve') : t('Needs attention'));
 function stepText(s) {
   if (s.kind === 'move') return [t('Move the {item} to the {wall} wall', { item: name(s.type), wall: t(DIRNAME[s.wall]).toLowerCase() }),
-    [s.solved.map((k) => WHY[k] && t(WHY[k])).filter(Boolean).join(zh ? '，' : ', '), rep.after.eight[s.sector] && STAR[rep.after.eight[s.sector]][2] ? t('It lands in your {star} direction.', { star: t(STAR[rep.after.eight[s.sector]][0]) }) : ''].filter(Boolean).map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(zh ? '。' : '. ').replace(/\.\.$/, '.')];
+    [s.solved.map((k) => WHY[k] && t(WHY[k])).filter(Boolean).join(zh ? '，' : ', '), STAR[rep.before.eight[s.sector]]?.[2] ? t('It lands in your {star} direction.', { star: t(STAR[rep.before.eight[s.sector]][0]) }) : ''].filter(Boolean).map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(zh ? '。' : '. ').replace(/\.\.$/, '.')];
   return [t(FIND[s.key]), t(TIP[s.tip])];
 }
+const stepRow = (s) => { const [a, b] = stepText(s); return `<button class="hs-step ${s.kind}${stepOn === s.n ? ' on' : ''}" data-n="${s.n}"><i>${s.n}</i><div><b>${esc(a)}</b><p>${esc(b)}</p></div><em>${s.gain > 0 ? '+' + s.gain : STEP_ART[s.kind]}</em></button>`; };
+const NOTE = () => `<p class="hint" style="text-align:center">${t('A traditional reading of space, for reflection. Not building, safety or health advice.')}</p>`;
+const wireSectors = (el, r) => $$('.hs', el).forEach((g) => g.addEventListener('click', () => { const d = g.dataset.sector, s = STAR[r.eight[d]]; $('#hsSector').innerHTML = `<b class="${s[2] ? 'good' : 'hard'}">${t(DIRNAME[d])} · ${t(s[0])}</b><span>${t(s[1])}</span>`; }));
+// not a member: the score now, and the one change that helps most, drawn on the plan
+function freeReport(el) {
+  const r = rep.before, step = rep.steps[0], pins = step ? [step].map((s) => { const at = s.kind === 'move' ? mid(s.from) : s.at; return { n: 1, x: at[0], y: at[1] }; }) : [];
+  el.innerHTML = `<div class="hs-rep">
+    <div class="hs-score card">${ring(r.total, 'on')}<h2 class="h2">${grade(r.total)}</h2><p class="muted">${step ? t('Start with the one change below: it helps your home the most.') : t('Your home is already well set. Keep it tidy and enjoy it.')}</p></div>
+    <div class="hs-stage card"><p class="hs-face"><i></i>${t('Front door faces {dir}', { dir: t(DIRNAME[r.facing]) })}</p>
+      <div id="hsPlan">${planSvg(rep.plan, { heat: rep.heat.before, sectors: r, pins, step, ghost: true })}</div>
+      <p class="hs-legend"><span>${t('Energy from the door')}</span><i></i><em>${t('weak')}</em><em>${t('strong')}</em></p>
+      <div id="hsSector" class="hs-sector"></div></div>
+    ${step ? `<div class="sec-h"><h2 class="h3">${t('The change that matters most')}</h2></div><div class="hs-steps">${stepRow(step)}</div>` : ''}
+    ${upsell(rep.more > 1 ? t('{n} more changes, and what your home scores after them', { n: rep.more }) : t('The full reading: four scores, this year’s map, and your home after the changes'), 'house')}
+    <div class="hs-acts"><button class="btn ghost block" id="hsEdit">${t('Edit my floor plan')}</button></div>
+    ${NOTE()}</div>`;
+  wireSectors(el, r);
+  $('#hsEdit').addEventListener('click', () => { mode = 'edit'; sel = null; draw(); scrollTo(0, 0); });
+}
 function report(el) {
-  const sample = mode === 'sample', r = show === 'after' ? rep.after : rep.before, p = show === 'after' ? rep.better : rep.plan, steps = rep.steps, step = steps[stepOn - 1] || null;
+  const r = show === 'after' ? rep.after : rep.before, p = show === 'after' ? rep.better : rep.plan, steps = rep.steps, step = steps[stepOn - 1] || null;
   const pins = steps.map((s) => { const at = s.kind === 'move' ? mid(show === 'after' ? s.to : s.from) : s.at; return { n: s.n, x: at[0], y: at[1] }; });
   const gain = rep.after.total - rep.before.total, xi = rep.you.xi;
-  el.innerHTML = `<div class="hs-rep${sample ? ' hs-sample' : ''}">
-    ${sample ? `<div class="hs-samp"><b>${t('A sample home, read for you')}</b><span>${t('This is what your own reading looks like.')}</span></div>` : ''}
+  el.innerHTML = `<div class="hs-rep">
     <div class="hs-score card"><div class="hs-two"><div><small>${t('Now')}</small>${ring(rep.before.total, show === 'before' ? 'on' : '')}</div><i class="hs-to">→</i><div><small>${t('After the changes')}</small>${ring(rep.after.total, 'good ' + (show === 'after' ? 'on' : ''))}</div></div>
       <h2 class="h2">${grade(r.total)}</h2><p class="muted">${gain > 0 ? t('{n} changes take your home from {a} to {b}.', { n: steps.length, a: rep.before.total, b: rep.after.total }) : t('Your home is already well set. Small touches below.')}</p>
       <div class="hs-toggle" role="tablist"><button class="${show === 'before' ? 'on' : ''}" data-show="before">${t('Now')}</button><button class="${show === 'after' ? 'on' : ''}" data-show="after">${t('After')}</button></div></div>
@@ -251,22 +270,20 @@ function report(el) {
       <div id="hsSector" class="hs-sector"></div></div>
     <div class="card hs-parts">${Object.entries(PARTS).map(([k, v]) => `<div class="hs-part"><div><b>${t(v[0])}</b><small>${t(v[1])}</small></div><span class="hs-bar2"><i style="width:${rep.before.parts[k]}%"></i><u style="width:${rep.after.parts[k]}%"></u></span><em>${rep.before.parts[k]}${rep.after.parts[k] !== rep.before.parts[k] ? ` → <strong>${rep.after.parts[k]}</strong>` : ''}</em></div>`).join('')}</div>
     <div class="sec-h"><h2 class="h3">${t('What to change')}</h2><span class="small muted">${steps.length ? t('{n} steps · +{g} points', { n: steps.length, g: gain }) : ''}</span></div>
-    <div class="hs-steps">${steps.length ? steps.map((s) => { const [a, b] = stepText(s), lock = sample && s.n > 1; return `<button class="hs-step ${s.kind}${stepOn === s.n ? ' on' : ''}${lock ? ' lock' : ''}" data-n="${s.n}"><i>${s.n}</i><div><b>${lock ? t('One more change for this home') : esc(a)}</b><p>${lock ? '• • • • • • • • • • • •' : esc(b)}</p></div><em>${s.gain > 0 ? '+' + s.gain : STEP_ART[s.kind]}</em></button>`; }).join('') : `<p class="muted">${t('Nothing to move. Keep it tidy and enjoy it.')}</p>`}</div>
-    ${sample ? `<a class="hs-lock" href="#/plus"><b>✦ ${t('Read my own home')}</b><span>${t('Upload your floor plan or draw it, and get every change with the score after. With Flow Day Signature.')}</span></a>` : `
+    <div class="hs-steps">${steps.length ? steps.map(stepRow).join('') : `<p class="muted">${t('Nothing to move. Keep it tidy and enjoy it.')}</p>`}</div>
     <div class="card hs-year"><p class="label">${t('Home · {year}', { year: rep.before.year })}</p><h3 class="h3">${t('This year’s map on your home')}</h3>
       <div class="ninegrid">${['NW', 'N', 'NE', 'W', 'C', 'E', 'SW', 'S', 'SE'].map((d) => { const n = r.stars[d], good = [1, 4, 6, 8, 9].includes(n), mine = r.places.filter((q) => q.sector === d && q.type !== 'toilet' && q.type !== 'stove'); return `<button class="nine ${good ? 'good' : 'easy'}" data-d="${d}"><small>${t(DIRNAME[d])}</small>${mine.map((q) => `<b>${esc(q.type === 'door' ? t('Door') : t(ITEMS[q.type]))}</b>`).join('')}${good ? '' : `<em>${t('Take care')}</em>`}</button>`; }).join('')}</div>
       <p class="small" id="hsYearNote" style="margin:10px 0 0;color:var(--ink-2)">${t('Tap a direction to see what this year brings there.')}</p>
       <p class="small" style="margin:14px 0 6px"><b>${t('Your colors at home')}</b></p><div class="swcs">${xi.flatMap((e) => S.C.elements[e].lucky.slice(0, 2).map(([n, hex]) => `<span class="swc"><i style="background:${hex}"></i>${esc(n)}</span>`)).join('')}</div></div>
-    <div class="hs-acts"><button class="btn ghost block" id="hsEdit">${t('Edit my floor plan')}</button><button class="linkbtn" id="hsNew">${t('Start over with a new plan')}</button></div>`}
-    <p class="hint" style="text-align:center">${t('A traditional reading of space, for reflection. Not building, safety or health advice.')}</p></div>`;
+    <div class="hs-acts"><button class="btn ghost block" id="hsEdit">${t('Edit my floor plan')}</button><button class="linkbtn" id="hsNew">${t('Start over with a new plan')}</button></div>
+    ${NOTE()}</div>`;
   $$('[data-show]', el).forEach((b) => b.onclick = () => { show = b.dataset.show; buzz(5); const y = scrollY; report(el); scrollTo(0, y); });
   const pick = (n) => { stepOn = stepOn === n ? 0 : n; if (stepOn) show = 'before'; const y = scrollY; report(el); scrollTo(0, y); if (stepOn && innerWidth < 960) $('#hsPlan').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
-  $$('.hs-step:not(.lock)', el).forEach((b) => b.onclick = () => pick(+b.dataset.n));
-  $$('.hpin', el).forEach((g) => g.addEventListener('click', () => !(sample && +g.dataset.step > 1) && pick(+g.dataset.step)));
-  $$('.hs', el).forEach((g) => g.addEventListener('click', () => { const d = g.dataset.sector, s = STAR[r.eight[d]]; $('#hsSector').innerHTML = `<b class="${s[2] ? 'good' : 'hard'}">${t(DIRNAME[d])} · ${t(s[0])}</b><span>${t(s[1])}</span>`; }));
+  $$('.hs-step', el).forEach((b) => b.onclick = () => pick(+b.dataset.n));
+  $$('.hpin', el).forEach((g) => g.addEventListener('click', () => pick(+g.dataset.step)));
+  wireSectors(el, r);
   $$('.nine', el).forEach((b) => b.onclick = () => { const d = b.dataset.d, n = r.stars[d], L = S.C.life; $$('.nine', el).forEach((x) => x.classList.toggle('on', x === b)); $('#hsYearNote').innerHTML = `<b>${t(DIRNAME[d])} · ${esc(L.stars[n][0])}</b> ${esc([1, 4, 6, 8, 9].includes(n) ? L.stars[n][1] || '' : (zh ? L.home.avoid[n] : L.home.short[n]) || '')}`; });
   $('#hsEdit')?.addEventListener('click', () => { mode = 'edit'; sel = null; draw(); scrollTo(0, 0); });
-  $('#hsNew')?.addEventListener('click', async () => { if (!confirm(t('Remove this floor plan and start again?'))) return; try { await api('DELETE', 'home/plan'); } catch (x) { toast(x.message); return; } st.report = null; rep = null; plan = null; mode = 'start'; draw(); scrollTo(0, 0); });
-  $('.hs-lock', el)?.addEventListener('click', () => track('us_house_lock'));
+  $('#hsNew')?.addEventListener('click', async () => { if (!confirm(t('Remove this floor plan and start again?'))) return; try { await api('DELETE', 'home/plan'); } catch (x) { toast(x.message); return; } rep = null; plan = null; mode = 'start'; draw(); scrollTo(0, 0); });
   void elStyle; void openSheet; void closeSheet;
 }

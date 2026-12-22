@@ -1,4 +1,4 @@
-// Flow Day Plus during the beta (MEMBER_FOR_ALL=1): every feature stays open, but paying is open too. The membership page
+// Flow Day Signature, the membership (MEMBER_FOR_ALL=1 only turns the old site-wide lock off): every feature has a free part. The membership page
 // gets the ways this copy can take money and the real paid-until date; one Gumroad product serves both copies, so the copy
 // that receives Gumroad's Ping keeps its own orders (SXT…) and forwards the other copy's (SXS…).
 import { test, before, after } from 'node:test';
@@ -81,21 +81,23 @@ test('the US copy: everything stays open, Gumroad is offered, and a paid year sh
   assert.equal(m.orders[0].status, 'paid');
 });
 
-test('Soul Music: members get a song from their lucky elements (the month gets 10%, or 5% when it works against them); others only a teaser', async () => {
+test('Soul Music: members get a song from their lucky elements (the month gets 10%, or 5% when it works against them); everyone has their first one', async () => {
   const c = client(usBase);
   await c('POST', '/api/auth/register', { username: 'song@example.com', password: 'song-pass1', agree: true, birth });
-  // open-to-all beta or not, an unpaid account gets a teaser: the elements and their shares (enough for the song's name),
-  // and nothing a browser could write the song from
-  const free = (await c('GET', '/api/music?m=2020-01')).data, f = free.recipe;
-  assert.equal(free.full, false); assert.deepEqual(free.months, []);
-  assert.deepEqual(Object.keys(f).sort(), ['guest', 'lead', 'm', 'season', 'second', 'shares', 'third', 'yang']);
-  assert.equal(f.shares.reduce((a, b) => a + b, 0), 100);
-  usDb.run("UPDATE users SET member_until = '2999-01-01T00:00:00.000Z', created_at = ? WHERE username = 'song@example.com'", new Date(Date.now() - 70 * 864e5).toISOString());
+  // without membership: the song of the month they joined, in full, and only that one, however long ago it was
+  const joined = new Date(Date.now() - 70 * 864e5).toISOString();
+  usDb.run("UPDATE users SET created_at = ? WHERE username = 'song@example.com'", joined);
+  const free = (await c('GET', '/api/music')).data, f = free.recipe;
+  assert.equal(free.full, false); assert.equal(free.month, joined.slice(0, 7)); assert.deepEqual(free.months.map((x) => x.month), [free.month]);
+  assert.equal(typeof f.seed, 'number'); assert.equal(f.shares.reduce((a, b) => a + b, 0), 100);
+  assert.equal((await c('GET', '/api/music?m=' + new Date().toISOString().slice(0, 7))).data.month, free.month, 'this month is for members');
+  usDb.run("UPDATE users SET member_until = '2999-01-01T00:00:00.000Z' WHERE username = 'song@example.com'");
   const mine = (await c('GET', '/api/music')).data, r = mine.recipe;
   assert.equal(mine.full, true); assert.ok(mine.months.length >= 2); assert.equal(mine.months[0].month, mine.month);
   assert.ok(mine.lucky.length >= 2 && mine.me >= 0 && mine.me < 5);
   assert.deepEqual([r.lead, r.second, r.third], [mine.lucky[0], mine.lucky[1], mine.lucky[2] ?? null]);
-  assert.deepEqual([r.lead, r.second, r.third, r.shares], [f.lead, f.second, f.third, f.shares]); assert.equal(r.shares[2] > 0, r.third !== null); // the teaser told the truth
+  assert.deepEqual([r.lead, r.second, r.third], [f.lead, f.second, f.third]); assert.equal(r.shares[2] > 0, r.third !== null);
+  assert.deepEqual((await c('GET', '/api/music?m=' + free.month)).data.recipe, f, 'the first song stays the same');
   assert.equal(typeof r.seed, 'number'); assert.equal(r.weeks.length, 4); assert.ok([-1, 0, 1].includes(r.mood));
   assert.ok(r.guest >= 0 && r.guest < 5 && [0, 1].includes(r.yang) && ['east', 'west'].includes(r.style));
   for (const x of mine.months) assert.deepEqual(Object.keys(x).sort(), ['guest', 'month', 'yang']);
@@ -105,7 +107,7 @@ test('Soul Music: members get a song from their lucky elements (the month gets 1
   assert.equal((await c('GET', '/api/music?m=1999-01')).data.month, mine.month); // months outside the wall fall back to this month
 });
 
-test('Lucky Map: places lie in the lucky directions from the home city; members get names and days, others a teaser', async () => {
+test('Lucky Map: places lie in the lucky directions from the home city; members get them all and the days, others one place and the city that suits them best', async () => {
   // directions are compass ones (a constant heading), so due east stays east across the date line; distances are great-circle
   assert.equal(Math.round(bearing({ lat: 0, lng: 0 }, { lat: 0, lng: 10 })), 90);
   assert.equal(Math.round(bearing({ lat: 0, lng: 170 }, { lat: 0, lng: -170 })), 90);
@@ -123,14 +125,14 @@ test('Lucky Map: places lie in the lucky directions from the home city; members 
   assert.equal(hits[0].id, sh.id);
   assert.equal((await c('PUT', '/api/map/home', { id: 1 })).status, 400);
   assert.equal((await c('PUT', '/api/map/home', { id: sh.id })).status, 200);
-  // open-to-all beta or not, an unpaid account gets a teaser: the directions, how many places and roughly where (no names
-  // but one example, without its score), and how many good days, not which
+  // without membership: the directions, how many places there are, one of them in full, and the one city that suits them best
   const free = (await c('GET', '/api/map')).data;
   assert.equal(free.full, false); assert.equal(free.home.id, sh.id); assert.equal(free.home.guessed, false); assert.equal(free.dirs[0].rank, 0);
-  assert.equal(free.best, undefined); assert.equal(free.months, undefined); assert.equal(typeof free.goodDays, 'number');
-  for (const b of free.bands) { assert.equal(b.places, undefined); assert.equal(typeof b.count, 'number'); assert.equal(b.dots, undefined); for (const h of b.hidden) assert.deepEqual(Object.keys(h).sort(), ['deg', 'n']); } // how many per direction, never where
-  assert.ok(free.guide.live[0].n && free.guide.live[0].score >= 68); assert.ok(free.guide.live.slice(1).concat(free.guide.care).every((x) => x.locked && !x.n && !x.id && x.score === undefined));
-  assert.ok(free.sample.n); assert.equal(free.sample.score, undefined);
+  assert.equal(free.best, undefined); assert.equal(free.months, undefined);
+  for (const b of free.bands) { assert.equal(b.places, undefined); assert.equal(typeof b.count, 'number'); assert.equal(b.dots, undefined); } // how many, never where
+  assert.ok(free.guide.live[0].n && free.guide.live[0].score >= 68); assert.equal(free.guide.live.length, 1); assert.deepEqual(free.guide.care, []);
+  assert.ok(free.sample.n && free.sample.score >= 18);
+  for (const id of [free.guide.live[0].id, free.sample.id]) assert.ok((await c('GET', '/api/map/city?id=' + id)).data.city.score >= 18, 'these two open in full');
   usDb.run("UPDATE users SET member_until = '2999-01-01T00:00:00.000Z' WHERE username = 'map@example.com'");
   const mine = (await c('GET', '/api/map')).data;
   assert.equal(mine.full, true); assert.equal(mine.home.id, sh.id);

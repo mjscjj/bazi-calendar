@@ -47,8 +47,9 @@ check(/US\$9\.99/.test(teaserText), 'the price comes from the server');
 check((await p.locator('.nc-picks li').allInnerTexts()).map((x) => x[0]).join('') === chosen.join(''), 'the characters they chose are shown');
 check(await p.locator('.nm-sur').count() === 0 && await p.locator('#nmForm').count() === 0, 'no surname and no form: the name is their characters alone');
 
-step('real membership unlocks it');
-const db = new DatabaseSync(dbPath); db.prepare('UPDATE users SET member_until = ? WHERE username = ?').run(new Date(Date.now() + 30 * 86400000).toISOString(), email); db.close();
+step('a yearly membership unlocks it');
+const db = new DatabaseSync(dbPath), now = new Date().toISOString(), end = new Date(Date.now() + 365 * 86400000).toISOString(); db.prepare('UPDATE users SET member_until = ? WHERE username = ?').run(end, email);
+db.prepare("INSERT INTO orders(out_trade_no, user_id, amount_cents, days, subject, status, created_at, expires_at, paid_at, product) SELECT 'T' || id, id, 2999, 365, 'member', 'paid', ?, ?, ?, 'member' FROM users WHERE username = ?").run(now, end, now, email); db.close();
 await p.reload(); await p.waitForSelector('#nmOpen'); await shot('n4-teaser-member');
 await p.click('#nmOpen'); await p.waitForSelector('.nm-cand'); await p.waitForTimeout(800); await shot('n5-choices', true);
 check((await p.locator('.nm-cand').count()) === 3, 'three names to choose from');

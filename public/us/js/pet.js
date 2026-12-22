@@ -36,15 +36,6 @@ function whyHtml(q) {
   </div>`;
 }
 // the card on You: its face, its name, and the way into its sheet
-export function petCardHtml(p = pet()) {
-  if (!p) return '';
-  return `<button type="button" class="card pet-card" id="petCard"><img src="${petSrc(p)}" alt="" width="320" height="320"><span><small class="label">${t('Your companion')}</small><b>${esc(petName(p))}</b></span><em>${p.els?.[p.kind] === p.el ? t('Brings your {el}', { el: t(p.el) }) : t('Suits your nature')}</em><span class="go">›</span></button>`;
-}
-export function bindPetCard(root = document) {
-  const c = $('#petCard', root); if (!c) return;
-  c.addEventListener('click', () => { track('us_pet_open', { from: 'me' }); openPet(); });
-}
-document.addEventListener('pet-changed', () => { const c = $('#petCard'); if (c) { c.outerHTML = petCardHtml(); bindPetCard(); } });
 // the sheet: big picture, its name, why this one; members switch and dress up, everyone else sees what membership adds
 export function openPet(onChange) {
   const p = pet(); if (!p) return;

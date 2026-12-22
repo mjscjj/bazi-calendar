@@ -1,5 +1,5 @@
 import { allowAI } from './ai-permissions.js';
-import { petCardHtml, bindPetCard, petSrc, petName, openPet } from './pet.js';
+import { petSrc, petName, openPet } from './pet.js';
 import { openChat } from './chat.js';
 import { TYPE as CAREER_TYPE } from './career.js';
 import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits.js';
@@ -8,7 +8,7 @@ import { phaseOf, PHASE_LEVEL } from './phases.js';
 // with what this one means. Also all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
 import { $, $$, esc, S, api, store, track, toast, openHelp, helpButton, reduced, buzz, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
-  WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, plusHidden, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
+  WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, isMember, plusHidden, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
@@ -27,9 +27,9 @@ const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 // or the 30 days are up); readings left today. A reading comes every day, so it leads only when nothing else does.
 // Opening the leading card marks that piece of news as seen, so the next one can lead. What each part last said is kept
 // on this device, so the band is there at once and doesn't change under the eye.
-// Someone who isn't a member gets the same band as an invitation: this month's song on gold, locked, then today's reading.
+// Someone who isn't a member gets the same band: every part opens to what is free in it, with no locks here. The app with
+// nothing for sale shows it under its own name, without the way to membership.
 const PLAY = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
-const LOCK = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>';
 const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 // the small pictures: a brush writing in a practice square, a compass, two circles meeting
 // the small pictures are one watercolor set with the tube the lots are drawn from: a name tag, a record, a globe, two hearts
@@ -41,26 +41,26 @@ const TRIP_DAYS = 30; // one of the best days to travel coming up within a month
 const daysTo = (date) => Math.round((Date.parse(date + 'T12:00:00Z') - Date.parse(localDay() + 'T12:00:00Z')) / 864e5);
 const kept = (k) => { const had = store.get(k); return had && String(had.key).split('|')[0] === String(S.me.user.id) ? had : null; };
 function sigState() {
-  const month = localDay().slice(0, 7), day = localDay(), member = !!S.me.access?.memberUntil;
-  const song = kept('songCard'), map = kept('mapCard'), name = zh ? null : kept('nameCard'), read = kept('readCard');
+  const month = localDay().slice(0, 7), day = localDay(), member = isMember();
+  const song = kept('songCard'), map = kept('mapCard'), name = zh || plusHidden() ? null : kept('nameCard'), read = kept('readCard');
   const bd = kept('bdayCard'), bday = member && bd?.key === `${S.me.user.id}|${day}` ? bd.b : null;
   // this week's pouch for giving (paying members): a dot while it waits; the last two days of the week it leads, so it isn't wasted
-  const gc = kept('giftCard'), gLeft = gc?.unsent && gc.last ? daysTo(gc.last) : null;
+  const gc = member ? kept('giftCard') : null, gLeft = gc?.unsent && gc.last ? daysTo(gc.last) : null;
   const trip = map?.trip && daysTo(map.trip) >= 0 && daysTo(map.trip) <= TRIP_DAYS ? map.trip : null;
   const news = { // what each part has that is new, as a token: the same token is the same piece of news
     bday: bday ? bdayKey(bday) : null,
-    song: member ? (store.get('songHeard') !== month ? month : null) : 'locked|' + month,
+    song: store.get('songHeard') !== (member ? month : song?.m) ? (member ? month : 'first') : null,
     map: member && trip ? trip : null,
     name: name?.again ? 'again|' + name.full : name?.ready ? 'ready' : null,
     read: read?.key === `${S.me.user.id}|${day}` && read.left > 0 ? day : null,
     pet: S.me?.pet ? day : null, // your companion says hello once a day
     gift: gLeft == null || gLeft < 0 ? null : gLeft <= 1 ? `due|${gc.last}|${gLeft}` : `week|${gc.last}`,
-    career: plusHidden() ? null : 'v1', // new: leads once, for members and not, until you open it
+    career: 'v1', // new: leads once, for members and not, until you open it
   };
   const seen = store.get('sigSeen') || {};
   // the companion greets you first each day; once you have talked, anything new leads, and it comes back when nothing is
   const lead = ['bday', 'gift', 'career', 'pet', 'song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k] && (k !== 'gift' || news.gift.startsWith('due'))) || (news.pet ? 'pet' : news.read ? 'read' : 'song');
-  return { month, member, gLeft, song: song?.key === `${S.me.user.id}|${month}` ? song.r : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, bday, news, seen, lead };
+  return { month, member, gLeft, song: song?.key === `${S.me.user.id}|${month}` && (member ? song.m === month : true) ? song : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, bday, news, seen, lead };
 }
 // The companion's card: it bobs and blinks, says a line for today, and offers questions to ask it. Tapping it gets
 // another line (and a hop); tapping the words or a question opens the chat with it
@@ -116,14 +116,12 @@ function sigLead(s) {
   if (k === 'name') { const again = s.name.again;
     return wrap('name', '', big('sig-name'), t('Pick a Chinese name'), again ? t('A new name?') : t('Three names ready'), again ? t('Your 30 days are up') : t('Choose the one that is yours'), go('ink')); }
   if (k === 'career') { const ty = CAREER_TYPE[you()?.cn?.[0]];
-    return wrap('career', '', big('sig-career', s.member ? '' : `<i class="sl-lock">${LOCK}</i>`), `✦ ${t('Career Compass')} · ${t('New')}`, ty ? t('You are {type} at work', { type: t(ty[0]) }) : t('Your talent at work'),
-      s.member ? t('The fields that suit you, how you work, and your best year to change jobs') : t('Your talent type is free. See which fields suit you'), go('ink')); }
+    return wrap('career', '', big('sig-career'), `✦ ${t('Career Compass')} · ${t('New')}`, ty ? t('You are {type} at work', { type: t(ty[0]) }) : t('Your talent at work'),
+      s.member ? t('The fields that suit you, how you work, and your best year to change jobs') : t('See the field that suits you best'), go('ink')); }
   if (k === 'read') return wrap('read', '', big('oracle-tube'), t('Soul Guide'), s.read.left === 1 ? t('1 reading left today') : t('{n} readings left today', { n: s.read.left }), t('Bring a matter and ask'), go('gold'));
-  const fresh = s.member && !!s.news.song, seed = Number(s.month.slice(5));
-  if (!s.member) return wrap('song gold', '', `${bars(seed)}${big('sig-music', `<i class="sl-lock">${LOCK}</i>`)}`, t('Soul Music'), esc(seasonOf(s.month)),
-    t('Yours this {month}', { month: mon }), `<span class="sl-pill">${t('Unlock')}</span>`);
-  return wrap('song' + (fresh ? ' fresh' : ''), s.song ? songColors(s.song) : '', `${bars(seed)}${big('sig-music', fresh ? `<em>${t('New')}</em>` : '')}`, t('Soul Music'), esc(seasonOf(s.month)),
-    fresh ? t('New for {month}', { month: mon }) : mon, `<span class="ms-go" aria-hidden="true">${PLAY}<span class="ms-bars"><u></u><u></u><u></u></span></span>`);
+  const fresh = !!s.news.song, sm = s.member ? s.month : s.song?.m, seed = Number(s.month.slice(5));
+  return wrap('song' + (fresh ? ' fresh' : ''), s.song ? songColors(s.song.r) : '', `${bars(seed)}${big('sig-music', fresh ? `<em>${t('New')}</em>` : '')}`, t('Soul Music'), sm ? esc(seasonOf(sm)) : t('Your first song'),
+    !s.member ? (sm ? t('Your first song') : '') : fresh ? t('New for {month}', { month: mon }) : mon, `<span class="ms-go" aria-hidden="true">${PLAY}<span class="ms-bars"><u></u><u></u><u></u></span></span>`);
 }
 // each icon is labelled with its feature's own name (the same names as the membership page), on up to two lines
 function bindSigPet() { $('#sigPet')?.addEventListener('click', () => { track('us_pet_open', { from: 'sig' }); openPet(); }); }
@@ -134,29 +132,26 @@ document.addEventListener('pet-changed', () => {
   const l = $('#sigLead.sg-l-pet'); if (l) { l.querySelector('.pl-pet img').src = petSrc(p); l.querySelector('.pl-x small b').textContent = petName(p); }
 });
 function sigIcons(s) {
-  // two marks for guests: a lock where nothing is free, a light "trial" tag where part of it is free to try
   const dot = (k) => (s.news[k] && k !== s.lead && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
-  const mark = (k) => (s.member ? dot(k) : k === 'song' || k === 'map' || k === 'gift' || k === 'career' ? `<i class="si-lock">${LOCK}</i>`
-    : k === 'read' || k === 'match' || k === 'home' ? `<i class="si-try">${t('Trial')}</i>${dot(k)}` : dot(k));
   const all = [
-    ...(zh ? [] : [['name', 'name', pic('sig-name'), t('Chinese Name'), '']]),
+    ...(zh || plusHidden() ? [] : [['name', 'name', pic('sig-name'), t('Chinese Name'), '']]),
     ['song', 'music', pic('sig-music'), t('Soul Music'), ''],
     ['map', 'map', pic('sig-map'), t('Lucky Cities'), ''],
     ['read', 'oracle', TUBE, t('Soul Guide'), ''],
     ['match', 'friends', pic('sig-match'), t('Match Profiles'), ''],
     ['home', 'house', pic('sig-home'), t('Home Harmony'), ''],
     ['career', 'career', pic('sig-career'), t('Career Compass'), ''],
-    ['gift', s.member ? 'luck?tab=grow&do=gift' : 'plus', `<img class="si-pic" src="art/luck/gift-pouch.webp" alt="" width="46" height="46">`, t('Send Luck'), ''],
+    ...(s.member ? [['gift', 'luck?tab=grow&do=gift', `<img class="si-pic" src="art/luck/gift-pouch.webp" alt="" width="46" height="46">`, t('Send Luck'), '']] : []),
   ];
   // your companion comes first: the one icon that is yours alone; it opens its sheet (members switch and dress it up)
   const p = S.me?.pet;
   const petIcon = p && s.lead !== 'pet' ? `<button type="button" class="si si-pet" id="sigPet"><span class="si-c"><img class="si-pic" src="${petSrc(p)}" alt="" width="46" height="46"></span><small>${esc(petName(p))}</small></button>` : '';
-  return petIcon + all.filter(([k]) => k !== (s.lead === 'bday' ? 'match' : s.lead)).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${mark(k)}</span><small>${label}</small></a>`).join('');
+  return petIcon + all.filter(([k]) => k !== (s.lead === 'bday' ? 'match' : s.lead)).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${dot(k)}</span><small>${label}</small></a>`).join('');
 }
 function signature() {
-  const until = S.me.access?.memberUntil, s = sigState();
+  const until = isMember() && S.me.access.memberUntil, s = sigState();
   return `<section class="sig${until ? '' : ' guest'}" id="sig">
-      <a class="sig-hd" href="#/plus"><b><span aria-hidden="true">✦</span> ${t('Flow Day Signature')}</b><small>${until ? t('Until {date}', { date: fmt(until.slice(0, 10), 'long') }) : t('Become a member')} ›</small></a>
+      ${plusHidden() ? `<div class="sig-hd"><b><span aria-hidden="true">✦</span> ${t('Made from your birthday')}</b></div>` : `<a class="sig-hd" href="#/plus"><b><span aria-hidden="true">✦</span> ${t('Flow Day Signature')}</b><small>${until ? t('Until {date}', { date: fmt(until.slice(0, 10), 'long') }) : t('Become a member')} ›</small></a>`}
       ${sigLead(s)}<div class="si-row">${sigIcons(s)}</div>
     </section>`;
 }
@@ -172,13 +167,13 @@ function sigFill() {
   sigWas = ''; sigPaint();
   const uid = S.me.user.id, month = localDay().slice(0, 7), day = localDay(), s0 = sigState();
   const jobs = [
-    api('GET', 'music').then((m) => { if (m.month !== month) return; const { lead, second, third, guest } = m.recipe; store.set('songCard', { key: `${uid}|${month}`, r: { lead, second, third, guest } }); }),
+    api('GET', 'music').then((m) => { const { lead, second, third, guest } = m.recipe; store.set('songCard', { key: `${uid}|${month}`, m: m.month, r: { lead, second, third, guest } }); }),
     api('GET', 'map').then((m) => {
       const best = m.guide.live[0] || m.mine, trip = (m.best || []).map((x) => x.date).filter((d) => daysTo(d) >= 0 && daysTo(d) <= TRIP_DAYS).sort()[0];
       store.set('mapCard', { key: String(uid), top: placeName(best), id: best.id, els: best.els, icon: best.icon, trip: trip || null });
     }),
     s0.member ? api('GET', 'gifts').then((g) => store.set('giftCard', { key: String(uid), unsent: !!g.mine && !g.mine.sent, last: g.last })) : null,
-    zh ? null : api('GET', 'name').then((r) => { const n = r.name, c = n?.unlocked && n.chosen != null ? n.candidates[n.chosen] : null;
+    zh || plusHidden() ? null : api('GET', 'name').then((r) => { const n = r.name, c = n?.unlocked && n.chosen != null ? n.candidates[n.chosen] : null;
       store.set('nameCard', { key: String(uid), ready: !!n && !c, again: !!c && !n.keptUntil, full: c?.full || null, pinyin: c?.pinyin || null }); }),
     (S.today && S.today.date === day ? Promise.resolve(S.today) : data.today(day)).then((td) => { store.set('bdayCard', { key: `${uid}|${day}`, b: td.bday || null }); const max = td.oracle?.max || 1, used = (td.draws || (td.draw ? [td.draw] : [])).length; store.set('readCard', { key: `${uid}|${day}`, left: Math.max(0, max - used), max }); }),
   ];
@@ -196,14 +191,12 @@ export async function pageMe(want) {
       ${S.me ? '' : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
       ${!S.me && !zh && !plusHidden() ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
     </div>
-    ${S.me && !plusHidden() ? signature() : ''}
-    ${S.me?.pet && plusHidden() ? petCardHtml() : ''}
+    ${S.me ? signature() : ''}
     <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')], ['trail', t('Footprints')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
     <div id="meBody"></div>
     </div>`;
   $('#meSave')?.addEventListener('click', () => needAccount());
-  if (S.me && !plusHidden()) sigFill();
-  bindPetCard();
+  if (S.me) sigFill();
   $$('.me-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.tab === 'trail' && needAccount(t('Create a free account to keep your footprints.'))) return;
     tab = b.dataset.tab; store.set('meTab', tab); $$('.me-tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); track('us_me_tab', { tab }); drawTab();
@@ -492,7 +485,7 @@ export function pageHow() {
 export function pageLegal(kind) {
   const L = legal(t), [title, all] = L[kind] || L.terms;
   // the app with nothing for sale doesn't describe how to pay
-  const parts = plusHidden() ? all.filter(([h]) => h !== t('Flow Day Plus') && h !== t('App Store purchases')) : all;
+  const parts = plusHidden() ? all.filter(([h]) => h !== t('Flow Day Signature') && h !== t('App Store purchases')) : all;
   const body = parts.map(([h, p]) => `${h ? `<h3 class="h3">${h}</h3>` : ''}<p>${p}</p>`).join('\n    ');
   view().innerHTML = `<div class="page legal"><p class="label" style="margin-top:6px">${t('Last updated {date}', { date: fmt(LEGAL_UPDATED, 'long') })}</p><h1 class="display" style="font-size:clamp(36px,9vw,50px)">${title}</h1>${body}</div>`;
 }

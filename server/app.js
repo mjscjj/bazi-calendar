@@ -215,14 +215,16 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     db.run('INSERT INTO unlocks(user_id, kind, source, order_no, created_at) VALUES(?,?,?,?,?)', userId, kind, source, orderNo || null, nowIso());
     return true;
   }
-  // 单买一次的价格（页面显示用）：Gumroad 美元、支付宝人民币，这份网站没有的、或付款关闭时是 null；member：会员含这一项、现在就能用
+  // 年付会员含一个中文名（按月付的、邀请送的天数不含）：一年内付过一整年的，或 Apple 年订阅生效中（见 apple-iap.js 的 claimAppleName）
+  const yearlyPlus = (u) => paidPlus(u) && (!!u.claimAppleName || !!db.get("SELECT 1 x FROM orders WHERE user_id = ? AND product = 'member' AND status = 'paid' AND days >= 365 AND paid_at > ?", u.id, addMs(nowIso(), -366 * DAY_MS)));
+  // 单买一次的价格（页面显示用）：Gumroad 美元、支付宝人民币，这份网站没有的、或付款关闭时是 null；member：年付会员含这一项、现在就能用
   const onceOffer = (u, kind) => {
     const off = env.PAY_OFF === '1';
     return {
-      member: paidPlus(u),
+      member: yearlyPlus(u),
       gumroad: !off && gumroad?.once?.[kind] ? gumroad.once[kind].cents : null,
       alipay: !off && alipay ? settings.int(`${kind}_price_cents`) : null,
-      membership: !off && !!(alipay || gumroad), // 能不能开会员（会员含一个中文名）
+      membership: !off && !!(alipay || gumroad), // 能不能开会员（年付含一个中文名）
     };
   };
   // 记下今天用过（免费次数按天算）；返回是不是今天第一次
@@ -1138,7 +1140,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       if (matter !== (last?.matter || 0) + 1) throw bad('Ask one matter at a time');
       if (matter > 1) {
         // 再求一签：真付费会员才有；前一件要先求完；问的要是另一件事
-        if (matter > mattersFor(u)) throw new HttpError(402, 'One lot answers one matter a day. Flow Day Plus members can ask about up to three.', { error: 'need_plus', max: mattersFor(u) });
+        if (matter > mattersFor(u)) throw new HttpError(402, 'One lot answers one matter a day. Flow Day Signature members can ask about up to three.', { error: 'need_plus', max: mattersFor(u) });
         if (!['done', 'closed'].includes(last.status)) throw new HttpError(409, 'Finish the lot you are asking about first.', { error: 'matter_open' });
         if (!question) throw bad('Write down the new matter first.');
         if (rows.some((r) => sameAsk(r.question, question))) throw new HttpError(400, 'You already asked about this today.', { error: 'same_matter' });
@@ -1207,7 +1209,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const show = ({ cast, ...x }) => (x.advice && cast ? { ...x, advice: { ...x.advice, lean: cast.lean, at: cast.at } } : x);
     if (have(r)) return { reading: show(have(r)) };
     // 已经写好的解签一直能看（会员到期也能看），新写一份要真付费会员
-    if (!paidPlus(u)) throw new HttpError(402, "Flow Day Master's reading comes with Flow Day Plus.", { error: 'need_plus' });
+    if (!paidPlus(u)) throw new HttpError(402, "Flow Day Master's reading comes with Flow Day Signature.", { error: 'need_plus' });
     if (!lotReader.mode) throw new HttpError(503, 'The reading is not available right now.', { error: 'reading_off' });
     const check = () => requireSharing(u, 'lot');
     check();
@@ -2069,8 +2071,10 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const mine = chartOf(u);
     return db.all('SELECT dm, created_at FROM invite_views WHERE inviter_id = ? ORDER BY created_at DESC LIMIT 50', u.id).map((r) => ({ at: r.created_at, pair: C.pair(mine.dm, r.dm) }));
   }
-  // 合拍档案：会员按生日录入的人。会员到期后，已录的照样能看，只是不能再加
-  const KIN_CAP = 50;
+  // 合拍档案：按生日录入的人。免费能录 1 位，会员 50 位。会员到期后，已录的照样能看，只是不能再加
+  const KIN_CAP = 50, KIN_FREE = 1;
+  const kinCount = (u) => db.get('SELECT COUNT(*) n FROM kin WHERE user_id = ?', u.id).n;
+  const canKin = (u) => kinCount(u) < (paidPlus(u) ? KIN_CAP : KIN_FREE);
   function kinOut(mine, k, plus) {
     // 不给 TA 今天的状态：每天的状态要 TA 自己注册来看（不然录个生日就能替不注册的人天天看）
     const kc = chart({ date: k.birth_date }, null, engineVer());
@@ -2081,11 +2085,11 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const mine = chartOf(u), plus = paidPlus(u);
     return db.all('SELECT * FROM kin WHERE user_id = ? ORDER BY id DESC LIMIT ?', u.id, KIN_CAP).map((k) => kinOut(mine, k, plus));
   }
-  // 心灵音乐（2026-12）：按生日写的一首歌，会员每月一首新的。歌在浏览器里现场合成（public/us/js/song.js），这里只给「谱子的配方」。
+  // 心灵音乐（2026-12）：按生日写的一首歌。人人都有自己的第一首（注册那个月的），会员每月一首新的。歌在浏览器里现场合成（public/us/js/song.js），这里只给「谱子的配方」。
   // 配方是歌里的五行占比，加起来 100：大头是你的喜用（第一喜用最重，奏主旋律，也定调子和快慢；第二喜用伴奏；第三喜用铺底），
   // 剩下的是这个月的五行（月支，分阴阳：请一件客串乐器，阳月活泼、阴月柔和；季节定自然声），平常占 10，对这个人不利时占 5。
   // 这个月和你合不合定情绪，四周的平均分定四段的起伏，这两样只在声音里。旋律每月一个新种子，种子也决定用东方还是西方的乐器。
-  // 种子按人按月（带一把只在服务器的盐，猜不出来），只发给付了费的会员；没付费的看得到歌名和元素，听不到歌。
+  // 种子按人按月（带一把只在服务器的盐，猜不出来），只发给这首歌的主人能听的那几个月。
   const MONTH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4]; // 月支的五行：子丑寅卯辰巳午未申酉戌亥
   const MONTH_YANG = [0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1]; // 月支的阴阳，按藏干本气算：子藏癸是阴水、亥藏壬是阳水，午藏丁是阴火、巳藏丙是阳火
   const songSeed = (...parts) => {
@@ -2114,31 +2118,30 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const u = requireUser(req);
     if (!u.birth_date) throw bad('需要先填生日');
     const c = chartOf(u), full = paidPlus(u), now = bjDay().slice(0, 7), key = `${u.birth_date}|${c.xi.join('')}`;
-    // 会员的歌单：从注册那个月开始，最多往回 12 个月
-    const months = [];
-    for (let m = now; m >= String(u.created_at).slice(0, 7) && months.length < 12; m = monthAdd(m, -1)) months.push(m);
-    const month = full && months.includes(q.get('m')) ? q.get('m') : now;
+    // 会员的歌单：从注册那个月开始，最多往回 12 个月。没付费的只有第一首：注册那个月的，一直是这一首
+    const joined = String(u.created_at).slice(0, 7), first = joined < now ? joined : now, months = [];
+    if (full) for (let m = now; m >= first && months.length < 12; m = monthAdd(m, -1)) months.push(m);
+    else months.push(first);
+    const month = months.includes(q.get('m')) ? q.get('m') : months[0];
     // 喜用按顺序取前三个；自己改过喜用、只留了一个的，用生它的那一行伴奏
     const me = GAN_ORDER.indexOf(c.dm) >> 1, lucky = c.xi.length ? c.xi.slice(0, 3) : [me];
     const lead = lucky[0], second = lucky[1] ?? (lead + 4) % 5, third = lucky[2] ?? null;
     // 占比依次是第一、第二、第三喜用和这个月的元素。这个月的元素平常占 10%；它对这个人不利时只占 5%，让出来的给喜用
     const SHARES = third === null ? { 10: [55, 35, 0, 10], 5: [60, 35, 0, 5] } : { 10: [45, 28, 17, 10], 5: [48, 30, 17, 5] };
-    // 会员拿到整份配方和谱子（seed、四周起伏、心情、用哪边的乐器），浏览器照着写出这首歌。
-    // 没付费的只拿到元素和占比（页面上歌名照常显示、后面几个元素的圆遮起来，让人好奇），没有谱子，写不出歌
+    // 整份配方和谱子：seed、四周起伏、心情、用哪边的乐器，浏览器照着写出这首歌
     const recipeOf = (m) => {
       const { weeks, mood, ...mo } = songMonth(c, key, m), against = c.ji.includes(mo.guest) && !lucky.includes(mo.guest);
       const recipe = { lead, second, third, shares: SHARES[against ? 5 : 10], ...mo };
-      if (!full) return recipe;
       const seed = songSeed('m', u.id, u.birth_date, m);
       return { ...recipe, seed, style: seed % 2 ? 'west' : 'east', weeks, mood };
     };
     return {
       month, full, me, lucky,
       recipe: recipeOf(month),
-      months: full ? months.map((m) => { const r = recipeOf(m); return { month: m, guest: r.guest, yang: r.yang }; }) : [],
+      months: months.map((m) => { const r = recipeOf(m); return { month: m, guest: r.guest, yang: r.yang }; }),
     };
   });
-  // ----- 旺运地图（会员功能）-----
+  // ----- 旺运地图：没开通的人看得到方位、最合的那一座城市和自己住的城市，全部城市和出发日子是会员的 -----
   // 出发城市：选过的用选过的；没选过按浏览器时区猜一个，页面上会问对不对
   const homeOf = (u, req) => {
     const saved = placeById(u.home_place);
@@ -2164,18 +2167,17 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     if (!u.birth_date) throw bad('需要先填生日');
     const c = chartOf(u), full = paidPlus(u), today = bjDay(), key = `${u.id}|${u.birth_date}|${u.birth_time || ''}|${c.xi.join('')}`;
     const { xi, lucky, ji } = mapLuck(c), home = homeOf(u, req), { dirs, bands } = luckyPlaces(home, lucky, { lang: String(req.headers['x-lang'] || ''), xi, ji });
-    // 城市合不合：自己住的城市人人都能看全（给没开通的人尝一口）；另加的城市，没开通的只看到它的元素
-    const match = (p) => cityMatch(p, home, xi, ji, dirs);
-    const mine = match(placeById(home.id)), cities = citiesOf(u).filter((p) => p.id !== home.id).map((p) => (full ? match(p) : matchTeaser(match(p))));
-    // 城市指南：没开通的人只看到最合的那一座，其余的只有元素、没有名字和分数
-    const g = cityGuide(home, xi, ji, String(req.headers['x-lang'] || '')), veil = (x) => ({ els: x.els, icon: x.icon, locked: true });
-    const guide = full ? g : { live: g.live.map((x, i) => (i ? veil(x) : x)), care: g.care.map(veil) };
+    // 城市合不合：没开通的人能看全自己住的城市、最合的那一座和地图上的例子；另加的城市只看到它的元素
+    const g = cityGuide(home, xi, ji, String(req.headers['x-lang'] || '')), tease = full ? null : teaser(bands), open = full ? null : [home.id, g.live[0]?.id, tease.sample?.id];
+    const match = (p) => { const a = cityMatch(p, home, xi, ji, dirs); return !open || open.includes(p.id) ? a : matchTeaser(a); };
+    const mine = match(placeById(home.id)), cities = citiesOf(u).filter((p) => p.id !== home.id).map(match);
+    // 城市指南：没开通的人只看到最合的那一座
+    const guide = full ? g : { live: g.live.slice(0, 1), care: [] };
     const ideas = IDEAS.filter((p) => p.id !== home.id && !cities.some((x) => x.id === p.id)).slice(0, 6).map(placeOut); // 还没加过的几座名城，点一下就能看
     // 什么时候出发：接下来 12 个月里每个月哪几天适合出行（这个月只算今天以后的），和未来三个月里最好的三天
     const months = [];
     for (let i = 0, ym = today.slice(0, 7); i < 12; i++, ym = monthAdd(ym, 1)) months.push({ month: ym, days: tripMonth(c, key, ym).filter((d) => i > 0 || d > Number(today.slice(8))) });
-    // 没开通的人：方位照常给，地方只给个数、大概位置和一个例子，日子只给个数
-    if (!full) return { full, home, lucky, dirs, mine, cities, ideas, guide, ...teaser(bands), goodDays: months.slice(0, 3).reduce((n, m) => n + m.days.length, 0) };
+    if (!full) return { full, home, lucky, dirs, mine, cities, ideas, guide, ...tease };
     const best = pickDays(c, C.pickType('出行'), C.pick.all_ji, today, '3m').picks.map((p) => ({ date: `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`, level: p.level, hours: p.hours }));
     return { full, home, lucky, dirs, mine, cities, ideas, guide, bands, best, months };
   });
@@ -2185,13 +2187,14 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     db.run('UPDATE users SET home_place = ? WHERE id = ?', p.id, u.id);
     return { ok: true };
   });
-  // 一座城市对这个人的分析。没开通的人只有自己住的城市能看到合不合，别的城市只看到它的元素
+  // 一座城市对这个人的分析。没开通的人只有自己住的城市、最合的那一座和地图上的例子能看到合不合，别的城市只看到它的元素
   const cityFor = (u, req, id) => {
     const p = placeById(id);
     if (!u.birth_date) throw bad('需要先填生日');
     if (!p) throw bad('没有这个城市');
-    const { xi, lucky, ji } = mapLuck(chartOf(u)), home = homeOf(u, req), city = cityMatch(p, home, xi, ji, dirsOf(lucky));
-    return paidPlus(u) || p.id === home.id ? city : matchTeaser(city);
+    const { xi, lucky, ji } = mapLuck(chartOf(u)), home = homeOf(u, req), city = cityMatch(p, home, xi, ji, dirsOf(lucky)), lang = String(req.headers['x-lang'] || '');
+    const open = paidPlus(u) || p.id === home.id || p.id === cityGuide(home, xi, ji, lang).live[0]?.id || p.id === teaser(luckyPlaces(home, lucky, { lang, xi, ji }).bands).sample?.id;
+    return open ? city : matchTeaser(city);
   };
   // 只看不存（点地图上推荐的地方时用）
   route('GET', '/api/map/city', async ({ req, q }) => ({ city: cityFor(requireUser(req), req, q.get('id')) }));
@@ -2207,15 +2210,15 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     return { ok: true };
   });
   route('GET', '/api/places', async ({ req, q }) => { requireUser(req); return { list: searchPlaces(q.get('q')) }; });
-  route('GET', '/api/friends', async ({ req, q }) => { const u = requireUser(req), brief = q.get('brief') === '1'; return brief ? { list: friendsOf(u, true) } : { list: friendsOf(u), opened: openedOf(u), kin: kinOf(u), canKin: paidPlus(u) }; });
+  route('GET', '/api/friends', async ({ req, q }) => { const u = requireUser(req), brief = q.get('brief') === '1'; return brief ? { list: friendsOf(u, true) } : { list: friendsOf(u), opened: openedOf(u), kin: kinOf(u), canKin: canKin(u), inviteDays: settings.int('invite_days') }; });
   route('POST', '/api/kin', async ({ req, body }) => {
     const u = requireUser(req);
-    if (!paidPlus(u)) throw new HttpError(402, '合拍档案是专属会员功能');
+    if (!paidPlus(u) && !canKin(u)) throw new HttpError(402, '免费能录 1 位，录更多是专属会员功能', { error: 'need_plus' });
     if (!u.birth_date) throw bad('先填好你自己的生日');
     const name = String(body.name || '').trim().slice(0, 20), date = String(body.date || '');
     if (!name) throw bad('给 TA 起个名字');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '1901-01-01' || date > bjDay() || isNaN(Date.parse(date + 'T12:00:00Z'))) throw bad('生日不对');
-    if (db.get('SELECT COUNT(*) n FROM kin WHERE user_id = ?', u.id).n >= KIN_CAP) throw bad(`最多录 ${KIN_CAP} 位`);
+    if (!canKin(u)) throw bad(`最多录 ${KIN_CAP} 位`);
     const id = Number(db.run('INSERT INTO kin(user_id, name, birth_date, created_at) VALUES(?,?,?,?)', u.id, name, date, nowIso()).lastInsertRowid);
     return kinOut(chartOf(u), db.get('SELECT * FROM kin WHERE id = ?', id), paidPlus(u));
   });
@@ -2257,7 +2260,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   chatApi(route);
   registerPet({ route, db, requireUser, chartOf, paidPlus, HttpError, bad });
   registerHome({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, requireSharing, chartOf, nowIso, bjDay, paidPlus, limit });
-  names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
+  names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, yearlyPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
 
   // 订阅到手机日历：订阅链接里只有一个随机令牌，可以重置
   const publicBase = (req) => env.PUBLIC_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers['x-forwarded-host'] || req.headers.host}${BASE}`;
@@ -2309,12 +2312,9 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   route('GET', '/api/membership', async ({ req }) => {
     const u = requireUser(req);
     const orders = db.all("SELECT * FROM orders WHERE user_id = ? AND status != 'closed' ORDER BY id DESC LIMIT 50", u.id).map((o) => orderOut(o, false));
-    // 会员页上「已经为你准备好」的几样预告都从第一喜用来（幸运元素、吉方位、心灵音乐的调式）；没填生日就不给
-    const c = u.birth_date ? chartOf(u) : null;
-    const mine = c ? { luck: c.xi[0] } : null;
     const pay = paymentOptions();
     if (u.iap?.active) { pay.alipay = false; pay.gumroad = null; }
-    return { access: access(u), orders, pay, mine, apple: u.iap, userId: u.id, nameUnlocked: unlocked(u, 'name'), ...priceInfo() };
+    return { access: access(u), orders, pay, apple: u.iap, userId: u.id, nameUnlocked: unlocked(u, 'name'), name: onceOffer(u, 'name'), ...priceInfo() };
   });
   route('POST', '/api/pay/orders', async ({ req, ip, body }) => {
     if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');

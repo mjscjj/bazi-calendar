@@ -136,3 +136,16 @@ test('Apple: sandbox is session-local, restored production name can be revoked',
   assert.equal((await web('membership')).nameUnlocked, false);
   await a('me/delete', { password: '12345678' });
 });
+
+test('Apple: the yearly plan includes the Chinese name, the monthly one does not', async t => {
+  const { login } = await setup(t);
+  const a = await login('test@example.com');
+  const { appAccountToken: token } = await a(account);
+  await a(sync, { jws: tx(token) });
+  let m = await a('membership');
+  assert.equal(m.apple.active, true);
+  assert.equal(m.name.member, false);
+  await a(sync, { jws: tx(token, { productId: bundleId + '.plus.yearly', transactionId: '101', purchaseDate: time + 1, expiresDate: time + 52 * week }) });
+  m = await a('membership');
+  assert.equal(m.name.member, true);
+});

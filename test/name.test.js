@@ -1,4 +1,4 @@
-// Your Chinese name: the teaser keeps the given names on the server; they unlock with real paid membership (not the beta's
+// Your Chinese name: the teaser keeps the given names on the server; they unlock with a yearly membership (not the beta's
 // everyone-is-a-member), a one-time Gumroad purchase (its own product, forwarded between the two copies like membership)
 // or an Alipay order of the new kind. The model may only use characters from the library: anything
 // else is sent back with the reason. The model and the speech model are a fake fetch here.
@@ -165,10 +165,27 @@ test('every try counts against the daily limit, failed ones too, so the model is
   assert.equal(st.gensLeft, 1); assert.equal(st.name.input.given, 'Ana', 'the made name is kept');
 });
 
-test('real paid membership includes the name: three names, pick one, hear it once, seal and certificate', async () => {
+// a paid yearly membership (or, with days 30, a monthly one)
+const yearly = (db, id, days = 365) => { const now = new Date().toISOString(), end = new Date(Date.now() + days * 86400000).toISOString();
+  db.run('UPDATE users SET member_until = ? WHERE id = ?', end, id);
+  db.run("INSERT INTO orders(out_trade_no, user_id, amount_cents, days, subject, status, created_at, expires_at, paid_at, product) VALUES(?,?,?,?,?,'paid',?,?,?,'member')", `T${db === usDb ? 'u' : 's'}${id}-${days}`, id, 2999, days, 'member', now, end, now); };
+
+test('a monthly membership or free member days do not include the name; a yearly one does', async () => {
+  const c = await person(us.base, 'monthly@example.com'), id = uid(usDb, 'monthly@example.com');
+  await c('POST', '/api/name', { given: 'Emily', family: 'Smith' });
+  usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 7 * 86400000).toISOString(), id); // days from an invite
+  assert.equal((await c('POST', '/api/name/unlock')).status, 402);
+  yearly(usDb, id, 30);
+  assert.equal((await c('GET', '/api/name')).data.offer.member, false); assert.equal((await c('POST', '/api/name/unlock')).status, 402);
+  assert.equal((await c('GET', '/api/membership')).data.name.member, false);
+  yearly(usDb, id);
+  assert.equal((await c('GET', '/api/membership')).data.name.member, true); assert.equal((await c('POST', '/api/name/unlock')).status, 200);
+});
+
+test('a yearly membership includes the name: three names, pick one, hear it once, seal and certificate', async () => {
   const c = await person(us.base, 'member@example.com');
   await c('POST', '/api/name', { given: 'Emily', family: 'Smith', vibe: 'poetic' });
-  usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 30 * 86400000).toISOString(), uid(usDb, 'member@example.com'));
+  yearly(usDb, uid(usDb, 'member@example.com'));
   assert.equal((await c('GET', '/api/name')).data.offer.member, true);
   const r = await c('POST', '/api/name/unlock');
   assert.equal(r.status, 200);
@@ -262,7 +279,7 @@ test('what the name needs is explained first, and they choose the surname themse
   assert.equal(n.surname, null); assert.equal(n.candidates, undefined, 'still locked');
   // the names follow the surname: with none, the two characters stand alone, on the certificate and the recording too
   const id = uid(usDb, 'choose@example.com');
-  usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 30 * 86400000).toISOString(), id);
+  yearly(usDb, id);
   n = (await c('POST', '/api/name/unlock')).data.name;
   assert.deepEqual([n.candidates[0].full, n.candidates[0].pinyin, n.candidates[0].surname], ['雅琳', 'Yǎlín', null]);
   await c('POST', '/api/name/choose', { i: 0 });
@@ -284,7 +301,7 @@ test('a name made before there were three surnames still opens', async () => {
   await c('POST', '/api/name', { given: 'Emily', family: 'Smith' });
   const r = JSON.parse(usDb.get('SELECT result FROM names WHERE user_id = ?', id).result);
   usDb.run('UPDATE names SET result = ? WHERE user_id = ?', JSON.stringify({ surname: r.surnames[0], elementNote: r.elementNote, xi: r.xi, candidates: r.candidates.map(({ notes, ...x }) => x) }), id);
-  usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 30 * 86400000).toISOString(), id);
+  yearly(usDb, id);
   const n = (await c('POST', '/api/name/unlock')).data.name;
   assert.deepEqual(n.surnames.map((x) => x.c), ['史']); assert.equal(n.candidates[0].full, '史雅琳'); assert.equal(n.candidates[0].chars[0].note, null);
 });
@@ -334,7 +351,7 @@ test('a one-time purchase paid after the name was already unlocked is logged for
   const c = await person(us.base, 'twice@example.com');
   await c('POST', '/api/name', { given: 'Kim', family: 'Park' });
   const g = (await c('POST', '/api/pay/gumroad', { product: 'name' })).data; // checkout opened, then unlocked through membership
-  usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 86400000).toISOString(), uid(usDb, 'twice@example.com'));
+  yearly(usDb, uid(usDb, 'twice@example.com'));
   assert.equal((await c('POST', '/api/name/unlock')).status, 200);
   errors.length = 0;
   assert.equal(await ping(us.base, { product_id: NAME, sale_id: 'N7', 'url_params[ref]': g.order.outTradeNo, price: '999' }), 200);
@@ -375,7 +392,7 @@ test('Alipay: an order of the name kind costs ¥48, adds no days and unlocks whe
   const d = await person(sg.base, 'alipay2@example.com');
   await d('POST', '/api/name', { given: 'Li', family: 'Wong' });
   const o2 = (await d('POST', '/api/pay/orders', { product: 'name' })).data;
-  sgDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 86400000).toISOString(), uid(sgDb, 'alipay2@example.com'));
+  yearly(sgDb, uid(sgDb, 'alipay2@example.com'));
   assert.equal((await d('POST', '/api/name/unlock')).status, 200);
   errors.length = 0;
   const body = new URLSearchParams({ app_id: 'app', trade_status: 'TRADE_SUCCESS', out_trade_no: o2.order.outTradeNo, trade_no: 'A2', total_amount: '48.00', buyer_logon_id: 'b***' }).toString();
@@ -398,7 +415,7 @@ test('deleting the account removes the name and its unlocks', async () => {
   const c = await person(us.base, 'gone@example.com');
   await c('POST', '/api/name', { given: 'Ana', family: 'Lopez' });
   const id = uid(usDb, 'gone@example.com');
-  usDb.run('UPDATE users SET member_until = ? WHERE id = ?', new Date(Date.now() + 86400000).toISOString(), id);
+  yearly(usDb, id);
   await c('POST', '/api/name/unlock');
   assert.equal((await c('POST', '/api/me/delete', { password: 'name-pass1' })).status, 200);
   assert.equal(usDb.get('SELECT COUNT(*) n FROM ai_permissions WHERE user_id = ?', id).n, 0);
@@ -432,7 +449,7 @@ test('they choose the characters themselves: families by element with the plain 
   // no name of their own was asked for, so no surname: two characters on their own
   const n = r.data.name;
   assert.deepEqual(n.picks.map((x) => x.c), picks); assert.equal(n.surname, null); assert.deepEqual(n.input, { given: '', family: '', vibe: 'gentle' });
-  usDb.run('UPDATE users SET member_until = ? WHERE username = ?', new Date(Date.now() + 86400000).toISOString(), 'picks@example.com');
+  yearly(usDb, uid(usDb, 'picks@example.com'));
   const open = (await c('POST', '/api/name/unlock')).data.name;
   assert.deepEqual(open.candidates.map((x) => x.full), fine.names.map((x) => x.given));
 });

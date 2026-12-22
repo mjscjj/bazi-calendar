@@ -42,7 +42,7 @@ await p.goto(base + '#/oracle'); await p.reload(); await p.waitForSelector('#q')
 await ritual('Should I take the new job?');
 await shot('o1-reading-free', true);
 check(await p.locator('#moreOffer').isVisible(), 'a quiet “Ask about another matter” for non-members');
-check(await p.locator('.deep').count() === 0 && await p.locator('.orc-more').count() === 0, 'no member rows for non-members');
+check(await p.locator('.deep .deep-tag').count() === 1 && await p.locator('.orc-more').count() === 0, 'the master’s reading is marked as a member’s part');
 
 step('the Plus offer: the custom first, prices from the server');
 await p.click('#moreOffer'); await p.waitForSelector('.moreoffer'); await p.waitForFunction(() => document.querySelector('#moPrice')?.textContent.trim().length > 1); await p.waitForTimeout(300);
@@ -50,8 +50,8 @@ await shot('o2-offer');
 const offer = await p.evaluate(() => document.querySelector('.moreoffer').innerText);
 check(/one lot answers one matter/i.test(offer) && /US\$4\.99/.test(offer), 'explains the custom and shows the monthly price');
 check(!/redraw|draw again for the same|pouch/i.test(offer.replace(/never draw again for the same question/i, '')), 'never sells a redraw or pouches');
-await p.click('#moPlus'); await p.waitForSelector('.plus-perks'); await p.waitForTimeout(400);
-check(/Extra questions for the Oracle/.test(await p.locator('.plus-perks').innerText()) && !(await p.locator('.plus-perks li.soon:has-text("Oracle")').count()), 'Plus lists the Oracle perk as available');
+await p.click('#moPlus'); await p.waitForSelector('.nat-perks'); await p.waitForTimeout(400);
+check(/Three lots a day/.test(await p.locator('.nat-perks').innerText()), 'the membership page says three lots a day');
 await shot('o3-plus', true);
 
 step('real paid membership: the lot master’s reading');
@@ -77,7 +77,7 @@ await shot('o10-second-lot', true);
 check(await p.locator('.orc-matters button').count() === 2, 'today’s two matters on top');
 check(/2 of 3 matters today/.test(await p.locator('.orc-more').innerText()), 'counts the matters');
 await p.click('.orc-matters button >> nth=0'); await p.waitForTimeout(500);
-check(await p.locator('.deep-row small').innerText().then((s) => /Tap to open/.test(s)), 'the first lot keeps its reading');
+check(await p.locator('.deep-row small').innerText().then((s) => /Your answer is ready/.test(s)), 'the first lot keeps its reading');
 
 step('the name seal on the lot card and the share image');
 const uid = (() => { const db = new DatabaseSync(dbPath); try { return db.prepare('SELECT id FROM users WHERE username = ?').get(email).id; } finally { db.close(); } })();

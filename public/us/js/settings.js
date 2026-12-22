@@ -1,7 +1,7 @@
 import { aiSettings, toggleAI } from './ai-permissions.js';
 // Settings: birth details (all picked, none typed), name, appearance, sounds, lock screen, calendar app, help and account.
 // Works for guests too: their birth details stay on this phone.
-import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh, plusHidden, iosApp, applyTheme } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh, isMember, plusHidden, iosApp, applyTheme } from './core.js';
 import { pickDate, pickTime, pickCity, timeLabel, cityLabel, loadCityNames } from './pickers.js';
 import { needAccount, setGuest, loginMethods } from './onboard.js';
 import { langName } from './i18n.js';
@@ -28,7 +28,7 @@ export function pageSettings() {
         <button data-a="name"><span>${t('First name')}</span><small>${esc(u.nickname || t('Add'))} ›</small></button>
         <div class="setrow"><span>${t('Email')}</span><small>${esc(u.username)}</small></div>
         <button data-a="methods"><span>${t('Sign-in methods')}</span><small>›</small></button>
-        ${plusHidden() ? '' : `<a href="#/plus"><span>${t('Membership')}</span><small>${S.me.access?.memberUntil ? t('Member until {date}', { date: fmt(S.me.access.memberUntil.slice(0, 10), 'long') }) : t('Become a member')} ›</small></a>`}</div></div>`
+        ${plusHidden() ? '' : `<a href="#/plus"><span>${t('Membership')}</span><small>${isMember() ? t('Member until {date}', { date: fmt(S.me.access.memberUntil.slice(0, 10), 'long') }) : t('Become a member')} ›</small></a>`}</div></div>`
       : `<div class="sec"><div class="card"><h3 class="h3">${t('Keep your days on any device')}</h3><p class="small" style="margin:4px 0 12px;color:var(--ink-2)">${t('A free account keeps your collection, moods, plans, oracle journal and friends.')}</p><div class="btnrow"><button class="btn sm" id="stSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div></div>`}
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('App')}</h2></div><div class="card linklist">
       <button data-a="lang"><span>${t('Language')}</span><small>${langName()} ›</small></button>

@@ -80,7 +80,6 @@
  "You must be 13 or older. Keep your password private. You can delete your account at any time in Settings.": "你必须年满 13 岁。请保管好你的密码。你可以随时在设置里删除账号。",
  "Fair use": "合理使用",
  "Don't misuse the service, try to break it, or scrape it. We may suspend accounts that do.": "请勿滥用本服务、试图破坏它或抓取其数据。对有此类行为的账号，我们可能会暂停使用。",
- "Flow Day Plus": "Flow Day Plus",
  "Changes": "变更",
  "We may update the service and these terms. If the changes are significant we will tell you in the app.": "我们可能会更新本服务和本协议。如有重大变更，我们会在应用内告诉你。",
  "Privacy Policy": "隐私政策",
@@ -292,8 +291,6 @@
  "1 reading left today": "今天还有 1 次解读",
  "{n} readings left today": "今天还有 {n} 次解读",
  "Bring a matter and ask": "带一件心事来问",
- "Yours this {month}": "{month}，为你而写",
- "Unlock": "解锁",
  "New for {month}": "{month}新歌",
  "Name": "名字",
  "Map": "地图",
@@ -301,7 +298,6 @@
  "Match": "合拍",
  "Until {date}": "至 {date}",
  "Chinese Name": "中文名",
- "Trial": "试用",
  "Plenty": "最旺",
  "Short": "最缺",
  "Outer arrows: each feeds the next": "外圈绿箭头：相生，一个养着下一个",
@@ -315,5 +311,10 @@
  "Care": "养护",
  "The elements to top up, one card each.": "你需要补的五行，一个一张卡。",
  "Your {el} is already strong ({pct}% of your five). More of it tips you off balance, so go easy on what feeds it.": "你的{el}已经偏多（占五行的 {pct}%），再补就失衡了，所以给它添能量的东西要少吃。",
- "Looking back": "月度回顾"
+ "Looking back": "月度回顾",
+ "See the field that suits you best": "看看最适合你的方向",
+ "Your first song": "你的第一首歌",
+ "Made from your birthday": "由你的生日而来",
+ "Your first song · {month}": "你的第一首歌 · {month}",
+ "A new song on the 1st of every month, and all of them kept here": "每月 1 号一首新歌，都替你留在这里"
 }

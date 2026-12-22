@@ -1,14 +1,14 @@
 // Terms of Use and Privacy Policy: the one copy of the text. The app shows it at #/terms and #/privacy (me.js),
 // the server also serves it as plain pages at /terms and /privacy (us-seo.js) for app reviewers and search.
 // t is the translator: the app passes its t(); the server passes the identity, so those pages are in English.
-export const LEGAL_UPDATED = '2026-12-19';
+export const LEGAL_UPDATED = '2026-12-22';
 export const legal = (t) => ({
   terms: [t('Terms of Use'), [
     [null, t('Flow Day is a daily calendar and reflection app based on the traditional Chinese sexagenary calendar. By creating an account you agree to these terms.')],
     [t('For reflection and fun'), t('Readings, scores, best days and pairings are generated from calendar rules. They are not predictions and not medical, legal, financial or professional advice. Please make important decisions with your own judgment.')],
     [t('Your account'), t('You must be 13 or older. Keep your password private. You can delete your account at any time in Settings.')],
     [t('Fair use'), t('Don\'t misuse the service, try to break it, or scrape it. We may suspend accounts that do.')],
-    [t('Flow Day Plus'), t('During the beta, most of Flow Day is free for everyone. Some features, starting with your Chinese name, need a paid membership or a one-time purchase; a paid membership includes one Chinese name. Your member time starts when you pay. Card and PayPal payments are billed by Gumroad as the merchant of record: memberships renew automatically until you cancel from your Gumroad receipt, and one-time purchases don\'t renew. Alipay payments, where offered, cover a set number of days or one purchase and do not renew. If something goes wrong with a payment, send us feedback in Settings.')],
+    [t('Flow Day Signature'), t('Every feature of Flow Day has a free part. A paid membership, Flow Day Signature, opens the rest while it lasts; what you get is listed on the membership page. A Chinese name can be bought once, and one is included with a yearly membership, not with a monthly one or with free member days. Your member time starts when you pay. Card and PayPal payments are billed by Gumroad as the merchant of record: memberships renew automatically until you cancel from your Gumroad receipt, and one-time purchases don\'t renew. Alipay payments, where offered, cover a set number of days or one purchase and do not renew. If something goes wrong with a payment, send us feedback in Settings.')],
     [t('App Store purchases'), t('Apple subscriptions renew automatically until canceled. Manage or cancel them in Membership or your Apple account settings. Deleting your Flow Day account does not cancel your subscription. One-time purchases do not renew.')],
     [t('Changes'), t('We may update the service and these terms. If the changes are significant we will tell you in the app.')],
     [t('Data sources'), t('Birth place locations and time zones come from GeoNames (geonames.org), licensed under CC BY 4.0.')],

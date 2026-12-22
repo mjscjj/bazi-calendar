@@ -350,37 +350,43 @@ export function makeReader(env, fetchImpl = globalThis.fetch) {
   } };
 }
 
-// ---------- 接口：会员功能（真付费） ----------
+// ---------- 接口：没付费的能读一次自己的户型图，看总分和最该改的一处；会员看全部 ----------
 export function registerHome({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, requireSharing, chartOf, nowIso, bjDay, paidPlus, limit }) {
   const reader = makeReader(env, fetchImpl), EL = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
   const person = (u) => { const c = chartOf(u); return { xi: c.xi.map((i) => EL[i]), ji: c.ji.map((i) => EL[i]) }; };
   const today = () => { const [y, m, d] = bjDay().split('-').map(Number); return new Date(y, m - 1, d); };
-  const report = (u, plan) => { const r = optimize(plan, person(u), { date: today() }); return { plan, before: r.before, after: r.after, steps: r.steps, better: r.plan, heat: r.heat, you: person(u) }; };
-  const member = (u) => { if (!paidPlus(u)) throw new HttpError(402, '家居风水是专属会员的功能', { error: 'need_plus' }); };
+  const report = (u, plan) => {
+    const r = optimize(plan, person(u), { date: today() }), you = person(u);
+    if (paidPlus(u)) return { plan, before: r.before, after: r.after, steps: r.steps, better: r.plan, heat: r.heat, you };
+    // 没付费的：现在的总分和加分最多的那一处改动；四项分数、今年的飞星、其余改动和改完的分数都不发
+    const { total, facing, eight } = r.before, top = r.steps.slice().sort((a, b) => b.gain - a.gain)[0];
+    return { plan, before: { total, facing, eight }, steps: top ? [{ ...top, n: 1 }] : [], more: Math.max(0, r.steps.length - 1), heat: { before: r.heat.before }, you };
+  };
   const saved = (u) => { const row = db.get('SELECT plan, updated_at FROM home_plans WHERE user_id = ?', u.id); if (!row) return null; try { return { plan: normalize(JSON.parse(row.plan)), at: row.updated_at }; } catch { return null; } };
+  const save = (u, plan) => db.run('INSERT INTO home_plans(user_id, plan, updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET plan = excluded.plan, updated_at = excluded.updated_at', u.id, JSON.stringify({ ...plan, doors: plan.doors.filter((d) => !d.auto) }), nowIso());
   route('GET', '/api/home', async ({ req }) => {
     const u = requireUser(req);
     if (!u.birth_date) throw new HttpError(409, '请先填写出生信息', { error: 'need_birth' });
-    const plus = paidPlus(u), s = plus ? saved(u) : null;
-    // 没付费的：拿一套样板间按他自己的喜用算一遍，当预览
-    if (!plus) return { member: false, sample: report(u, normalize(STARTERS.one)) };
-    return { member: plus, canRead: !!reader.mode, saved: s?.at || null, report: s ? report(u, s.plan) : null };
+    const s = saved(u);
+    return { member: paidPlus(u), canRead: !!reader.mode, saved: s?.at || null, report: s ? report(u, s.plan) : null };
   });
   // 试算：改一下就看分，不存
   route('POST', '/api/home/score', async ({ req, body }) => {
-    const u = requireUser(req); member(u);
+    const u = requireUser(req);
     let plan; try { plan = normalize(body.plan); } catch { throw bad('户型不对'); }
     return { report: report(u, plan) };
   });
   route('POST', '/api/home/plan', async ({ req, body }) => {
-    const u = requireUser(req); member(u);
+    const u = requireUser(req);
     let plan; try { plan = normalize(body.plan); } catch { throw bad('户型不对'); }
-    db.run('INSERT INTO home_plans(user_id, plan, updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET plan = excluded.plan, updated_at = excluded.updated_at', u.id, JSON.stringify({ ...plan, doors: plan.doors.filter((d) => !d.auto) }), nowIso());
+    save(u, plan);
     return { saved: true, report: report(u, plan) };
   });
   route('DELETE', '/api/home/plan', async ({ req }) => { const u = requireUser(req); db.run('DELETE FROM home_plans WHERE user_id = ?', u.id); return { ok: true }; });
   route('POST', '/api/home/read', async ({ req, body }) => {
-    const u = requireUser(req); member(u);
+    const u = requireUser(req), plus = paidPlus(u);
+    // 没付费的每个账号读一次：读成了就存下来，存着户型就是读过了
+    if (!plus && saved(u)) throw new HttpError(402, '免费可以读一张户型图，读更多是专属会员的功能', { error: 'need_plus' });
     if (!reader.mode) throw new HttpError(503, '暂时读不了图，先自己画一个吧', { error: 'no_reader' });
     requireSharing(u, 'home');
     const img = String(body.image || '');
@@ -388,6 +394,8 @@ export function registerHome({ route, db, env, log, fetch: fetchImpl, HttpError,
     if (!limit(`home-read:${u.id}`, 12, 24 * 3600e3)) throw new HttpError(429, '今天读图的次数用完了，明天再来，或者自己画', { error: 'read_limit' });
     let out; try { out = await reader.read(img); } catch (e) { log.error?.(`home read: ${e.message}`); throw new HttpError(502, '没读出来，再试一次或者自己画', { error: 'read_failed' }); }
     if (!out?.is_plan || !out.rooms?.length) throw new HttpError(422, '这张图看起来不是户型图', { error: 'not_plan' });
-    return { plan: normalize(out), northKnown: !!out.north_known };
+    const plan = normalize(out);
+    if (!plus) save(u, plan);
+    return { plan, northKnown: !!out.north_known, ...(plus ? {} : { report: report(u, plan) }) };
   });
 }

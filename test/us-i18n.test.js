@@ -33,7 +33,7 @@ test('the account keeps its language, and the Chinese calendar feed works, also 
   for (let i = 1; i <= 30; i++) db.run('INSERT OR IGNORE INTO usage_days(user_id, day, created_at) VALUES(?,?,?)', u.id, `2025-01-${String(i).padStart(2, '0')}`, new Date().toISOString());
   const r = await fetch(base + path);
   assert.equal(r.status, 200);
-  assert.match(await r.text(), /Flow Day 会员已到期/);
+  assert.match(await r.text(), /Flow Day 专属会员已到期/);
 });
 
 test('a shared sign link with ?lang=zh previews and opens in Chinese; without it, English', async () => {
@@ -120,7 +120,7 @@ test('the account takes any of the four languages, and the calendar feed follows
     assert.equal((await c('PUT', '/api/me/settings', { lang: l })).data.user.lang, l);
     const path = new URL((await c('GET', '/api/me/calendar-feed')).data.url).pathname;
     const ics = await (await fetch(base + path)).text();
-    assert.match(ics, l === 'es' ? /Flow Day Plus terminó|Mejores horas/ : /會員已到期|好時段/); // this account's free days are used up (first test)
+    assert.match(ics, l === 'es' ? /Flow Day Signature terminó|Mejores horas/ : /會員已到期|好時段/); // this account's free days are used up (first test)
   }
   assert.equal((await c('PUT', '/api/me/settings', { lang: 'fr' })).status, 400);
 });

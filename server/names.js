@@ -191,7 +191,7 @@ export function makeNamer(env, lib, fetchImpl = globalThis.fetch, log = console)
 }
 
 // ---------- 接口 ----------
-export function registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl = globalThis.fetch, HttpError, bad, requireUser, chartOf, bjDay, nowIso, paidPlus, unlocked, grantUnlock, nameOffer, limit, namer: injected }) {
+export function registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl = globalThis.fetch, HttpError, bad, requireUser, chartOf, bjDay, nowIso, yearlyPlus, unlocked, grantUnlock, nameOffer, limit, namer: injected }) {
   const lib = loadNameLibrary();
   const namer = injected || makeNamer(env, lib, fetchImpl, log);
   const DAILY = parseInt(env.NAME_DAILY || '3', 10) || 3;
@@ -315,12 +315,12 @@ export function registerNames({ requireSharing, route, db, env, log, fetch: fetc
     return out(u, req);
   });
 
-  // 解锁：已解锁直接返回；真付费会员用会员含的那一个；否则要付款
+  // 解锁：已解锁直接返回；年付会员用会员含的那一个；否则要付款
   route('POST', '/api/name/unlock', async ({ req }) => {
     const u = requireUser(req);
     if (!rowOf(u)) throw bad('Make your name first.');
     if (!unlocked(u, 'name')) {
-      if (!paidPlus(u)) throw new HttpError(402, 'Unlock your name to see it.', { error: 'need_pay', offer: nameOffer(u) });
+      if (!yearlyPlus(u)) throw new HttpError(402, 'Unlock your name to see it.', { error: 'need_pay', offer: nameOffer(u) });
       // TestFlight must not create a permanent unlock on the website.
       if (u.claimAppleName) { u.claimAppleName(); u.iap.name = true; }
       else grantUnlock(u.id, 'name', 'member', null);

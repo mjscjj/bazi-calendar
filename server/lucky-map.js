@@ -164,17 +164,13 @@ export function luckyPlaces(home, els, { lang = '', xi = els, ji = [] } = {}) {
   });
   return { dirs, bands };
 }
-// 没开通的人看到的：每档、每个方位各有几个地方（不给位置，免得对着地图就猜出是哪儿），外加一个完整的例子
+// 没开通的人看到的：每档各有几个地方，外加一个完整的例子
 export function teaser(bands) {
   // 例子取主方位上最值得去的那个：先看短途，再看远行，最后周边
   const sample = [1, 2, 0].map((i) => bands[i].places.filter((p) => p.rank === 0).sort((a, b) => b.w - a.w)[0]).find(Boolean) || null;
   return {
-    sample: sample && { ...sample, score: undefined, w: undefined },
-    bands: bands.map((b) => {
-      const by = new Map();
-      for (const p of b.places) if (p.id !== sample?.id) by.set(p.dir, (by.get(p.dir) || 0) + 1);
-      return { key: b.key, min: b.min, max: b.max, count: b.places.length, hidden: [...by].map(([deg, n]) => ({ deg, n })) };
-    }),
+    sample: sample && { ...sample, w: undefined },
+    bands: bands.map((b) => ({ key: b.key, min: b.min, max: b.max, count: b.places.length })),
   };
 }
 // 城市指南：大家都知道的城市里，哪几座最合这个人（适合长住、旅行），哪几座最耗他（去了要多留意）。

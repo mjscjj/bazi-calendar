@@ -71,9 +71,7 @@
  "One lot, one matter": "一签一事",
  "At the temple, one lot answers one matter. You never draw again for the same question hoping for a better lot, but you may bring a different matter to the tube.": "在庙里，一支签只答一件事。不会为了同一个问题再求，盼着换一支更好的签；但另一件事，可以再到签筒前问。",
  "Up to three different matters a day, each with its own lot and its own moon blocks": "一天最多问三件不同的事，每件事各求一支签、各掷一次筊",
- "See Flow Day Plus": "看看 Flow Day Plus",
  "Today's lot stays yours.": "今天的签还是你的。",
- "Flow Day Plus from {price} a month": "Flow Day Plus 每月 {price} 起",
  "You asked": "你问的是",
  "Show your question": "显示我问的事",
  "Hide your question": "隐藏我问的事",
@@ -101,5 +99,6 @@
  "cast for {when}": "起于 {when}",
  "Noting this moment": "记下这一刻",
  "Weighing it with your birthday": "对照你的生日",
- "Reading the four lines of your lot": "细读这支签的四句"
+ "Reading the four lines of your lot": "细读这支签的四句",
+ "{brand} from {price} a month": "{brand}每月 {price} 起"
 }

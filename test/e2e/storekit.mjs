@@ -25,8 +25,6 @@ const base = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
   for (const [page, trigger, result] of [
-    ['music', '.sg-unlock', '#sgPlay'],
-    ['friends', '#addKin', '#kinForm'],
     ['name', '#nmBuy', '.nm-cand'],
     ['oracle', '#moreOffer', '#moreBack'],
     ['oracle', '.deep-row', '.deep-card'],
@@ -130,20 +128,10 @@ try {
       await post('draws/today', { date, question: 'Should I take the new job?' });
       await post('draws/today/toss', { date });
     }
-    if (page === 'music') {
-      let first = true;
-      await p.route('**/api/pay/apple/sync', r => {
-        if (first) {
-          first = false;
-          return r.abort();
-        }
-        return r.continue();
-      });
-    }
     await p.goto(base + '/?lang=en#/' + page);
     await p.click(trigger);
     await p.waitForSelector('#iapBuy');
-    assert.equal(await p.locator('.iap-panel input').count(), page === 'name' ? 3 : 2);
+    assert.equal(await p.locator('.iap-panel input').count(), 2);
     if (page === 'plus') await p.check('input[value=monthly]');
     if (process.env.SHOTS) await p.waitForTimeout(400);
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/' + page + '.png' });

@@ -1,7 +1,7 @@
 // Flow Day — entry and routing. Same backend and features as the Chinese edition (流日历), in English.
 // Tabs: Today / Calendar / Oracle / Friends; You and Settings open from the avatar. Without an account the app still
 // works on a birthday kept on this phone; saving things asks for a free account.
-import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords, plusHidden, PLUS_PAGES, applyTheme, loading, iosApp } from './js/core.js';
+import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords, isMember, plusHidden, PLUS_PAGES, applyTheme, loading, iosApp } from './js/core.js';
 import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth, pageMail, authResult, resumeEmailCode, clearUnrelatedDraft } from './js/onboard.js';
 import { hasStore, syncStore } from './js/storekit.js';
 import { t, lang, chosen, loadLang, early, save as saveLang } from './js/i18n.js';
@@ -159,10 +159,11 @@ function render() {
 function topRight(page) {
   const p = you(), mine = ['me', 'settings', 'collection', 'recap', 'lockscreen'].includes(page);
   const badge = hasStore() ? 'Plus' : t('Signature member');
-  const paid = Date.parse(S.me?.access?.memberUntil) > Date.now(); // a real paid member (the beta's everyone-is-a-member doesn't count)
+  const paid = isMember(); // a real paid member (the beta's everyone-is-a-member doesn't count)
   $('#topRight').innerHTML = `<button class="toplang" id="langBtn" aria-label="${esc(t('Language'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>${langShort()}</span></button>${!S.me && !['signin', 'reveal', 'needbirth'].includes(page) ? `<a class="toplink" href="#/signin${['plus', 'name'].includes(page) ? '?next=' + page : ''}">${t('Sign in')}</a>` : ''}
     ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip${paid ? ' paid' : ''}" href="#/me" aria-label="${esc(t('You · {name} — your energy card', { name: p.name }))}${paid ? ' · ' + esc(badge) : ''}"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>${paid ? `<i aria-hidden="true">✦</i> ${badge}` : t('You')}</small>${esc(p.name)}</span></a>` : ''}`;
 }
+document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-up]'); if (a) track('us_plus_entry', { from: a.dataset.up }); }); // which feature led to the membership page
 $('#topRight').addEventListener('click', (e) => { if (e.target.closest('#langBtn')) langSheet(); });
 addEventListener('hashchange', render);
 addEventListener('flowday:badge', () => topRight(location.hash.split('/')[1]));

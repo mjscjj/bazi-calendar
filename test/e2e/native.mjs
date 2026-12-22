@@ -1,7 +1,7 @@
 // Local only. Stub the iOS plugin FlowDayNative and check the website uses it:
 // Settings → Daily reminder (pick a time, turn off, permission denied) and the share sheet / invite going through the native sheet.
 // Without the plugin (a browser) the reminder row must not show.
-// In the app with in-app purchase off, someone who isn't a member sees nothing for sale: no locks, no membership page; a member still does.
+// In the app with in-app purchase off, someone who isn't a member sees the free part of every feature and nothing for sale: no locks, no membership page; a member still does (membership.mjs walks the features).
 import assert from 'node:assert/strict';
 import { openDb } from '../../server/db.js';
 import { createServer } from '../../server/app.js';
@@ -80,17 +80,17 @@ try {
       assert.ok(inv.url.includes('/i/') && inv.text, 'invite shared natively');
     }
     if (!deny) {
-      // nothing for sale in the app while in-app purchase is off: no members' corner, no membership links, no locked buttons
-      await p.goto(base + '/#/me'); await p.waitForSelector('.me-top');
-      assert.equal(await p.locator('#sig').count(), 0, 'no members corner');
+      // nothing for sale in the app while in-app purchase is off: no way to membership, no locked buttons
+      await p.goto(base + '/#/me'); await p.waitForSelector('#sig');
+      assert.equal(await p.locator('#sig a[href="#/plus"], #sig a[href="#/name"]').count(), 0, 'the features, without the way to membership');
       await p.goto(base + '/#/me?tab=trail'); await p.waitForSelector('.me-links');
       assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership link on You');
       await p.goto(base + '/#/settings'); await p.waitForSelector('[data-a=out]');
       assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership row in Settings');
       assert.equal(await p.locator('#getApp').count(), 0, 'no App Store link inside the app');
       await p.goto(base + '/#/friends'); await p.waitForSelector('#invite');
-      assert.equal(await p.locator('#addKin').count(), 0, 'no members-only button on Friends');
-      for (const pg of ['plus', 'name', 'house', 'music', 'map']) {
+      assert.equal(await p.locator('#addKin').count(), 1, 'one person by birthday is free');
+      for (const pg of ['plus', 'name']) {
         await p.goto(base + '/#/' + pg); await p.waitForFunction(() => location.hash === '#/me');
       }
       await p.goto(base + '/#/terms'); await p.waitForSelector('#view h1');

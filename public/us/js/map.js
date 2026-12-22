@@ -1,9 +1,9 @@
 // Lucky Map: where to travel from the city you live in, by your lucky directions; whether a city suits you (its own
-// elements against yours); and when to set off. Every city is shown as a boarding pass (the pieces are in mapname.js). For members; everyone else sees their direction, their own city and a preview.
+// elements against yours); and when to set off. Every city is shown as a boarding pass (the pieces are in mapname.js). Everyone sees their direction, one place on the map, the city that suits them best and how their own city sits with them; all the cities and the best days to set off are for members.
 // The map is a Mercator one on purpose: on it a compass direction is a straight line, so "east" is simply to the right,
 // and the beam drawn for a direction frames exactly the places the server picked for it (server/lucky-map.js).
 // The land outline is public/us/geo/land.json (scripts/make-map.mjs).
-import { $, $$, esc, S, api, t, zh, hz, lang, you, art, elOf, elStyle, loading, fmt, parse, hourRange, WEEK_LONG, LOCALE, track, openSheet, closeSheet, toast, reduced, countUp } from './core.js';
+import { $, $$, esc, S, api, t, zh, hz, lang, you, art, elOf, elStyle, loading, fmt, parse, hourRange, WEEK_LONG, LOCALE, track, openSheet, closeSheet, toast, reduced, countUp, plusHidden, sigEyebrow, upsell } from './core.js';
 import { needAccount } from './onboard.js';
 import { BRAND, elName } from './plus.js';
 import { elColor } from './songname.js';
@@ -58,10 +58,11 @@ const WATERS = () => ({ sea: t('By the sea'), nearsea: t('Not far from the sea')
 // one line per reason: what kind it is, what it says, and which elements it adds
 function reasonRow([kind, key, els, n]) {
   const label = { life: t('City life'), climate: t('Climate'), green: t('Greenery'), sun: t('Sunshine'), land: t('Land'), water: t('Waters') }[kind];
+  const h = kind === 'land' && n ? high(n) : ''; // a plain has no height
   const text = kind === 'life' ? LIVES()[key] : kind === 'climate' ? CLIMATES()[key]
     : kind === 'green' ? { lush: t('Lush and green all year'), leafy: t('Plenty of trees and green'), some: t('Green in season') }[key]
     : kind === 'sun' ? (key === 'tropic' ? t('In the tropics, with strong sun all year') : t('Low latitude, with plenty of sun'))
-    : kind === 'land' ? { plateau: t('A high plateau, {h} up', { h: high(n) }), highland: t('Up in the highlands, at {h}', { h: high(n) }), hills: t('Among hills, at {h}', { h: high(n) }), plain: t('An inland plain') }[key]
+    : kind === 'land' ? { plateau: t('A high plateau, {h} up', { h }), highland: t('Up in the highlands, at {h}', { h }), hills: t('Among hills, at {h}', { h }), plain: t('An inland plain') }[key]
     : key.split('+').map((k) => WATERS()[k]).join(' · ');
   return `<li><small>${label}</small><span>${esc(text)}</span><em>${els.map((e) => `<i style="--c:${elColor(e)}">${glyph(e)}</i>`).join('')}</em></li>`;
 }
@@ -115,7 +116,7 @@ function land() {
 }
 
 // ---------- one band's map ----------
-// the places a band shows: for a member all of them; for anyone else the one example by name and the rest as unnamed lights
+// the places a band shows: for a member all of them; for anyone else the one example
 const inBand = (m, bi, p) => p && p.km >= m.bands[bi].min && p.km < m.bands[bi].max;
 const shown = (m, bi) => (m.full ? m.bands[bi].places : inBand(m, bi, m.sample) ? [m.sample] : []);
 const countOf = (m, bi) => (m.full ? m.bands[bi].places.length : m.bands[bi].count);
@@ -179,16 +180,13 @@ function mapSvg(m, bi, rings, kept) {
     while (len > 56 && [...kept, ...spots].some((o) => hits(boxAt(len), o))) len -= 6;
     const tx = hx + ux * len, ty = hY + uy * len;
     taken.push(boxAt(len));
-    const hid = m.full ? 0 : m.bands[bi].hidden.find((x) => x.deg === d.deg)?.n || 0;
-    if (hid) { const l = Math.max(64, len * 0.56), bx = hx + ux * l, by = hY + uy * l; taken.push([bx - 24, by - 13, bx + 24, by + 13]); tags += `<g class="mp-hid" style="--c:${c}"><rect x="${f1(bx - 22)}" y="${f1(by - 11)}" width="44" height="22" rx="11"/><g transform="translate(${f1(bx - 16)} ${f1(by - 7)}) scale(.58)"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g><text x="${f1(bx + 7)}" y="${f1(by + 4)}" text-anchor="middle">×${hid}</text></g>`; }
     tags += `<g class="mp-tag${main ? '' : ' second'}" style="--c:${c}"><rect x="${f1(tx - w / 2)}" y="${f1(ty - 10.5)}" width="${f1(w)}" height="21" rx="10.5"/><text x="${f1(tx)}" y="${f1(ty + 4.2)}" text-anchor="middle">${esc(label)}</text></g>`;
   });
   // each place: a dotted route out to it, its dot, and its name on whichever side is free (beside it first, then above or below, then the corners)
   let routes = '';
   const dots = pts.map((q, i) => {
-    const X = sx(q.x), Y = sy(q.y), c = elColor(q.p.el), named = q.p.n !== undefined;
-    if (named) { const bow = 0.16 * (X < hx ? -1 : 1); routes += `<path class="mp-route${q.p.rank ? ' second' : ''}" style="--c:${c};--i:${i}" d="M${f1(hx)} ${f1(hY)}Q${f1((hx + X) / 2 + (Y - hY) * bow)} ${f1((hY + Y) / 2 - (X - hx) * bow)} ${f1(X)} ${f1(Y)}"/>`; }
-    if (!named) return `<g class="mp-dot veil" style="--c:${c};--i:${i}"><circle class="glow" cx="${f1(X)}" cy="${f1(Y)}" r="11"/><circle class="core" cx="${f1(X)}" cy="${f1(Y)}" r="7"/><text x="${f1(X)}" y="${f1(Y + 3.6)}" text-anchor="middle">?</text></g>`;
+    const X = sx(q.x), Y = sy(q.y), c = elColor(q.p.el);
+    { const bow = 0.16 * (X < hx ? -1 : 1); routes += `<path class="mp-route${q.p.rank ? ' second' : ''}" style="--c:${c};--i:${i}" d="M${f1(hx)} ${f1(hY)}Q${f1((hx + X) / 2 + (Y - hY) * bow)} ${f1((hY + Y) / 2 - (X - hx) * bow)} ${f1(X)} ${f1(Y)}"/>`; }
     const name = nameOf(q.p), w = textWidth(name, 12);
     const box = [[X + 9, Y - 8, X + 9 + w, Y + 8], [X - 9 - w, Y - 8, X - 9, Y + 8], [X - w / 2, Y - 24, X + w / 2, Y - 9], [X - w / 2, Y + 9, X + w / 2, Y + 24], [X + 7, Y - 22, X + 7 + w, Y - 7], [X - 7 - w, Y - 22, X - 7, Y - 7], [X + 7, Y + 7, X + 7 + w, Y + 22], [X - 7 - w, Y + 7, X - 7, Y + 22]].find((b) => free(b, i));
     if (box) taken.push(box);
@@ -223,19 +221,16 @@ function mapSvg(m, bi, rings, kept) {
 // ---------- a band's places, as a strip of small passes under the map ----------
 function stripHtml(m, bi) {
   const b = m.bands[bi], none = `<p class="mp-none">${bi === 2 ? t('No big cities that way from here.') : t('No big cities that way within {d} of here. Try a longer trip.', { d: far(b.max) })}</p>`;
-  const card = (p, locked, i) => `<button type="button" class="bp mini mp-tile" data-id="${p.id}" style="--i:${i}">${passStub(p)}<span class="bp-mn"><b class="bp-nm"><span>${esc(nameOf(p))}</span></b><small>${esc(whereOf(p, m.home))}</small><i>${esc(dirName(p.dir))} · ${esc(far(p.km))}</i></span>${locked ? passTear(null, t('match')) : passTear(p.score, t('match'), '', hue(p))}</button>`;
+  const card = (p, i) => `<button type="button" class="bp mini mp-tile" data-id="${p.id}" style="--i:${i}">${passStub(p)}<span class="bp-mn"><b class="bp-nm"><span>${esc(nameOf(p))}</span></b><small>${esc(whereOf(p, m.home))}</small><i>${esc(dirName(p.dir))} · ${esc(far(p.km))}</i></span>${passTear(p.score, t('match'), '', hue(p))}</button>`;
   // a member's places: the main direction first, and within a direction the ones that suit you best
-  if (m.full) return b.places.length ? b.places.slice().sort((x, y) => x.rank - y.rank || y.score - x.score).map((p, i) => card(p, false, i)).join('') : none;
-  // not a member: the one example, and the way in to the rest beside it
-  const mine = inBand(m, bi, m.sample) ? m.sample : null, total = m.bands.reduce((n, x) => n + x.count, 0);
-  return `${mine ? card(mine, true, 0) : ''}<a class="mp-tile more" href="#/plus" id="mpUnlock" style="--i:1"><span class="mp-locks" aria-hidden="true">${LOCK}${LOCK}${LOCK}</span><b>${total === 1 ? t('1 place is waiting') : t('{n} places are waiting', { n: total })}</b><small>${t('Unlock {brand} to see them all', { brand: BRAND() })}</small></a>`;
+  if (m.full) return b.places.length ? b.places.slice().sort((x, y) => x.rank - y.rank || y.score - x.score).map(card).join('') : none;
+  // not a member: the one example, and the way in to the rest beside it (the app with nothing for sale shows the example alone)
+  const mine = inBand(m, bi, m.sample) ? m.sample : null, total = m.bands.reduce((n, x) => n + x.count, 0) - (m.sample ? 1 : 0);
+  return `${mine ? card(mine, 0) : ''}${plusHidden() ? '' : `<a class="mp-tile more" href="#/plus" id="mpUnlock" style="--i:1"><span class="mp-locks" aria-hidden="true">${LOCK}${LOCK}${LOCK}</span><b>${total === 1 ? t('1 place is waiting') : t('{n} places are waiting', { n: total })}</b><small>${t('Unlock {brand} to see them all', { brand: BRAND() })}</small></a>`}`;
 }
 
 // ---------- when to set off ----------
 function whenHtml(m) {
-  if (!m.full) {
-    return `<div class="card mp-whenlock"><span>${LOCK}</span><p>${m.goodDays ? t('{n} days in the next three months are good for setting off. Members see which.', { n: m.goodDays }) : t('Members see the best days of the year to set off.')}</p></div>`;
-  }
   const best = m.best.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((d) => `<li><small>${esc(WEEK_LONG[parse(d.date).getDay()])}</small><b>${esc(fmt(d.date, 'md'))}</b>${d.hours.slice(0, 2).map((h) => `<span>${esc(hourRange(h))}</span>`).join('')}</li>`).join('');
   const most = Math.max(1, ...m.months.map((x) => x.days.length)), top = m.months.map((x) => x.days.length).sort((a, b) => b - a)[2] || 1;
   const bars = m.months.map((x, i) => { const n = x.days.length, hot = n >= top && n > 0; return `<button type="button" class="mp-mo${hot ? ' hot' : ''}" data-i="${i}" aria-pressed="false" aria-label="${esc(`${monthShort(x.month)}: ${n}`)}"><em>${hot ? n : ''}</em><i style="--h:${Math.round((n / most) * 100)}%"></i><small>${esc(monthShort(x.month))}</small></button>`; }).join('');
@@ -276,7 +271,6 @@ function findCity(title, note, pick) {
 // ---------- the guide: the cities that suit you best, and the ones to take care in ----------
 const CARE_TIPS = () => [t('Windy and restless for you. Keep a steady routine and sleep early.'), t('Hot and bright for you. Drink plenty, rest at midday, and don’t overfill your days.'), t('Heavy and damp for you. Eat light and keep moving.'), t('Dry and sharp for you. Keep warm drinks close, and go easy on yourself.'), t('Cold and damp for you. Dress warm and get into the sun when you can.')];
 function guideRow(a, i, good) {
-  if (a.locked) return `<li class="veil" style="--i:${i}"><span class="bp sm lk">${passStub(null)}<span class="bp-mn"><span class="bp-rt"><span>${t('For members')}</span></span><b class="bp-nm"></b><small></small></span>${passTear(null, t('match'))}</span></li>`;
   const why = good ? (a.el !== undefined ? t('Rich in {el}, which lifts you', { el: elName(a.el) }) : a.good?.[0] ? t('Rich in {el}, which lifts you', { el: elName(a.good[0][0]) }) : verdict(a.score)[2]) : (a.bad?.[0] ? CARE_TIPS()[a.bad[0][0]] : verdict(a.score)[2]);
   return `<li style="--i:${i}"><button type="button" class="bp sm" data-id="${a.id}">${passStub(a, elName(topEl(a.els)))}<span class="bp-mn"><span class="bp-rt"><span>${esc([country(a.cc), a.km >= 40 ? `${dir8(a.deg)} · ${far(a.km)}` : ''].filter(Boolean).join(' · '))}</span></span><b class="bp-nm"><span>${esc(nameOf(a))}</span></b><small>${esc(why)}</small></span>${tear(a)}</button></li>`;
 }
@@ -288,7 +282,7 @@ const moreWord = (n) => (n === 1 ? t('Show 1 more city') : t('Show {n} more citi
 // ---------- the page ----------
 export async function pageMap() {
   const p = you();
-  view().innerHTML = `<div class="page split lmap" style="${elStyle(elOf(p))}"><div class="phead"><p class="eyebrow">${BRAND()}</p><h1 class="h1">${t('Lucky Cities')}</h1></div><div id="mpBody">${S.me ? loading(560) : ''}</div></div>`;
+  view().innerHTML = `<div class="page split lmap" style="${elStyle(elOf(p))}"><div class="phead">${sigEyebrow()}<h1 class="h1">${t('Lucky Cities')}</h1></div><div id="mpBody">${S.me ? loading(560) : ''}</div></div>`;
   if (!S.me) {
     $('#mpBody').innerHTML = `<div class="card sg-sign"><p>${t('Your map is drawn from your birthday. Sign in to see it.')}</p><button class="btn" id="mpIn">${t('Sign in')}</button></div>`;
     $('#mpIn').addEventListener('click', () => needAccount(t('Your map is drawn from your birthday. Sign in to see it.'), 'map'));
@@ -299,7 +293,8 @@ export async function pageMap() {
   if (!$('#mpBody')) return;
   const main = m.dirs.filter((d) => d.rank === 0), second = m.dirs.filter((d) => d.rank === 1), el = m.lucky[0];
   const both = (ds) => dirsText(ds, ds[0]?.rank);
-  const st = { band: [1, 2, 0].find((i) => countOf(m, i) > 0) ?? 1 };
+  const solo = !m.full && plusHidden(); // the app with nothing for sale: the one place on the map, the best city and your own, with no mention of the rest
+  const st = { band: (m.full ? null : [1, 2, 0].find((i) => inBand(m, i, m.sample))) ?? [1, 2, 0].find((i) => countOf(m, i) > 0) ?? 1 };
   $('.lmap').style.setProperty('--c', elColor(el)); // the page wears the colour of your first lucky element
   const reachOf = (i) => [t('within {d}', { d: far(400) }), t('{a}–{b}', { a: num(MILES ? 250 : 400), b: far(2000) }), t('over {d}', { d: far(2000) })][i];
   $('#mpBody').innerHTML = `<div class="mp-cols"><div class="mp-left">
@@ -310,22 +305,20 @@ export async function pageMap() {
           <span class="mp-el"><b>${glyph(el)}</b>${t('{el}, your first lucky element', { el: elName(el) })}<i aria-hidden="true">?</i></span></button>
         <button type="button" class="mp-from" id="mpFrom">${PIN}<span>${t('From {city}', { city: `<b>${esc(nameOf(m.home))}</b>` })}</span><i>${t('Change')}</i></button>
       </div>
-      <div class="mp-bands" role="tablist" aria-label="${t('How far')}">${BAND_NAMES().map((n, i) => `<button type="button" role="tab" data-b="${i}" aria-selected="${i === st.band}"><b>${n}</b><small>${reachOf(i)}</small></button>`).join('')}</div>
+      <div class="mp-bands"${solo ? ' hidden' : ''} role="tablist" aria-label="${t('How far')}">${BAND_NAMES().map((n, i) => `<button type="button" role="tab" data-b="${i}" aria-selected="${i === st.band}"><b>${n}</b><small>${reachOf(i)}</small></button>`).join('')}</div>
       <div class="mp-strip" id="mpStrip"></div>
     </div>
     ${m.home.guessed ? `<p class="mp-guess">${t('We guessed {city} from your time zone.', { city: esc(nameOf(m.home)) })} <button type="button" class="mp-link" id="mpFrom2">${t('Not where you live? Change it')}</button></p>` : ''}
     </div><div class="mp-right">
     <div class="sec gd-sec"><div class="sec-h"><h2 class="h3">${t('Where life flows for you')}</h2></div>
       ${m.guide.live.length ? `<p class="gd-h good"><i>♥</i>${t('Good to live in, good to visit')}</p>${guideList(m.guide.live, true)}` : ''}
-      ${m.guide.care.length ? `<p class="gd-h care"><i>!</i>${t('Take more care here')}</p>${guideList(m.guide.care, false)}` : ''}
-      ${m.full ? '' : `<a class="btn block gd-unlock" href="#/plus" id="gdUnlock">${t('Unlock {brand} for your full city guide', { brand: BRAND() })}</a>`}</div>
+      ${m.guide.care.length ? `<p class="gd-h care"><i>!</i>${t('Take more care here')}</p>${guideList(m.guide.care, false)}` : ''}</div>
     <div class="sec mc-sec"><div class="sec-h"><h2 class="h3">${t('Does a city suit you?')}</h2></div>
       <p class="mc-lede">${t('Every city has its own elements: from the life people lead there first, then its climate, greenery, land and water. See how they sit with yours.')}</p>
-      <button type="button" class="mc-find" id="mcFind">${FIND}<span>${t('Type a city: Tokyo, Paris, Chengdu…')}</span></button>
-      <div class="mc-ideas" id="mcIdeas"></div>
-      <div class="mc-grid" id="mcGrid"></div>
-      ${m.full ? '' : `<p class="mc-free">${LOCK}<span>${t('Your own city is on us. Members see the match for any city.')}</span></p>`}</div>
-    <div class="sec"><div class="sec-h"><h2 class="h3">${t('When to set off')}</h2></div>${whenHtml(m)}</div>
+      ${solo ? '' : `<button type="button" class="mc-find" id="mcFind">${FIND}<span>${t('Type a city: Tokyo, Paris, Chengdu…')}</span></button>
+      <div class="mc-ideas" id="mcIdeas"></div>`}
+      <div class="mc-grid" id="mcGrid"></div></div>
+    ${m.full ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('When to set off')}</h2></div>${whenHtml(m)}</div>` : upsell(t('Every city that suits you, how any city sits with you, and the best days to set off'), 'map')}
     <p class="mp-credit">${t('Map outline from Natural Earth. Cities from GeoNames (CC BY 4.0) and Wikidata. Climate zones from Beck et al. 2018 (CC BY 4.0).')}</p>
     </div></div>`;
   // why this direction: on a tap of the headline
@@ -350,18 +343,17 @@ export async function pageMap() {
       <span class="bp-mn">${mine ? `<span class="bp-rt"><em class="bp-pill">${t('Your city')}</em><span>${esc(subOf(a, { cc: '' }))}</span></span>` : wayTo(a, m.home)}
       <b class="bp-nm"><span>${esc(nameOf(a))}</span>${mine ? '' : `<em>${esc(subOf(a, m.home))}</em>`}</b>${mixLine(a.els, mine ? 4 : 3)}${barcode(a)}</span>${tear(a)}</button>`;
   function grid() {
-    $('#mcGrid').innerHTML = cityTile(m.mine, true, 0) + m.cities.map((a, i) => cityTile(a, false, i + 1)).join('');
+    $('#mcGrid').innerHTML = cityTile(m.mine, true, 0) + m.cities.filter((a) => !solo || !a.locked).map((a, i) => cityTile(a, false, i + 1)).join('');
     // a few well-known cities to try, until you've kept some of your own
     const ideas = (m.ideas || []).filter((x) => !m.cities.some((c) => c.id === x.id));
-    $('#mcIdeas').innerHTML = m.cities.length < 4 && ideas.length ? `<small>${t('Try')}</small>${ideas.slice(0, 5).map((x) => `<button type="button" data-id="${x.id}">${esc(nameOf(x))}</button>`).join('')}` : '';
+    if (!solo) $('#mcIdeas').innerHTML = m.cities.length < 4 && ideas.length ? `<small>${t('Try')}</small>${ideas.slice(0, 5).map((x) => `<button type="button" data-id="${x.id}">${esc(nameOf(x))}</button>`).join('')}` : '';
   }
   grid();
   const look = async (id, from) => { const a = await keep(id); track('us_map_city_add', { full: m.full, from }); sheetFor(a); };
   $('#mcGrid').addEventListener('click', (e) => { const b = e.target.closest('.mc-tile'); if (!b) return; const a = Number(b.dataset.id) === m.mine.id ? m.mine : m.cities.find((c) => c.id === Number(b.dataset.id)); if (a) { sheetFor(a); track('us_map_city', { full: m.full }); } });
   $('.gd-sec').addEventListener('click', async (e) => { const b = e.target.closest('button[data-id]'); if (!b) return; try { sheetFor((await api('GET', 'map/city?id=' + b.dataset.id)).city); track('us_map_guide', { full: m.full }); } catch (x) { toast(x.message); } });
-  $('#gdUnlock')?.addEventListener('click', () => track('us_map_unlock', { from: 'guide' }));
-  $('#mcIdeas').addEventListener('click', async (e) => { const b = e.target.closest('button[data-id]'); if (!b) return; b.disabled = true; try { await look(Number(b.dataset.id), 'idea'); } catch (x) { b.disabled = false; toast(x.message); } });
-  $('#mcFind').addEventListener('click', () => findCity(t('Which city?'), t('Somewhere you live, used to live, or dream of going.'), async (id) => { if (id === m.mine.id) sheetFor(m.mine); else await look(id, 'search'); }));
+  $('#mcIdeas')?.addEventListener('click', async (e) => { const b = e.target.closest('button[data-id]'); if (!b) return; b.disabled = true; try { await look(Number(b.dataset.id), 'idea'); } catch (x) { b.disabled = false; toast(x.message); } });
+  $('#mcFind')?.addEventListener('click', () => findCity(t('Which city?'), t('Somewhere you live, used to live, or dream of going.'), async (id) => { if (id === m.mine.id) sheetFor(m.mine); else await look(id, 'search'); }));
 
   $('#mpMap').innerHTML = `<div class="skeleton"></div>`;
   const rings = await land();

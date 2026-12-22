@@ -7,9 +7,9 @@ import { iosApp, plusHidden } from './core.js';
 // then toss the moon blocks to confirm (one up one down = yes; both up = ask more clearly; both down = not yet;
 // three "not yet" = rephrase) → 3. the reading. Every lot is kept in My lots to read again; a Lower lot can be burned
 // (an old temple custom), which hides it from My lots and the monthly recap.
-// One lot answers one matter. Paid Plus members may ask about up to three different matters a day ("Ask about another matter"):
+// One lot answers one matter. Paid members may ask about up to three different matters a day ("Ask about another matter"):
 // each is a full draw of its own (question, shake, moon blocks, lot, reading), never the same question again. Everyone else gets a
-// quiet "Ask about another matter" that explains the custom and points to Plus. Members also get the lot master's reading of a lot
+// quiet "Ask about another matter" that explains the custom and points to membership. Members also get the lot master's reading of a lot
 // (written once per lot, line by line, for their question and their day); follow-up questions go to Ask Flow Day (chat.js).
 // A lot card carries the person's red name seal when they have chosen an unlocked Chinese name (name.js); never in Chinese,
 // where the name feature isn't shown.
@@ -96,7 +96,7 @@ function mattersBar(d) {
   $('#orc').insertAdjacentHTML('afterbegin', `<div class="orc-matters" role="group" aria-label="${t("Today's matters")}"><span>${t("Today's matters")}</span>${all.map((x) => `<button type="button" data-m="${x.matter}" aria-pressed="${x.matter === d.matter}">${x.status === 'reask' ? t('Matter {n}', { n: x.matter }) : lotNo(x.no)}</button>`).join('')}</div>`);
   $$('#orc .orc-matters button').forEach((b) => b.addEventListener('click', () => { const x = todayDraws().find((y) => y.matter === +b.dataset.m); if (x && x !== d) { buzz(4); render(x); } }));
 }
-// under a finished matter: a member may ask about another one (up to three a day); anyone else sees what the custom is and what Plus adds
+// under a finished matter: a member may ask about another one (up to three a day); anyone else sees what the custom is and what membership adds
 function moreHtml() {
   if (!S.me) return '';
   const all = todayDraws(), I = info(), last = all.at(-1);
@@ -304,8 +304,8 @@ function burnedView() {
 }
 
 // ---- the lot master's reading (members): the verse line by line, for their question and their day; written once per lot ----
-// Follow-up questions go to Ask Flow Day, which reads this too. Others don't see the row (the Plus offer mentions it), except
-// on a lot that already has its reading: that stays readable after membership ends.
+// Follow-up questions go to Ask Flow Day, which reads this too. Others see the row with the way to
+// membership; a lot that already has its reading stays readable after membership ends.
 // "Advice for you": the verdict, where the moment leans on a four-step scale, four plain rows, and
 // the minute it was worked out for. Nothing of how it was worked out is shown.
 const ADV_ICON = {
@@ -328,9 +328,10 @@ function adviceHtml(A) {
 // the clock on their wall, as the server needs it to work out the advice for this moment
 const wallNow = () => { const n = new Date(), z = (x) => String(x).padStart(2, '0'); return `${n.getFullYear()}-${z(n.getMonth() + 1)}-${z(n.getDate())}T${z(n.getHours())}:${z(n.getMinutes())}`; };
 function deepHtml(d) {
-  if (!S.me || !(info().plus || d.deep || hasStore())) return '';
+  if (!S.me || (!info().plus && !d.deep && plusHidden())) return '';
+  const lock = !info().plus && !d.deep; // not a member: what it answers, and the way to membership
   return `<section class="deep" aria-live="polite"><button type="button" class="deep-row"><span class="deep-art">${LOTUS}</span>
-    <span class="deep-tx"><b>${t("Flow Day Master's reading")}</b><small>${(d.deep ? t('Move now, or wait? Your answer is ready.') : t('Move now, or wait? The answer is in this lot.')).split(/(?<=[?？]) ?/).map((x) => `<span>${esc(x)}</span>`).join(' ')}</small></span><i aria-hidden="true">›</i></button></section>`;
+    <span class="deep-tx"><b>${t("Flow Day Master's reading")}${lock ? `<em class="deep-tag">✦ ${t('Flow Day Signature')}</em>` : ''}</b><small>${(d.deep ? t('Move now, or wait? Your answer is ready.') : t('Move now, or wait? The answer is in this lot.')).split(/(?<=[?？]) ?/).map((x) => `<span>${esc(x)}</span>`).join(' ')}</small></span><i aria-hidden="true">›</i></button></section>`;
 }
 function bindDeep(root, d, day) {
   const box = root.querySelector('.deep'); if (!box) return;
@@ -344,6 +345,7 @@ function bindDeep(root, d, day) {
         $(inSheet ? '.lotsheet .deep-row' : '#orc .deep-row')?.click();
       });
     }
+    if (!d.deep && !info().plus) { track('us_plus_entry', { from: 'deep' }); location.hash = '#/plus'; return; }
     if (!d.deep && !await allowAI('lot')) return;
     if (!box.isConnected) return;
     buzz(4); track('us_oracle_deep', { no: d.no, cached: !!d.deep });
@@ -379,7 +381,7 @@ function bindDeep(root, d, day) {
   });
 }
 
-// ---- for everyone who isn't a paid member: what the custom is, and what Plus adds (prices from the server) ----
+// ---- for everyone who isn't a paid member: what the custom is, and what membership adds (prices from the server) ----
 const money = (cents, cur) => (cur === 'USD' ? 'US$' : '¥') + (cents / 100).toFixed(2).replace(/\.00$/, '');
 async function refreshOracle() {
   try { S.today = await data.today(localDay()); }
@@ -402,14 +404,14 @@ async function plusOffer(from) {
     <p>${t('At the temple, one lot answers one matter. You never draw again for the same question hoping for a better lot, but you may bring a different matter to the tube.')}</p>
     <ul><li>${t('Up to three different matters a day, each with its own lot and its own moon blocks')}</li><li>${t("Flow Day Master's reading of every lot: the line that is yours, and advice for what to do next")}</li></ul>
     <p class="mo-price" id="moPrice">&nbsp;</p>
-    <a class="btn block" href="#/plus" id="moPlus">${t('See Flow Day Plus')}</a>
+    <a class="btn block" href="#/plus" id="moPlus">${t('See {brand}', { brand: t('Flow Day Signature') })}</a>
     <p class="hint">${t("Today's lot stays yours.")}</p></div>`, 'morepanel');
   $('#moPlus').addEventListener('click', () => closeSheet());
   if (iosApp()) { $('#moPrice').remove(); return; }
   try {
     const m = await api('GET', 'membership'), g = m.pay?.gumroad, ali = m.pay?.alipay;
     const usd = g?.monthly && money(g.monthly, 'USD'), cny = ali?.monthly && money(ali.monthly.cents, 'CNY'), price = (zh ? cny || usd : usd || cny) || null;
-    if ($('#moPrice')) $('#moPrice').textContent = price ? t('Flow Day Plus from {price} a month', { price }) : t('Payments are not open yet.');
+    if ($('#moPrice')) $('#moPrice').textContent = price ? t('{brand} from {price} a month', { brand: t('Flow Day Signature'), price }) : t('Payments are not open yet.');
   } catch { $('#moPrice')?.remove(); }
 }
 // topics with English text only; the one the server read from the question first, else Overall

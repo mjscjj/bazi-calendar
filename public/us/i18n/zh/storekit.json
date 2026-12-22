@@ -7,8 +7,6 @@
  "App Store purchases are unavailable right now.": "App Store 内购暂时不可用。",
  "Purchases restored.": "已恢复购买。",
  "No purchases to restore.": "没有可恢复的购买记录。",
- "Buy once or get your name with Plus.": "可单独购买，Plus 会员已包含取名。",
- "Three readings a day, a new song each month and match profiles.": "每天解读三件事，每月一首专属音乐，还能查看好友合拍档案。",
  "One-time purchase": "单次购买",
  "Restore purchases": "恢复购买",
  "Buy once": "单独购买",
@@ -22,5 +20,7 @@
  "Renewal price": "续费金额",
  "Next plan": "下期套餐",
  "Manage subscription": "管理订阅",
- "Deleting your Flow Day account does not cancel your Apple subscription.": "注销 Flow Day 账号不会取消 Apple 订阅。"
+ "Deleting your Flow Day account does not cancel your Apple subscription.": "注销 Flow Day 账号不会取消 Apple 订阅。",
+ "Buy it once, or get it with a yearly membership.": "单独买一次，或开通年付会员。",
+ "Ask more, see everything, and get something new every month.": "问得更多，看得更全，每月有新的。"
 }
