@@ -1,5 +1,4 @@
-@font-face { font-family: 'Fraunces'; src: url(fonts/fraunces.woff2) format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Nunito'; src: url(fonts/nunito.ttf) format('truetype'); font-weight: 200 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url(fonts/nunito-v1.woff2) format('woff2'); font-weight: 200 1000; font-style: normal; font-display: swap; }
 /* Flow Day — US edition. Warm off-white, white cards, one rounded Nunito family throughout,
    five element colors and five level colors as the only accents. The paintings carry the mood.
    Spacing steps: 4 / 8 / 12 / 16 / 24 / 32. Radii: 12 small, 16 cards, 24 the day card. */

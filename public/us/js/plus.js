@@ -1,4 +1,4 @@
-import { membershipCard, bindCard, hasStore } from './storekit.js';
+import { membershipCard, bindCard, hasStore, BRAND } from './storekit.js';
 import { iosApp } from './core.js';
 // Flow Day Plus: #/plus. During the beta every feature is open to everyone (the server's MEMBER_FOR_ALL), so membership is
 // a way to support Flow Day; the member time is real (users.member_until) and shown here. Two ways to pay, whichever this copy
@@ -89,7 +89,7 @@ export async function pagePlus() {
 }
 
 // The membership's name, and the names of what it opens. One place, so the page, the badge and the table agree.
-export const BRAND = () => hasStore() ? 'Flow Day Plus' : t('Flow Day Signature');
+export { BRAND };
 const ELS = () => [t('Wood'), t('Fire'), t('Earth'), t('Metal'), t('Water')];
 export const elName = (i) => ELS()[i] ?? '';
 // a lucky direction from the first favorable element (wood east, fire south, metal west, water north, earth the two corners)

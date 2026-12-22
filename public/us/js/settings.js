@@ -1,10 +1,9 @@
 import { aiSettings, toggleAI } from './ai-permissions.js';
 // Settings: birth details (all picked, none typed), name, appearance, sounds, lock screen, calendar app, help and account.
 // Works for guests too: their birth details stay on this phone.
-import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh, plusHidden, iosApp } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh, plusHidden, iosApp, applyTheme } from './core.js';
 import { pickDate, pickTime, pickCity, timeLabel, cityLabel, loadCityNames } from './pickers.js';
 import { needAccount, setGuest, loginMethods } from './onboard.js';
-import { applyTheme } from './me.js';
 import { langName } from './i18n.js';
 import { langSheet } from './langs.js';
 import { canReminder, reminderStatus, setReminder, cancelReminder, clearWidget } from './native.js';

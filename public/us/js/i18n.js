@@ -37,10 +37,12 @@ export const langName = (l = lang) => (LANGS.find(([c]) => c === l) || LANGS[0])
 export const chosen = () => CODES.includes(saved());
 
 let dict = {}, s2t = {};
+// a file index.html already started downloading (fdPre), or a plain fetch
+export const early = (url) => window.fdPre?.[url] || fetch(url).then((r) => r.json());
 export async function loadLang() {
   document.documentElement.lang = { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es' }[lang] || 'en';
   if (lang === 'en') return;
-  try { dict = await fetch(`i18n/${lang}.json`).then((r) => r.json()); } catch { dict = {}; }
+  try { dict = await early(`i18n/${lang}.json`); } catch { dict = {}; }
   s2t = dict._s2t || {};
   // static text in index.html carries data-i18n (text) or data-i18n-aria (aria-label)
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.innerHTML = t(el.dataset.i18n === '' ? el.innerHTML.trim() : el.dataset.i18n); });

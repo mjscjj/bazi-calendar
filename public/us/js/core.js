@@ -352,3 +352,11 @@ export function sfx(name) {
     }
   } catch {}
 }
+
+// Settings → Appearance
+export function applyTheme() {
+  const t = store.get('theme') || 'auto', dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111114' : '#F6F5F1');
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);

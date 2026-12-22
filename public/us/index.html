@@ -7,10 +7,99 @@
 <meta name="theme-color" content="#F6F5F1">
 <script>
 // The server sends the landing page as the first paint. Someone who will land elsewhere (a birthday kept on this
-// phone, signed in, or a link to a page inside the app) shouldn't see it flash first: keep it hidden until the app draws.
-try { var h = location.hash.replace(/^#\/?/, ''); var l = localStorage.getItem('fd.lang') || (/[?&]lang=zh/.test(location.search) || document.documentElement.getAttribute('data-default-lang') === 'zh' ? 'zh' : /^(zh|es)/i.test(navigator.language || '') ? 'zh' : 'en'); if ((h && !/^home(\?|$)/.test(h)) || localStorage.getItem('sixty.guest') || l !== 'en' || /[?&]lang=(zh|es)/.test(location.search)) document.documentElement.classList.add('boot'); setTimeout(function () { document.documentElement.classList.remove('boot'); }, 8000); } catch (e) {}
+// phone, signed in, a link to a page inside the app, another language) shouldn't see it flash first: class "boot" hides it.
+// They, and everyone in the phone apps, get the loading picture (#boot) until us.js has drawn the page; fdBoot runs it.
+// The apps keep their own still splash until #langBtn exists, so once #boot is really on screen it puts in a stand-in one:
+// the splash goes away and a slow load shows something that moves, says so, and can be tried again.
+(function () {
+  var d = document.documentElement, W = window, CODES = ['en', 'es', 'zh', 'zh-Hant'], TXT = {
+    en: ['Opening your calendar…', 'The network is slow. Still loading…', 'Flow Day couldn’t load. Check your connection and try again.', 'Try again'],
+    es: ['Abriendo tu calendario…', 'La red va lenta. Seguimos cargando…', 'No se pudo cargar Flow Day. Revisa tu conexión e inténtalo de nuevo.', 'Reintentar'],
+    zh: ['正在打开今天的日历…', '网络有点慢，还在加载…', '没能打开 Flow Day。请检查网络后重试。', '重试'],
+    'zh-Hant': ['正在開啟今天的日曆…', '網路有點慢，還在載入…', '沒能開啟 Flow Day。請檢查網路後重試。', '重試']
+  };
+  function read(box, k) { try { return W[box].getItem(k); } catch (e) { return null; } }
+  function write(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  // the same order as js/i18n.js: ?lang=, the choice kept here, this copy's default, the phone's language
+  var q = new URLSearchParams(location.search).get('lang'), kept = read('localStorage', 'fd.lang'), tag = String((navigator.languages && navigator.languages[0]) || navigator.language || '');
+  var lang = CODES.indexOf(q) >= 0 ? q : CODES.indexOf(kept) >= 0 ? kept : d.getAttribute('data-default-lang') === 'zh' ? 'zh'
+    : /^zh\b.*(hant|tw|hk|mo)/i.test(tag) ? 'zh-Hant' : /^zh\b/i.test(tag) ? 'zh' : /^es\b/i.test(tag) ? 'es' : 'en';
+  if (CODES.indexOf(q) >= 0) try { localStorage.setItem('fd.lang', q); } catch (e) {} // kept even if they leave before the page is drawn
+  // the texts every page needs start downloading now, beside the scripts, instead of after them (us.js and i18n.js pick them up)
+  var pre = W.fdPre = {};
+  ['content' + (lang === 'en' ? '' : '.' + lang) + '.json'].concat(lang === 'en' ? [] : ['i18n/' + lang + '.json']).forEach(function (u) {
+    pre[u] = fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); pre[u].catch(function () {});
+  });
+  var app = !!((W.webkit && W.webkit.messageHandlers && W.webkit.messageHandlers.bridge) || (W.Capacitor && W.Capacitor.isNativePlatform && W.Capacitor.isNativePlatform()));
+  var h = location.hash.replace(/^#\/?/, '');
+  var member = d.classList.contains('boot'), guest = read('localStorage', 'sixty.guest'); // the server marks a signed-in visitor
+  if ((h && !/^home(\?|$)/.test(h)) || guest || lang !== 'en') d.classList.add('boot');
+  var on = app || d.classList.contains('boot'), timers = [], failed = false, over = false;
+  if (on) d.classList.add('loading'); if (on && app) d.classList.add('in-app');
+  function say(i, retry) { var m = document.getElementById('bootMsg'), b = document.getElementById('bootRetry'); if (!m) return; m.textContent = TXT[lang][i]; b.textContent = TXT[lang][3]; b.hidden = !retry; }
+  // start over, but only once the site answers a tiny request: reloading with no network could leave an error page. While it
+  // doesn't answer, say so and keep asking (navigator.onLine is not to be trusted in every web view).
+  var asking = false;
+  function again() {
+    if (asking || over) return; asking = true; failed = true; say(0);
+    var no = function () { if (!asking) return; asking = false; say(2, true); timers.push(setTimeout(again, 5000)); }, late = setTimeout(no, 8000);
+    fetch('favicon-32.png', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; clearTimeout(late); if (asking && !over) location.reload(); }).catch(function () { clearTimeout(late); no(); });
+  }
+  W.fdBoot = {
+    // In a browser the styles block the first paint as usual. In the apps that would hold back the loading picture, which has
+    // its own styles above, so there they load beside it (styles: when they are in) and the page stays undrawn until draw().
+    css: function (list, font) {
+      if (!app) { document.write(list.map(function (u) { return '<link rel="stylesheet" href="' + u + '">'; }).join('') + '<link rel="preload" href="' + font + '" as="font" type="font/woff2" crossorigin>'); return; }
+      W.fdBoot.styles = Promise.all(list.map(function (u) { return new Promise(function (ok, no) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; l.media = 'print';
+        l.onload = function () { l.onload = null; l.media = 'all'; ok(); }; l.onerror = function () { no(new Error(u)); }; document.head.appendChild(l); }); }));
+      W.fdBoot.styles.catch(function () {});
+    },
+    draw: function () { d.classList.add('drawing'); },
+    // someone who will land on Today (signed in, or a birthday kept here): the list below fetches its code right away
+    today: function () { return (d.classList.contains('boot') && !h || /^today\b/.test(h)) && !!(member || guest); },
+    // true while the loading picture is up
+    on: function () { return on && !over; },
+    done: function () { if (over) return; W.fdBoot.tries = +read('sessionStorage', 'fd.boot') || 0; over = true; timers.forEach(clearTimeout); write('fd.boot', null); var b = document.getElementById('boot'); d.classList.remove('boot');
+      if (!on || !b) { d.classList.remove('loading', 'in-app', 'drawing'); return; } b.classList.add('out'); setTimeout(function () { d.classList.remove('loading', 'in-app', 'drawing'); b.remove(); }, 220); },
+    // a file or the first request failed: start over by itself, twice at most, then leave it to the button
+    fail: function () { if (over || failed || !on) return; failed = true; var n = +read('sessionStorage', 'fd.boot') || 0;
+      if (n < 2 && write('fd.boot', n + 1)) timers.push(setTimeout(again, 1500 * (n + 1))); else say(2, true); },
+    shown: function () { // called by the markup below, once the picture is in the page
+      if (!on) return; document.getElementById('bootRetry').onclick = function () { write('fd.boot', null); again(); };
+      timers.push(setTimeout(function () { if (!failed) say(0); }, 3000), setTimeout(function () { if (!failed) say(1, true); }, 10000));
+      if (!app) return; var img = document.getElementById('bootImg');
+      // us.js draws the first page only after this: its #langBtn before a frame of ours is on screen would take the splash away from an empty view
+      W.fdBoot.painted = new Promise(function (ok) {
+        var frame = function () { requestAnimationFrame(function () { requestAnimationFrame(ok); }); };
+        (img.decode ? img.decode() : Promise.resolve()).then(frame, frame); setTimeout(ok, 1000); // no frames while the app is in the background
+      }).then(function () { var r = document.getElementById('topRight'); if (over || !r || document.getElementById('langBtn')) return; var x = document.createElement('i'); x.id = 'langBtn'; x.hidden = true; r.appendChild(x); });
+    }
+  };
+  if (on) addEventListener('online', function () { if (failed && !over) again(); });
+  if (!on) setTimeout(function () { d.classList.remove('boot'); }, 8000);
+})();
 </script>
-<style>.boot #view[data-ssr] { visibility: hidden; }</style>
+<style>
+.boot #view[data-ssr] { visibility: hidden; }
+#boot { display: none; }
+.loading #boot { position: fixed; inset: 0; z-index: 400; display: block; pointer-events: none; opacity: 1; transition: opacity .2s; animation: bootIn .3s .4s both; }
+.in-app.loading:not(.drawing) body > :not(#boot) { display: none !important; }
+.in-app #boot { background: #FBF4EA; pointer-events: auto; animation: none; }
+.loading #boot.out { opacity: 0; animation: none; pointer-events: none; }
+#boot .bt { position: absolute; left: 0; right: 0; top: calc(50% - env(safe-area-inset-bottom, 0px) / 2); text-align: center; }
+#bootImg { position: absolute; left: 50%; top: -64px; width: 128px; height: 128px; margin-left: -64px; border-radius: 29px; box-shadow: 0 14px 30px -14px rgba(150, 100, 10, .5); animation: bootBob 2.4s ease-in-out infinite; }
+#boot .bl { position: absolute; left: 50%; top: 92px; width: 34px; height: 34px; margin-left: -17px; overflow: visible; }
+#boot .bl path { fill: #6D9A4A; opacity: .22; animation: bootLeaf 1.6s ease-in-out infinite; }
+#boot .bl g:nth-child(2) path { animation-delay: .4s; } #boot .bl g:nth-child(3) path { animation-delay: .8s; } #boot .bl g:nth-child(4) path { animation-delay: 1.2s; }
+#boot .bx { position: absolute; left: 24px; right: 24px; top: 142px; font: 600 15px/1.5 ui-rounded, system-ui, -apple-system, 'PingFang SC', sans-serif; color: #72685B; }
+#bootMsg { margin: 0; min-height: 23px; }
+#bootRetry { margin-top: 14px; min-height: 44px; padding: 0 26px; border: 0; border-radius: 999px; background: #607455; color: #FFFDF8; font: inherit; font-weight: 700; pointer-events: auto; }
+#bootRetry[hidden] { display: none; }
+@keyframes bootIn { from { opacity: 0; } }
+@keyframes bootBob { 50% { transform: translateY(-7px); } }
+@keyframes bootLeaf { 0%, 60%, 100% { opacity: .22; } 25% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #bootImg { animation: none; } #boot .bl path { animation-duration: 3.2s; } }
+</style>
 <!-- seo-head -->
 <title>Flow Day — your day sign</title>
 <meta name="description" content="An ancient calendar gives every day — and everyone — one of 60 signs. Find yours, get a daily reading, find your best days and see the painting you make with a friend.">
@@ -24,14 +113,12 @@ try { var h = location.hash.replace(/^#\/?/, ''); var l = localStorage.getItem('
 <!-- /seo-head -->
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
-<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Flow Day">
-<link rel="stylesheet" href="us.css">
-<link rel="stylesheet" href="nature.css">
-<link rel="preload" href="fonts/nunito.ttf" as="font" type="font/ttf" crossorigin>
+<script>fdBoot.css(['us.css', 'nature.css'], 'fonts/nunito-v1.woff2');</script>
+<noscript><link rel="stylesheet" href="us.css"><link rel="stylesheet" href="nature.css"></noscript>
 </head>
 <body>
 <header class="top">
@@ -45,6 +132,8 @@ try { var h = location.hash.replace(/^#\/?/, ''); var l = localStorage.getItem('
   <a href="#/friends" data-tab="friends" data-i18n-label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="3.5"/><circle cx="16.5" cy="10" r="2.8"/><path d="M3 19.5c.9-3.2 3.2-4.8 6-4.8s5.1 1.6 6 4.8M15 15.2c2.6-.3 4.8 1 5.6 3.8"/></svg>Friends</a>
 </nav>
 <main id="view"></main>
+<div id="boot" role="status"><div class="bt"><img id="bootImg" src="data:image/webp;base64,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" alt="Flow Day" width="128" height="128" decoding="sync"><svg class="bl" viewBox="-17 -17 34 34" aria-hidden="true"><g transform="rotate(45)"><path d="M0-1C-2-5-8-6-8-10.500a4 4 0 0 1 8-1.500a4 4 0 0 1 8 1.500C8-6 2-5 0-1Z"/></g><g transform="rotate(135)"><path d="M0-1C-2-5-8-6-8-10.500a4 4 0 0 1 8-1.500a4 4 0 0 1 8 1.500C8-6 2-5 0-1Z"/></g><g transform="rotate(225)"><path d="M0-1C-2-5-8-6-8-10.500a4 4 0 0 1 8-1.500a4 4 0 0 1 8 1.500C8-6 2-5 0-1Z"/></g><g transform="rotate(315)"><path d="M0-1C-2-5-8-6-8-10.500a4 4 0 0 1 8-1.500a4 4 0 0 1 8 1.500C8-6 2-5 0-1Z"/></g></svg><div class="bx"><p id="bootMsg"></p><button type="button" id="bootRetry" hidden></button></div></div></div>
+<script>if (fdBoot.on()) { document.querySelectorAll('#view .hero img[src]').forEach(function (i) { i.dataset.src = i.getAttribute('src'); i.removeAttribute('src'); }); fdBoot.shown(); }</script>
 <footer class="foot">
   <!-- seo-links -->
   <p data-i18n="">Flow Day is based on the sexagenary calendar, which has counted days in cycles of 60 for over 3,000 years.</p>
@@ -56,15 +145,7 @@ try { var h = location.hash.replace(/^#\/?/, ''); var l = localStorage.getItem('
 <!-- modulepreload -->
 <link rel="modulepreload" href="js/core.js">
 <link rel="modulepreload" href="js/onboard.js">
-<link rel="modulepreload" href="js/today.js">
-<link rel="modulepreload" href="js/calendar.js">
-<link rel="modulepreload" href="js/me.js">
-<link rel="modulepreload" href="js/friends.js">
-<link rel="modulepreload" href="js/settings.js">
-<link rel="modulepreload" href="js/oracle.js">
 <link rel="modulepreload" href="js/storekit.js">
-<link rel="modulepreload" href="js/plus.js">
-<link rel="modulepreload" href="js/name.js">
 <link rel="modulepreload" href="js/i18n.js">
 <link rel="modulepreload" href="js/langs.js">
 <link rel="modulepreload" href="js/artsize.js">
@@ -72,20 +153,9 @@ try { var h = location.hash.replace(/^#\/?/, ''); var l = localStorage.getItem('
 <link rel="modulepreload" href="js/portraits.js">
 <link rel="modulepreload" href="js/pickers.js">
 <link rel="modulepreload" href="js/share.js">
-<link rel="modulepreload" href="js/reading-why.js">
-<link rel="modulepreload" href="js/luck.js">
-<link rel="modulepreload" href="js/chat.js">
 <link rel="modulepreload" href="js/native.js">
-<link rel="modulepreload" href="js/ai-permissions.js">
-<link rel="modulepreload" href="js/pet.js">
-<link rel="modulepreload" href="js/career.js">
-<link rel="modulepreload" href="js/phases.js">
-<link rel="modulepreload" href="js/legal.js">
-<link rel="modulepreload" href="js/songname.js">
-<link rel="modulepreload" href="js/mapname.js">
-<link rel="modulepreload" href="js/calm.js">
-<link rel="modulepreload" href="js/landmarks.js">
+<script>if (fdBoot.today()) ["js/today.js","js/reading-why.js","js/friends.js","js/luck.js","js/chat.js","js/calm.js","js/songname.js","js/ai-permissions.js","js/pet.js"].forEach(function (f) { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = f; document.head.appendChild(l); });</script>
 <!-- /modulepreload -->
-<script type="module" src="us.js"></script>
+<script type="module" src="us.js" onerror="fdBoot.fail()"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, helpButton, openHelp, t, zh, LOCALE, shareLink, store, soundOn, ac, MONTHS, plusHidden } from './core.js';
 import { calmSound, BREATH } from './calm.js';
 import { needAccount } from './onboard.js';
-import { BRAND } from './plus.js';
+import { BRAND } from './storekit.js';
 import { seasonOf as songSeason, poemOf, elColor } from './songname.js';
 
 const CLOVER = 'art/luck/clover-full.webp';

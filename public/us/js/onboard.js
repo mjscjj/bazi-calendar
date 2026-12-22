@@ -19,7 +19,7 @@ export function pageLanding() {
   // the strip of 60 paintings carries data-src: the server sends this page as the first paint of every page, and a signed-in
   // person opening Today would otherwise download a row of full-size paintings that are replaced before they are ever seen
   if (iosApp()) $('#ldApp')?.remove(); // the server's first paint carries the App Store link; not inside the app itself
-  v.querySelectorAll('.strip img[data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+  v.querySelectorAll('.hero img[data-src], .strip img[data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
   const f = $('#birthForm'), field = $('#bday'), err = f.querySelector('.err');
   const go = async () => {
     if (!field.dataset.v) { field.click(); return; }

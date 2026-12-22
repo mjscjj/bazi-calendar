@@ -412,12 +412,6 @@ function elCycle(force) {
     ${checks}${feeds}${dots}</svg>
     <p class="cy-key"><span class="g">${t('Outer arrows: each feeds the next')}</span><span class="r">${t('Inner star: each keeps another in check')}</span></p></div>`;
 }
-export function applyTheme() {
-  const t = store.get('theme') || 'auto', dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111114' : '#F6F5F1');
-}
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
 // ---------- all 60 signs ----------
 export function pageSixty() {

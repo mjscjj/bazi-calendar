@@ -1,22 +1,47 @@
 // Flow Day — entry and routing. Same backend and features as the Chinese edition (流日历), in English.
 // Tabs: Today / Calendar / Oracle / Friends; You and Settings open from the avatar. Without an account the app still
 // works on a birthday kept on this phone; saving things asks for a free account.
-import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords, plusHidden, PLUS_PAGES } from './js/core.js';
+import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords, plusHidden, PLUS_PAGES, applyTheme, loading, iosApp } from './js/core.js';
 import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth, pageMail, authResult, resumeEmailCode, clearUnrelatedDraft } from './js/onboard.js';
-import { pageToday } from './js/today.js';
-import { pageCalendar } from './js/calendar.js';
-import { pageMe, pageSign, pageSixty, applyTheme, pageLegal, pageHow, pageRecap, pageLockscreen } from './js/me.js';
-import { pageFriends, pagePair } from './js/friends.js';
-import { pageSettings } from './js/settings.js';
-import { pageOracle } from './js/oracle.js';
 import { hasStore, syncStore } from './js/storekit.js';
-import { pagePlus } from './js/plus.js';
-import { pageName } from './js/name.js';
-import { t, lang, chosen, loadLang, save as saveLang } from './js/i18n.js';
+import { t, lang, chosen, loadLang, early, save as saveLang } from './js/i18n.js';
 import { langSheet, langShort } from './js/langs.js';
 
 applyTheme();
 const view = $('#view');
+
+// Each page's code comes when it is first opened, so the first screen waits only for its own. Once that is up, the pages
+// people go to next are fetched quietly (warmUp) and open at once, also if the connection drops later.
+const CODE = {
+  today: () => import('./js/today.js'), calendar: () => import('./js/calendar.js'), oracle: () => import('./js/oracle.js'), friends: () => import('./js/friends.js'),
+  me: () => import('./js/me.js'), settings: () => import('./js/settings.js'), plus: () => import('./js/plus.js'), name: () => import('./js/name.js'),
+  house: () => import('./js/house.js'), career: () => import('./js/career.js'), music: () => import('./js/music.js'), map: () => import('./js/map.js'),
+};
+const have = {};
+let turn = 0; // which render() is the latest: code that arrives after someone has moved on draws nothing
+// draw with page k's code: at once if it is here (returns nothing), otherwise when it arrives (returns a promise)
+function open(k, draw) {
+  if (have[k]) { draw(have[k]); return null; }
+  const n = turn;
+  if (view.dataset.ssr) view.innerHTML = '<i hidden></i>'; // (never quite empty: the iPhone app looks for something in here) the server's landing page isn't what they came for
+  setTimeout(() => { if (!have[k] && n === turn && !window.fdBoot?.on()) view.innerHTML = `<div class="page">${loading(260)}</div>`; }, 250);
+  return CODE[k]().then((m) => { have[k] = m; if (n === turn) draw(m); });
+}
+function couldNotLoad(e) {
+  console.error(e);
+  if (window.fdBoot?.on()) { window.fdBoot.fail(); return; }
+  delete view.dataset.ssr;
+  view.innerHTML = `<div class="page"><p class="intro">${t('Flow Day could not load. Please refresh.')}</p><button class="btn" id="reload">${t('Try again')}</button></div>`;
+  $('#reload').addEventListener('click', () => location.reload());
+}
+// how the app's start went (the iPhone app adds its own part from 1.0.6: fdStart), so a slow or failing start shows up in the events
+let logged = false;
+function startLog() { if (logged || !iosApp()) return; logged = true; track('us_app_start', { ms: Math.round(performance.now()), tries: window.fdBoot?.tries || 0, net: navigator.connection?.effectiveType, shell: window.fdStart }); }
+let warmed = false;
+function warmUp() {
+  if (warmed) return; warmed = true;
+  setTimeout(async () => { for (const k of ['today', 'calendar', 'oracle', 'friends', 'me', 'settings', 'plus', 'name']) { try { have[k] ||= await CODE[k](); } catch { return; } } }, 1500);
+}
 
 // The account keeps the language: a saved account choice wins (and is remembered in this browser);
 // an account without one takes the language chosen here. Returns true when the page must reload.
@@ -30,10 +55,11 @@ function syncLang(acct) {
   return false;
 }
 // who is looking. Called after content.json is loaded; clears the previous person's cached day.
-async function loadMe() {
+// first: the request already on its way when the page starts. A dropped connection then is a failed load, not "signed out".
+async function loadMe(first) {
   S.today = null; S.noBirth = false; S.guest = null;
   try {
-    const m = await api('GET', 'me');
+    const m = await (first || api('GET', 'me'));
     S.applePurchases = m.applePurchases; S.guestPay = m.pay; S.oauth = m.oauth || []; S.emailLink = !!m.emailLink; S.emailCode = !!m.emailCode; S.appleNative = !!m.appleNative; S.appStore = m.appStore || null;
     const date = m.user?.birth?.date;
     if (m.user && !date) { S.me = null; S.noBirth = true; return; }
@@ -41,7 +67,7 @@ async function loadMe() {
     if (m.user && syncLang(m.user.lang)) return 'reload';
     // the real day pillar can differ from the date when birth time and place move it past midnight (true solar time)
     if (S.me && m.user.birth.time) { try { const { card } = await api('GET', 'me/card'); S.me.p = byGz(card.pillar.gz) || S.me.p; } catch {} }
-  } catch { S.me = null; }
+  } catch (e) { if (first && e instanceof TypeError && window.fdBoot?.on()) throw e; S.me = null; }
   if (S.me) void syncStore();
   if (!S.me) { const g = store.get('guest'); if (g?.gz && byGz(g.gz)) S.guest = { ...g, p: byGz(g.gz) }; }
 }
@@ -86,39 +112,42 @@ function render() {
   else if (ACCOUNT.includes(page) && !S.me) page = you() ? 'me' : 'home';
   if (PLUS_PAGES.includes(page) && plusHidden()) { location.replace('#/me'); return; }
   clearUnrelatedDraft(page === 'pick' ? 'calendar' : page === 'luck' ? 'oracle' : page);
-  let code = parts[1] || '';
+  turn++;
+  let code = parts[1] || '', wait = null; // wait: this page's code is still on its way
   try { code = decodeURIComponent(code); } catch {}
-  if (page === 'today') pageToday(q.get('d'));
-  else if (page === 'calendar' || page === 'pick') { page = 'calendar'; pageCalendar(q.get('t')); }
-  else if (page === 'friends') pageFriends();
-  else if (page === 'oracle' || page === 'luck') { page = 'oracle'; pageOracle(q.get('tab'), q.get('do')); }
-  else if (page === 'recap') pageRecap(q.get('m'));
-  else if (page === 'lockscreen') pageLockscreen();
-  else if (page === 'me') pageMe(q.get('tab'));
-  else if (page === 'settings') pageSettings();
-  else if (page === 'plus') pagePlus();
-  else if (page === 'name') pageName();
-  else if (page === 'house') import('./js/house.js').then((m) => m.pageHouse()); // Home Harmony: loaded on first visit
-  else if (page === 'career') import('./js/career.js').then((m) => m.pageCareer()); // Career Compass: loaded on first visit
-  else if (page === 'music') import('./js/music.js').then((m) => m.pageMusic(q.get('m'))); // loaded on first visit: it carries the song maker
-  else if (page === 'map') import('./js/map.js').then((m) => m.pageMap()); // loaded on first visit, like the song
+  if (page === 'today') wait = open('today', (m) => m.pageToday(q.get('d')));
+  else if (page === 'calendar' || page === 'pick') { page = 'calendar'; wait = open('calendar', (m) => m.pageCalendar(q.get('t'))); }
+  else if (page === 'friends') wait = open('friends', (m) => m.pageFriends());
+  else if (page === 'oracle' || page === 'luck') { page = 'oracle'; wait = open('oracle', (m) => m.pageOracle(q.get('tab'), q.get('do'))); }
+  else if (page === 'recap') wait = open('me', (m) => m.pageRecap(q.get('m')));
+  else if (page === 'lockscreen') wait = open('me', (m) => m.pageLockscreen());
+  else if (page === 'me') wait = open('me', (m) => m.pageMe(q.get('tab')));
+  else if (page === 'settings') wait = open('settings', (m) => m.pageSettings());
+  else if (page === 'plus') wait = open('plus', (m) => m.pagePlus());
+  else if (page === 'name') wait = open('name', (m) => m.pageName());
+  else if (page === 'house') wait = open('house', (m) => m.pageHouse()); // Home Harmony
+  else if (page === 'career') wait = open('career', (m) => m.pageCareer()); // Career Compass
+  else if (page === 'music') wait = open('music', (m) => m.pageMusic(q.get('m')));
+  else if (page === 'map') wait = open('map', (m) => m.pageMap());
   else if (page === 'collection') { location.replace('#/recap'); return; } // the old collection of 60 is gone; the month recap took its place
   else if (page === 'reveal') pageReveal();
   else if (page === 'signin') pageSignin(q.get('next'));
   else if (page === 'reset' && parts[1]) pageReset(parts[1]);
   else if (page === 'mail' && parts[1]) pageMail(parts[1]);
-  else if (page === 'terms' || page === 'privacy') pageLegal(page);
-  else if (page === 'how') pageHow();
+  else if (page === 'terms' || page === 'privacy') { const kind = page; wait = open('me', (m) => m.pageLegal(kind)); }
+  else if (page === 'how') wait = open('me', (m) => m.pageHow());
   else if (page === 'i' && parts[1]) pageInvite(parts[1]);
-  else if (page === 'pair' && parts[1]) pagePair(code, reveal);
+  else if (page === 'pair' && parts[1]) wait = open('friends', (m) => m.pagePair(code, reveal));
   else if (page === 'needbirth') pageNeedBirth();
-  else if (page === 'sign' && parts[1]) pageSign(parts[1], reveal);
-  else if (page === 'sixty') pageSixty();
+  else if (page === 'sign' && parts[1]) wait = open('me', (m) => m.pageSign(parts[1], reveal));
+  else if (page === 'sixty') wait = open('me', (m) => m.pageSixty());
   else { page = 'home'; pageLanding(); }
   delete view.dataset.ssr; // from here on the view is ours, not the server's first paint
   document.body.classList.toggle('has-tabs', !!you() && !NO_TABS.includes(page));
   document.body.classList.toggle('with-foot', WITH_FOOT.includes(page));
   topRight(page);
+  const drawn = () => { window.fdBoot?.done(); warmUp(); startLog(); }, n = turn; // the page is there: the loading picture goes
+  if (wait) wait.then(drawn, (e) => { if (n === turn) couldNotLoad(e); }); else drawn();
   if (history.state?.fd) lastFd = history.state.fd; else { lastFd = upFd || lastFd + 1; upFd = 0; history.replaceState({ fd: lastFd }, ''); } // how deep into the app this entry is
   topBack(page, q);
   const tab = page === 'pair' ? 'friends' : page;
@@ -160,6 +189,7 @@ function googleReturn() {
   authResult(a, via);
 }
 
-Promise.all([fetch(lang === 'en' ? 'content.json' : `content.${lang}.json`).then((r) => r.json()), loadLang()])
-  .then(async ([c]) => { S.C = c; hzWords(); if (await loadMe() !== 'reload') { googleReturn(); render(); resumeEmailCode(); giftLanding(); } })
-  .catch((e) => { console.error(e); delete view.dataset.ssr; view.innerHTML = `<div class="page"><p class="intro">${t('Flow Day could not load. Please refresh.')}</p></div>`; });
+const firstMe = api('GET', 'me'); firstMe.catch(() => {});
+Promise.all([early(lang === 'en' ? 'content.json' : `content.${lang}.json`), loadLang(), window.fdBoot?.styles, window.fdBoot?.painted])
+  .then(async ([c]) => { S.C = c; hzWords(); if (await loadMe(firstMe) !== 'reload') { window.fdBoot?.draw(); googleReturn(); render(); resumeEmailCode(); giftLanding(); } })
+  .catch(couldNotLoad);

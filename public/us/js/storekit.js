@@ -5,6 +5,7 @@ import { needAccount } from './onboard.js';
 const plugin = () => iosApp() && window.Capacitor?.Plugins?.FlowDayPurchase;
 const nativeStore = () => typeof plugin()?.products === 'function';
 export const hasStore = () => nativeStore() && S.applePurchases;
+export const BRAND = () => hasStore() ? 'Flow Day Plus' : t('Flow Day Signature');
 const ids = {
   yearly: 'zone.mindflow.flowday.plus.yearly',
   monthly: 'zone.mindflow.flowday.plus.monthly',
