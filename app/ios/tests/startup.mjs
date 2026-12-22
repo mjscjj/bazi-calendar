@@ -6,7 +6,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
 const base = new URL(process.argv[2]);
 assert.ok(['localhost', '127.0.0.1'].includes(base.hostname));
 const controller = readFileSync(new URL('../shell/ios/App/App/CapacitorView.swift', import.meta.url), 'utf8');
-const ready = controller.match(/evaluateJavaScript\(\s*"([^"]+)"/)?.[1];
+const state = controller.match(/evaluateJavaScript\(\s*"([^"]+)"/)?.[1], ready = state && `(${state}) === 2`;
 assert.ok(ready, 'Keep this test in sync with waitForFirstRender.');
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {

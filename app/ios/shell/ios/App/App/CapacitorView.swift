@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 import Capacitor
 import GoogleSignIn
 import AuthenticationServices
@@ -39,6 +40,7 @@ private final class FlowDayController: CAPBridgeViewController, UIGestureRecogni
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "startsUnfinished") + 1, forKey: "startsUnfinished")
         waitForFirstRender()
     }
 
@@ -49,28 +51,52 @@ private final class FlowDayController: CAPBridgeViewController, UIGestureRecogni
         waitForFirstRender()
     }
 
-    // isLoading can turn false before us.js renders, even on a network error.
-    // Only the initial screen is gated. Never reload a page the user is interacting with.
+    // Waits until the page shows something of its own: its moving loading picture, or the first screen.
+    // isLoading can turn false before that, even on a network error, so ask the page itself.
+    // When the first request fails (no network yet, or iPhones sold in mainland China, where the system asks
+    // for network permission at the first launch and the request made before the answer is lost), nothing of ours is there:
+    // load it again every couple of seconds, for as long as it takes. Once our page is there it looks after itself.
     private func waitForFirstRender() {
         startup?.cancel()
         startup = Task { @MainActor [weak self] in
-            for _ in 0..<100 {
+            var idle = 0
+            while !Task.isCancelled {
                 do { try await Task.sleep(nanoseconds: 120_000_000) } catch { return }
-                guard let page = self?.webView, let host = page.url?.host,
-                      host == self?.bridge?.config.serverURL.host else { continue }
-                let ready = try? await page.evaluateJavaScript(
-                    "!!document.querySelector('#topRight #langBtn') && !!document.querySelector('#view > *')"
+                guard let self, let page = self.webView else { continue }
+                // 0: not our page; 1: ours, still blank; 2: something to see
+                let state = try? await page.evaluateJavaScript(
+                    "document.querySelector('#topRight #langBtn') && document.querySelector('#view > *') ? 2 : document.getElementById('view') ? 1 : 0"
                 )
                 guard !Task.isCancelled else { return }
-                if ready as? Bool == true {
-                    if host == "flowday.mindflow.zone" {
+                let ours = page.url?.host != nil && page.url?.host == self.bridge?.config.serverURL.host
+                if ours, state as? Int == 2 {
+                    if page.url?.host == "flowday.mindflow.zone" {
                         UserDefaults.standard.set(true, forKey: "hasOpenedUS")
                     }
-                    self?.onLoaded?()
+                    self.reportStart(to: page)
+                    self.onLoaded?()
                     return
+                }
+                idle = page.isLoading || (ours && state as? Int == 1) ? 0 : idle + 1
+                if idle >= 16 {
+                    idle = 0
+                    self.reloads += 1
+                    self.loadWebView()
                 }
             }
         }
+    }
+
+    // How hard it was to start, for the page to log with its own timing (us.js, us_app_start): numbers only.
+    // A start that was given up on is counted here and told the next time the site can be reached.
+    private var reloads = 0
+    private let began = Date()
+    private func reportStart(to page: WKWebView) {
+        let store = UserDefaults.standard
+        let lost = max(0, store.integer(forKey: "startsUnfinished") - 1)
+        store.set(0, forKey: "startsUnfinished")
+        let ms = Int(Date().timeIntervalSince(began) * 1000)
+        page.evaluateJavaScript("window.fdStart = { ms: \(ms), reloads: \(reloads), taps: \(attempt), lost: \(lost) }", completionHandler: nil)
     }
 
     override func capacitorDidLoad() {

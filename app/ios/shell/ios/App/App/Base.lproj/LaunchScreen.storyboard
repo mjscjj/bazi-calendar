@@ -21,8 +21,9 @@
                         <color key="backgroundColor" red="0.984314" green="0.956863" blue="0.917647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="snD-IY-ifK" firstAttribute="centerX" secondItem="day-bg-001" secondAttribute="centerX" id="day-cx-001"/>
-                            <constraint firstItem="snD-IY-ifK" firstAttribute="centerY" secondItem="day-bg-001" secondAttribute="centerY" id="day-cy-001"/>
+                            <constraint firstItem="snD-IY-ifK" firstAttribute="centerY" secondItem="day-sa-001" secondAttribute="centerY" id="day-cy-001"/>
                         </constraints>
+                        <viewLayoutGuide key="safeArea" id="day-sa-001"/>
                     </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>

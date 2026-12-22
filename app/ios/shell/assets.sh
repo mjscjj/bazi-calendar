@@ -12,3 +12,4 @@ for scale in 1 2 3; do
         sips --resampleHeightWidth "$((128 * scale))" "$((128 * scale))" "$file" >/dev/null
     done
 done
+node round-splash.mjs

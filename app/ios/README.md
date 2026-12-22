@@ -9,6 +9,10 @@
 
 Capacitor 9.2.0 直接访问线上站，依赖网络。美国站首次启动通过站点支持的 ?lang=en 保存英文，后续使用站内选择。中文站由服务器指定默认语言。原生层保留状态栏安全区，左侧 28 pt 内起滑并向右超过 48 pt 时尝试返回上一条 WebView 历史。1.0.2（build 2）使用 [四叶草日历原图](https://files.mindflow.zone/icons-7a345c4704db/6-sticker.png)，保存在 shell/assets/logo.png。运行 assets.sh 会以此图重新生成 AppIcon 和启动图标。已验证的输入为 1024×1024 不透明方形 PNG。启动背景由原生界面绘制，中心图标宽高各 128 pt。
 
+## 启动
+
+启动图（`Splash`，128 pt，圆角 29）→ 网页自己的加载图（`public/us/index.html` 的 `#boot`，同一位置，会动）→ 首屏。`CapacitorView.swift` 看到网页里有 `#langBtn` 和 `#view` 的内容就撤掉启动图，加载图画出来时会放一个占位的 `#langBtn`。1.0.6 起：第一次请求失败（没网，或国行 iPhone 首次打开还没点「允许联网」）时每两秒左右自动重新加载，直到成功；满 2 秒显示「正在打开」，满 12 秒显示重试按钮；启动用时和失败次数由网页记成事件 `us_app_start`（`shell` 里是原生部分：`ms`、`reloads`、`taps`、`lost` 上几次没打开就退出的次数）。换启动图后跑 `shell/assets.sh`，圆角由 `round-splash.mjs` 切。
+
 ## 从当前目录构建
 
 本机已放好项目专用 Node 24，运行以下命令不会改全局 Xcode 或 npm 配置。需要运行中的模拟器，tests/env 指向这次用的 iPhone 18 Pro。首次安装依赖或更新图标才需要重新运行 npm ci、cap sync 和 assets.sh。
