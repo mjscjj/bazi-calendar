@@ -130,6 +130,10 @@ export const IDEAS = [1850147, 2988507, 5128581, 2643743, 1880252, 2147714, 2922
 // 没开通的人看别的城市：元素和理由照给，合不合（分数、哪些幸运哪些不利）不给
 export const matchTeaser = ({ score, sum, good, bad, ...rest }) => ({ ...rest, locked: true });
 
+// 战乱或多国劝阻前往的国家（2026-12 定，局势变了就改这里）：不推荐去住、去玩。住在本国的人照常推荐本国的；自己搜、自己加也照常能看
+const RISKY = new Set('AF BF BY CD CF HT IQ IR KP LB LY ML MM NE PK PS RU SD SO SS SY TD UA VE YE'.split(' '));
+const advisable = (p, home) => !RISKY.has(p.cc) || p.cc === home.cc;
+
 // els：幸运元素，按重要程度排（第一个是主方位，第二个是次方位）。
 // 挑地方。每一档里主方位挑 4 个、次方位挑 3 个；元素有两个方位的（土）两头轮着挑。挑的时候彼此隔开、远行每个国家最多两个，免得挤在一处。
 // 人口不到 2 万的不推荐（表里有些是很小的首府，只为了能被选作出发城市）；看中文的人，没有中文名的地方往后排（多半没听说过）
@@ -139,7 +143,7 @@ export function luckyPlaces(home, els, { lang = '', xi = els, ji = [] } = {}) {
   const dirs = dirsOf(els);
   const pool = BANDS.map(() => dirs.map(() => []));
   for (const p of PLACES) {
-    if (p.id === home.id || p.pop < 20000) continue;
+    if (p.id === home.id || p.pop < 20000 || !advisable(p, home)) continue;
     const km = distance(home, p), band = BANDS.findIndex((b) => km >= b[1] && km < b[2]);
     if (band < 0) continue;
     const deg = bearing(home, p), dir = dirs.findIndex((d) => Math.abs(turn(deg - d.deg)) <= HALF);
@@ -184,7 +188,7 @@ export function cityGuide(home, xi, ji, lang = '') {
   // 适合的：幸运元素第一、第二、第三位各推荐一座，挑以这个元素为主的城市里最合、大家又最熟的；每座带上是冲哪个元素来的（el）
   const top = (p) => { const e = ELS.get(p.id).els; return e.indexOf(Math.max(...e)); }, live = [];
   for (const el of xi.slice(0, 3)) {
-    const x = all.filter((a) => top(a.p) === el && a.score >= 52 && !live.some((l) => l.id === a.p.id)).sort((a, b) => b.up - a.up)[0];
+    const x = all.filter((a) => advisable(a.p, home) && top(a.p) === el && a.score >= 52 && !live.some((l) => l.id === a.p.id)).sort((a, b) => b.up - a.up)[0];
     if (x) live.push({ ...cityMatch(x.p, home, xi, ji, []), el });
   }
   // 要留意的三座：本国先挑一座（常去的多半在国内），国外每个国家最多一座，最耗人的排前面
