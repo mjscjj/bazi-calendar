@@ -196,6 +196,8 @@ export const PLUS_PAGES = ['plus', 'name'];
 // "Take Photo" in the picture chooser ends an app that never declared the camera. Builds that did say so in their user
 // agent (from 1.0.6 build 13); in an older one a floor plan can't be added, so Home Harmony waits for the update.
 export const canPickPicture = () => !iosApp() || UA.includes('FlowDayCamera');
+// which iPhone app this is: said in its user agent after 1.0.6 (FlowDay/1.0.7); 1.0.6 only says FlowDayCamera, and 1.0.5 nothing
+export const shellVersion = () => UA.match(/FlowDay\/(\d+(?:\.\d+)*)/)?.[1] || (UA.includes('FlowDayCamera') ? '1.0.6' : '1.0.5');
 export const houseHidden = () => !canPickPicture() && !isMember();
 // The membership's mark over a feature's title, and the one way in to membership a free page has: a card at its end that
 // says what a member sees here. Neither shows where membership is hidden.
@@ -231,6 +233,8 @@ export async function api(method, path, body) {
     if (!auth) throw e;
     throw Object.assign(new Error(t('Could not connect to Flow Day. Check your connection and try again.')), { code: 'network' });
   } finally { if (timer) clearTimeout(timer); }
+  const b = r.headers.get('X-FD-Build'); // which release of the site is answering; the first answer is the one this page came with
+  if (b) { S.build ||= b; const n = b === S.build ? null : b; if (n !== (S.newBuild || null)) { S.newBuild = n; dispatchEvent(new Event('flowday:build')); } }
   if (!r.ok) throw new ApiError(r.status, d);
   return d;
 }

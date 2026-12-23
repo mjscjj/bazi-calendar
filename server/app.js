@@ -3,6 +3,7 @@ import http from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { registerUsSite, ageOf, LANG_CODES, makeMailer } from './us-site.js';
 import { appStoreIdOf, appStoreUrl } from './us-seo.js';
+import { siteBuild, makeStoreVersion } from './app-version.js';
 import { registerOAuth } from './oauth.js';
 import { legal, LEGAL_UPDATED } from '../public/us/js/legal.js';
 import crypto from 'node:crypto';
@@ -789,6 +790,11 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     db.get('SELECT 1 x');
     return { ok: true, pay: !!alipay };
   });
+
+  // Flow Day：网页有没有新版（每个接口的 X-FD-Build）、App Store 上能下载的 App 版本（只有 App 里才问）
+  const build = env.US_EDITION === '1' ? siteBuild(path.join(PUBLIC_DIR, 'us')) : null;
+  const storeVersion = makeStoreVersion(env.US_EDITION === '1' ? appStoreIdOf(env) : '', fetchImpl, log);
+  route('GET', '/api/version', async ({ q }) => ({ build, app: q.get('app') === '1' ? await storeVersion() : null }));
 
   // 我
   route('GET', '/api/me', async ({ req }) => {
@@ -2777,7 +2783,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
         if (out && out.__redirect) { res.writeHead(302, { Location: out.__redirect, 'Cache-Control': 'no-store' }); res.end(); return; }
         if (out && out.__text) { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(out.__text); return; }
         if (out && out.__raw != null) { res.writeHead(200, { 'Content-Type': out.__type, ...out.__headers }); res.end(req.method === 'HEAD' ? undefined : out.__raw); return; }
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...(build && { 'X-FD-Build': build }) });
         res.end(JSON.stringify(out ?? { ok: true }));
         return;
       }

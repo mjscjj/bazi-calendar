@@ -11,6 +11,7 @@ import { iosApp, $, $$, esc, S, api, store, track, toast, openHelp, helpButton, 
   WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, isMember, plusHidden, houseHidden, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
+import { updateLine } from './update.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
 import { seasonOf, songColors, elColor } from './songname.js';
@@ -186,6 +187,7 @@ export async function pageMe(want) {
   tab = ['chart', 'life', 'trail'].includes(want) ? want : ['chart', 'life', 'trail'].includes(store.get('meTab')) ? store.get('meTab') : 'chart';
   if (tab === 'trail' && !S.me) tab = 'chart';
   view().innerHTML = `<div class="page me2" style="${elStyle(elOf(p))}">
+    <div id="updLine">${updateLine()}</div>
     <div class="card me-top">
       <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
       ${S.me ? '' : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}

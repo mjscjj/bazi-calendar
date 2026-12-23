@@ -31,6 +31,11 @@ private final class FlowDayController: CAPBridgeViewController, UIGestureRecogni
         let descriptor = super.instanceDescriptor()
         // Capacitor debug bridge logging includes authentication payloads.
         descriptor.loggingBehavior = .none
+        // The site tells people with an older app that an update is in the App Store (public/us/js/update.js).
+        // FlowDayCamera stays: the server and the pages know this app by it.
+        if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+            descriptor.appendedUserAgentString = "FlowDayCamera FlowDay/\(version)"
+        }
         if descriptor.serverURL == "https://flowday.mindflow.zone/",
            !UserDefaults.standard.bool(forKey: "hasOpenedUS") {
             descriptor.serverURL = "https://flowday.mindflow.zone/?lang=en"

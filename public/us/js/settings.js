@@ -2,6 +2,7 @@ import { aiSettings, toggleAI } from './ai-permissions.js';
 // Settings: birth details (all picked, none typed), name, appearance, sounds, lock screen, calendar app, help and account.
 // Works for guests too: their birth details stay on this phone.
 import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh, isMember, plusHidden, iosApp, applyTheme } from './core.js';
+import { updateRow, bindUpdateRow } from './update.js';
 import { pickDate, pickTime, pickCity, timeLabel, cityLabel, loadCityNames } from './pickers.js';
 import { needAccount, setGuest, loginMethods } from './onboard.js';
 import { langName } from './i18n.js';
@@ -34,6 +35,7 @@ export function pageSettings() {
       <button data-a="lang"><span>${t('Language')}</span><small>${langName()} ›</small></button>
       <div class="setrow"><span>${t('Appearance')}</span>${seg('data-theme', [['light', t('Light')], ['dark', t('Dark')], ['auto', t('Auto')]], store.get('theme') || 'auto')}</div>
       <div class="setrow"><span>${t('Sounds')}</span>${seg('data-sound', [['1', t('On')], ['0', t('Off')]], soundOn() ? '1' : '0')}</div>
+      ${updateRow()}
       ${S.appStore && !iosApp() ? `<a href="${esc(S.appStore)}" target="_blank" rel="noopener" id="getApp"><span>${t('Get the iPhone app')}</span><small>App Store ›</small></a>` : ''}
       ${canReminder() ? `<button data-a="remind"><span>${t('Daily reminder')}</span><small id="remindVal">›</small></button>` : ''}
       ${S.me ? `<a href="#/lockscreen"><span>${t('Living lock screen')}</span><small>${t('Repainted every morning')} ›</small></a>
@@ -52,6 +54,7 @@ export function pageSettings() {
   $$('[data-e]').forEach((x) => x.addEventListener('click', () => { if (!x.disabled) editBirth(x.dataset.e); }));
   $$('[data-sex]').forEach((x) => x.addEventListener('click', () => saveBirth({ ...birthNow(), gender: x.dataset.sex || null })));
   $('[data-a=lang]').addEventListener('click', langSheet);
+  bindUpdateRow(pageSettings);
   $$('[data-theme]').forEach((x) => x.addEventListener('click', () => { store.set('theme', x.dataset.theme); applyTheme(); $$('[data-theme]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); }));
   $$('[data-sound]').forEach((x) => x.addEventListener('click', () => { store.set('sound', +x.dataset.sound); $$('[data-sound]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); if (+x.dataset.sound) sfx('chime'); }));
   $$('[data-ai]').forEach(b => b.onclick = () => toggleAI(b));

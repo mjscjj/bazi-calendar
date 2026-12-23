@@ -33,6 +33,8 @@ function couldNotLoad(e) {
   delete view.dataset.ssr;
   view.innerHTML = `<div class="page"><p class="intro">${t('Flow Day could not load. Please refresh.')}</p><button class="btn" id="reload">${t('Try again')}</button></div>`;
   $('#reload').addEventListener('click', () => location.reload());
+  // a page left open across a release can't join its old code with the new: get the new one whole
+  api('GET', 'version').then(() => { if (S.newBuild) location.reload(); }, () => {});
 }
 // how the app's start went (the iPhone app adds its own part from 1.0.6: fdStart), so a slow or failing start shows up in the events
 let logged = false;
@@ -40,6 +42,7 @@ function startLog() { if (logged || !iosApp()) return; logged = true; track('us_
 let warmed = false;
 function warmUp() {
   if (warmed) return; warmed = true;
+  import('./js/update.js').then((m) => m.startUpdates()).catch(() => {});
   setTimeout(async () => { for (const k of ['today', 'calendar', 'oracle', 'friends', 'me', 'settings', 'plus', 'name']) { try { have[k] ||= await CODE[k](); } catch { return; } } }, 1500);
 }
 
