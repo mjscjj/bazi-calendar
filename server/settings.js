@@ -9,6 +9,7 @@ export const DEFAULTS = {
   name_price_cents: '4800', // 支付宝单买中文名（会员含一个）
   engine: 'v1',
   test_ips: '150.109.21.115,43.110.57.132,127.0.0.1', // 后台「访客」里算作测试的 IP（我们自己的机器）
+  own_ids: '', // 后台「访客」里标成自己人的账号和设备
   invite_days: '7',
   invite_cap: '5',
   order_subject: 'MindFlow 月度会员（30 天）',

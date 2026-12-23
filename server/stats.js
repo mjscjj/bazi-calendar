@@ -1,4 +1,6 @@
 // 后台数据看板：转化漏斗、留存、北极星、功能使用、分享与邀请、自评吻合度。都按北京时间的日期算。
+import { realDevices } from './visitors.js';
+
 const DAY_MS = 86400000;
 const bjDay = (ms) => new Date(ms + 8 * 3600000).toISOString().slice(0, 10);
 const dayStart = (d) => new Date(Date.parse(d + 'T00:00:00+08:00')).toISOString();
@@ -10,7 +12,7 @@ const FEATURES = [
   ['ask_done', '问事'], ['ask_follow', '问事追问'], ['ask_review', '问事回看'], ['rate', '每晚自评'], ['mood_stick', '记一笔'], ['deed_add', '记善行'], ['deed_exchange', '善行换御守'], ['practice_meditate', '冥想练习'], ['practice_release', '释放练习'], ['draw_toss', '掷筊'], ['energy_exchange', '冥想换御守'], ['amulet_buy', '直接买御守'], ['wish_done', '祈愿（旧版）'], ['ics_open', '打开日历订阅页'],
 ];
 
-export function adminStats(db, now = Date.now()) {
+export function adminStats(db, settings, now = Date.now()) {
   const today = bjDay(now);
   const one = (sql, ...a) => db.get(sql, ...a).n;
 
@@ -71,7 +73,8 @@ export function adminStats(db, now = Date.now()) {
 
   // 美国版（/sixty/）：近 30 天的漏斗（匿名事件 + 账号）和功能使用；中文版没有这些事件，数都是 0
   const usFrom = dayStart(addDays(today, -29));
-  const usN = (name) => one('SELECT COUNT(DISTINCT anon_id) n FROM events WHERE name = ? AND created_at >= ?', name, usFrom);
+  const people = realDevices(db, settings, 30); // 爬虫、扫描、自己人和苹果审核不算（server/visitors.js）
+  const usN = (name) => db.all('SELECT DISTINCT anon_id a FROM events WHERE name = ? AND created_at >= ?', name, usFrom).filter((r) => people.has(r.a)).length;
   const usRegs = `SELECT id FROM users WHERE created_at >= '${usFrom}'`;
   const usOpened = (k) => one(`SELECT COUNT(*) n FROM (${usRegs}) r WHERE (SELECT COUNT(*) FROM open_days d WHERE d.user_id = r.id) >= ${k}`);
   const pack = (rows) => rows.map(([label, n]) => ({ label, n }));

@@ -50,6 +50,9 @@ test('visits are logged with IP and browser, and the admin view separates real v
   await send('real1', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0', '203.0.113.7', { page: 'home', src: 'pinterest', content: 'wushen', ref: 'pinterest.com' });
   await send('bot1', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0 Safari/537.36', '198.51.100.9');
   await send('ours', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15', '150.109.21.115');
+  await send('scan1', 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_3_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/144.0.7559.95 Mobile/15E148 Safari/604.1', '203.0.113.50');
+  await send('review1', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148', '17.185.64.90');
+  await fetch(base + '/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'X-Forwarded-For': '203.0.113.60' }, body: JSON.stringify({ anonId: 'glance1', events: [{ name: 'us_visit', props: { page: 'home' } }] }) });
   const row = db.get("SELECT ip, ua FROM events WHERE anon_id = 'real1' LIMIT 1");
   assert.equal(row.ip, '203.0.113.7');
   assert.match(row.ua, /Instagram/);
@@ -59,8 +62,25 @@ test('visits are logged with IP and browser, and the admin view separates real v
   const kind = Object.fromEntries(v.list.map((x) => [x.id, [x.kind, x.why, x.device]]));
   assert.deepEqual(kind.real1, ['real', '', 'iPhone · Instagram 内置浏览器']);
   assert.deepEqual(kind.bot1.slice(0, 2), ['test', 'bot']);
+  assert.deepEqual(kind.scan1.slice(0, 2), ['test', 'scan'], 'a link scanner posing as a phone');
+  assert.deepEqual(kind.review1.slice(0, 2), ['test', 'review'], "Apple's reviewers");
+  assert.deepEqual(kind.glance1.slice(0, 2), ['glance', 'glance'], 'opened one page and left');
+  assert.equal(v.summary.glance, v.list.filter((x) => x.kind === 'glance').length);
   assert.deepEqual(kind.ours.slice(0, 2), ['test', 'ip']);
   assert.ok(v.summary.real >= 1 && v.summary.reveal >= 1);
+  // anyone not signed in on the network of our emulators is us; two devices on one network are one person
+  const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  await send('emu1', 'Mozilla/5.0 (Linux; Android 16; sdk_gphone64_arm64 Build/BE2A) AppleWebKit/537.36 Chrome/133.0.0.0 Mobile Safari/537.36', '203.0.113.70');
+  await send('desk1', PHONE, '203.0.113.70');
+  await send('real2', PHONE, '203.0.113.7');
+  const v2 = visitorStats(db, makeSettings(db), 30), k2 = (id) => v2.list.find((x) => x.id === id).why;
+  assert.deepEqual([k2('emu1'), k2('desk1'), k2('real2')], ['emu', 'own', '']);
+  assert.equal(v2.summary.real, v.summary.real + 1);
+  assert.equal(v2.summary.people, v.summary.people);
+  // marked as one of ours in the admin
+  const st = makeSettings(db); st.set('own_ids', 'real1');
+  assert.equal(visitorStats(db, st, 30).list.find((x) => x.id === 'real1').why, 'own');
+  st.set('own_ids', '');
   const pin = v.channels.find((x) => x.channel === 'pinterest');
   assert.ok(pin && pin.real === 1 && pin.reveal === 1 && pin.contents.wushen === 1, 'counted under its utm_source with its utm_content');
 });

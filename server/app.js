@@ -18,7 +18,7 @@ import { pickDays, fitsDay } from './pick.js';
 import { luckyPlaces, teaser, placeById, placeForZone, placeOut, searchPlaces, cityMatch, matchTeaser, dirsOf, IDEAS, cityGuide } from './lucky-map.js';
 import { buildIcs, dayEvent } from './ics.js';
 import { adminStats } from './stats.js';
-import { visitorStats, testIps, purgeVisitLogs } from './visitors.js';
+import { visitorStats, testIps, ownIds, purgeVisitLogs } from './visitors.js';
 import { makeMeihua, momentOf } from './meihua.js';
 import { castAdvice } from './casting.js';
 import { makeAi, checkReading, checkFollow, checkLines, makeLinesWriter } from './ai.js';
@@ -2489,9 +2489,20 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     };
   });
 
-  route('GET', '/api/admin/stats', async ({ req }) => { requireAdmin(req); return adminStats(db); });
+  route('GET', '/api/admin/stats', async ({ req }) => { requireAdmin(req); return adminStats(db, settings); });
   // 访客：按设备看最近谁来过，分真实用户和测试（判断规则在 server/visitors.js）
   route('GET', '/api/admin/visitors', async ({ req, q }) => { requireAdmin(req); purgeVisitLogs(db); return visitorStats(db, settings, Math.min(90, Math.max(1, parseInt(q.get('days'), 10) || 30))); });
+  // 把一个账号或设备标成（或取消）自己人：存在设置 own_ids 里
+  route('POST', '/api/admin/visitors/own', async ({ req, body }) => {
+    requireAdmin(req);
+    const id = String(body.id || '').trim();
+    if (!/^[^\s,]{1,100}$/.test(id)) throw bad('账号或设备不对');
+    const set = ownIds(settings);
+    if (body.own) set.add(id); else set.delete(id);
+    settings.set('own_ids', [...set].join(','));
+    adminLog(body.own ? '标记自己人' : '取消自己人', '', id, '');
+    return { ownIds: [...set] };
+  });
   // 把一个 IP 记成（或取消）测试：存在设置 test_ips 里
   route('POST', '/api/admin/visitors/test-ip', async ({ req, body }) => {
     requireAdmin(req);
