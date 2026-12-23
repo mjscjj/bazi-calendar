@@ -20,7 +20,7 @@ export function landingHtml(C, today, t = (s) => s, appStore = null) {
       <div>
         <span class="chip kicker"><span class="dot" style="background:var(--fire)"></span>${t('60 signs · one for every day')}</span>
         <h1 class="display">${t('There are 60 kinds of days.')} <em>${t('And 60 kinds of people.')}</em></h1>
-        <p class="lede">${t('An ancient calendar gives every day — and everyone — one of 60 signs. Find yours, then plan your days around it.')}</p>
+        <p class="lede">${t('Flow Day is a daily calendar and planner built on an ancient cycle of 60 signs: one for every day, one for everyone. Find yours, then plan your days around it.')}</p>
         <form class="card ask" id="birthForm"><label class="label" for="bday" style="display:block;margin-bottom:8px">${t('Your birthday')}</label>
           <div class="row"><button type="button" class="input pickfield empty" id="bday" data-v="">${t('Select your birthday')}</button><button class="btn" type="submit">${t('Find my portrait')}</button></div>
           <p class="err"></p><p class="hint">${t('Free · no sign-up needed')} · <a href="#/signin">${t('I have an account')}</a></p></form>
@@ -28,6 +28,7 @@ export function landingHtml(C, today, t = (s) => s, appStore = null) {
       </div>
       <div class="art hero"><img src="${mid(today.natureArt)}" alt="" width="720" height="720"><div class="tag"><span class="tagchip">${t('Today')} · ${today.name}</span></div></div>
       <div class="more">
+        <div class="sec about"><h2 class="h3">${t('What is Flow Day?')}</h2><p>${t('Flow Day reads each day for you: its energy, your best hours and what it suits. Use it to choose dates, write plans, track your mood and see how you match with friends. You can try it without an account. Sign in only to save your plans and open them on any device.')}</p></div>
         <div class="sec features">${FEATURES.map(([h, p, ic]) => `<div class="feature"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${ic}</svg></span><h3 class="h3">${t(h)}</h3><p>${t(p)}</p></div>`).join('')}</div>
         <div class="sec"><div class="sec-h"><h2 class="h3">${t('All 60 signs')}</h2><a href="#/sixty">${t('See all ›')}</a></div>
           <div class="strip"><div class="track">${[...C.pillars, ...C.pillars].map((x, i) => `<a href="#/sign/${x.slug}"${i >= 60 ? ' aria-hidden="true" tabindex="-1"' : ''}><img data-src="${mid(x.natureArt)}" alt="" loading="lazy" width="104" height="104"><span>${x.name}</span></a>`).join('')}</div></div></div>

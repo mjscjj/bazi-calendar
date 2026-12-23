@@ -153,7 +153,7 @@ ${appStoreId ? `<meta name="apple-itunes-app" content="app-id=${esc(appStoreId)}
 ${head({ path, title, summary, image, graph: [website, entity] })}
 </head>
 <body class="with-foot">
-<header class="top"><a class="brand" href="/"><img class="logo" src="/logo-96.png" width="24" height="24" alt=""><span class="word">flow day</span></a>
+<header class="top"><a class="brand" href="/"><img class="logo" src="/logo-96.png" width="24" height="24" alt=""><span class="word">Flow Day</span></a>
 <nav class="topright" aria-label="Explore"><a class="toplink" href="/signs">Day signs</a><a class="toplink" href="${yearPath}">${YEAR.year}</a><a class="toplink" href="/faq">FAQ</a></nav></header>
 <main class="page wide public-page">${body}</main>
 <footer class="foot"><p>${disclaimer}</p><p><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a>${path === '/support' ? '' : ' · <a href="/support">Support</a>'}</p></footer>
@@ -164,7 +164,7 @@ ${head({ path, title, summary, image, graph: [website, entity] })}
   // "/" is the real landing page, the one people use, rendered on the server so it shows (and can be crawled)
   // without waiting for the app; the app then only wires it up. Today's sign follows DAY_TZ; signed-in visitors
   // get it hidden (class "boot") because the app takes them straight to Today.
-  const homeHead = head({ path: '/', title: 'BaZi Day Sign Calculator & 60 Day Signs | Flow Day', summary: description, graph: [website, application] });
+  const homeHead = head({ path: '/', title: 'Flow Day: Daily Calendar & BaZi Day Sign Calculator', summary: description, graph: [website, application] });
   const homeTemplateHtml = readFileSync(homeTemplate, 'utf8')
     .replace(/<!-- seo-head -->[\s\S]*?<!-- \/seo-head -->/, () => homeHead)
     .replace('<!-- seo-links -->', () => indexNavigation)

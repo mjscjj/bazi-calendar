@@ -25,7 +25,7 @@ function providers(env) {
     // no prompt=select_account: someone signed in to one Google account who has said yes before comes straight back,
     // without an account-picker page; with several accounts Google asks which one anyway. After signing out of Flow Day
     // in this browser the start asks for the picker once (pick), so switching accounts stays possible
-    authUrl: (q, lang) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ ...q, response_type: 'code', scope: 'openid email profile', hl: { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es-419' }[lang] || 'en' }),
+    authUrl: (q, lang) => 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ ...q, response_type: 'code', scope: 'openid email', hl: { zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es-419' }[lang] || 'en' }),
     secret: () => env.GOOGLE_CLIENT_SECRET,
   };
   if ((env.APPLE_SERVICES_ID || env.APPLE_BUNDLE_ID) && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY) {
