@@ -9,7 +9,7 @@ const older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').m
 export const appUpdate = () => { const v = S.appLatest || store.get('appLatest'); return iosApp() && S.appStore && v && older(shellVersion(), v) ? v : null; };
 export const siteUpdate = () => S.newBuild || null; // core.js notices it on any answer from the server
 
-let checked = 0, left = 0, put = null, again = null; // put: the site release whose card was put away
+let checked = 0, left = 0, put = null, again = null, closedOn = null; // put: the site release whose card was put away; closedOn: the page it happened on, which shows no other card
 export async function check() {
   checked = Date.now();
   const r = await api('GET', 'version' + (iosApp() ? '?app=1' : ''));
@@ -25,8 +25,9 @@ export function refresh(how) {
 const page = () => location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
 const writing = () => [...document.querySelectorAll('#view textarea, #view input')].some((x) => !['radio', 'checkbox', 'range', 'hidden', 'button'].includes(x.type) && (x === document.activeElement || x.value.trim()));
 const onTop = () => !$('#sheet').hidden || !!document.querySelector('.theater') || !!window.fdBoot?.on();
-// signing in, paying, choosing a name: not the moment. You and Settings have their own line.
-const busy = () => onTop() || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || ['signin', 'reveal', 'reset', 'mail', 'plus', 'name', 'i', 'me', 'settings'].includes(page());
+const OWN_LINE = ['me', 'settings']; // these pages have their own line, so no card
+// signing in, paying, choosing a name: not the moment
+const busy = () => onTop() || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || ['signin', 'reveal', 'reset', 'mail', 'plus', 'name', 'i', ...OWN_LINE].includes(page());
 // these can be halfway through something that a reload would lose
 const calm = () => !onTop() && !writing() && !['signin', 'reveal', 'reset', 'mail', 'plus', 'name', 'i', 'oracle', 'luck', 'music', 'house'].includes(page());
 
@@ -38,11 +39,13 @@ const goButton = (kind, w, cls) => (kind === 'app' ? `<a class="${cls}" href="${
 function hide() { $('#update')?.remove(); document.body.classList.remove('has-update'); }
 export function notice() {
   clearTimeout(again);
-  if ($('#updLine')) $('#updLine').innerHTML = updateLine();
+  const line = $('#updLine'); // painted only when it says something else: a tap on it must not land on a line just replaced
+  if (line && line.dataset.now !== lineNow()) { line.innerHTML = updateLine(); line.dataset.now = lineNow(); }
   const v = appUpdate(), b = siteUpdate(), skip = store.get('updateSkip');
   const kind = b && put !== b ? 'site' : v && !(skip?.v === v && Date.now() - skip.at < TWO_WEEKS) && document.body.classList.contains('has-tabs') ? 'app' : null;
-  if (!kind) return hide();
-  if (busy()) { hide(); again = setTimeout(notice, 5000); return; }
+  if (!kind || location.hash === closedOn) return hide();
+  closedOn = null;
+  if (busy()) { hide(); if (!OWN_LINE.includes(page())) again = setTimeout(notice, 5000); return; }
   if ($('#update')?.dataset.kind === kind) return;
   hide();
   const w = words(kind, v), el = document.createElement('div');
@@ -50,12 +53,13 @@ export function notice() {
   el.innerHTML = `<img src="logo-96.png" alt="" width="38" height="38"><p><b>${w.title}</b><small>${w.line}</small></p>${goButton(kind, w, 'btn sm')}<button type="button" class="upd-x" aria-label="${esc(t('Close'))}">×</button>`;
   document.body.append(el); document.body.classList.add('has-update');
   const done = () => { if (kind === 'app') store.set('updateSkip', { v, at: Date.now() }); else put = b; hide(); };
-  el.querySelector('.upd-x').addEventListener('click', () => { track('us_update', { kind, how: 'close' }); done(); notice(); });
+  el.querySelector('.upd-x').addEventListener('click', () => { track('us_update', { kind, how: 'close' }); done(); closedOn = location.hash; }); // the other kind, if there is one, waits for the next page
   if (kind === 'app') el.querySelector('a').addEventListener('click', done);
   track('us_update', { kind, how: 'show' });
 }
 
 // the line on You: only when there is something to get
+export const lineNow = () => siteUpdate() || appUpdate() || '';
 export function updateLine() {
   const v = appUpdate(), kind = siteUpdate() ? 'site' : v ? 'app' : null;
   if (!kind) return '';
@@ -64,7 +68,7 @@ export function updateLine() {
 }
 // the line in Settings: always there, so anyone can look for themselves
 export function updateRow() {
-  const v = appUpdate(), app = iosApp() ? t('Version {v}', { v: shellVersion() }) : '';
+  const v = appUpdate(), app = iosApp() && S.appStore ? t('Version {v}', { v: shellVersion() }) : '';
   if (siteUpdate()) return `<button type="button" data-update="site"><span>${t('Flow Day has a new version')}<i class="upd-dot"></i></span><small>${t('Refresh')} ›</small></button>`;
   if (v) return `<a href="${esc(S.appStore)}" target="_blank" rel="noopener" data-update="app"><span>${t('Update Flow Day')}<i class="upd-dot"></i></span><small>${t('Version {v}', { v })} · App Store ›</small></a>`;
   return `<button type="button" id="updCheck"><span>${t('Check for updates')}</span><small>${app} ›</small></button>`;

@@ -52,9 +52,16 @@ async function oldApp() {
   await p.waitForSelector(card + '[data-kind=app]'); await v.shot('card');
   assert.equal(await p.getAttribute(card + ' a', 'href'), 'https://apps.apple.com/app/id6848499195');
   await p.click(card + ' .upd-x'); await v.go('#/calendar'); assert.equal(await p.locator(card).count(), 0);
-  await v.go('#/me'); await p.waitForSelector('#updLine a[data-update=app]'); await v.shot('me'); await v.go('#/settings'); await p.waitForSelector('a[data-update=app]'); await p.locator('a[data-update=app]').scrollIntoViewIfNeeded(); await v.shot('settings');
+  await v.go('#/me'); await p.waitForSelector('#updLine a[data-update=app]'); await v.shot('me');
+  await p.evaluate(() => { document.querySelector('#updLine a').dataset.same = '1'; }); await p.waitForTimeout(5600); assert.equal(await p.locator('#updLine a[data-same]').count(), 1, 'the line is left alone while nothing changes'); await v.go('#/settings'); await p.waitForSelector('a[data-update=app]'); await p.locator('a[data-update=app]').scrollIntoViewIfNeeded(); await v.shot('settings');
   await p.reload(); await p.waitForTimeout(5000); await v.go('#/today'); assert.equal(await p.locator(card).count(), 0, 'not again the next time');
   assert.deepEqual(v.errors, []); await p.context().close(); console.log('old app ok');
+}
+async function both() { // a site release and an app release at once: one card, then the other on a later page
+  const v = await visit('both', { app: true, ua: IOS }), { p } = v; await p.waitForSelector(card + '[data-kind=app]');
+  v.build = 'next00000004'; await p.click('.tabs a[data-tab=calendar]'); await p.waitForTimeout(900); await p.click('.tabs a[data-tab=friends]'); await p.waitForSelector(card + '[data-kind=site]');
+  await p.click(card + ' .upd-x'); await p.waitForTimeout(600); assert.equal(await p.locator(card).count(), 0, 'closing one does not bring the other');
+  await v.go('#/calendar'); await p.waitForSelector(card + '[data-kind=app]'); assert.deepEqual(v.errors, []); await p.context().close(); console.log('both ok');
 }
 async function newApp() {
   for (const ua of [IOS + ' FlowDayCamera', IOS + ' FlowDayCamera FlowDay/1.0.10']) {
@@ -65,5 +72,5 @@ async function newApp() {
   }
   console.log('new app ok');
 }
-try { await Promise.all([web('phone'), web('desk', { width: 1280, height: 820 }), back(), oldApp(), newApp()]); } finally { await browser.close(); server.close(); }
+try { await Promise.all([web('phone'), web('desk', { width: 1280, height: 820 }), back(), oldApp(), both(), newApp()]); } finally { await browser.close(); server.close(); }
 process.exit(0);
