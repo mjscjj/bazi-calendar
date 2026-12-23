@@ -152,6 +152,11 @@ try {
       if (process.env.SHOTS) await p.waitForTimeout(3600);
       if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/manage.png' });
     }
+    if (page === 'plus') { // the terms inside the app cover Apple's payments, not the website's
+      await p.goto(base + '/?lang=en#/terms'); await p.waitForSelector('.legal');
+      const terms = await p.innerText('.legal');
+      assert.match(terms, /App Store purchases/); assert.doesNotMatch(terms, /Gumroad|Alipay|PayPal/);
+    }
     assert.deepEqual(errors, []);
     console.log(page, await p.evaluate(() => counts));
     await p.close();

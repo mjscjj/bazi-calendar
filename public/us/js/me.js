@@ -7,7 +7,7 @@ import { phaseOf, PHASE_LEVEL } from './phases.js';
 // You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
 // with what this one means. Also all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
-import { $, $$, esc, S, api, store, track, toast, openHelp, helpButton, reduced, buzz, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
+import { iosApp, $, $$, esc, S, api, store, track, toast, openHelp, helpButton, reduced, buzz, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
   WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, isMember, plusHidden, houseHidden, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
@@ -484,8 +484,9 @@ export function pageHow() {
 // ---------- terms and privacy (text in legal.js) ----------
 export function pageLegal(kind) {
   const L = legal(t), [title, all] = L[kind] || L.terms;
-  // the app with nothing for sale doesn't describe how to pay
-  const parts = plusHidden() ? all.filter(([h]) => h !== t('Flow Day Signature') && h !== t('App Store purchases')) : all;
+  // the iOS app doesn't describe paying on the website, and with nothing for sale it doesn't describe paying at all
+  const skip = [...(iosApp() ? [t('Paying on the website')] : []), ...(plusHidden() ? [t('Flow Day Signature'), t('App Store purchases')] : [])];
+  const parts = all.filter(([h]) => !skip.includes(h));
   const body = parts.map(([h, p]) => `${h ? `<h3 class="h3">${h}</h3>` : ''}<p>${p}</p>`).join('\n    ');
   view().innerHTML = `<div class="page legal"><p class="label" style="margin-top:6px">${t('Last updated {date}', { date: fmt(LEGAL_UPDATED, 'long') })}</p><h1 class="display" style="font-size:clamp(36px,9vw,50px)">${title}</h1>${body}</div>`;
 }
