@@ -46,6 +46,11 @@ export function appleIAP({ db, HttpError, verifyApple = verify }) {
     return db.get('SELECT token FROM iap_accounts WHERE user_id=?', uid).token;
   }
 
+  const holder = token => token && db.get('SELECT user_id FROM iap_accounts WHERE token=?', token.toLowerCase())?.user_id;
+  // Whose subscription it is now: the one who bought last.
+  const chainOwner = (env, original) =>
+    db.get('SELECT user_id FROM iap_transactions WHERE env=? AND original=? ORDER BY purchased DESC LIMIT 1', env, original)?.user_id;
+
   function record(tx, renewal, uid) {
     const env = tx.environment,
       plan = plans.get(tx.productId),
@@ -64,14 +69,15 @@ export function appleIAP({ db, HttpError, verifyApple = verify }) {
       (sub && !Number.isSafeInteger(tx.expiresDate))
     )
       reject();
-    const owner = db.get('SELECT user_id FROM iap_transactions WHERE env=? AND original=? LIMIT 1', env, original)?.user_id;
-    const mapped =
-      tx.appAccountToken && db.get('SELECT user_id FROM iap_accounts WHERE token=?', tx.appAccountToken.toLowerCase())?.user_id;
-    // An unbound transaction can never be claimed by the first person to replay it.
-    const user = mapped || owner;
-    if (!user || (tx.appAccountToken && mapped !== user) || (owner && owner !== user) || (uid && user !== uid)) conflict();
-    const previous = db.get('SELECT original FROM iap_transactions WHERE env=? AND id=?', env, id);
+    const previous = db.get('SELECT original,user_id FROM iap_transactions WHERE env=? AND id=?', env, id);
     if (previous && previous.original !== original) reject();
+    // Apple keeps one original ID per Apple Account, so a lapsed subscription bought again from another Flow Day
+    // account continues the same chain: the signed token of each purchase says whose it is.
+    // A token nobody has any more belonged to a deleted account; the signed-in person whose device holds the purchase
+    // may take it over. Without a token a transaction can never be claimed by the first person to replay it.
+    const mapped = holder(tx.appAccountToken);
+    const user = previous?.user_id || mapped || chainOwner(env, original) || (tx.appAccountToken && uid);
+    if (!user || (mapped && mapped !== user) || (uid && user !== uid)) conflict();
     db.run(
       `INSERT INTO iap_transactions(env,id,original,user_id,plan,purchased,expires,revoked,signed,price,currency)
        VALUES(?,?,?,?,?,?,?,?,?,?,?)
@@ -91,19 +97,14 @@ export function appleIAP({ db, HttpError, verifyApple = verify }) {
     );
     if (renewal) {
       if (!sub || renewal.originalTransactionId !== original || renewal.environment !== env) reject();
-      saveRenewal(renewal, user);
+      saveRenewal(renewal);
     }
   }
 
   function saveRenewal(r, uid) {
     if (!r.originalTransactionId || !Number.isSafeInteger(r.signedDate) || ![0, 1].includes(r.autoRenewStatus)) reject();
-    const tx = db.get(
-      "SELECT user_id FROM iap_transactions WHERE env=? AND original=? AND plan!='name' LIMIT 1",
-      r.environment,
-      r.originalTransactionId,
-    );
-    if (!tx || tx.user_id !== uid) conflict();
-    if (r.appAccountToken && r.appAccountToken.toLowerCase() !== account(uid)) conflict();
+    // sent by a device on its own: only for the account that holds the subscription now
+    if (uid && (chainOwner(r.environment, r.originalTransactionId) !== uid || (holder(r.appAccountToken) || uid) !== uid)) conflict();
     db.run(
       `INSERT INTO iap_renewal(env,original,auto,grace,signed,next_plan,retry,renewal_price,renewal_currency) VALUES(?,?,?,?,?,?,?,?,?)
       ON CONFLICT(env,original) DO UPDATE SET auto=excluded.auto,grace=excluded.grace,signed=excluded.signed,next_plan=excluded.next_plan,

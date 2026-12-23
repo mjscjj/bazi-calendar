@@ -149,6 +149,38 @@ test('Apple: the yearly plan includes the Chinese name, the monthly one does not
   m = await a('membership');
   assert.equal(m.name.member, true);
 });
+test('Apple: bought again from another account, and after the first account was deleted', async t => {
+  const { login } = await setup(t);
+  const a = await login('first@example.com'), b = await login('second@example.com');
+  const A = (await a(account)).appAccountToken, B = (await b(account)).appAccountToken;
+  const old = tx(A, { purchaseDate: time - week, expiresDate: time - 1000 });
+  await a(sync, { jws: old });
+  // the lapsed subscription is bought again on the same iPhone from the other account
+  const again = tx(B, { transactionId: '101' });
+  await a(sync, { jws: again }, 409);
+  await b(sync, { jws: again });
+  await b(sync, { renewal: renew(1, time, { appAccountToken: B }) });
+  await a(sync, { renewal: renew(0, time + 1) }, 409);
+  assert.equal((await b('membership')).apple.active, true);
+  assert.equal((await b('membership')).apple.auto, true);
+  assert.equal((await a('membership')).apple.active, false);
+  await b(sync, { jws: old }, 409);
+  await a(notify, { signedPayload: note(tx(A, { purchaseDate: time - week, expiresDate: time - 1000, signedDate: time + 5, revocationDate: time + 5 }), renew(1, time + 5)) });
+  assert.equal((await b('membership')).apple.active, true);
+  // the account is deleted, the person signs up again: the purchase on the device is theirs once, renewals follow it
+  await b('me/delete', { password: '12345678' });
+  const c = await login('third@example.com'), d = await login('fourth@example.com');
+  await c(sync, { jws: tx(null, { transactionId: '900', originalTransactionId: '900' }) }, 409);
+  const name = tx(B, { transactionId: '500', originalTransactionId: '500', type: 'Non-Consumable', productId: bundleId + '.name', expiresDate: undefined });
+  await c(sync, { jws: name });
+  await d(sync, { jws: name }, 409);
+  assert.ok((await c('membership')).nameUnlocked);
+  const sub = { originalTransactionId: '700', transactionId: '700' };
+  await c(sync, { jws: tx(B, sub) });
+  await c(sync, { renewal: renew(1, time, { originalTransactionId: '700', appAccountToken: B }) });
+  await c(notify, { signedPayload: note(tx(B, { ...sub, transactionId: '701', purchaseDate: time + 100, expiresDate: time + 2 * week }), renew(1, time + 100, { originalTransactionId: '700' })) });
+  assert.equal((await c('membership')).access.memberUntil, new Date(time + 2 * week).toISOString());
+});
 test('Apple: only the app versions submitted with in-app purchase offer it', async t => {
   const { login } = await setup(t);
   const a = await login('seller@example.com');
