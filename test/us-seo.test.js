@@ -58,6 +58,9 @@ test('Flow Day renders every canonical page, with all 60 signs linked from the s
   assert.match(home, /<main id="view" data-ssr="[a-z]+">/);
   assert.match(home, /<h1 class="display">There are 60 kinds of days\./);
   assert.match(home, /id="birthForm"/);
+  // Google's brand check: the page names the app, says what it is for, and links the privacy policy at the address it has on file
+  assert.match(home, /What is Flow Day\?<\/h2>/);
+  assert.match(home, /<a href="\/terms"[^>]*>Terms<\/a> · <a href="\/privacy"[^>]*>Privacy<\/a>/);
   assert.doesNotMatch(home, /<h1[^>]*>Find your BaZi|How to use Flow Day/);
   assert.match(home, /<html lang="en">/);
   assert.match(home, /<body class="with-foot">/);

@@ -135,7 +135,9 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   // Only this site owns the App Store record. Never accept US receipts on the separate SG database.
   const apple = US_ROOT && env.PUBLIC_URL?.replace(/\/$/, '') === 'https://flowday.mindflow.zone'
     ? appleIAP({ db, HttpError, verifyApple }) : null;
-  const applePurchases = !!apple && env.PAY_OFF !== '1' && env.APPLE_IAP_ENABLED === '1';
+  // In-app purchase is for the app versions submitted with it (1.0.6 build 13 on; they say FlowDayCamera in the user agent).
+  // 1.0.5 went on sale as a free app without it, so it keeps showing nothing for sale.
+  const applePurchases = (req) => !!apple && env.PAY_OFF !== '1' && env.APPLE_IAP_ENABLED === '1' && /FlowDayCamera/.test(req.headers['user-agent'] || '');
   const COOKIE_SECURE = env.COOKIE_SECURE !== '0';
   const limit = rateLimiter();
   const chatOn = env.CHAT_AI === 'fake' || (env.CHAT_AI === 'openai' && !!env.OPENAI_API_KEY);
@@ -792,7 +794,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   route('GET', '/api/me', async ({ req }) => {
     const u = currentUser(req);
     const email = env.US_EDITION === '1' && mailer.live;
-    const methods = { applePurchases, oauth: oauth.list, appleNative: oauth.appleNative, emailLink: email, emailCode: email, appStore: appStoreUrl(appStoreIdOf(env)) };
+    const methods = { applePurchases: applePurchases(req), oauth: oauth.list, appleNative: oauth.appleNative, emailLink: email, emailCode: email, appStore: appStoreUrl(appStoreIdOf(env)) };
     if (!u) return { user: null, pay: paymentOptions(), ...methods, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);

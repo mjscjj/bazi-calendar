@@ -46,10 +46,10 @@ async function setup(t, real = false, PUBLIC_URL = site) {
   t.after(() => new Promise(resolve => server.close(resolve)));
   async function login(username, register = true) {
     let cookie = '';
-    async function request(path, body, status = 200) {
+    async function request(path, body, status = 200, ua = 'test') {
       const res = await fetch('http://127.0.0.1:' + server.address().port + '/api/' + path, {
         method: body ? 'POST' : 'GET',
-        headers: { cookie, 'content-type': 'application/json' },
+        headers: { cookie, 'content-type': 'application/json', 'user-agent': ua },
         body: JSON.stringify(body),
       });
       cookie = res.headers.get('set-cookie')?.split(';')[0] || cookie;
@@ -148,4 +148,12 @@ test('Apple: the yearly plan includes the Chinese name, the monthly one does not
   await a(sync, { jws: tx(token, { productId: bundleId + '.plus.yearly', transactionId: '101', purchaseDate: time + 1, expiresDate: time + 52 * week }) });
   m = await a('membership');
   assert.equal(m.name.member, true);
+});
+test('Apple: only the app versions submitted with in-app purchase offer it', async t => {
+  const { login } = await setup(t);
+  const a = await login('seller@example.com');
+  for (const [ua, on] of [['iPhone Mobile/15E148', false], ['iPhone Mobile/15E148 FlowDayCamera', true]]) {
+    assert.equal((await a('me', undefined, 200, ua)).applePurchases, on);
+    assert.equal((await a(account, undefined, 200, ua)).enabled, on);
+  }
 });

@@ -182,7 +182,7 @@ export function appleIAP({ db, HttpError, verifyApple = verify }) {
   function register({ route, requireUser, sessionOf, limit, enabled }) {
     route('GET', '/api/pay/apple/account', async ({ req }) => {
       const u = requireUser(req);
-      return { appAccountToken: account(u.id), enabled, userId: u.id };
+      return { appAccountToken: account(u.id), enabled: enabled(req), userId: u.id };
     });
     route('POST', '/api/pay/apple/sync', async ({ req, body }) => {
       const u = requireUser(req);

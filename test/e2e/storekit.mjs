@@ -23,6 +23,8 @@ const server = createServer({
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
+// the app versions that sell (1.0.6 build 13 on) say so in the user agent
+const userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowDayCamera';
 try {
   for (const [page, trigger, result] of [
     ['name', '#nmBuy', '.nm-cand'],
@@ -30,7 +32,7 @@ try {
     ['oracle', '.deep-row', '.deep-card'],
     ['plus', '#iapOffer', '#iapManage'],
   ]) {
-    const p = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'UTC' });
+    const p = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'UTC', userAgent });
     const errors = [];
     p.on('pageerror', e => {
       errors.push(e.message);

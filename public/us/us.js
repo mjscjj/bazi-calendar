@@ -166,6 +166,11 @@ function topRight(page) {
 document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-up]'); if (a) track('us_plus_entry', { from: a.dataset.up }); }); // which feature led to the membership page
 $('#topRight').addEventListener('click', (e) => { if (e.target.closest('#langBtn')) langSheet(); });
 addEventListener('hashchange', render);
+// the footer links to the plain /terms and /privacy; a tap here opens the same text as a page of the app, in this language
+document.getElementById('legalLinks').addEventListener('click', (e) => {
+  const a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault(); location.hash = '#' + a.getAttribute('href');
+});
 addEventListener('flowday:badge', () => topRight(location.hash.split('/')[1]));
 addEventListener('flowday:membership', () => {
   if (S.me) topRight(location.hash.split('/')[1]);
