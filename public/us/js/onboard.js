@@ -179,6 +179,7 @@ function wireOAuth(next, onCancel) {
     if (via === 'google' && !plugin && IN_APP) { toast(t("Google sign-in doesn't work inside {app}. Open this page in Safari or Chrome, or use email.", { app: IN_APP_NAME || t('this app') })); return; }
     btn.disabled = true;
     track('us_oauth_start', { via, guest: !!store.get('guest')?.birth });
+    const t0 = Date.now();
     try {
       const r = await api('POST', `auth/${via}/start`, { ...signInContext(next), pick: store.get('signedOut') ? true : undefined, native: plugin ? true : undefined });
       if (!plugin) {
@@ -192,6 +193,7 @@ function wireOAuth(next, onCancel) {
       if (result.auth === 'ok' || result.auth === 'new') signedIn(result.next);
       else if (result.next) location.replace(result.next);
     } catch (x) {
+      if (plugin) track('us_oauth_fail', { via, why: String(x.message || '').slice(0, 80), code: x.code, ms: Date.now() - t0 }); // which step failed: our server, the plugin's own check, or the system
       if (plugin && x.code !== 'network') authResult('fail', via);
       else { toast(x.message); btn.disabled = false; }
     } finally {
