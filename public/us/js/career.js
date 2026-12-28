@@ -1,10 +1,11 @@
 // Career Compass: #/career, a member feature. From your birthday's five elements: the kind of talent you are (your day
 // element and its yin or yang), the fields that suit you (the elements that fuel you, best first, and the one to go easy
 // on), how you like to work (which roles fill your other pillars), and what the next three years ask of your career.
-// Everything is worked out here from the chart Today already has; someone who isn't a member sees their talent type and
-// the first field, and the rest behind the way to membership.
-import { $, $$, esc, S, t, zh, track, store, you, art, signName, loading, failed, localDay, data, shishen, toneOf, isMember, sigEyebrow, upsell, GAN, ZHI, WX } from './core.js';
+// Everything is worked out here from the chart Today already has; someone who isn't a member sees their talent type, and
+// four questions the membership answers (where nothing may be sold, in the iPhone app, the first field instead).
+import { $, $$, esc, S, t, zh, track, store, you, art, signName, loading, failed, localDay, data, shishen, toneOf, isMember, sigEyebrow, plusHidden, GAN, ZHI, WX } from './core.js';
 
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
 const here = () => location.hash.startsWith('#/career');
 const EL5 = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
 const mascot = (e) => `art/luck/el-${e.toLowerCase()}.webp`;
@@ -181,6 +182,11 @@ function draw(c, member) {
   box.innerHTML = `<div class="cr-hero" style="--c:${col(c.el)}">${p ? `<img class="cr-pic" src="${art(p)}" alt="" width="1536" height="1024">` : ''}
       <div class="cr-hx"><p class="cr-eye">${p ? `${esc(signName(p))} · ` : ''}${t('Your talent type')}</p><h2>${t(name)}</h2><p class="cr-line">${t(line)}</p>
       <div class="cr-str">${strengths.map((s) => `<span>✦ ${t(s)}</span>`).join('')}</div><p class="cr-watch">${t('Watch out for: {x}', { x: t(watch) })}</p></div></div>
-    ${member ? rest : `<section class="cr-sec"><h2 class="h3">${t('The field that suits you best')}</h2>${field(c.fields[0], 0)}</section>${upsell(t('All your fields, how you like to work, and your best year to change jobs'), 'career')}`}
+    ${member ? rest : plusHidden() ? `<section class="cr-sec"><h2 class="h3">${t('The field that suits you best')}</h2>${field(c.fields[0], 0)}</section>` : `<section class="cr-tease"><p class="cr-t-h">${t('Four more answers are waiting')}</p>
+      <div class="cr-t-row"><span class="cr-t-pics">${['Wood', 'Fire', 'Water'].map((e) => `<img src="${mascot(e)}" alt="" width="40" height="40">`).join('')}</span><div><b>${t('Which fields suit you best?')}</b><small>${t('Three fields, ranked, with jobs in each')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
+      <div class="cr-t-row"><span class="cr-t-q">?</span><div><b>${t('What kind of worker are you?')}</b><small>${t('Leader, expert, creator, dealmaker or independent')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
+      <div class="cr-t-row"><span class="cr-t-y">20??</span><div><b>${t('Which year should you change jobs?')}</b><small>${t('Your best year in the next ten')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
+      <div class="cr-t-row"><span class="cr-t-q">!</span><div><b>${t('Which fields drain you?')}</b><small>${t('The one to keep as a hobby')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
+      <a class="cr-t-go" href="#/plus" data-up="career">${t('Unlock with membership')}</a></section>`}
     <p class="hint">${t('For reflection and fun, based on traditional Chinese five-element ideas. Your choices are yours.')}</p>`;
 }

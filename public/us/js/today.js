@@ -7,7 +7,8 @@ import { mid } from './artsize.js';
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, t, zh, LOCALE, byGz, signName, art, elStyle, elOf, stemOf,
   level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, openHelp, helpButton, shareLink } from './core.js';
-import { needAccount } from './onboard.js';
+import { needAccount, dayJoin } from './onboard.js';
+import { gated, openGate, wireJoin, LOCK } from './gate.js';
 import { bdayWhen, bdayKey, bdayOf, giftIdea } from './friends.js';
 import { pouchName, timeLeft } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
@@ -19,6 +20,7 @@ let strip = null, sel = null;
 export async function pageToday(want) {
   const me = you();
   sel = want && Math.abs(parse(want) - parse(localDay())) < 864e5 * 300 ? want : localDay(); // without ?d= Today always opens on today
+  if (gated()) sel = localDay(); // other days open with an account
   extrasHtml = null; extrasRun++;
   view().innerHTML = `<div class="page split today" style="${elStyle(elOf(me))}">
     <div class="cols"><div class="sticky">
@@ -107,6 +109,11 @@ const luckName = (c) => S.C.luckyColors[c.hex.toUpperCase()] || t('Lucky color')
 function renderWeek() {
   if (!$('#week')) return;
   const today = localDay();
+  if (gated()) {
+    $('#week').innerHTML = strip.days.map((x) => { const dt = parse(x.date), on = x.date === today, c = cupOf(x.day.level.k); return `<button data-d="${x.date}" class="${on ? `lv${x.day.level.k} cup-${c} on today` : 'shut'}" aria-label="${fmt(x.date)}${on ? '' : ' · ' + t('Opens with a free account')}"><span>${WEEK[dt.getDay()].slice(0, 3)}</span><b>${dt.getDate()}</b>${on ? `<img src="${cup(c).art}" alt="" width="34" height="34"><em>${x.day.score}</em>` : `<u>${LOCK}</u>`}</button>`; }).join('');
+    $$('#week .shut').forEach((b) => b.addEventListener('click', () => openGate('week', t('See how each day of your week treats you.'))));
+    return;
+  }
   $('#week').innerHTML = strip.days.map((x) => { const dt = parse(x.date), c = cupOf(x.day.level.k); return `<button data-d="${x.date}" class="lv${x.day.level.k} cup-${c}${x.date === sel ? ' on' : ''}${x.date === today ? ' today' : ''}${plansOn(x.date).length ? ' plan' : ''}" style="${luckStyle(x)}" aria-label="${t('{date}: {cup}, {level}, {score} of 100', { date: fmt(x.date), cup: cup(c).name, level: level(x.day.level.k).word, score: x.day.score })}">
     <span>${WEEK[dt.getDay()].slice(0, 3)}</span><b>${dt.getDate()}</b><img src="${cup(c).art}" alt="" width="34" height="34"><em>${x.day.score}</em></button>`; }).join('');
   $$('#week button').forEach((b) => b.addEventListener('click', () => go(b.dataset.d, b.dataset.d > sel ? 1 : -1)));
@@ -161,36 +168,36 @@ function renderDay(animate, dir = 1) {
         <div class="focus-top">${ring(d.score, 76, 7)}
           <div><p class="label">${isToday ? t('Today’s focus') : t('Focus for this day')}</p><h2 class="h1">${esc(summary.title)}</h2>${d.bonus ? `<p class="pz-plus" title="${esc(t('Base {base}, plus your pouch', { base: d.base }))} · ${esc(pouchName(d.bonus.design))}"><img src="art/luck/pouches/${d.bonus.design}.webp" alt="">${t('Pouch +{n}', { n: d.bonus.n })}</p>` : ''}</div></div>
         <p class="focus-line">${esc(focusLine)}</p>
-        <div class="glance">
+        ${gated() ? '' : `<div class="glance">
           <button data-h="${b.i}" class="best"><span class="label">✦ ${t('Best hours')}</span><b>${hourRange(b.i)}</b></button>
           <button data-h="${w.i}"><span class="label">~ ${t('Go easy')}</span><b>${hourRange(w.i)}</b></button>
         </div>
         <div class="dodont"><div><p class="label">✓ ${t('Make room for')}</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
-          <div class="no"><p class="label">~ ${t('Go gently with')}</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>
+          <div class="no"><p class="label">~ ${t('Go gently with')}</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>`}
       </section>
-      <div class="dc-hero-foot">${helpButton('whyScore', t('Why this score and focus?'), 'why-btn')}
+      <div class="dc-hero-foot">${gated() ? '<span></span>' : helpButton('whyScore', t('Why this score and focus?'), 'why-btn')}
         <button class="iconbtn share-day" id="shareDay" aria-label="${t('Share')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
     </div>
-    <div class="dc-body">
+    ${gated() ? '' : `<div class="dc-body">
       <p class="sec-title moments"><span aria-hidden="true">◷</span> ${t('Your best moments')}</p>
       ${bandHtml(d.hours, isToday, pinsOn(sel))}
       ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>${t('Right now for you · {level} hour', { level: level(now.level.k).word.toLowerCase() })}</p>` : ''}
       ${plansHtml(d, b)}
       ${isToday ? todoHtml(b) + bdayHtml() : ''}
-    </div>`;
+    </div>`}`;
   $('#todoToday', card)?.addEventListener('click', (e) => todoToday(e.currentTarget));
   if (isToday) wireBday(card);
   if (animate && !reduced()) { card.classList.remove('in-l', 'in-r'); void card.offsetWidth; card.classList.add(dir > 0 ? 'in-r' : 'in-l'); }
   countUp(card.querySelector('[data-count]'), d.score, 800);
-  card.querySelector('.why-btn').addEventListener('click', () => {
+  card.querySelector('.why-btn')?.addEventListener('click', () => {
     buzz(5); track('us_why');
     const panel = openHelp(t('Why this score and focus?'), `<div class="why">${readingWhy(d, S.today.chart, me, dp, isToday)}</div>`);
     bindRoleMap(panel, S.today.chart, d);
   });
   $$('[data-h]', card).forEach((x2) => x2.addEventListener('click', () => dialSheet(d.hours, isToday, +x2.dataset.h)));
   card.querySelector('[data-luck]').addEventListener('click', () => toast(t('A color palette inspired by today’s reading — wear what feels good to you.')));
-  card.querySelector('.band').addEventListener('click', () => dialSheet(d.hours, isToday));
-  swipe(card);
+  card.querySelector('.band')?.addEventListener('click', () => dialSheet(d.hours, isToday));
+  if (!gated()) swipe(card);
   card.querySelector('#shareDay').addEventListener('click', () => shareDay(x, th, lv));
   renderBelow(x);
 }
@@ -279,6 +286,13 @@ function renderBelow(x) {
   if (ask) ask.hidden = !showAsk;
   else if (showAsk) {
     updates.insertAdjacentHTML('beforebegin', `<div class="askwrap">${askBoxHtml('day')}</div>`);
+  }
+  if (gated()) {
+    updates.innerHTML = `<div id="joinSlot">${dayJoin()}</div>`;
+    if (!$('#joinSlot').dataset.on) wireJoin($('#joinSlot'), t('Your best hours, what to do today and your month are ready.'));
+    if (ask) return;
+    $('.askwrap', below)?.before(updates); bindAskBox(below);
+    return;
   }
   $('.pz-today', below)?.remove();
   if (isToday && hung()) below.insertAdjacentHTML('afterbegin', hungHtml(hung(), x));

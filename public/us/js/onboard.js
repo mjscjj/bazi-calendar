@@ -8,6 +8,8 @@ import { dateField, wireDateField, pickTime, pickCity, timeLabel, cityLabel } fr
 import { shareSign } from './share.js';
 import { landingHtml } from './landing.js';
 import { chosen } from './i18n.js';
+import { gated, joinCard, wireJoin } from './gate.js';
+import { mid } from './artsize.js';
 
 const view = () => $('#view');
 
@@ -71,7 +73,7 @@ function theater(birth, card, p) {
       <div class="th-stage">
         <svg class="wheel" viewBox="0 0 300 300"><g class="spin" style="--to:${-(idx * 6) - 720}deg">${ticks}</g><circle cx="150" cy="150" r="142" fill="none" stroke="currentColor" stroke-opacity=".15"/><path d="M150 4 l6 10 h-12z" class="pin"/></svg>
         <svg class="penta" viewBox="0 0 300 300">${pts.map((a, i) => { const b = pts[(i + 1) % 5], c = pts[(i + 2) % 5]; return `<line class="gen" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="--d:${i * 0.08}s"/><line class="ctl" x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" style="--d:${0.4 + i * 0.08}s"/>`; }).join('')}
-          ${pts.map((a, i) => `<g class="node" style="--d:${0.1 + i * 0.07}s"><circle cx="${a[0]}" cy="${a[1]}" r="${10 + (pct[EL[i]] || 0) * 0.5}" fill="${C.elements[EL[i]].color}"/><text x="${a[0]}" y="${a[1] + (i === 0 ? -26 : 34)}">${t(EL[i])} ${pct[EL[i]] ?? 0}%</text></g>`).join('')}</svg>
+          ${pts.map((a, i) => `<g class="node" style="--d:${0.1 + i * 0.07}s"><circle cx="${a[0]}" cy="${a[1]}" r="${gated() ? 20 : 10 + (pct[EL[i]] || 0) * 0.5}" fill="${C.elements[EL[i]].color}"/><text x="${a[0]}" y="${a[1] + (i === 0 ? -26 : 34)}">${t(EL[i])}${gated() ? '' : ` ${pct[EL[i]] ?? 0}%`}</text></g>`).join('')}</svg>
         <div class="th-center"><b id="thNum">0</b><span id="thSub">${t('Julian Day')}</span></div>
       </div>
       <p class="th-cap" id="thCap">${t('Finding your day in the 60-day cycle')}</p>
@@ -105,14 +107,15 @@ export function pageReveal() {
       ${young ? `<div class="card foryou"><p class="muted" style="margin:0">${t('Flow Day accounts and daily readings are for ages 13 and up. You can still explore all 60 signs.')}</p></div>
         <div class="btns"><a class="btn block" href="#/sixty">${t('See all 60 signs')}</a><button class="btn ghost block" id="shareMine">${t('Share')}</button></div>`
       : `<div class="card foryou" id="forYou">${'<div class="skeleton" style="height:92px"></div>'}</div>
-        <button class="addtime" id="addTime">${r.birth.time ? `<span>${t(r.birth.city ? 'Born at {time} in {city}' : 'Born at {time}', { time: `<b>${timeLabel(r.birth.time)}</b>`, city: `<b>${esc(cityLabel(r.birth.city || ''))}</b>` })}</span><span>${t('Edit')}</span>` : `<span>${t('{b} for a sharper reading — optional', { b: `<b>${t('Add your birth time')}</b>` })}</span><span class="go">›</span>`}</button>
-        <div class="btns"><a class="btn block" href="#/today" id="toToday">${t('See my full day')}</a><button class="btn ghost block" id="shareMine">${t('Share')}</button></div>
-        <p class="hint" style="text-align:center">${t('Already have an account?')} <a href="#/signin">${t('Sign in')}</a></p>`}
-    </div>${familyExplorer(p)}</div>`;
-  wireFamily(view(), p);
+        ${gated() ? `<div id="joinSlot">${dayJoin()}</div>` : ''}<button class="addtime" id="addTime">${r.birth.time ? `<span>${t(r.birth.city ? 'Born at {time} in {city}' : 'Born at {time}', { time: `<b>${timeLabel(r.birth.time)}</b>`, city: `<b>${esc(cityLabel(r.birth.city || ''))}</b>` })}</span><span>${t('Edit')}</span>` : `<span>${t('{b} for a sharper reading — optional', { b: `<b>${t('Add your birth time')}</b>` })}</span><span class="go">›</span>`}</button>
+        <div class="btns">${gated() ? `<a class="btn ghost block" href="#/today" id="toToday">${t('Look around first')}</a>` : `<a class="btn block" href="#/today" id="toToday">${t('See my full day')}</a>`}<button class="btn ghost block" id="shareMine">${t('Share')}</button></div>
+        ${gated() ? '' : `<p class="hint" style="text-align:center">${t('Already have an account?')} <a href="#/signin">${t('Sign in')}</a></p>`}`}
+    </div>${!young && gated() ? '' : familyExplorer(p)}</div>`;
+  if (young || !gated()) wireFamily(view(), p);
   $('#shareMine').addEventListener('click', () => shareSign(p));
   if (young) return;
   $('#toToday').addEventListener('click', () => track('us_reveal_today'));
+  if (gated()) wireJoin($('#joinSlot'), t('Your best hours, what to do today and your month are ready.'));
   $('#addTime').addEventListener('click', async () => {
     const tm = await pickTime(r.birth.time || null);
     if (tm === null) return;
@@ -123,13 +126,20 @@ export function pageReveal() {
   });
   forYou(p);
 }
+// the rest of today, named and kept for a free account (reveal and Today)
+export const dayJoin = () => joinCard({ at: location.hash.startsWith('#/reveal') ? 'reveal' : 'today', title: t('There’s more in your day'), items: [
+  ['art/luck/clover-full.webp', t('Best hours'), t('Which two hours go your way?')],
+  [`art/luck/el-${elOf(S.me?.p || S.guest.p).toLowerCase()}.webp`, t('Do and don’t'), t('What to do, what to skip?')],
+  [S.C.energyCups.full.art, t('Your week ahead'), t('Which day is your best?')],
+  ['art/luck/lucky-pouch.webp', t('Lucky pouch'), t('Grow your luck, open one')],
+] });
 async function forYou(p) {
   try {
     const td = await data.today(localDay()), d = td.day, th = theme(d.ssG, td.line?.tone || toneOf(td.chart, d.gz), localDay()), b = bestHour(d), dp = byGz(d.gz);
     if (!$('#forYou')) return;
     $('#forYou').innerHTML = `<p class="label">${t('Today for you · {date}', { date: fmt(localDay(), 'md') })}</p>
       <div class="top2 lv${d.level.k}" style="margin-top:10px">${ring(d.score, 56, 5)}<div><div class="word">${level(d.level.k).word}</div><p>${esc(th.title)}</p></div></div>
-      <div class="div row-link" style="grid-template-columns:auto 1fr"><img class="thumb round" src="${art(dp)}" alt="" style="width:36px;height:36px"><p class="small" style="margin:0">${t('Today is {sign} day. Best hours for you: {h}', { sign: aSign(dp), h: `<b style="color:var(--ink)">${hourRange(b.i)}</b>` })}</p></div>`;
+      ${gated() ? '' : `<div class="div row-link" style="grid-template-columns:auto 1fr"><img class="thumb round" src="${art(dp)}" alt="" style="width:36px;height:36px"><p class="small" style="margin:0">${t('Today is {sign} day. Best hours for you: {h}', { sign: aSign(dp), h: `<b style="color:var(--ink)">${hourRange(b.i)}</b>` })}</p></div>`}`;
     countUp($('#forYou [data-count]'), d.score, 800);
   } catch (x) { $('#forYou') && ($('#forYou').innerHTML = `<p class="muted" style="margin:0">${esc(x.message)}</p>`); }
 }
@@ -437,8 +447,10 @@ export function needAccount(why, next = 'today', draft, restore) {
 export function signupSheet(note, next = 'today', onCancel) {
   const g = store.get('guest');
   if (!g?.birth) { location.hash = ['plus', 'name'].includes(next) ? `#/signin?next=${next}` : '#/'; return; }
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('Save your Flow Day')}</h2>
-    <p class="muted" style="margin:0 0 14px">${esc(note || t('Free. Keep your readings, plans and friends on any device.'))}</p>
+  const p = S.guest?.p || byGz(g.gz);
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="su-head">${p ? `<img src="${mid(art(p))}" alt="">` : ''}<div><h2 class="h1">${gated() ? t('Open your full Flow Day') : t('Save your Flow Day')}</h2>
+    <p class="muted">${esc(note || t('Free. Keep your readings, plans and friends on any device.'))}</p></div></div>
+    ${gated() ? `<ul class="su-list"><li>${t('Best hours and what to do, every day')}</li><li>${t('A calendar colored for you')}</li><li>${t('Your chart and your living guide')}</li></ul>` : ''}
     ${oauthHtml(t('By continuing you agree to the {terms} and {privacy}.', { terms: `<a href="#/terms" target="_blank">${t('Terms')}</a>`, privacy: `<a href="#/privacy" target="_blank">${t('Privacy Policy')}</a>` }))}
     <form id="signup">
       <label class="field"><span class="label">${t('Email')}</span><input class="input" name="email" type="email" autocomplete="email" required></label>
@@ -457,6 +469,7 @@ export function signupSheet(note, next = 'today', onCancel) {
       await api('POST', 'auth/register', { username: f.email.value.trim(), password: f.pw.value, agree: true, birth: g.birth, invite: g.invite || undefined, anonId: anonId(), lang: chosen() ? lang : undefined });
       track('us_signup', { invite: !!g.invite });
       store.del('guest'); store.del('reveal'); S.guest = null; closeSheet(); toast(t('Welcome to Flow Day'));
+      if (location.hash.startsWith('#/reveal')) history.replaceState(null, '', '#/today');
       window.dispatchEvent(new Event('sixty:auth'));
     } catch (x) { err.textContent = x.message; btn.disabled = false; }
   });

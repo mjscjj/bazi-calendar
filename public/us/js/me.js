@@ -11,6 +11,7 @@ import { iosApp, $, $$, esc, S, api, store, track, toast, openHelp, helpButton, 
   WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, isMember, plusHidden, houseHidden, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { needAccount } from './onboard.js';
+import { gated, openGate, joinCard, wireJoin, LOCK } from './gate.js';
 import { updateLine, lineNow } from './update.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
@@ -185,12 +186,12 @@ function sigFill() {
 export async function pageMe(want) {
   const p = you(), u = S.me?.user;
   tab = ['chart', 'life', 'trail'].includes(want) ? want : ['chart', 'life', 'trail'].includes(store.get('meTab')) ? store.get('meTab') : 'chart';
-  if (tab === 'trail' && !S.me) tab = 'chart';
+  if ((tab === 'trail' && !S.me) || gated()) tab = 'chart';
   view().innerHTML = `<div class="page me2" style="${elStyle(elOf(p))}">
     <div id="updLine" data-now="${esc(lineNow())}">${updateLine()}</div>
     <div class="card me-top">
       <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
-      ${S.me ? '' : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
+      ${S.me || gated() ? '' : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
       ${!S.me && !zh && !plusHidden() ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
     </div>
     ${S.me ? signature() : ''}
@@ -200,12 +201,40 @@ export async function pageMe(want) {
   $('#meSave')?.addEventListener('click', () => needAccount());
   if (S.me) sigFill();
   $$('.me-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.tab === 'life' && gated()) return openGate('life', t('Food, places and habits that suit your elements.'), 'me');
     if (b.dataset.tab === 'trail' && needAccount(t('Create a free account to keep your footprints.'))) return;
     tab = b.dataset.tab; store.set('meTab', tab); $$('.me-tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); track('us_me_tab', { tab }); drawTab();
   }));
   drawTab();
 }
 let tab = 'chart', yearSel = null;
+// a guest's five elements: the two they have most of, in their places on the cycle and the same size, so neither the
+// order nor the amounts show; the other three are closed
+function topTwo(force) {
+  const top = [...force].sort((a, b) => b.pct - a.pct).slice(0, 2).map((f) => WX[f.el]);
+  return `<div class="t2"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34"/></svg>${CYC.map((e, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / 5, at = `left:${(50 + 34 * Math.cos(a)).toFixed(1)}%;top:${(50 + 34 * Math.sin(a)).toFixed(1)}%`;
+    return top.includes(e) ? `<div class="t2-el" style="${at};--c:${S.C.elements[e].color}"><img src="art/luck/el-${e.toLowerCase()}.webp" alt=""><b>${t(e)}</b></div>`
+      : `<button type="button" class="t2-el t2-shut" style="${at}" aria-label="${t('Opens with a free account')}"><i>?</i><b>${LOCK}</b></button>`; }).join('')}
+    <p class="t2-mid">${t('Your two main elements')}</p></div>
+    <p class="t2-note">${t('Which one leads? And what about the other three?')}</p>`;
+}
+// a guest's chart: the pillars and the five elements are theirs to see; what to do with them opens with an account
+function shutChart(force) {
+  $('#elemsCard').innerHTML = topTwo(force);
+  $$('#elemsCard .t2-shut').forEach((x) => x.addEventListener('click', () => openGate('elements', t('See all five of your elements and how much you have of each.'), 'me')));
+  $('#decadesSec').remove();
+  const why = t('Your chart, your years and your living guide are ready.');
+  // on a phone the card follows the elements; on a computer it fills the column beside them
+  if (!matchMedia('(min-width: 900px)').matches) $('#elemsCard').after($('#yearsSec'));
+  $('#yearsSec').innerHTML = joinCard({ at: 'chart', title: t('Now, what to do with it?'), items: [
+    ['art/luck/gift-box.webp', t('What fuels you'), t('Which elements lift you?')],
+    [S.C.energyCups.full.art, t('Living guide'), t('What to eat, wear and where to go?')],
+    ['art/luck/sig-career.webp', t('Year by year'), t('Is {y} your year?', { y: new Date().getFullYear() + 1 })],
+    ['art/luck/clover-full.webp', t('Footprints'), t('How well do we know you?')],
+  ] });
+  wireJoin($('#yearsSec'), why, 'me');
+}
 async function drawTab() {
   const box = $('#meBody'); if (!box) return;
   if (tab === 'trail') return trailTab(box);
@@ -268,11 +297,12 @@ function chartTab(box, td) {
     return `<div class="fc-life"><p class="fl-h"><b>${t('Your life in four seasons')}</b>${zh ? ` <small class="fl-term">${t('Twelve growth stages')}</small>` : ''}</p><p class="small fl-sum">${esc(sum)}</p>
       <div class="fc-extra fl-grid"><small class="fx-l">${t('Age')}</small>${c.pillars.map((gz, i) => { const ph = phaseOf(c.dm, gz[1]); return `<div class="fc-phase${i === 2 ? ' day' : ''}"><small class="fl-age">${t(AGES[i])}</small><span class="pbar">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= lv[i] ? 'on' : ''}"></i>`).join('')}</span><b class="fl-tier">${zh ? esc(S.C.phases[ph]) : tier(lv[i])}</b>${zh ? '' : `<small class="fl-season">${t(SEASONS[i])}</small>`}</div>`; }).join('')}</div><p class="hint">${t('Each pillar also stands for a stretch of your life; the bars show how much push you have in each.')}</p></div>`;
   };
-  const draw = () => { $('#pillars').innerHTML = store.get('fullChart') === true ? fullHtml() : simple(); $$('#pillars [data-gz]').forEach((x) => x.addEventListener('click', () => { location.hash = `#/sign/${byGz(x.dataset.gz).slug}`; })); $('#pillars [data-add]')?.addEventListener('click', () => editBirth('time')); };
+  const draw = () => { $('#pillars').innerHTML = store.get('fullChart') === true && !gated() ? fullHtml() : simple(); $$('#pillars [data-gz]').forEach((x) => x.addEventListener('click', () => { location.hash = `#/sign/${byGz(x.dataset.gz).slug}`; })); $('#pillars [data-add]')?.addEventListener('click', () => editBirth('time')); };
   draw();
-  $('#fullBtn').addEventListener('click', (e) => { const on = store.get('fullChart') !== true; store.set('fullChart', on); e.currentTarget.setAttribute('aria-expanded', String(on)); e.currentTarget.textContent = `${on ? t('Simple view') : t('Full chart')} ${on ? '▴' : '▾'}`; track('us_full_chart', { on }); draw(); });
+  $('#fullBtn').addEventListener('click', (e) => { if (gated()) return openGate('fullchart', t('Your full chart is ready.'), 'me'); const on = store.get('fullChart') !== true; store.set('fullChart', on); e.currentTarget.setAttribute('aria-expanded', String(on)); e.currentTarget.textContent = `${on ? t('Simple view') : t('Full chart')} ${on ? '▴' : '▾'}`; track('us_full_chart', { on }); draw(); });
   const p = you();
     const force = card.force || [];
+    if (gated()) return shutChart(force);
     $('#elemsCard').innerHTML = `<div class="elems e5-card">${elCycle(force)}
       <div><p class="e5-run"><b>${card.strong ? t('You run strong') : t('You run gentle')}</b>${helpButton('elementsHelp', t('What does this mean?'), 'e5-q')}</p>
         <p class="label e5-l">${t('What fuels you')}</p><div class="fuels e5-fuels">${(card.lucky || []).map((x) => { const n = WX[x], e = S.C.elements[n]; return `<div class="fuel e5-fuel" style="--c:${e.color}"><img class="e5-ic" src="art/luck/el-${n.toLowerCase()}.webp" alt="" width="52" height="52"><div><b>${t(n)}</b><p>${e.fuels}</p></div></div>`; }).join('')}</div></div></div>`;

@@ -5,6 +5,7 @@ import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, track, toast, buzz, reduced, localDay, fmt, parse, ymd, WEEK, WEEK_MIN, monthTitle, pillarOf, store,
   level, theme, toneOf, hourRange, loading, failed, elStyle, elOf, you, bestHour, openSheet, closeSheet, t, zh, shareLink, art } from './core.js';
 import { needAccount, takeDraft } from './onboard.js';
+import { gated, openGate, joinCard, wireJoin } from './gate.js';
 
 const view = () => $('#view');
 let month = null, selDay = null, cal = null, owner = '', range = '1m';
@@ -41,7 +42,7 @@ export function pageCalendar(want) {
     </div>
     <div class="stack"><div id="duo"></div><div id="planCta"></div><div id="plans"></div><p class="small cal-note">${t('Colors show how each day treats you, not lucky colors.')}</p></div></div>
   </div>`;
-  $('#planBtn').addEventListener('click', () => planSheet());
+  $('#planBtn').addEventListener('click', () => (gated() ? openGate('plan', t('Pick what you’re planning and we’ll find your best day for it.'), 'calendar') : planSheet()));
   $('#extBtn').addEventListener('click', () => extSheet());
   $$('[data-mv]').forEach((b) => b.addEventListener('click', () => { const [y, m] = month.split('-').map(Number), nd = new Date(y, m - 1 + +b.dataset.mv, 1); month = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, '0')}`; selDay = null; buzz(5); loadMonth(); }));
   ctaBox();
@@ -49,7 +50,7 @@ export function pageCalendar(want) {
   loadMonth().then(() => {
     if (!grid.isConnected) return;
     if (draft) restorePlan(draft);
-    else if (want && S.C.pickTypes[want]) planSheet(null, want);
+    else if (want && S.C.pickTypes[want] && !gated()) planSheet(null, want);
     else if (want === 'todo') $('#todos')?.scrollIntoView({ block: 'center' });
   });
 }
@@ -64,6 +65,7 @@ async function loadMonth() {
   try { cal = await data.calendar(y, m); } catch (e) { $('#duo') && ($('#duo').innerHTML = failed(e.message)); return; }
   cal.plans = (cal.plans || []).map(withDay);
   if (!$('#cal') || asked !== month) return; // left the page, or moved to another month, while loading
+  if (gated()) return shutMonth(today);
   for (const x of cal.days) {
     const d = ymd(x), b = $(`#cal button[data-d="${d}"]`); if (!b) continue;
     b.classList.add('lv' + x.level.k, 'cup-' + cupOf(x.level.k));
@@ -78,6 +80,20 @@ async function loadMonth() {
   if (!reduced()) $('#cal').classList.add('paint');
   if (!selDay || !selDay.startsWith(month)) selDay = today.startsWith(month) ? today : `${month}-01`;
   markSel(); duoBox(); plansBox();
+}
+// a guest's month: only today is colored; the card says how many shine days are waiting, not which ones
+function shutMonth(today) {
+  const x = cal.days.find((v) => ymd(v) === today), b = x && $(`#cal button[data-d="${today}"]`);
+  if (b) { b.classList.add('lv' + x.level.k, 'cup-' + cupOf(x.level.k)); b.querySelector('small').textContent = x.score; b.addEventListener('click', () => { location.hash = '#/today'; }); }
+  const why = t('See every day of your month in color.');
+  $$('#cal button').forEach((v) => { if (v !== b) { v.classList.add('shut'); v.addEventListener('click', () => openGate('month', why, 'calendar')); } });
+  const n = cal.days.filter((v) => v.level.k >= 4).length, cozy = cal.days.filter((v) => v.level.k <= 2).length;
+  $('#agenda').innerHTML = joinCard({ at: 'calendar', title: n ? t(n === 1 ? '{n} shine day this month' : '{n} shine days this month', { n: `<strong>${n}</strong>` }) : t('This month for you'), items: [
+    [cup('full').art, t('Shine days'), t('When to ask, launch or meet?')],
+    [cup('low').art, t('Cozy days'), t(cozy === 1 ? '{n} day to go easy' : '{n} days to go easy', { n: cozy })],
+  ], cta: t('Color my month, free') });
+  wireJoin($('#agenda'), why, 'calendar');
+  $('#duo').innerHTML = ''; $('.cal-cups')?.remove(); $('.cal-note')?.remove(); // nothing is colored yet, so no key
 }
 const dayData = (d) => cal?.days.find((x) => ymd(x) === d);
 function markPlans() { const days = new Set(showMine() ? (cal?.plans || []).map((p) => p.date) : []); $$('#cal button').forEach((b) => b.classList.toggle('plan', days.has(b.dataset.d))); }
@@ -213,8 +229,9 @@ function ctaBox() {
   box.innerHTML = `<div class="plancta"><b>${t('Something big coming up?')}</b><span>${t("Pick one. We'll find your shine day and best hour.")}</span>
     <div class="ctachips">${S.C.pickGroups.quick.filter((k) => S.C.pickTypes[k]).map((k) => `<button data-q="${k}">${esc(short(S.C.pickTypes[k]))}</button>`).join('')}</div>
     <button class="btn block" id="ctaPlan">＋ ${t('Plan something')}</button></div>`;
-  $$('[data-q]', box).forEach((b) => b.addEventListener('click', () => planSheet(null, b.dataset.q)));
-  $('#ctaPlan').addEventListener('click', () => planSheet());
+  const plan = (k) => (gated() ? openGate('plan', t('Pick what you’re planning and we’ll find your best day for it.'), 'calendar') : planSheet(null, k));
+  $$('[data-q]', box).forEach((b) => b.addEventListener('click', () => plan(b.dataset.q)));
+  $('#ctaPlan').addEventListener('click', () => plan());
 }
 
 function plansBox() {

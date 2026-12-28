@@ -16,14 +16,14 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME });
 async function run(lang, who) {
   const db = openDb(':memory:');
   const server = createServer({ db, gumroad: { plans: { monthly: { cents: 499 }, yearly: { cents: 2999 } }, once: { name: { cents: 999 } } }, log: { info() {}, error: console.error },
-    env: { US_EDITION: '1', BASE_PATH: '/', PUBLIC_URL: 'https://flowday.mindflow.zone', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1', MEMBER_FOR_ALL: '1', CHAT_AI: 'fake' } });
+    env: { US_EDITION: '1', BASE_PATH: '/', PUBLIC_URL: 'https://flowday.mindflow.zone', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1', DAY_TZ: 'America/New_York', MEMBER_FOR_ALL: '1', CHAT_AI: 'fake' } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, tag = `${lang}-${who}`;
   const ctx = await browser.newContext({ viewport: { width: +(process.env.WIDTH || 390), height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: process.env.DARK ? 'dark' : 'light', reducedMotion: 'reduce', ...(who === 'app' ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 FlowDayCamera' } : {}), timezoneId: 'America/New_York' });
   const p = await ctx.newPage(), errors = [];
   p.setDefaultTimeout(15000); p.on('pageerror', (e) => errors.push(e.message));
   if (who === 'app') await p.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }; });
-  const call = async (method, path, data) => { const r = await ctx.request.fetch(base + '/api/' + path, { method, data, headers: { 'x-lang': lang } }); return { status: r.status(), data: await r.json() }; };
+  const call = async (method, path, data) => { const r = await ctx.request.fetch(base + '/api/' + path, { method, data, headers: { 'x-lang': lang, 'x-tz': 'America/New_York' } }); return { status: r.status(), data: await r.json() }; };
   const shot = async (name) => { if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: `${SHOTS}/${tag}-${name}.png`, fullPage: true }); } };
   // the whole page, in the app: nothing about paying, and no way to the membership page
   const clean = async (at) => {
@@ -62,7 +62,7 @@ async function run(lang, who) {
     assert.equal(await p.locator('#mcFind').count(), who === 'app' ? 0 : 1); assert.equal(await p.isVisible('.mp-bands'), who !== 'app');
 
     // Career Compass
-    await open('career', '.cr-field'); assert.equal(await p.locator('.cr-field').count() > 1, who === 'member'); await wayIn('career'); await clean('career'); await shot('career');
+    await open('career', '.cr-hero'); { const n = await p.locator('.cr-field').count(); assert.ok(who === 'member' ? n > 1 : n === (who === 'app' ? 1 : 0), `${n} fields`); assert.equal(await p.locator('.cr-tease').count(), who === 'member' || who === 'app' ? 0 : 1); } if (who === 'web') assert.equal(await p.locator('.cr-tease .cr-t-go').count(), 1); await clean('career'); await shot('career');
 
     // Home Harmony: upload, correct, score; then the one change that matters most
     await open('house', '#hsUp'); await clean('house start'); await shot('house-start');

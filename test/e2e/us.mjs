@@ -41,16 +41,33 @@ await p.waitForSelector('#pcList [data-cc]'); check(await p.locator('#pcList [da
 await p.fill('#pcQ', 'united st'); await p.waitForTimeout(200); await p.click('#pcList [data-cc="US"]');
 await p.waitForSelector('#pcList [data-c]'); await p.fill('#pcQ', 'new y'); await p.waitForTimeout(200); await shot(p, 'c3-city'); await p.click('#pcList [data-c="New York, NY"]');
 await p.waitForFunction((re) => new RegExp(re).test(document.querySelector('#addTime')?.textContent || ''), tx('Born at')); console.log('birth time added:', (await p.textContent('#addTime')).trim().replace(/\s+/g, ' '));
-step('guest today'); await p.click('#toToday'); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900); await shot(p, 'd1-today'); await shot(p, 'd1-today-full', true);
-console.log('guest today: score', await p.textContent('#daycard .ring b'), '·', (await p.textContent('.day-relationship p')).trim());
+step('guest today'); check(!!(await p.$('.revealpage .join .jn-go')), 'the portrait offers a free account'); await p.click('#toToday'); await p.waitForSelector('#daycard .scoreline'); await p.waitForSelector('.join'); await p.waitForTimeout(900); await shot(p, 'd1-guest-today', true);
+check(!(await p.$('.glance, .dodont, .band, .checkin, .why-btn')), 'a guest sees the score and focus, not the hours or what to do'); check((await p.$$('#week .shut')).length === 6, 'other days are closed for a guest');
+await p.click('#week .shut'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'a closed day asks for an account'); await shot(p, 'd5-gate'); await p.click('#sheet .x');
+step('guest calendar'); await p.click('.tabs a[data-tab=calendar]'); await p.waitForSelector('.join'); check((await p.$$('#cal button[class*=lv]')).length === 1 && !(await p.$('.duo')), 'a guest’s month colors today only'); await shot(p, 'e0-guest-cal', true);
+await p.click('[data-q="面试"]'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'a guest picking a day is asked for an account'); await p.click('#sheet .x');
+step('guest oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); await p.click('.ideas button'); await shot(p, 'o0-guest', true);
+await p.click('#begin'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest drawing a lot asks for an account'); await p.click('#sheet .x');
+check((await p.textContent('.tabs a[data-tab=oracle]')).trim() === tx('Luck'), 'the tab is called Luck');
+step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); check(await p.isHidden('#kindAll') && await p.isHidden('#calmAll'), 'a guest has no history yet'); check(await p.locator('#clover .lk-leaf').count() === 4, 'the clover has four leaf slots'); check(!(await p.$('#luckStrip')), 'no summary strip: the counts live in each card'); await shot(p, 'l0-guest-grow', true);
+await p.click('#logKind'); await p.click('.lk-ideas button'); await p.click('#kSave'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest saving a kind act asks for an account'); await p.click('#sheet .x');
+await p.click('#tabAsk'); check(!(await p.isHidden('#askSec')), 'back on Ask the Oracle');
+step('guest friends'); await p.click('.tabs a[data-tab=friends]'); await p.waitForSelector('.sample'); await shot(p, 'g0-guest');
+step('guest you'); await p.click('.avatar'); await p.waitForSelector('.pillars'); await p.waitForTimeout(800); await shot(p, 'f0-guest', true); check((await p.$$('.t2-shut')).length === 3 && !/\d%/.test(await p.innerText('#meBody')), 'a guest sees two of their elements and no amounts'); await p.click('.me-tabs [data-tab=life]'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'the living guide asks for an account'); await p.click('#sheet .x');
+await p.goto(base + '#/settings'); await p.waitForSelector('[data-e=date]'); await shot(p, 'f0-settings', true);
+
+step('signup'); await p.goto(base + '#/today'); await p.click('.join .jn-go');
+await p.fill('#signup [name=email]', AMY); await p.fill('#signup [name=pw]', 'password123'); await p.check('#signup [name=agree]'); await shot(p, 'h0-signup'); await p.click('#signup button[type=submit]');
+await p.waitForFunction(() => !document.querySelector('#signup')); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900);
+check(!(await p.$('#leaf')), 'nothing to tear on the day you sign up');
+step('today'); await shot(p, 'd1-today', true);
 await p.click('.why-btn'); await p.waitForTimeout(300); console.log('why rows:', (await p.$$('.why .wrow')).length); await shot(p, 'd2-why', true); await p.click('#sheet .x');
 await p.click('.band'); await p.waitForSelector('#dial'); await p.waitForTimeout(800);
 { const dl = await (await p.$('#dial svg')).boundingBox(); await p.mouse.move(dl.x + dl.width * 0.85, dl.y + dl.height * 0.5); await p.mouse.down(); await p.mouse.move(dl.x + dl.width * 0.5, dl.y + dl.height * 0.92, { steps: 6 }); await p.mouse.up(); }
 await shot(p, 'd3-dial'); await p.click('#sheet .x');
 await p.click('#week button:not(.today)'); await p.waitForTimeout(600); await shot(p, 'd4-otherday');
-await p.click('#backToday'); await p.goto(base + '#/today'); if (await p.isVisible('#sheet .x')) await p.click('#sheet .x'); await p.waitForSelector('.moodrow'); await p.click('.checkin .moodrow button'); await p.click('#ciSave');
-check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest mood asks for an account'); await shot(p, 'd5-gate'); await p.click('#sheet .x');
-step('guest calendar'); await p.click('.tabs a[data-tab=calendar]'); await p.waitForSelector('#cal button.lv1, #cal button.lv2, #cal button.lv3, #cal button.lv4, #cal button.lv5'); await p.waitForTimeout(1000); await shot(p, 'e1-cal', true);
+await p.goto(base + '#/today'); await p.waitForSelector('#backToday, #tmr');
+step('calendar'); await p.click('.tabs a[data-tab=calendar]'); await p.waitForSelector('#cal button.lv1, #cal button.lv2, #cal button.lv3, #cal button.lv4, #cal button.lv5'); await p.waitForTimeout(1000); await shot(p, 'e1-cal', true);
 check(!(await p.$('.dayp')) && !(await p.$('#calSel')), 'the month does not repeat the Today card');
 await p.click('#cal button[data-d$="-20"]'); await p.waitForSelector('#agenda .ag-go'); check((await p.getAttribute('#agenda .ag-go', 'href')).endsWith('-20'), 'tapping a day shows its agenda');
 await p.click('#agenda .ag-go'); await p.waitForFunction(() => location.hash.startsWith('#/today?d=') && location.hash.endsWith('-20')); check(true, 'the agenda opens the day on Today'); await p.goto(base + '#/calendar'); await p.waitForSelector('.duo');
@@ -60,24 +77,11 @@ const picksOf = async () => { await p.click('[data-q="面试"]'); await p.waitFo
 const before = await picksOf();
 await p.goto(base + '#/settings'); await p.click('[data-e=date]'); await wheelTo(p, 1985, 8, 2); await p.waitForTimeout(1500);
 await p.goto(base + '#/calendar'); await p.waitForSelector('.duo'); await p.waitForTimeout(800);
-const server = await p.evaluate(async () => { const g = JSON.parse(localStorage.getItem('sixty.guest')); const r = await (await fetch('../api/us/guest/pick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birth: g.birth, type: '面试', range: '1m', today: new Date().toLocaleDateString('en-CA') }) })).json(); return r.picks.map((x) => `${x.y}-${x.m}-${x.d}`).join(','); });
+const server = await p.evaluate(async () => { const r = await (await fetch('../api/us/guest/pick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birth: { date: '1985-08-02' }, type: '面试', range: '1m', today: new Date().toLocaleDateString('en-CA') }) })).json(); return r.picks.map((x) => `${x.y}-${x.m}-${x.d}`).join(','); });
 const after = await picksOf();
 check(!!server && after !== before, 'best days recalculated after the birthday changed');
 await p.goto(base + '#/settings'); await p.click('[data-e=date]'); await wheelTo(p, 1992, 3, 14); await p.waitForTimeout(1500);
-step('guest oracle'); await p.click('.tabs a[data-tab=oracle]'); await p.waitForSelector('#begin'); await p.click('.ideas button'); await shot(p, 'o0-guest', true);
-await p.click('#begin'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest drawing a lot asks for an account'); await p.click('#sheet .x');
-check((await p.textContent('.tabs a[data-tab=oracle]')).trim() === tx('Luck'), 'the tab is called Luck');
-step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); check(await p.isHidden('#kindAll') && await p.isHidden('#calmAll'), 'a guest has no history yet'); check(await p.locator('#clover .lk-leaf').count() === 4, 'the clover has four leaf slots'); check(!(await p.$('#luckStrip')), 'no summary strip: the counts live in each card'); await shot(p, 'l0-guest-grow', true);
-await p.click('#logKind'); await p.click('.lk-ideas button'); await p.click('#kSave'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest saving a kind act asks for an account'); await p.click('#sheet .x');
-await p.click('#tabAsk'); check(!(await p.isHidden('#askSec')), 'back on Ask the Oracle');
-step('guest friends'); await p.click('.tabs a[data-tab=friends]'); await p.waitForSelector('.sample'); await shot(p, 'g0-guest');
-step('guest you'); await p.click('.avatar'); await p.waitForSelector('.pillars'); await p.waitForTimeout(800); await shot(p, 'f0-guest', true);
-await p.goto(base + '#/settings'); await p.waitForSelector('[data-e=date]'); await shot(p, 'f0-settings', true);
-
-step('signup'); await p.goto(base + '#/today'); await p.waitForSelector('#tipSave'); await p.click('#tipSave');
-await p.fill('#signup [name=email]', AMY); await p.fill('#signup [name=pw]', 'password123'); await p.check('#signup [name=agree]'); await shot(p, 'h0-signup'); await p.click('#signup button[type=submit]');
-await p.waitForFunction(() => !document.querySelector('#signup')); await p.waitForSelector('#daycard .scoreline'); await p.waitForTimeout(900);
-check(!(await p.$('#leaf')), 'nothing to tear on the day you sign up');
+await p.goto(base + '#/today'); await p.waitForSelector('.moodrow');
 await p.click('.checkin .moodrow button[data-m=tired]'); await p.click('.checkin .moodrow button[data-m=grateful]'); await p.click('.ci-tagrow button[data-t=work]'); await p.fill('#ciNote', 'Long day, but finished the launch'); await shot(p, 'e0-checkin-pick');
 await p.click('#ciSave'); await p.waitForSelector('.ci-entry'); check(rx('Tired, Grateful').test(await p.textContent('.ci-entry b')) && rx('Work').test(await p.textContent('.ci-entry')), 'a check-in keeps two moods and a reason'); check(!!(await p.$('#ciAdd')) && !(await p.$('.checkin .moodrow')), 'the picker folds away after a check-in');
 await p.click('#ciAdd'); await p.click('.checkin .moodrow button[data-m=calm]'); await p.click('#ciSave'); await p.waitForFunction(() => document.querySelectorAll('.ci-entry').length === 2); await shot(p, 'e1-checkin-done'); console.log('mood logged');
@@ -154,7 +158,8 @@ await p.click('#khList button.lk-hrow'); await p.fill('#ke', 'Edited kind act');
 if (dbPath) {
   // 把今天记的 3 件挪到昨天，再记 1 件，四叶草长满，换福袋
   const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(dbPath); const u = db.prepare('SELECT id FROM users WHERE username = ?').get(AMY);
-  db.prepare("UPDATE deeds SET day = date(day, '-1 day') WHERE user_id = ?").run(u.id); db.close();
+  const mon = await p.evaluate(() => new Date().getDay() === 1); // the clover counts one week: on a Monday, yesterday is last week
+  db.prepare(`UPDATE deeds SET day = date(day, '${mon ? '+1' : '-1'} day') WHERE user_id = ?`).run(u.id); db.close();
   await p.reload(); await p.waitForSelector('#growSec:not([hidden]) #logKind'); await p.waitForTimeout(600);
   await p.click('#logKind'); await p.fill('#kt', 'Left a kind review'); await p.click('#kSave');
   await p.waitForSelector('#clover.full'); check(await p.locator('#clover .lk-leaf.on').count() === 4, 'the fourth leaf completes the clover'); await shot(p, 'l1b-clover-full', true);
@@ -182,7 +187,7 @@ check(!!(await p.$('.l3-keep .l3-gold')) && !(await p.$('.miniwall')), 'recap op
 await shot(p, 'f3-recap-letter', true);
 await p.goto(base + '#/collection'); await p.waitForFunction(() => location.hash === '#/recap'); await p.waitForSelector('.recap h1'); check(true, 'the old collection link lands on the month recap');
 await p.goto(base + '#/me'); await p.waitForSelector('.me-tabs'); await p.click('.me-tabs [data-tab=chart]'); await p.waitForSelector('#meBody .ychip'); await p.waitForTimeout(1000); await shot(p, 'f1-me', true);
-await p.click('.me-tabs [data-tab=life]'); await p.waitForSelector('#meBody .lrow'); check(!(await p.$('#meBody a.hs-link')), 'the living guide has no home card'); await shot(p, 'f1-me-life', true);
+await p.click('.me-tabs [data-tab=life]'); await p.waitForSelector('#meBody [class^=lvb]'); check(!(await p.$('#meBody a.hs-link')), 'the living guide has no home card'); await shot(p, 'f1-me-life', true);
 await p.click('.me-tabs [data-tab=trail]'); await p.waitForSelector('#meBody .ttile'); await shot(p, 'f1-me-trail', true); check(true, 'Me tabs show chart, living guide and footprints');
 step('invite'); const code = await p.evaluate(async () => (await (await fetch('../api/me/invite')).json()).code);
 const q = await mk(); await q.goto(base + `#/i/${code}`); await q.waitForSelector('#pairForm'); await q.waitForTimeout(400); await shot(q, 'g1-invite');
