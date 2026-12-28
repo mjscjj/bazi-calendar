@@ -1,9 +1,7 @@
 {
- "Julian Day": "儒略日",
  "Day pillar": "日柱",
  "No. {n}": "第 {n} 位",
  "Sun": "太阳",
- "{deg}° ecliptic · {sign}": "黄经 {deg}° · {sign}",
  "Aries": "白羊座",
  "Taurus": "金牛座",
  "Gemini": "双子座",
@@ -22,9 +20,7 @@
  "Moon": "月相",
  "Local solar time": "真太阳时",
  "Skip": "跳过",
- "Finding your day in the 60-day cycle": "正在六十甲子里找你出生的那一天",
  "Reading the sky on the day you were born": "正在读你出生那天的天空",
- "Balancing your five elements": "正在平衡你的五行",
  "Your nature portrait · born {date}": "你的自然画像 · 生于 {date}",
  "Flow Day accounts and daily readings are for ages 13 and up. You can still explore all 60 signs.": "Flow Day 的账号和每日解读面向 13 岁及以上的用户。你仍然可以看看全部 60 个日柱。",
  "See all 60 signs": "看看全部 60 个日柱",
@@ -128,5 +124,9 @@
  "Already use Flow Day? Sign in as usual, then link Apple in Settings to keep your history.": "已有账号？请先用原来的方式登录，再到设置里绑定 Apple 账户，保留历史记录。",
  "Verifying this email for the first time disables the old password. You can set a new one in Settings.": "首次验证这个邮箱后，旧密码将停用。你可以在设置中重新设置密码。",
  "Sign-out was not confirmed. Check your connection and try again.": "退出登录尚未确认。请检查网络后重试。",
- "Could not connect to Flow Day. Check your connection and try again.": "无法连接到 Flow Day，请检查网络后重试。"
+ "Could not connect to Flow Day. Check your connection and try again.": "无法连接到 Flow Day，请检查网络后重试。",
+ "days since you were born": "天，从你出生到今天",
+ "Finding the day you were born": "正在翻到你出生的那一天",
+ "Mixing your five elements": "正在调出属于你的五行",
+ "Free · see today’s without signing up": "免费 · 今天的结果不用注册就能看"
 }

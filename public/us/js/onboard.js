@@ -10,6 +10,7 @@ import { landingHtml } from './landing.js';
 import { chosen } from './i18n.js';
 import { gated, joinCard, wireJoin } from './gate.js';
 import { mid } from './artsize.js';
+import { elCycle } from './elcycle.js';
 
 const view = () => $('#view');
 
@@ -32,7 +33,7 @@ export function pageLanding() {
   f.addEventListener('submit', (e) => { e.preventDefault(); go(); });
 }
 
-// ---------- the reading sequence (about 4 seconds; tap to skip) ----------
+// ---------- the reading sequence (about 5 seconds; tap to skip) ----------
 // Sun's ecliptic longitude (low-precision formula, good to ~0.01°) and Julian Day for noon of the birth date
 function sky(date) {
   const ms = Date.parse(date + 'T12:00:00Z'), jd = ms / 864e5 + 2440587.5, n = jd - 2451545;
@@ -55,41 +56,37 @@ export async function startReveal(birth, opts = {}) {
 export function setGuest(g) { store.set('guest', g); S.guest = { ...g, p: byGz(g.gz) }; }
 function theater(birth, card, p) {
   return new Promise((done) => {
-    const s = sky(birth.date), idx = p.no - 1, C = S.C, born = card.born || {};
+    const s = sky(birth.date), idx = p.no - 1, lived = Math.max(1, Math.round((Date.parse(localDay()) - Date.parse(birth.date)) / 864e5) + 1), C = S.C, born = card.born || {};
     const lines = [
-      [t('Julian Day'), s.jd.toFixed(1)],
       [t('Day pillar'), p.cn],
-      [t('Sun'), t('{deg}° ecliptic · {sign}', { deg: s.lam.toFixed(1), sign: t(s.west) })],
+      [t('Sun'), t(s.west)],
       [t('Solar term'), born.term ? t(born.days === 1 ? '{term} + {n} day' : '{term} + {n} days', { term: C.seasons[born.term] || born.term, n: born.days }) : '—'],
       [t('Moon'), C.moons[born.moon] || '—'],
       ...(card.basis?.solar ? [[t('Local solar time'), `${card.basis.time} · ${cityLabel(card.basis.city)}`]] : []),
     ];
-    const pct = Object.fromEntries((card.force || []).map((f) => [WX[f.el], f.pct]));
-    const pts = EL.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [150 + 108 * Math.cos(a), 150 + 108 * Math.sin(a)]; });
     const ticks = Array.from({ length: 60 }, (_, i) => { const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 128 : 120; return `<line x1="${150 + r1 * Math.sin(a)}" y1="${150 - r1 * Math.cos(a)}" x2="${150 + 136 * Math.sin(a)}" y2="${150 - 136 * Math.cos(a)}"${i === idx ? ' class="hit"' : ''}/>`; }).join('');
     const el = document.createElement('div');
-    el.className = 'theater'; el.setAttribute('role', 'status');
+    el.className = 'theater read'; el.setAttribute('role', 'status');
     el.innerHTML = `<button class="skip">${t('Skip')}</button>
       <div class="th-stage">
         <svg class="wheel" viewBox="0 0 300 300"><g class="spin" style="--to:${-(idx * 6) - 720}deg">${ticks}</g><circle cx="150" cy="150" r="142" fill="none" stroke="currentColor" stroke-opacity=".15"/><path d="M150 4 l6 10 h-12z" class="pin"/></svg>
-        <svg class="penta" viewBox="0 0 300 300">${pts.map((a, i) => { const b = pts[(i + 1) % 5], c = pts[(i + 2) % 5]; return `<line class="gen" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="--d:${i * 0.08}s"/><line class="ctl" x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" style="--d:${0.4 + i * 0.08}s"/>`; }).join('')}
-          ${pts.map((a, i) => `<g class="node" style="--d:${0.1 + i * 0.07}s"><circle cx="${a[0]}" cy="${a[1]}" r="${gated() ? 20 : 10 + (pct[EL[i]] || 0) * 0.5}" fill="${C.elements[EL[i]].color}"/><text x="${a[0]}" y="${a[1] + (i === 0 ? -26 : 34)}">${t(EL[i])}${gated() ? '' : ` ${pct[EL[i]] ?? 0}%`}</text></g>`).join('')}</svg>
-        <div class="th-center"><b id="thNum">0</b><span id="thSub">${t('Julian Day')}</span></div>
+        <div class="th-five">${elCycle(card.force || [], gated())}</div>
+        <div class="th-center"><b id="thNum">0</b><span id="thSub">${t('days since you were born')}</span></div>
       </div>
-      <p class="th-cap" id="thCap">${t('Finding your day in the 60-day cycle')}</p>
+      <p class="th-cap" id="thCap">${t('Finding the day you were born')}</p>
       <div class="th-lines" id="thLines"></div>`;
     document.body.appendChild(el);
     let over = false;
     const finish = () => { if (over) return; over = true; el.classList.add('out'); setTimeout(() => { el.remove(); done(); }, 380); };
     el.addEventListener('click', finish);
     requestAnimationFrame(() => el.classList.add('go'));
-    countUp($('#thNum', el), Math.floor(s.jd), 1300);
+    countUp($('#thNum', el), lived, 1200);
     const at = (ms, fn) => setTimeout(() => !over && fn(), ms);
     at(1400, () => { buzz(10); $('#thNum', el).textContent = p.cn; $('#thSub', el).textContent = signName(p); });
     at(1700, () => { $('#thCap', el).textContent = t('Reading the sky on the day you were born'); });
     lines.forEach(([k, v], i) => at(1800 + i * 170, () => { $('#thLines', el).insertAdjacentHTML('beforeend', `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`); buzz(4); }));
-    at(3000, () => { $('#thCap', el).textContent = t('Balancing your five elements'); el.classList.add('five'); });
-    at(4100, finish);
+    at(2800, () => { $('#thCap', el).textContent = t('Mixing your five elements'); el.classList.add('five'); $('.penta-wrap', el).classList.add('go'); });
+    at(5000, finish);
   });
 }
 

@@ -1336,3 +1336,29 @@ button.si { border: 0; background: none; padding: 0; cursor: pointer; font: inhe
 .t2-shut { background: #FFFAF0; box-shadow: inset 0 0 0 2px #EED7AC; cursor: pointer; } .t2-shut i { font: 800 34px/1 var(--sans); color: #E2BE82; margin-top: -8px; } .t2-shut b { background: #F2A33C; }
 .t2-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 31%; margin: 0; text-align: center; font: 800 14px/1.35 var(--sans); color: #6B5637; }
 .t2-note { margin: 12px 0 2px; text-align: center; font-weight: 700; color: var(--ink-2); }
+/* the reading sequence: the same warm paper as the app's opening, and the five elements as they look on You */
+.theater.read { background: radial-gradient(90% 46% at 50% 38%, #FFE9BE 0, rgba(255, 233, 190, 0) 100%), #FBF4EA; color: #4A3B2A; }
+.theater.read .skip { border-color: #E2CDA2; color: #8A7250; background: rgba(255, 255, 255, .6); }
+.theater.read .th-stage { width: min(84vw, 340px); } .theater.read .wheel { color: #A98B58; inset: 6%; width: 88%; height: 88%; }
+.theater.read .th-center b { font-weight: 800; font-size: 40px; } .theater.read .th-center span { font-size: 14px; font-weight: 600; color: #8A7250; }
+.theater.read .th-five { position: absolute; inset: 0; opacity: 0; } .theater.read.five .th-five { opacity: 1; } .theater.read.five .wheel { opacity: 0; }
+.theater.read .th-five .cy { background: none; box-shadow: none; padding: 0; margin: 0; border: 0; } .theater.read .th-five svg { position: static; } .theater.read .cy-key { display: none; }
+.theater.read .th-cap { font-weight: 800; font-size: 23px; }
+.theater.read .th-lines { padding: 6px 16px; min-height: 138px; border-radius: 20px; background: rgba(255, 253, 247, .85); box-shadow: 0 0 0 1.5px #F0DDB4; gap: 0; }
+.theater.read .th-lines div { font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #EEDDB9; } .theater.read .th-lines div:last-child { border-bottom: 0; } .theater.read .th-lines span { color: #8A7250; } .theater.read.five .th-lines { opacity: 1; }
+@media (max-width: 959px) { .landing .ask .row .input { flex: none; min-height: 56px; } }
+.landing .display em { display: block; } .theater.read .th-lines { margin-top: 6px; transition: opacity .3s; } .theater.read .th-lines:empty { opacity: 0; }
+/* the home page: what you get, and an example of your calendar */
+.ld-gets { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.ld-gets li { padding: 11px 6px 10px; border-radius: 18px; text-align: center; background: linear-gradient(170deg, #FFF0CD, #FFF9EC); box-shadow: inset 0 0 0 1.5px #F2DDB0; color: #4A3B2A; font: 800 13.5px/1.25 var(--sans); }
+.ld-gets img { display: block; width: 44px; height: 44px; margin: 0 auto 5px; object-fit: contain; }
+.landing .hero.ld-cal { aspect-ratio: auto; padding: 0 0 14px; border-radius: 26px; overflow: hidden; background: #FFFDF7; box-shadow: 0 24px 44px -28px rgba(130, 84, 16, .6), 0 0 0 1.5px #EED9B0; color: #4A3B2A; }
+.ldc-pic { position: relative; aspect-ratio: 2.1; overflow: hidden; } .landing .ldc-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
+.ldc-h { display: flex; justify-content: space-between; align-items: center; margin: 13px 16px 9px; } .ldc-h b { font: 800 18px/1.3 var(--sans); } .ldc-h small { padding: 3px 10px; border-radius: 99px; background: #F6EBD5; color: #8A7250; font-weight: 700; }
+.ldc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 0 14px 12px; } .ldc-grid span { position: relative; aspect-ratio: 1; max-height: 46px; width: 100%; display: grid; place-items: center; border-radius: 12px; background: #F8F0DF; color: #A08A66; font: 700 14px/1 var(--sans); }
+.ldc-grid .lucky { background: linear-gradient(#FFD973, #F4AE40); color: #6B3D05; box-shadow: 0 8px 14px -9px #D98A17; } .ldc-grid .lucky::after { content: ''; position: absolute; right: -5px; top: -7px; width: 22px; height: 22px; background: url(art/luck/clover-full.webp) center / contain no-repeat; }
+.ldc-grid .easy { background: #DDE9F1; color: #4C6C84; }
+.ldc-tip { display: grid; grid-template-columns: 14px 1fr; gap: 9px; margin: 7px 16px 0; font-size: 14px; line-height: 1.45; color: #6E5B40; } .ldc-tip b { color: #4A3B2A; margin-right: 4px; } .ldc-tip i { width: 14px; height: 14px; margin-top: 3px; border-radius: 5px; background: #F4AE40; } .ldc-tip.easy i { background: #B4CFE0; }
+.ld-moments { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; } @media (min-width: 960px) { .ld-moments { grid-template-columns: repeat(3, 1fr); } }
+.ld-moments > div { padding: 14px 14px 15px; border-radius: 20px; background: linear-gradient(165deg, #FFF3D8, #FFFDF7); box-shadow: inset 0 0 0 1.5px #F0DDB4; color: #4A3B2A; } .ld-moments > div:nth-child(4n + 2), .ld-moments > div:nth-child(4n + 3) { background: linear-gradient(165deg, #E9F2E0, #FFFDF7); box-shadow: inset 0 0 0 1.5px #D5E3C6; }
+.ld-moments img { width: 52px; height: 52px; object-fit: contain; display: block; } .ld-moments p { margin: 8px 0 1px; font-size: 13.5px; color: #7C684B; } .ld-moments b { font: 800 16px/1.3 var(--sans); }

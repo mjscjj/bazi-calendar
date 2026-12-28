@@ -56,7 +56,7 @@ test('Flow Day renders every canonical page, with all 60 signs linked from the s
   const home = await (await fetch(base + '/?src=campaign')).text();
   // the raw HTML is the real landing page people use, not a separate page for crawlers
   assert.match(home, /<main id="view" data-ssr="[a-z]+">/);
-  assert.match(home, /<h1 class="display">There are 60 kinds of days\./);
+  assert.match(home, /<h1 class="display">Your own guide <em>to Chinese luck\./);
   assert.match(home, /id="birthForm"/);
   // Google's brand check: the page names the app, says what it is for, and links the privacy policy at the address it has on file
   assert.match(home, /What is Flow Day\?<\/h2>/);

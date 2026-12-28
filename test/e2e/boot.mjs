@@ -11,11 +11,12 @@ const browser = await (webkit ? pw.webkit.launch() : pw.chromium.launch({ execut
 const APP = () => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }; };
 const NATIVE_READY = "!!document.querySelector('#topRight #langBtn') && !!document.querySelector('#view > *')"; // what the iPhone app waits for (CapacitorView.swift)
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function open({ app = true, signedIn = false, locale = 'en-US', guest = false } = {}) {
+async function open({ app = true, signedIn = false, locale = 'en-US', guest = false, first = false } = {}) {
   const c = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, locale });
   if (signedIn) assert.equal((await c.request.post(base + '/api/auth/register', { data: { username: `boot-${Date.now()}-${Math.random()}@example.com`, password: 'Passw0rd!x', agree: true, lang: 'en', nickname: 'Ana', birth: { date: '1990-02-03', cal: 'solar' } } })).status(), 200);
   const p = await c.newPage(); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message));
   if (app) await p.addInitScript(APP);
+  if (!first) await p.addInitScript(() => localStorage.setItem('fd.hello', '1')); // not the very first opening, which stays a little to be read
   if (guest) await p.addInitScript(() => localStorage.setItem('sixty.guest', JSON.stringify({ gz: '甲子', birth: { date: '1990-02-03', cal: 'solar' } })));
   return p;
 }
@@ -36,6 +37,12 @@ try {
     await p.waitForSelector('#bootRetry:visible', { timeout: 12000 }); assert.match(await p.textContent('#bootMsg'), /network is slow/); await shot(p, '3-ten-seconds');
     release(); await gone(p); assert.ok(await p.locator('#birthForm').isVisible()); assert.ok(await p.locator('.hero img').getAttribute('src'), 'the landing painting is back');
     await shot(p, '4-landing'); assert.deepEqual(p.errors, []); await p.context().close(); step('slow start');
+  }
+  { // the very first opening says what Flow Day is and stays about 3 s; later ones go at once, with your own portrait on the calendar
+    const p = await open({ first: true, guest: true }); await p.goto(base + '/?lang=en', { waitUntil: 'commit' }); await p.waitForSelector('#bootHi h1'); const t0 = Date.now();
+    assert.match(await p.textContent('#bootHi h1'), /guide\s*to Chinese luck/); assert.equal(await p.locator('#bootHi .bh-pic img').count(), 5); await gone(p); const ms = Date.now() - t0; assert.ok(ms > 2300 && ms < 6000, `${ms} ms`);
+    await p.reload({ waitUntil: 'commit' }); const t1 = Date.now(); await p.waitForSelector('#bootHi .bh-pic img.bh-own', { state: 'attached' }); assert.match(await p.getAttribute('#bootHi .bh-pic img.bh-own', 'src'), /jiazi/); await gone(p); assert.ok(Date.now() - t1 < 2500);
+    assert.deepEqual(p.errors, []); await p.context().close(); step('first opening');
   }
   { // a fast start: the page is not drawn before the loading picture has had its frame (the splash would lift on an empty view)
     const p = await open(); await p.addInitScript(() => { window.seen = []; new MutationObserver(() => { const x = document.querySelector('#topRight #langBtn')?.tagName; if (x && seen.at(-1) !== x) seen.push(x); }).observe(document, { childList: true, subtree: true }); });

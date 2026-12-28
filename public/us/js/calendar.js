@@ -1,5 +1,5 @@
 // Calendar: the month at a glance. Each day is one of three cups (full = honey, half = soft, refill = rose stripes)
-// with its score; tapping a day opens its full reading on Today. Below: the month's shine days and
+// with its score; tapping a day opens its full reading on Today. Below: the month's lucky days and
 // cozy days side by side, then Plan — pick what you're planning, the best-day finder offers three days, save one.
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, track, toast, buzz, reduced, localDay, fmt, parse, ymd, WEEK, WEEK_MIN, monthTitle, pillarOf, store,
@@ -81,15 +81,15 @@ async function loadMonth() {
   if (!selDay || !selDay.startsWith(month)) selDay = today.startsWith(month) ? today : `${month}-01`;
   markSel(); duoBox(); plansBox();
 }
-// a guest's month: only today is colored; the card says how many shine days are waiting, not which ones
+// a guest's month: only today is colored; the card says how many lucky days are waiting, not which ones
 function shutMonth(today) {
   const x = cal.days.find((v) => ymd(v) === today), b = x && $(`#cal button[data-d="${today}"]`);
   if (b) { b.classList.add('lv' + x.level.k, 'cup-' + cupOf(x.level.k)); b.querySelector('small').textContent = x.score; b.addEventListener('click', () => { location.hash = '#/today'; }); }
   const why = t('See every day of your month in color.');
   $$('#cal button').forEach((v) => { if (v !== b) { v.classList.add('shut'); v.addEventListener('click', () => openGate('month', why, 'calendar')); } });
   const n = cal.days.filter((v) => v.level.k >= 4).length, cozy = cal.days.filter((v) => v.level.k <= 2).length;
-  $('#agenda').innerHTML = joinCard({ at: 'calendar', title: n ? t(n === 1 ? '{n} shine day this month' : '{n} shine days this month', { n: `<strong>${n}</strong>` }) : t('This month for you'), items: [
-    [cup('full').art, t('Shine days'), t('When to ask, launch or meet?')],
+  $('#agenda').innerHTML = joinCard({ at: 'calendar', title: n ? t(n === 1 ? '{n} lucky day this month' : '{n} lucky days this month', { n: `<strong>${n}</strong>` }) : t('This month for you'), items: [
+    [cup('full').art, t('Lucky days'), t('When to ask, launch or meet?')],
     [cup('low').art, t('Cozy days'), t(cozy === 1 ? '{n} day to go easy' : '{n} days to go easy', { n: cozy })],
   ], cta: t('Color my month, free') });
   wireJoin($('#agenda'), why, 'calendar');
@@ -209,7 +209,7 @@ async function extSheet() {
 // the selected day is outlined, and its plans and events show under the month
 function markSel() { $$('#cal button').forEach((b) => b.classList.toggle('sel', b.dataset.d === selDay)); agendaBox(); }
 
-// ---------- shine days and cozy days, side by side ----------
+// ---------- lucky days and cozy days, side by side ----------
 function duoBox() {
   const box = $('#duo'); if (!box || !cal) return;
   const today = localDay(), ahead = cal.days.filter((x) => ymd(x) >= today), planned = new Set((cal.plans || []).map((p) => p.date));
@@ -218,7 +218,7 @@ function duoBox() {
   const cozy = pickN(ahead.filter((x) => x.level.k <= 2), (a, b) => a.score - b.score);
   const tile = (x, kind) => { const d = ymd(x), dt = parse(d); return `<button class="tile" data-${kind}="${d}" aria-label="${fmt(d, 'full')}${SEP}${x.score}${planned.has(d) ? SEP + t('planned') : ''}"><span class="wd">${WEEK[dt.getDay()]}</span><b>${dt.getDate()}</b><span class="sc">${x.score}</span>${planned.has(d) ? '<i class="pin">✓</i>' : ''}</button>`; };
   box.innerHTML = `<h2 class="h3 sec-title">${t('This month for you')}</h2><div class="duo">
-    <section class="mood hi"><img class="cupart" src="${cup('full').art}" alt=""><span class="tape">${t('Shine days')}</span><p>${t('Big moves, asks, launches')}</p><div class="tiles">${shine.map((x) => tile(x, 'shine')).join('') || `<p>${t('A steady month: any day works.')}</p>`}</div></section>
+    <section class="mood hi"><img class="cupart" src="${cup('full').art}" alt=""><span class="tape">${t('Lucky days')}</span><p>${t('Big moves, asks, launches')}</p><div class="tiles">${shine.map((x) => tile(x, 'shine')).join('') || `<p>${t('A steady month: any day works.')}</p>`}</div></section>
     <section class="mood lo"><img class="cupart" src="${cup('low').art}" alt=""><span class="tape">${t('Cozy days')}</span><p>${t('Rest, routine, catch up')}</p><div class="tiles">${cozy.map((x) => tile(x, 'cozy')).join('') || `<p>${t('None left this month.')}</p>`}</div></section></div>`;
   $$('[data-shine]', box).forEach((b) => b.addEventListener('click', () => { selDay = b.dataset.shine; markSel(); buzz(4); planSheet(selDay); }));
   $$('[data-cozy]', box).forEach((b) => b.addEventListener('click', () => { selDay = b.dataset.cozy; markSel(); buzz(4); toast(`${fmt(selDay, 'md')} · ${t('keep it light')}`); }));
@@ -226,7 +226,7 @@ function duoBox() {
 
 function ctaBox() {
   const box = $('#planCta'); if (!box) return;
-  box.innerHTML = `<div class="plancta"><b>${t('Something big coming up?')}</b><span>${t("Pick one. We'll find your shine day and best hour.")}</span>
+  box.innerHTML = `<div class="plancta"><b>${t('Something big coming up?')}</b><span>${t("Pick one. We'll find your lucky day and best hour.")}</span>
     <div class="ctachips">${S.C.pickGroups.quick.filter((k) => S.C.pickTypes[k]).map((k) => `<button data-q="${k}">${esc(short(S.C.pickTypes[k]))}</button>`).join('')}</div>
     <button class="btn block" id="ctaPlan">＋ ${t('Plan something')}</button></div>`;
   const plan = (k) => (gated() ? openGate('plan', t('Pick what you’re planning and we’ll find your best day for it.'), 'calendar') : planSheet(null, k));

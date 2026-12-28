@@ -38,6 +38,8 @@ function couldNotLoad(e) {
 }
 // how the app's start went (the iPhone app adds its own part from 1.0.6: fdStart), so a slow or failing start shows up in the events
 let logged = false;
+// the opening picture shows your own portrait next time (index.html)
+function keepFace() { const f = you()?.natureArt?.split('/').pop(); try { if (f) localStorage.setItem('fd.face', f); else localStorage.removeItem('fd.face'); } catch {} }
 function startLog() { if (logged || !iosApp()) return; logged = true; track('us_app_start', { ms: Math.round(performance.now()), tries: window.fdBoot?.tries || 0, net: navigator.connection?.effectiveType, shell: window.fdStart }); }
 let warmed = false;
 function warmUp() {
@@ -149,7 +151,7 @@ function render() {
   document.body.classList.toggle('has-tabs', !!you() && !NO_TABS.includes(page));
   document.body.classList.toggle('with-foot', WITH_FOOT.includes(page));
   topRight(page);
-  const drawn = () => { window.fdBoot?.done(); warmUp(); startLog(); }, n = turn; // the page is there: the loading picture goes
+  const drawn = () => { keepFace(); window.fdBoot?.done(); warmUp(); startLog(); }, n = turn; // the page is there: the loading picture goes
   if (wait) wait.then(drawn, (e) => { if (n === turn) couldNotLoad(e); }); else drawn();
   if (history.state?.fd) lastFd = history.state.fd; else { lastFd = upFd || lastFd + 1; upFd = 0; history.replaceState({ fd: lastFd }, ''); } // how deep into the app this entry is
   topBack(page, q);
