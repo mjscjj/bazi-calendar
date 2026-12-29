@@ -8,7 +8,7 @@ import { dateField, wireDateField, pickTime, pickCity, timeLabel, cityLabel } fr
 import { shareSign } from './share.js';
 import { landingHtml } from './landing.js';
 import { chosen } from './i18n.js';
-import { gated, joinCard, wireJoin } from './gate.js';
+import { gated, dayShut, joinCard, wireJoin } from './gate.js';
 import { mid } from './artsize.js';
 import { elCycle } from './elcycle.js';
 
@@ -105,14 +105,14 @@ export function pageReveal() {
         <div class="btns"><a class="btn block" href="#/sixty">${t('See all 60 signs')}</a><button class="btn ghost block" id="shareMine">${t('Share')}</button></div>`
       : `<div class="card foryou" id="forYou">${'<div class="skeleton" style="height:92px"></div>'}</div>
         ${gated() ? `<div id="joinSlot">${dayJoin()}</div>` : ''}<button class="addtime" id="addTime">${r.birth.time ? `<span>${t(r.birth.city ? 'Born at {time} in {city}' : 'Born at {time}', { time: `<b>${timeLabel(r.birth.time)}</b>`, city: `<b>${esc(cityLabel(r.birth.city || ''))}</b>` })}</span><span>${t('Edit')}</span>` : `<span>${t('{b} for a sharper reading — optional', { b: `<b>${t('Add your birth time')}</b>` })}</span><span class="go">›</span>`}</button>
-        <div class="btns">${gated() ? `<a class="btn ghost block" href="#/today" id="toToday">${t('Look around first')}</a>` : `<a class="btn block" href="#/today" id="toToday">${t('See my full day')}</a>`}<button class="btn ghost block" id="shareMine">${t('Share')}</button></div>
+        <div class="btns">${dayShut() ? `<a class="btn ghost block" href="#/today" id="toToday">${t('Look around first')}</a>` : `<a class="btn block" href="#/today" id="toToday">${t('See my full day')}</a>`}<button class="btn ghost block" id="shareMine">${t('Share')}</button></div>
         ${gated() ? '' : `<p class="hint" style="text-align:center">${t('Already have an account?')} <a href="#/signin">${t('Sign in')}</a></p>`}`}
     </div>${!young && gated() ? '' : familyExplorer(p)}</div>`;
   if (young || !gated()) wireFamily(view(), p);
   $('#shareMine').addEventListener('click', () => shareSign(p));
   if (young) return;
   $('#toToday').addEventListener('click', () => track('us_reveal_today'));
-  if (gated()) wireJoin($('#joinSlot'), t('Your best hours, what to do today and your month are ready.'));
+  if (gated()) wireJoin($('#joinSlot'), dayWhy());
   $('#addTime').addEventListener('click', async () => {
     const tm = await pickTime(r.birth.time || null);
     if (tm === null) return;
@@ -123,10 +123,16 @@ export function pageReveal() {
   });
   forYou(p);
 }
-// the rest of today, named and kept for a free account (reveal and Today)
-export const dayJoin = () => joinCard({ at: location.hash.startsWith('#/reveal') ? 'reveal' : 'today', title: t('There’s more in your day'), items: [
-  ['art/luck/clover-full.webp', t('Best hours'), t('Which two hours go your way?')],
-  [`art/luck/el-${elOf(S.me?.p || S.guest.p).toLowerCase()}.webp`, t('Do and don’t'), t('What to do, what to skip?')],
+// the rest of today, named and kept for a free account (reveal and Today); where today is open, what lies beyond it
+export const dayWhy = () => (dayShut() ? t('Your best hours, what to do today and your month are ready.') : t('Your chart, your years and your living guide are ready.'));
+export const dayJoin = () => joinCard({ at: location.hash.startsWith('#/reveal') ? 'reveal' : 'today', title: dayShut() ? t('There’s more in your day') : t('Open your full Flow Day'), items: [
+  ...(dayShut() ? [
+    ['art/luck/clover-full.webp', t('Best hours'), t('Which two hours go your way?')],
+    [`art/luck/el-${elOf(S.me?.p || S.guest.p).toLowerCase()}.webp`, t('Do and don’t'), t('What to do, what to skip?')],
+  ] : [
+    ['art/luck/clover-full.webp', t('Lucky days'), t('When to ask, launch or meet?')],
+    ['art/luck/gift-box.webp', t('Living guide'), t('What to eat, wear and where to go?')],
+  ]),
   [S.C.energyCups.full.art, t('Your week ahead'), t('Which day is your best?')],
   ['art/luck/lucky-pouch.webp', t('Lucky pouch'), t('Grow your luck, open one')],
 ] });
@@ -136,7 +142,7 @@ async function forYou(p) {
     if (!$('#forYou')) return;
     $('#forYou').innerHTML = `<p class="label">${t('Today for you · {date}', { date: fmt(localDay(), 'md') })}</p>
       <div class="top2 lv${d.level.k}" style="margin-top:10px">${ring(d.score, 56, 5)}<div><div class="word">${level(d.level.k).word}</div><p>${esc(th.title)}</p></div></div>
-      ${gated() ? '' : `<div class="div row-link" style="grid-template-columns:auto 1fr"><img class="thumb round" src="${art(dp)}" alt="" style="width:36px;height:36px"><p class="small" style="margin:0">${t('Today is {sign} day. Best hours for you: {h}', { sign: aSign(dp), h: `<b style="color:var(--ink)">${hourRange(b.i)}</b>` })}</p></div>`}`;
+      ${dayShut() ? '' : `<div class="div row-link" style="grid-template-columns:auto 1fr"><img class="thumb round" src="${art(dp)}" alt="" style="width:36px;height:36px"><p class="small" style="margin:0">${t('Today is {sign} day. Best hours for you: {h}', { sign: aSign(dp), h: `<b style="color:var(--ink)">${hourRange(b.i)}</b>` })}</p></div>`}`;
     countUp($('#forYou [data-count]'), d.score, 800);
   } catch (x) { $('#forYou') && ($('#forYou').innerHTML = `<p class="muted" style="margin:0">${esc(x.message)}</p>`); }
 }

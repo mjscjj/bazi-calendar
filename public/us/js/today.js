@@ -7,8 +7,8 @@ import { mid } from './artsize.js';
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, t, zh, LOCALE, byGz, signName, art, elStyle, elOf, stemOf,
   level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, openHelp, helpButton, shareLink } from './core.js';
-import { needAccount, dayJoin } from './onboard.js';
-import { gated, openGate, wireJoin, LOCK } from './gate.js';
+import { needAccount, dayJoin, dayWhy } from './onboard.js';
+import { gated, dayShut, openGate, wireJoin, LOCK } from './gate.js';
 import { bdayWhen, bdayKey, bdayOf, giftIdea } from './friends.js';
 import { pouchName, timeLeft } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
@@ -168,17 +168,17 @@ function renderDay(animate, dir = 1) {
         <div class="focus-top">${ring(d.score, 76, 7)}
           <div><p class="label">${isToday ? t('Today’s focus') : t('Focus for this day')}</p><h2 class="h1">${esc(summary.title)}</h2>${d.bonus ? `<p class="pz-plus" title="${esc(t('Base {base}, plus your pouch', { base: d.base }))} · ${esc(pouchName(d.bonus.design))}"><img src="art/luck/pouches/${d.bonus.design}.webp" alt="">${t('Pouch +{n}', { n: d.bonus.n })}</p>` : ''}</div></div>
         <p class="focus-line">${esc(focusLine)}</p>
-        ${gated() ? '' : `<div class="glance">
+        ${dayShut() ? '' : `<div class="glance">
           <button data-h="${b.i}" class="best"><span class="label">✦ ${t('Best hours')}</span><b>${hourRange(b.i)}</b></button>
           <button data-h="${w.i}"><span class="label">~ ${t('Go easy')}</span><b>${hourRange(w.i)}</b></button>
         </div>
         <div class="dodont"><div><p class="label">✓ ${t('Make room for')}</p><ul>${th.do.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>
           <div class="no"><p class="label">~ ${t('Go gently with')}</p><ul>${th.dont.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div></div>`}
       </section>
-      <div class="dc-hero-foot">${gated() ? '<span></span>' : helpButton('whyScore', t('Why this score and focus?'), 'why-btn')}
+      <div class="dc-hero-foot">${dayShut() ? '<span></span>' : helpButton('whyScore', t('Why this score and focus?'), 'why-btn')}
         <button class="iconbtn share-day" id="shareDay" aria-label="${t('Share')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
     </div>
-    ${gated() ? '' : `<div class="dc-body">
+    ${dayShut() ? '' : `<div class="dc-body">
       <p class="sec-title moments"><span aria-hidden="true">◷</span> ${t('Your best moments')}</p>
       ${bandHtml(d.hours, isToday, pinsOn(sel))}
       ${now ? `<p class="day-hour-status lv${now.level.k}"><i class="lvdot"></i>${t('Right now for you · {level} hour', { level: level(now.level.k).word.toLowerCase() })}</p>` : ''}
@@ -288,8 +288,9 @@ function renderBelow(x) {
     updates.insertAdjacentHTML('beforebegin', `<div class="askwrap">${askBoxHtml('day')}</div>`);
   }
   if (gated()) {
-    updates.innerHTML = `<div id="joinSlot">${dayJoin()}</div>`;
-    if (!$('#joinSlot').dataset.on) wireJoin($('#joinSlot'), t('Your best hours, what to do today and your month are ready.'));
+    updates.innerHTML = `<div id="joinSlot">${dayJoin()}</div>${dayShut() ? '' : checkinHtml(td, night)}`;
+    if (!$('#joinSlot').dataset.on) wireJoin($('#joinSlot'), dayWhy());
+    if (!dayShut()) { wireTonight(); wireCheckin(td); }
     if (ask) return;
     $('.askwrap', below)?.before(updates); bindAskBox(below);
     return;

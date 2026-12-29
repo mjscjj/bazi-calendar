@@ -1,11 +1,12 @@
 // What a guest sees before signing up: the portrait, today's score and focus. The rest of the day, the month and the
-// chart is named, with its place kept, and opens with a free account. The iPhone app stays fully open to guests: the App
-// Store asks that what doesn't need an account works without one.
+// chart is named, with its place kept, and opens with a free account. In the iPhone app all of today is open (dayShut):
+// the App Store asks that an app is of use without an account. Its review notes say what is open; change them together.
 import { $, $$, esc, S, t, you, art, signName, elOf, track, buzz, iosApp } from './core.js';
 import { mid } from './artsize.js';
 import { needAccount } from './onboard.js';
 
-export const gated = () => !S.me && !!S.guest && !iosApp();
+export const gated = () => !S.me && !!S.guest;
+export const dayShut = () => gated() && !iosApp();
 export const LOCK = '<svg class="lk-i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="3"/><path d="M8.2 11V8a3.8 3.8 0 0 1 7.6 0v3"/></svg>';
 
 // items: [picture, label, question]
