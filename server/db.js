@@ -259,6 +259,25 @@ CREATE TABLE IF NOT EXISTS events (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS events_name_time ON events(name, created_at);
+CREATE INDEX IF NOT EXISTS events_anon ON events(anon_id);
+-- 投放花费：一条广告一天一行。kind：ads（广告）/ creator（达人合作费，ad_id 是达人用户名）；source：api / csv / manual（server/ads.js）
+CREATE TABLE IF NOT EXISTS ad_spend (
+  platform TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'ads', day TEXT NOT NULL,
+  campaign_id TEXT NOT NULL DEFAULT '', campaign TEXT NOT NULL DEFAULT '', group_id TEXT NOT NULL DEFAULT '', group_name TEXT NOT NULL DEFAULT '', ad_id TEXT NOT NULL DEFAULT '', ad TEXT NOT NULL DEFAULT '',
+  cost_micros INTEGER NOT NULL, currency TEXT NOT NULL, impressions INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL, updated_at TEXT NOT NULL,
+  PRIMARY KEY (platform, kind, day, campaign_id, group_id, ad_id)
+);
+-- 自己发的视频（或小红书笔记）：id 是平台的编号，播放等数字是手动填的累计值
+CREATE TABLE IF NOT EXISTS ad_videos (
+  platform TEXT NOT NULL, id TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL, posted_at TEXT NOT NULL,
+  views INTEGER, likes INTEGER, comments INTEGER, shares INTEGER, stats_at TEXT, created_at TEXT NOT NULL,
+  PRIMARY KEY (platform, id)
+);
+CREATE TABLE IF NOT EXISTS ad_creators (
+  platform TEXT NOT NULL, handle TEXT NOT NULL, sent_on TEXT, created_at TEXT NOT NULL,
+  PRIMARY KEY (platform, handle)
+);
 CREATE TABLE IF NOT EXISTS ratings (
   user_id INTEGER NOT NULL,
   day TEXT NOT NULL,
@@ -464,6 +483,7 @@ const COLUMNS = [
   ['users', 'lang', 'TEXT'], // 界面语言 en / zh，跟账号走
   ['events', 'ip', 'TEXT'], // 访问来源 IP 和浏览器 UA：后台分真实用户和测试；90 天后清空
   ['events', 'ua', 'TEXT'],
+  ['users', 'first_src', 'TEXT'], ['users', 'last_src', 'TEXT'], // 注册前 30 天内第一次、最后一次带来源的访问（JSON，server/ads.js），后台「投放」用
   ['users', 'home_place', 'INTEGER'], // 旺运地图的出发城市（server/places.json 里的编号）；没选过是空的，按时区猜
   ['users', 'pet_kind', 'TEXT'], // 小伙伴（AI 的宠物形象）：会员挑的那只；没挑过、不是会员时用最缺五行的第一只
   ['users', 'pet_name', 'TEXT'], // 给它起的名字，谁都能起

@@ -19,6 +19,7 @@ import { luckyPlaces, teaser, placeById, placeForZone, placeOut, searchPlaces, c
 import { buildIcs, dayEvent } from './ics.js';
 import { adminStats } from './stats.js';
 import { visitorStats, testIps, ownIds, purgeVisitLogs } from './visitors.js';
+import { adsReport, addSpend, importCsv, addCreators, saveVideo, removeVideo, saveUserSource, validTz } from './ads.js';
 import { makeMeihua, momentOf } from './meihua.js';
 import { castAdvice } from './casting.js';
 import { makeAi, checkReading, checkFollow, checkLines, makeLinesWriter } from './ai.js';
@@ -126,7 +127,7 @@ const str = (v, max, name) => {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 
 // ---------- 应用 ----------
-export function createApp({ db, verifyApple, alipay, gumroad = null, env = process.env, log = console, content, ai, fetch: fetchImpl = globalThis.fetch }) {
+export function createApp({ db, verifyApple, alipay, gumroad = null, env = process.env, log = console, content, ai, tiktokAds = null, fetch: fetchImpl = globalThis.fetch }) {
   const settings = makeSettings(db);
   const C = content || makeContent(loadContent());
   const M = makeMeihua(C.ask);
@@ -694,6 +695,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const uid = Number(r.lastInsertRowid);
     if (LANG_CODES.includes(lang)) db.run('UPDATE users SET lang = ? WHERE id = ?', lang, uid);
     linkInvite(uid, invite, anonId);
+    saveUserSource(db, uid, anonId);
     return uid;
   }
   // 删掉一个账号和它的全部数据（订单只解除关联，留作账目）：注销，以及刚建的号补生日时发现不满 13 岁
@@ -2472,12 +2474,13 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
         active: one('SELECT COUNT(*) n FROM usage_days WHERE day = ?', d).n,
         paid: one("SELECT COUNT(*) n FROM orders WHERE status IN ('paid','refunded') AND paid_at >= ? AND paid_at < ?", s, e).n,
         revenueCents: one("SELECT COALESCE(SUM(amount_cents),0) n FROM orders WHERE status = 'paid' AND currency = 'CNY' AND paid_at >= ? AND paid_at < ?", s, e).n,
+        revenueUsdCents: one("SELECT COALESCE(SUM(amount_cents),0) n FROM orders WHERE status = 'paid' AND currency = 'USD' AND paid_at >= ? AND paid_at < ?", s, e).n,
       });
     }
     const sum = (k, from) => series.filter((x) => x.day >= from).reduce((a, x) => a + x[k], 0);
     return {
-      today: { signups: sum('signups', today), active: sum('active', today), paid: sum('paid', today), revenueCents: sum('revenueCents', today) },
-      last30: { signups: sum('signups', d30), active: one('SELECT COUNT(DISTINCT user_id) n FROM usage_days WHERE day >= ?', d30).n, paid: sum('paid', d30), revenueCents: sum('revenueCents', d30) },
+      today: { signups: sum('signups', today), active: sum('active', today), paid: sum('paid', today), revenueCents: sum('revenueCents', today), revenueUsdCents: sum('revenueUsdCents', today) },
+      last30: { signups: sum('signups', d30), active: one('SELECT COUNT(DISTINCT user_id) n FROM usage_days WHERE day >= ?', d30).n, paid: sum('paid', d30), revenueCents: sum('revenueCents', d30), revenueUsdCents: sum('revenueUsdCents', d30) },
       totals: {
         users, payingUsers: paying, conversion: users ? paying / users : 0,
         activeMembers: one('SELECT COUNT(*) n FROM users WHERE member_until > ?', t).n,
@@ -2490,6 +2493,24 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   });
 
   route('GET', '/api/admin/stats', async ({ req }) => { requireAdmin(req); return adminStats(db, settings); });
+  // 投放：花费和站内来源对到一起（口径在 server/ads.js）
+  route('GET', '/api/admin/ads', async ({ req, q }) => { requireAdmin(req); return adsReport(db, settings, { days: [1, 7, 30].includes(+q.get('days')) ? +q.get('days') : 30, platform: q.get('platform') || '', sync: tiktokAds?.status() || { configured: false } }); });
+  route('POST', '/api/admin/ads/spend', async ({ req, body }) => { requireAdmin(req); const r = addSpend(db, body, bad); adminLog('记投放花费', r.ad || r.campaign, `${r.platform} ${r.day} ${r.cost} ${r.currency}`, ''); return { ok: true }; });
+  route('POST', '/api/admin/ads/csv', async ({ req, body }) => { requireAdmin(req); const r = importCsv(db, body, bad); adminLog('导入投放花费', body.platform, `${r.from} 到 ${r.to}，${r.rows} 行`, ''); return r; });
+  route('POST', '/api/admin/ads/video', async ({ req, body }) => { requireAdmin(req); const r = saveVideo(db, body, bad); adminLog('记视频', r.title, `${r.platform} ${r.id}`, ''); return r; });
+  route('POST', '/api/admin/ads/video/remove', async ({ req, body }) => { requireAdmin(req); const r = removeVideo(db, body, bad); adminLog('移除视频', r.title, `${body.platform} ${body.id}`, ''); return { ok: true }; });
+  route('POST', '/api/admin/ads/creators', async ({ req, body }) => { requireAdmin(req); const r = addCreators(db, body, bad); adminLog('加达人', body.platform, `${r.n} 个`, ''); return r; });
+  route('POST', '/api/admin/ads/sync', async ({ req }) => { requireAdmin(req); if (!tiktokAds?.status().configured) throw bad('还没接上 TikTok 广告账户'); return tiktokAds.sync(); });
+  route('POST', '/api/admin/ads/settings', async ({ req, body }) => {
+    requireAdmin(req);
+    const fx = Number(body.fx), cap = Number(body.cap), tz = String(body.tz || '').trim();
+    if (!(fx > 0 && fx < 10)) throw bad('汇率不对');
+    if (body.cap === '' || !(cap >= 0 && cap < 1e6)) throw bad('提醒线不对');
+    if (!validTz(tz)) throw bad('时区要写成 America/New_York 这样');
+    settings.set('ads_cny_usd', fx); settings.set('ads_cap_usd', cap); settings.set('ads_tz', tz);
+    adminLog('改投放设置', '', `汇率 ${fx}，提醒线 $${cap}，时区 ${tz}`, '');
+    return { ok: true };
+  });
   // 访客：按设备看最近谁来过，分真实用户和测试（判断规则在 server/visitors.js）
   route('GET', '/api/admin/visitors', async ({ req, q }) => { requireAdmin(req); purgeVisitLogs(db); return visitorStats(db, settings, Math.min(90, Math.max(1, parseInt(q.get('days'), 10) || 30))); });
   // 把一个账号或设备标成（或取消）自己人：存在设置 own_ids 里
@@ -2781,7 +2802,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
         const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
         let body = {}, rawBody = '';
         if (req.method !== 'GET' && req.method !== 'HEAD') {
-          rawBody = await readBody(req, p === '/api/extcals/file' || p === '/api/home/read' ? 4 * 1024 * 1024 : undefined);
+          rawBody = await readBody(req, p === '/api/extcals/file' || p === '/api/home/read' || p === '/api/admin/ads/csv' ? 4 * 1024 * 1024 : undefined);
           const ct = String(req.headers['content-type'] || '');
           if (p === '/api/pay/notify' || p === '/api/pay/gumroad/ping' || /^\/api\/auth\/\w+\/callback$/.test(p)) { /* 支付宝、Gumroad 的表单通知；Apple 登录表单 POST 回来 */ } else {
             if (!ct.includes('application/json')) throw new HttpError(415, '请求格式不对');

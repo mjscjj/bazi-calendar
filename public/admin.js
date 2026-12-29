@@ -21,10 +21,10 @@ function dialog(title, desc, fields, okText) {
   return new Promise(function (resolve) {
     var bg = document.createElement('div'); bg.className = 'dlg-bg';
     bg.innerHTML = '<form class="dlg"><h2>' + esc(title) + '</h2>' + (desc ? '<p>' + desc + '</p>' : '') + (fields || []).map(function (f) {
-      return '<label class="field"><span>' + esc(f.label) + '</span>' + (f.type === 'textarea' ? '<textarea name="' + f.name + '" placeholder="' + esc(f.placeholder || '') + '">' + esc(f.value || '') + '</textarea>' : '<input name="' + f.name + '" type="' + (f.type || 'text') + '" placeholder="' + esc(f.placeholder || '') + '" value="' + esc(f.value || '') + '">') + '</label>';
+      return '<label class="field"><span>' + esc(f.label) + '</span>' + (f.options ? '<select name="' + f.name + '">' + f.options.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === f.value ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select>' : f.type === 'textarea' ? '<textarea name="' + f.name + '" placeholder="' + esc(f.placeholder || '') + '">' + esc(f.value || '') + '</textarea>' : '<input name="' + f.name + '" type="' + (f.type || 'text') + '" placeholder="' + esc(f.placeholder || '') + '" value="' + esc(f.value || '') + '">') + '</label>';
     }).join('') + '<div class="err"></div><div class="row"><button type="button" class="btn ghost" data-x>取消</button><button type="submit" class="btn primary">' + esc(okText || '确定') + '</button></div></form>';
     $('#layer').appendChild(bg);
-    var f = $('form', bg), inp = $('input,textarea', f); if (inp) inp.focus();
+    var f = $('form', bg), inp = $('input,textarea,select', f); if (inp) inp.focus();
     var done = function (v) { bg.remove(); resolve(v); };
     $('[data-x]', bg).onclick = function () { done(null); };
     bg.addEventListener('click', function (e) { if (e.target === bg) done(null); });
@@ -32,7 +32,7 @@ function dialog(title, desc, fields, okText) {
   });
 }
 
-var TABS = [['overview', '概览'], ['visitors', '访客'], ['users', '用户'], ['orders', '订单'], ['feedback', '反馈'], ['compare', '规则对比'], ['settings', '设置'], ['logs', '操作日志']];
+var TABS = [['overview', '概览'], ['ads', '视频'], ['visitors', '访客'], ['users', '用户'], ['orders', '订单'], ['feedback', '反馈'], ['compare', '规则对比'], ['settings', '设置'], ['logs', '操作日志']];
 var openFb = 0;
 function tab() { var h = location.hash.replace(/^#\/?/, ''); var t = h.split('?')[0]; return TABS.some(function (x) { return x[0] === t; }) ? t : 'overview'; }
 function qparam(k) { var h = location.hash; var i = h.indexOf('?'); return i < 0 ? '' : (new URLSearchParams(h.slice(i + 1)).get(k) || ''); }
@@ -75,11 +75,13 @@ function pageOverview() {
     openFb = d.totals.openFeedback;
     var t = d.today, m = d.last30, a = d.totals;
     shell('<div class="bar2"><h1>概览</h1><span class="sub2">北京时间 · 实时</span></div>'
-      + '<div class="grp">今天</div><div class="kpis">' + kpi('新注册', t.signups) + kpi('活跃用户', t.active) + kpi('新付费订单', t.paid) + kpi('收入', yuan(t.revenueCents)) + '</div>'
-      + '<div class="grp">近 30 天</div><div class="kpis">' + kpi('新注册', m.signups) + kpi('活跃用户', m.active) + kpi('付费订单', m.paid) + kpi('收入', yuan(m.revenueCents)) + '</div>'
+      + '<div id="adstrip"><div class="sk" style="height:180px"></div></div>'
+      + '<div class="grp">今天</div><div class="kpis">' + kpi('新注册', t.signups) + kpi('活跃用户', t.active) + kpi('新付费订单', t.paid) + kpi('收入', yuan(t.revenueCents), '海外 $' + (t.revenueUsdCents / 100).toFixed(2)) + '</div>'
+      + '<div class="grp">近 30 天</div><div class="kpis">' + kpi('新注册', m.signups) + kpi('活跃用户', m.active) + kpi('付费订单', m.paid) + kpi('收入', yuan(m.revenueCents), '海外 $' + (m.revenueUsdCents / 100).toFixed(2)) + '</div>'
       + '<div class="grp">累计</div><div class="kpis">' + kpi('用户', a.users) + kpi('付费用户', a.payingUsers, '付费转化 ' + (a.conversion * 100).toFixed(1) + '%') + kpi('有效会员', a.activeMembers) + kpi('累计收入', yuan(a.revenueCents), '海外 $' + ((a.revenueUsdCents || 0) / 100).toFixed(2) + ' · 待处理反馈 ' + a.openFeedback + ' 条') + '</div>'
-      + '<div class="charts">' + barChart('每日新注册', d.series, 'signups', function (v) { return Math.round(v); }) + barChart('每日活跃用户', d.series, 'active', function (v) { return Math.round(v); }) + barChart('每日收入（元）', d.series, 'revenueCents', function (v) { return (v / 100).toFixed(v % 100 ? 1 : 0); }) + '</div>'
+      + '<div class="charts">' + barChart('每日新注册', d.series, 'signups', function (v) { return Math.round(v); }) + barChart('每日活跃用户', d.series, 'active', function (v) { return Math.round(v); }) + barChart('每日收入（元）', d.series, 'revenueCents', function (v) { return (v / 100).toFixed(v % 100 ? 1 : 0); }) + barChart('每日海外收入（美元）', d.series, 'revenueUsdCents', function (v) { return (v / 100).toFixed(v % 100 ? 2 : 0); }) + '</div>'
       + '<div id="stats"><div class="sk" style="height:260px"></div></div>');
+    loadAdStrip(7);
     return api('GET', 'admin/stats').then(function (st) { var el = $('#stats'); if (el) el.innerHTML = statsHtml(st); });
   });
 }
@@ -279,6 +281,108 @@ function pageVisitors() {
   });
 }
 
+// ---------- 投放 ----------
+var AD_PAGES = [['/', '首页'], ['/chinese-zodiac-2027', '2027 生肖'], ['/signs', '60 日柱'], ['/day-masters', '十天干']];
+function usd(v) { return '$' + v.toFixed(2); }
+function per(cost, n) { return n && cost ? usd(cost / n) : '—'; }
+function roas(x) { return x.cost ? (x.revenue / x.cost).toFixed(2) : '—'; }
+function was(now, before, f, word) { return '<span class="nw">' + word + ' ' + f(before) + '</span>'; }
+function adKpis(d) {
+  var t = d.total, p = d.prev, w = d.days === 1 ? '昨天' : '上期', n = function (v) { return v; };
+  if (!d.hasAds && !t.cost && !p.cost) return '<div class="kpis">' + kpi('到站', t.arrivals, was(0, p.arrivals, n, w) + (t.glance ? ' · 打开就走 ' + t.glance : '')) + kpi('激活', t.activated, was(0, p.activated, n, w)) + kpi('注册', t.signups, was(0, p.signups, n, w)) + kpi('新付费', t.buyers, was(0, p.buyers, n, w) + ' · 收入 ' + usd(t.revenue)) + '</div>';
+  return '<div class="kpis">' + kpi('花费', usd(t.cost), was(t.cost, p.cost, usd, w)) + kpi('到站', t.arrivals, was(0, p.arrivals, n, w) + (t.glance ? ' · 打开就走 ' + t.glance : '')) + kpi('激活', t.activated, was(0, p.activated, n, w) + ' · 每个 ' + per(t.cost, t.activated)) + kpi('注册', t.signups, was(0, p.signups, n, w))
+    + kpi('单个注册成本', per(t.cost, t.signups), w + ' ' + per(p.cost, p.signups)) + kpi('新付费', t.buyers, was(0, p.buyers, n, w)) + kpi('收入', usd(t.revenue), was(0, p.revenue, usd, w)) + kpi('回报率', roas(t), '收入 ÷ 花费 · ' + w + ' ' + roas(p)) + '</div>';
+}
+function adDays(cur, fn) { return [[1, '今天'], [7, '7 天'], [30, '30 天']].map(function (x) { return '<a class="btn sm ' + (cur === x[0] ? 'primary' : 'ghost') + '" ' + fn(x[0]) + '>' + x[1] + '</a>'; }).join(''); }
+function loadAdStrip(days) {
+  api('GET', 'admin/ads?days=' + days).then(function (d) {
+    var el = $('#adstrip'); if (!el) return;
+    el.innerHTML = '<div class="bar2"><div class="grp" style="margin-right:auto">视频和推广带来的</div>' + adDays(days, function (n) { return 'href="#/overview" data-adstrip="' + n + '"'; }) + '<a class="btn sm ghost" href="#/ads">看明细</a></div>' + adKpis(d) + adAlerts(d);
+  }, function (e) { var el = $('#adstrip'); if (el) el.innerHTML = '<p class="err">视频数据没读出来：' + esc(e.message) + '</p>'; });
+}
+function adAlerts(d) { return d.alerts.length ? '<ul class="adalert">' + d.alerts.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
+function adCells(x) {
+  return '<td class="num">' + usd(x.cost) + '</td><td class="num">' + x.clicks + '</td><td class="num">' + x.arrivals + (x.glance ? '<div class="sub2">走了 ' + x.glance + '</div>' : '') + '</td><td class="num">' + x.activated + '</td><td class="num">' + x.signups + '</td><td class="num">' + per(x.cost, x.signups) + '</td><td class="num">' + x.buyers + '</td><td class="num">' + usd(x.revenue) + '</td><td class="num">' + roas(x) + '</td>';
+}
+function num0(v) { return v == null ? '<span class="sub2">—</span>' : v.toLocaleString('en-US'); }
+var adVideos = [];
+function videoTable(d, plat) {
+  adVideos = d.videos.filter(function (v) { return !plat || v.platform === plat; });
+  return '<div class="grp">每条视频的累计效果</div><div class="tbl vids"><table><thead><tr><th>视频</th><th>发布</th><th class="num">播放</th><th class="num">点赞</th><th class="num">评论</th><th class="num">分享</th><th class="num">到站</th><th class="num">激活</th><th class="num">注册</th><th class="num">每千次播放注册</th><th class="num">付费</th><th></th></tr></thead><tbody>'
+    + (adVideos.map(function (v, i) {
+      return '<tr><td><a href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(v.title) + '</b></a><div class="sub2">' + d.platforms[v.platform] + (v.stats_at ? ' · 数据更新于 ' + bj(v.stats_at) : ' · 还没填播放数据') + '</div></td><td class="nw">' + bj(v.posted_at) + '</td><td class="num">' + num0(v.views) + '</td><td class="num">' + num0(v.likes) + '</td><td class="num">' + num0(v.comments) + '</td><td class="num">' + num0(v.shares) + '</td><td class="num">' + v.arrivals + '</td><td class="num">' + v.activated + '</td><td class="num"><b>' + v.signups + '</b>' + (v.est ? '<div class="sub2">估算 ' + v.est + '</div>' : '') + '</td><td class="num">' + (v.views ? (v.signups / v.views * 1000).toFixed(2) : '—') + '</td><td class="num">' + v.buyers + (v.revenue ? '<div class="sub2">' + usd(v.revenue) + '</div>' : '') + '</td><td><div class="acts"><button class="btn sm ghost" data-ad="video" data-i="' + i + '">更新数据</button><button class="btn sm ghost" data-ad="vlink" data-i="' + i + '">专用链接</button><button class="btn sm ghost" data-ad="vdel" data-i="' + i + '">移除</button></div></td></tr>';
+    }).join('') || '<tr><td colspan="12" class="sub2" style="text-align:center;padding:26px">点「加视频」，贴上视频链接就开始统计</td></tr>') + '</tbody></table></div>'
+    + '<p class="sub2" style="margin:0">「专用链接」进来的注册能准确对到视频；「主页链接」进来的算给当时最新发布的一条，标为估算。老视频突然又火时，估算会偏到新视频上。</p>';
+}
+function copyDialog(title, desc, url) { dialog(title, desc, [{ name: 'url', label: '链接', type: 'textarea', value: url }], '复制').then(function (r) { if (r) navigator.clipboard.writeText(r.url).then(function () { toast('已复制'); }, function () { toast('复制失败，请手动复制'); }); }); }
+function pageAds() {
+  var days = +qparam('days') || 30, plat = qparam('platform');
+  shell('<h1>视频</h1><div class="sk" style="height:300px"></div>');
+  api('GET', 'admin/ads?days=' + days + '&platform=' + plat).then(function (d) {
+    var P = d.platforms, s = d.sync || {}, href = function (n, p) { return 'href="#/ads?days=' + n + '&platform=' + p + '"'; };
+    var heads = '<th class="num">花费</th><th class="num">点击</th><th class="num">到站</th><th class="num">激活</th><th class="num">注册</th><th class="num">注册成本</th><th class="num">新付费</th><th class="num">收入</th><th class="num">回报率</th>';
+    var rows = d.campaigns.map(function (c, i) {
+      return '<tr><td><button class="adopen" data-adopen="' + i + '" aria-expanded="false"><b>' + esc(c.name) + '</b></button><div class="sub2">' + P[c.platform] + ' · ' + c.ads.length + ' 条素材</div></td>' + adCells(c) + '</tr>'
+        + c.ads.map(function (a) { return '<tr class="adsub" data-adsub="' + i + '" hidden><td>' + esc(a.name) + '</td>' + adCells(a) + '</tr>'; }).join('');
+    }).join('');
+    var people = d.creators.map(function (c) { return '<tr><td><b>' + esc(c.handle) + '</b><div class="sub2">' + P[c.platform] + '</div></td><td class="nw">' + (c.sentOn || '—') + '</td>' + '<td class="num">' + usd(c.cost) + '</td><td class="num">' + c.arrivals + '</td><td class="num">' + c.activated + '</td><td class="num">' + c.signups + '</td><td class="num">' + per(c.cost, c.signups) + '</td><td class="num">' + usd(c.revenue) + '</td></tr>'; }).join('');
+    var sync = s.configured ? 'TikTok 花费每 6 小时自动同步' + (s.okAt ? '，上次 ' + bj(s.okAt) : '，还没成功过') : 'TikTok 广告账户还没接上，花费先用导入';
+    shell('<div class="bar2"><h1>视频</h1><span class="sub2">' + d.from + ' 到 ' + d.to + ' · ' + esc(d.tz) + '</span></div>'
+      + '<div class="btnrow">' + adDays(days, function (n) { return href(n, plat); }) + '<span style="width:12px"></span>' + [['', '全部']].concat(Object.keys(P).map(function (k) { return [k, P[k]]; })).map(function (x) { return '<a class="btn sm ' + (plat === x[0] ? 'primary' : 'ghost') + '" ' + href(days, x[0]) + '>' + x[1] + '</a>'; }).join('')
+      + '<span style="flex:1"></span>' + (s.configured ? '<button class="btn sm ghost" data-ad="sync">立即同步</button>' : '') + '<button class="btn sm ghost" data-ad="bio">主页链接</button><button class="btn sm primary" data-ad="video">加视频</button></div>'
+      + adAlerts(d) + adKpis(d) + videoTable(d, plat)
+      + (d.small ? '<p class="sub2" style="margin:0">这段时间注册不到 10 个，样本太少，先别急着下结论。</p>' : '')
+      + (days > 1 ? '<div class="charts">' + (d.hasAds ? barChart('每日花费（美元）', d.daily, 'cost', function (v) { return v.toFixed(v % 1 ? 2 : 0); }) : barChart('每日到站', d.daily, 'arrivals', function (v) { return Math.round(v); })) + barChart('每日注册', d.daily, 'signups', function (v) { return Math.round(v); }) + '</div>' : '')
+      + '<details class="adbox"' + (d.hasAds || d.creators.length ? ' open' : '') + '><summary>达人合作和付费广告</summary><p class="sub2">' + sync + '</p><div class="btnrow"><button class="btn sm ghost" data-ad="csv">导入 CSV</button><button class="btn sm ghost" data-ad="spend">手动记花费</button><button class="btn sm ghost" data-ad="set">设置</button><button class="btn sm ghost" data-ad="link">广告或达人链接</button></div><div class="tbl"><table><thead><tr><th>计划</th>' + heads + '</tr></thead><tbody>' + (rows || '<tr><td colspan="10" class="sub2" style="text-align:center;padding:26px">这段时间没有广告数据</td></tr>') + '</tbody></table></div>'
+      + '<div class="bar2"><div class="grp" style="margin-right:auto">达人和其他内容</div><button class="btn sm ghost" data-ad="creators">加达人</button></div><div class="tbl"><table><thead><tr><th>达人或内容</th><th>发信日期</th><th class="num">合作费</th><th class="num">到站</th><th class="num">激活</th><th class="num">注册</th><th class="num">注册成本</th><th class="num">收入</th></tr></thead><tbody>' + (people || '<tr><td colspan="8" class="sub2" style="text-align:center;padding:26px">还没有达人</td></tr>') + '</tbody></table></div>'
+      + '</details>'
+      + '<p class="sub2" style="margin:0">到站 = 从视频点进网站的设备，不含爬虫和自己人；激活 = 揭晓了自己的日柱；注册算给之前 30 天内最后一次带来源的点击。' + (d.hasAds ? '点击是平台报的，人民币按 1 元 = $' + d.fx + ' 折算。' : '') + '从 App Store 装 App 的人追踪不到来源。</p>');
+  }, function (e) { shell('<h1>视频</h1><p class="err">' + esc(e.message) + '</p>'); });
+}
+function adPlatField() { return { name: 'platform', label: '平台', options: [['tiktok', 'TikTok'], ['xhs', '小红书']], value: qparam('platform') || 'tiktok' }; }
+var AD_CUR = { name: 'currency', label: '币种', options: [['USD', '美元'], ['CNY', '人民币']] };
+function adSaved(p, msg) { return p.then(function (r) { toast(typeof msg === 'function' ? msg(r) : msg); route(); }, function (e) { toast(e.message); }); }
+var adActions = {
+  bio: function () {
+    dialog('主页链接', '放到账号主页的网站链接里，放一次就行，不用每条视频都换。', [adPlatField(), { name: 'page', label: '打开哪一页', options: AD_PAGES }], '生成').then(function (o) { if (o) copyDialog('主页链接好了', '换上以后，从主页点进来的人会算给当时最新的视频。', location.origin + o.page + '?utm_source=' + o.platform + '&utm_medium=bio'); });
+  },
+  video: function (v) {
+    dialog(v ? '更新数据' : '加视频', v ? '填平台上现在的累计数，空着的不改。' : '贴视频的完整链接，发布时间会自动认出来。播放数据可以以后再填。', (v ? [] : [{ name: 'url', label: '视频链接', placeholder: 'https://www.tiktok.com/@用户名/video/…' }]).concat([{ name: 'title', label: '名字', value: v ? v.title : '', placeholder: '比如：2027 属羊' }, { name: 'views', label: '播放' }, { name: 'likes', label: '点赞' }, { name: 'comments', label: '评论' }, { name: 'shares', label: '分享' }]), '保存').then(function (o) { if (!o) return; if (v) o.url = v.url; adSaved(api('POST', 'admin/ads/video', o), '已保存'); });
+  },
+  vlink: function (v) { copyDialog('这条视频的专用链接', '私信回复、简介里单独推这条视频时用，能准确对到它。', location.origin + '/?utm_source=' + v.platform + '&utm_medium=video&utm_content=' + v.id); },
+  vdel: function (v) { dialog('移除「' + v.title + '」', '只从这个列表里拿掉，访问和注册记录都还在。', [], '移除').then(function (o) { if (o) adSaved(api('POST', 'admin/ads/video/remove', { platform: v.platform, id: v.id }), '已移除'); }); },
+  sync: function () { toast('正在同步'); adSaved(api('POST', 'admin/ads/sync', {}), function (r) { return r.error ? '同步失败：' + r.error : '已同步 ' + r.rows + ' 行'; }); },
+  csv: function () {
+    dialog('导入花费', '在平台后台按天导出报表（CSV），要有日期和花费，最好带计划编号和广告编号。表里有的日子会整天替换。', [adPlatField(), AD_CUR, { name: 'file', label: 'CSV 文件', type: 'file' }], '导入').then(function (o) {
+      if (!o) return; if (!o.file || !o.file.size) { toast('先选一个文件'); return; }
+      if (o.file.size > 3e6) { toast('文件太大，请少选几天再导出'); return; }
+      o.file.arrayBuffer().then(function (b) { var text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { text = new TextDecoder('gb18030').decode(b); }
+        return adSaved(api('POST', 'admin/ads/csv', { platform: o.platform, currency: o.currency, text: text }), function (r) { return '已导入 ' + r.rows + ' 行，' + r.from + ' 到 ' + r.to; }); });
+    });
+  },
+  spend: function () {
+    dialog('手动记花费', '同一天、同一个计划或达人再记一次会覆盖。', [adPlatField(), { name: 'kind', label: '类型', options: [['ads', '广告'], ['creator', '达人合作费']] }, { name: 'day', label: '日期', type: 'date' }, { name: 'campaign', label: '计划名称或编号（广告必填）' }, { name: 'ad', label: '素材，或达人用户名' }, { name: 'cost', label: '花费', placeholder: '25.50' }, AD_CUR], '保存').then(function (o) { if (o) adSaved(api('POST', 'admin/ads/spend', o), '已保存'); });
+  },
+  creators: function () { dialog('加达人', '一行一个：用户名, 发信日期（可以不写）', [adPlatField(), { name: 'text', label: '名单', type: 'textarea', placeholder: 'linydeetarot, 2026-12-12' }], '添加').then(function (o) { if (o) adSaved(api('POST', 'admin/ads/creators', o), function (r) { return '已添加 ' + r.n + ' 个'; }); }); },
+  set: function () { api('GET', 'admin/ads?days=1').then(function (d) { dialog('投放设置', '接上 TikTok 后，时区跟着广告账户走。', [{ name: 'cap', label: '一个计划花到多少美元还没人注册就提醒（0 不提醒）', value: String(d.cap) }, { name: 'fx', label: '1 元人民币折多少美元', value: d.fx }, { name: 'tz', label: '按哪个时区切天', value: d.tz }], '保存').then(function (o) { if (o) adSaved(api('POST', 'admin/ads/settings', o), '已保存'); }); }); },
+  link: function () {
+    dialog('生成链接', 'TikTok 广告的计划、广告组和素材编号由平台自动填，不用写。', [adPlatField(), { name: 'kind', label: '用在哪', options: [['ads', '广告'], ['creator', '达人或自然内容']] }, { name: 'page', label: '打开哪一页', options: AD_PAGES }, { name: 'campaign', label: '计划名称（小红书广告填，英文或数字）' }, { name: 'ad', label: '素材名称，或达人用户名（英文或数字）' }], '生成').then(function (o) {
+      if (!o) return;
+      var auto = o.platform === 'tiktok' && o.kind === 'ads', c = (o.campaign || '').trim(), a = (o.ad || '').trim().replace(/^@/, '');
+      if (!auto && (!a || /[^A-Za-z0-9_.-]/.test(a + c) || Math.max(a.length, c.length) > 40)) { toast('名称只能用英文、数字、点、横线，最多 40 个字符'); return; }
+      if (!auto && o.kind === 'ads' && !c) { toast('写一下计划名称'); return; }
+      var q = 'utm_source=' + o.platform + (o.kind === 'ads' ? '&utm_medium=paid' : '&utm_medium=creator') + (auto ? '&utm_campaign=__CAMPAIGN_ID__&utm_term=__AID__&utm_content=__CID__' : (c ? '&utm_campaign=' + c : '') + '&utm_content=' + a);
+      dialog('链接好了', auto ? '整条贴到 TikTok 广告的落地页网址里，双下划线的部分别改。' : '每个达人或素材用自己的链接。', [{ name: 'url', label: '链接', type: 'textarea', value: location.origin + o.page + '?' + q }], '复制').then(function (r) { if (r) navigator.clipboard.writeText(r.url).then(function () { toast('已复制'); }, function () { toast('复制失败，请手动复制'); }); });
+    });
+  },
+};
+document.addEventListener('click', function (e) {
+  var t = e.target.closest ? e.target : null; if (!t) return;
+  var b = t.closest('[data-ad]'); if (b) { adActions[b.dataset.ad](b.dataset.i == null ? undefined : adVideos[+b.dataset.i]); return; }
+  b = t.closest('[data-adstrip]'); if (b) { e.preventDefault(); loadAdStrip(+b.dataset.adstrip); return; }
+  b = t.closest('[data-adopen]'); if (b) { var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); document.querySelectorAll('[data-adsub="' + b.dataset.adopen + '"]').forEach(function (r) { r.hidden = !on; }); }
+});
+
 function pageLogs() {
   shell('<h1>操作日志</h1><div class="sk" style="height:300px"></div>');
   api('GET', 'admin/logs').then(function (d) {
@@ -288,7 +392,7 @@ function pageLogs() {
 
 function route() {
   api('GET', 'admin/me').then(function () {
-    ({ overview: pageOverview, visitors: pageVisitors, users: pageUsers, orders: pageOrders, feedback: pageFeedback, compare: pageCompare, settings: pageSettings, logs: pageLogs })[tab()]();
+    ({ overview: pageOverview, ads: pageAds, visitors: pageVisitors, users: pageUsers, orders: pageOrders, feedback: pageFeedback, compare: pageCompare, settings: pageSettings, logs: pageLogs })[tab()]();
   }, function () {});
 }
 window.addEventListener('hashchange', route);

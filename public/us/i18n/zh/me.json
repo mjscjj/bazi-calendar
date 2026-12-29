@@ -152,7 +152,7 @@
  "Signing in with Google, Apple or Facebook": "用 Google、Apple 或 Facebook 登录",
  "If you sign in with one of them, we keep only your account ID there and your email address — never your password, contacts or posts. Apple lets you hide your email; then we get a private address that forwards to you. Deleting your Flow Day account removes these links too, and you can also remove Flow Day in your Google, Apple or Facebook settings.": "用它们登录时，我们只保存你在那边的账号 ID 和邮箱，拿不到你的密码、联系人或动态。Apple 可以隐藏邮箱，这时我们拿到的是一个转发到你邮箱的代收地址。删除 Flow Day 账号时会一并删掉这些绑定；你也可以在 Google、Apple 或 Facebook 的设置里移除 Flow Day。",
  "Visit logs": "访问记录",
- "Like most websites, we log the IP address and browser type of each visit, to keep Flow Day secure and to count real visitors. These logs are kept for 90 days.": "和大多数网站一样，我们会记录每次访问的 IP 地址和浏览器类型，用来保障 Flow Day 的安全、统计真实访客。这些记录保留 90 天。",
+ "Like most websites, we log the IP address and browser type of each visit, to keep Flow Day secure and to count real visitors. These logs are kept for 90 days. We also note which link or ad brought you to Flow Day, so we know which ones work; we don't pass this on to ad platforms.": "和大多数网站一样，我们会记录每次访问的 IP 地址和浏览器类型，用来保障 Flow Day 的安全、统计真实访客。这些记录保留 90 天。我们也会记下你是从哪个链接或广告来到 Flow Day 的，用来了解哪些有效；这些信息不会交给广告平台。",
  "My month on Flow Day.": "我这个月的 Flow Day。",
  "My five elements": "我的五行",
  "Fuels me: {els}": "给我加油：{els}",

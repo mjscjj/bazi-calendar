@@ -46,7 +46,7 @@ function whyNot(d, ips, own, ownNet) {
 }
 
 // 近 days 天来过的设备，每台带上分类
-function devices(db, settings, days) {
+export function devices(db, settings, days) {
   const from = new Date(Date.now() - days * 86400000).toISOString(), by = new Map();
   for (const r of db.all('SELECT e.anon_id, e.user_id, e.name, e.props, e.ip, e.ua, e.created_at, u.username FROM events e LEFT JOIN users u ON u.id = e.user_id WHERE e.created_at >= ? ORDER BY e.id', from)) {
     const key = keyOf(r);

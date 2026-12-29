@@ -3,6 +3,8 @@ import path from 'node:path';
 import { openDb } from './db.js';
 import { createServer } from './app.js';
 import { makeAlipay } from './alipay.js';
+import { makeTikTokAds } from './tiktok-ads.js';
+import { makeSettings } from './settings.js';
 import { makeGumroad } from './gumroad.js';
 import { loadContent, makeContent } from './content.js';
 
@@ -31,6 +33,8 @@ if (!env.ADMIN_PASSWORD) console.warn('[admin] 未设置 ADMIN_PASSWORD，后台
 
 const port = parseInt(env.PORT || '3200', 10);
 const host = env.HOST || '127.0.0.1';
-createServer({ db, alipay, gumroad, env, content: makeContent(loadContent(env.CONTENT_DIR || undefined)) }).listen(port, host, () => {
+const tiktokAds = makeTikTokAds({ db, settings: makeSettings(db), env });
+createServer({ db, tiktokAds, alipay, gumroad, env, content: makeContent(loadContent(env.CONTENT_DIR || undefined)) }).listen(port, host, () => {
+  tiktokAds.start();
   console.log(`[bazi-calendar] listening on http://${host}:${port}${env.BASE_PATH ?? '/bazi'}/`);
 });

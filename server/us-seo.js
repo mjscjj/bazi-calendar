@@ -150,6 +150,7 @@ ${appStoreId ? `<meta name="apple-itunes-app" content="app-id=${esc(appStoreId)}
 <link rel="stylesheet" href="/us.css">
 <link rel="stylesheet" href="/nature.css">
 <link rel="stylesheet" href="/seo.css">
+<script type="module" src="/js/visit.js"></script>
 ${head({ path, title, summary, image, graph: [website, entity] })}
 </head>
 <body class="with-foot">

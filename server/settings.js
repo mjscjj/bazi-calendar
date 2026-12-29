@@ -10,6 +10,9 @@ export const DEFAULTS = {
   engine: 'v1',
   test_ips: '150.109.21.115,43.110.57.132,127.0.0.1', // 后台「访客」里算作测试的 IP（我们自己的机器）
   own_ids: '', // 后台「访客」里标成自己人的账号和设备
+  ads_tz: 'Asia/Shanghai', // 「投放」按哪个时区切天；接上 TikTok 后跟广告账户走
+  ads_cny_usd: '0.14', // 1 元人民币折多少美元
+  ads_cap_usd: '20', // 一个计划花到这个数还没人注册就提醒；0 不提醒
   invite_days: '7',
   invite_cap: '5',
   order_subject: 'MindFlow 月度会员（30 天）',

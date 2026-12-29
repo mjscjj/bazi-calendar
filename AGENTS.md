@@ -44,6 +44,13 @@
 - 付款从 2026-12-15 起是开着的（提交 `52f1d91`）：两份的 `/etc/flowday.env` 都没设 `PAY_OFF`，`MEMBER_FOR_ALL=1` 仍开着（它只管老的「免费用几天后全站锁住」，别关）。会员只有一种，叫 Flow Day Signature / 专属会员（代码和页面里不再写 Flow Day Plus），规矩是「每个功能都有免费的部分，会员看全部」，只认真实付款（`paidPlus`，不看 `MEMBER_FOR_ALL`）：Soul Guide 免费一天 1 支、会员 3 支加每支的解签；Match Profiles 免费按生日录 1 人、会员 50 人；Soul Music 免费一直是注册那个月的第一首、会员每月一首；Lucky Cities 免费看方位、最合的一座城市、自己的城市和地图上一个例子，会员看全部城市和出行日子；Home Harmony 免费每个账号读一张户型图、看总分和加分最多的一处改法（其余由服务端裁掉，不发给页面）；Career Compass 免费看天赋和最适合的一个方向。中文名单卖，年付会员含一个（`yearlyPlus`），月付和邀请送的天数不含。没有试用期。非会员页面上只有一种入口：`core.js` 的 `upsell()`。美国：Gumroad（$4.99/月、$29.99/年）；苹果内购代码已就绪，但 iOS 首版（1.0.5，2026-12-20 送审）不带内购，美国站暂设 `APPLE_IAP_ENABLED=0`，要卖时改回 1 并把内购随新版本提交。内购关着时，iOS App 里的非会员照样用这些功能的免费部分，但看不到会员入口、锁和「会员」字样，会员页和中文名页也打不开；1.0.6 (13) 以前的包没声明相机，旺宅设计在那里也先不出现（`core.js` 的 `plusHidden()`、`PLUS_PAGES`，`test/e2e/native.mjs`、`membership.mjs` 会查），网页上买过会员的人在 App 里照常能用；新加坡：支付宝 + Gumroad。要关掉付款，在 `/etc/flowday.env` 加 `PAY_OFF=1` 并重启 `flowday`，先问用户。
 - Gumroad 只有一个 Ping 地址，打到美国站 `https://flowday.mindflow.zone/api/pay/gumroad/ping`；新加坡的单（订单号前缀 `SXS`）由美国站按 `GUMROAD_FORWARD_URL` 转给新加坡站。旧地址 `mindflow.zone/bazi/api/pay/gumroad/ping` 会 308 跳到美国站。2026-12-17 一笔真实月付走通了：美国站转发、新加坡站开通了会员。
 
+## 视频和投放（后台「视频」页）
+
+- 口径和对账都在 `server/ads.js`：来源由 `public/us/js/origin.js` 从链接的 `utm_*` 读，跟着每个事件上报；搜索落地页不加载应用，用 `public/us/js/visit.js` 记。注册时把 30 天内最后一次来源存进 `users.last_src`。
+- 视频的专用链接是 `utm_medium=video&utm_content=<视频编号>`（准确）；主页链接是 `utm_medium=bio`，算给当时最新的一条视频（页面标「估算」）。广告链接用 `utm_medium=paid`。
+- TikTok 的点击编号（ttclid）只记有没有，不存内容；隐私政策写了来源不交给广告平台，要回传给平台得先改隐私政策。
+- 广告花费自动同步（`server/tiktok-ads.js`）要在 `/etc/flowday.env` 配 `TIKTOK_ADS_TOKEN`、`TIKTOK_ADVERTISER_ID`，没配就不跑；还没用真实广告账户验证过。
+
 ## 中英文
 
 - 界面支持 English / Español / 简体中文 / 繁體中文（代码 `en` `es` `zh` `zh-Hant`），每页右上角的地球按钮和「设置 → Language」打开同一个语言列表（`public/us/js/langs.js`）。用哪种语言按这个顺序定：链接里的 `?lang=`（用一次就从地址栏去掉）→ 浏览器里存的选择（`localStorage` 的 `fd.lang`）→ 登录后账号上的（`users.lang`，换设备跟着走）→ 这份网站的默认（`DEFAULT_LANG`，新加坡那份是 zh）→ 手机系统语言（zh-TW/HK 算繁体，es-* 算西语）。账号没选过语言时，日历订阅、锁屏按这份网站的默认出；邮件登录链接和重设密码的信按账号语言，没有就按发起时页面的语言。

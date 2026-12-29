@@ -82,3 +82,17 @@ body.admin{font-size:13.5px}
 .vbar i,.vlegend i{display:inline-block;height:100%}.vbar .r,.vlegend .r{background:var(--plus)}.vbar .g,.vlegend .g{background:var(--plus);opacity:.35}.vbar .t,.vlegend .t{background:var(--l4)}.vbar .o,.vlegend .o{background:var(--muted);opacity:.45}
 .vrow b{text-align:right}.vrow small{color:var(--muted)}
 .vlegend{font-size:12px;color:var(--muted);margin:0 0 8px}.vlegend i{width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+/* 投放 */
+.ad .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#adstrip{display:flex;flex-direction:column;gap:12px}
+.adalert{margin:0;padding:12px 16px 12px 32px;border-radius:14px;background:var(--l4bg);color:var(--fg);font-size:13px;line-height:1.7}
+.adopen{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.adopen::before{content:'▸';display:inline-block;width:16px;color:var(--muted)}
+.adopen[aria-expanded=true]::before{content:'▾'}
+.adsub td{background:var(--sunk)}.adsub td:first-child{padding-left:28px}
+.dlg select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.dlg{max-height:calc(100vh - 32px);overflow:auto}
+@media (max-width:900px){.ad{grid-template-columns:minmax(0,1fr)}.ad nav{position:static;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.ad nav a{white-space:nowrap}.ad nav .bottom{margin:0;flex-direction:row}.ad main{padding:16px}.kpis{grid-template-columns:1fr 1fr}.charts{grid-template-columns:minmax(0,1fr)}}
+.adbox{display:flex;flex-direction:column;gap:12px}.adbox summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}.adbox .btnrow{margin-bottom:12px}
+/* 手机上视频表先看得到播放、到站、注册；发布时间、互动数、激活在电脑上看，按钮往右滑 */
+@media (max-width:900px){.vids td:first-child{min-width:138px}.vids th,.vids td{padding:10px 8px}.vids :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(8)){display:none}.vids .acts{flex-wrap:nowrap}}
