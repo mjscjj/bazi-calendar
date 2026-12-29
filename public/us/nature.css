@@ -235,7 +235,7 @@
 
 /* ================= calendar: month at a glance + plan ================= */
 .calpage .eyebrow { font:900 11px/1.3 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); margin:0; }
-.calpage .calhead { display:flex; justify-content:space-between; align-items:center; margin-top:4px; }
+.calpage .calhead { display:flex; flex-wrap:wrap; gap:6px 8px; justify-content:space-between; align-items:center; margin-top:4px; }
 .calpage .calhead .btn { border-radius:99px; background:#59664f; border-color:#59664f; color:#fffdf7; font-weight:800; }
 .calpage .cal { gap:5px; }
 .calpage .cal button { border-radius:12px; }
