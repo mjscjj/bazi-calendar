@@ -2,6 +2,7 @@
 // whose nature fits your day sign, the first of them carrying the element you have least of. Everyone can name it; Signature members can switch between the three
 // picked for them and dress it up. It answers in the chat, and the "Ask …" boxes carry its face and name.
 import { $, $$, esc, S, api, t, toast, buzz, track, openSheet, closeSheet, plusHidden } from './core.js';
+import { wearHtml, bodySrc } from './petwear.js';
 
 const EL = ['Wood', 'Fire', 'Earth', 'Metal', 'Water']; // the generating cycle: each one feeds the next
 
@@ -11,8 +12,14 @@ const OUTFIT = { scarf: 'Cozy scarf', crown: 'Flower crown', cape: 'Star cape' }
 export const pet = () => S.me?.pet || null;
 export const species = (kind) => t(SPECIES[kind] || 'Companion');
 export const petName = (p = pet()) => (p ? p.name || species(p.kind) : 'Flow Day');
-export const petSrc = (p = pet(), kind = p?.kind, outfit = p?.outfit) => `art/pets/${kind}${outfit ? '-' + outfit : ''}.webp`;
-export const petFace = (p = pet(), cls = 'pet-av') => (p ? `<img class="${cls}" src="${petSrc(p)}" alt="" width="320" height="320">` : '');
+// a picture of one animal in one member outfit (or none)
+export const petSrc = (p, kind = p?.kind, outfit = p?.outfit) => `art/pets/${kind}${outfit ? '-' + outfit : ''}.webp`;
+// your companion as it looks now. What friends gave it (p.wear: h on its head, b around its body) goes over a member's outfit, and a hat replaces the flower crown
+export function petPic(p = pet(), cls = '', w = p?.wear) {
+  const { h, b } = w || {}, src = b ? bodySrc(p.kind, b) : petSrc(p, p.kind, h && p.outfit === 'crown' ? null : p.outfit), img = (c) => `<img class="${c}" src="${src}" alt="" width="320" height="320">`;
+  return h ? `<span class="pw-box ${cls}">${img('')}${wearHtml(p.kind, h)}</span>` : img(cls);
+}
+export const petFace = (p = pet(), cls = 'pet-av') => (p ? petPic(p, cls) : '');
 
 // why this companion. Two parts: its nature fits your day sign (what the day stem is like, and what the day branch
 // wants in a companion), and its element: the one you have least of, closing the gap in the circle, or one that helps you
@@ -43,7 +50,8 @@ export function openPet(onChange) {
     const q = pet(), lock = !q.canChange, hide = lock && plusHidden(); // the iOS app with nothing for sale: no locks, no membership offer, just the one companion
     return `<div class="pet-sheet">
       <button class="x" aria-label="${t('Close')}">×</button>
-      <div class="pet-big"><img src="${petSrc(q)}" alt="" width="320" height="320"></div>
+      <div class="pet-big">${petPic(q)}</div>
+      <button type="button" class="btn block pet-talk" id="petTalk">${t('Chat with {name}', { name: esc(petName(q)) })}</button>
       <form class="pet-name" id="petName"><input class="input" name="n" maxlength="12" autocomplete="off" value="${esc(q.name || '')}" placeholder="${esc(species(q.kind))}" aria-label="${t('Give it a name')}"><button class="btn sm">${t('Save')}</button></form>
       <p class="pet-why">${t('Picked from your birthday: one that suits your nature, and brings the {el} you have least of.', { el: t(q.el) })}</p>
       ${whyHtml(q)}
@@ -68,6 +76,7 @@ export function openPet(onChange) {
   };
   const bind = () => {
     $('.x', sheet).addEventListener('click', () => closeSheet());
+    $('#petTalk', sheet).addEventListener('click', async () => { track('us_pet_talk'); const { openChat } = await import('./chat.js'); openChat({ from: 'pet' }); });
     $('#petName', sheet).addEventListener('submit', (e) => { e.preventDefault(); track('us_pet_name'); save({ name: e.target.n.value }).then(() => toast(t('Saved'))); });
     $$('[data-kind]', sheet).forEach((b) => b.addEventListener('click', () => { if (!pet().canChange) return locked(); if (b.dataset.kind !== pet().kind) { track('us_pet_kind', { k: b.dataset.kind }); save({ kind: b.dataset.kind }); } }));
     $$('[data-outfit]', sheet).forEach((b) => b.addEventListener('click', () => { const o = b.dataset.outfit || null; if (!pet().canChange) return o ? locked() : null; track('us_pet_outfit', { o: o || 'none' }); save({ outfit: o }); }));

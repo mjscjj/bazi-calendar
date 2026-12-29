@@ -7,7 +7,7 @@ import { allowAI } from './ai-permissions.js';
 import { $, $$, esc, S, api, t, zh, lang, track, toast, buzz, sfx, reduced, fmt, localDay, hourRange, level, tenName, toneWord, toneOf, theme, byGz, art, signName, you, openSheet, closeSheet, ring, ApiError, elStyle, elOf } from './core.js';
 import { needAccount, takeDraft } from './onboard.js';
 import { pairEn } from './friends.js';
-import { pet, petName, petFace, petSrc, species, openPet } from './pet.js';
+import { pet, petName, petFace, petPic, species, openPet } from './pet.js';
 
 const BLOCKS = { sheng: 'art/luck/moon-blocks.webp', xiao: 'art/luck/jiao-both-flat.webp', yin: 'art/luck/jiao-both-round.webp' }, HELD = 'art/luck/jiao-held.webp';
 const ORDER = [3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2]; // the hour band runs from 5 AM
@@ -107,7 +107,7 @@ function drawAll() {
 }
 function emptyHtml() {
   const me = you();
-  return `<div class="chat-hello">${pet() ? `<img class="pet-hello" src="${petSrc()}" alt="" width="320" height="320">` : `<img src="${art(me)}" alt="" width="1536" height="1024">`}<p>${st.from === 'lot' ? t('I’ve read your lot and your day. What would you like to know?') : t('I know your sign, your day and your hours. Ask me anything — or try a skill:')}</p></div>
+  return `<div class="chat-hello">${pet() ? `${petPic(pet(), 'pet-hello')}` : `<img src="${art(me)}" alt="" width="1536" height="1024">`}<p>${st.from === 'lot' ? t('I’ve read your lot and your day. What would you like to know?') : t('I know your sign, your day and your hours. Ask me anything — or try a skill:')}</p></div>
     <div class="chat-skills">${SKILLS().map(([k, label, say, now], i) => `<button type="button" data-i="${i}" class="sk-${k}">${ICON[k]}<span>${esc(label)}</span></button>`).join('')}</div>`;
 }
 function bindChips(root) {

@@ -21,7 +21,7 @@ const quiet = { info() {}, error() {} };
 
 before(async () => {
   db = openDb(':memory:');
-  server = createServer({ db, alipay: fake, env: { BASE_PATH: '/bazi', COOKIE_SECURE: '0', ADMIN_USER: 'admin', ADMIN_PASSWORD: 'adminpass123', ASK_AI: 'fake', CHAT_AI: 'fake' }, log: quiet });
+  server = createServer({ db, alipay: fake, env: { BASE_PATH: '/bazi', COOKIE_SECURE: '0', ADMIN_USER: 'admin', ADMIN_PASSWORD: 'adminpass123', ASK_AI: 'fake', CHAT_AI: 'fake', LEAF_FROM: '2000-01-01' }, log: quiet });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${server.address().port}/bazi`;
 });
@@ -808,7 +808,7 @@ test('规则对比', async () => {
   assert.equal((await c('GET', '/api/admin/compare?username=asker&y=2026&m=12')).data.who, 'asker');
 });
 
-test('每周一个盲盒福袋：4 件善行或 20 分钟静心，先到先得；得到后照常记录、不再触发；下一周重新攒；烧掉下签另送，不占每周那一个', async () => {
+test('每周一个盲盒福袋：4 件善行或 20 分钟静心，先到先得；得到后照常记录、不再触发；叶子不清零，静心每周重新攒；烧掉下签另送，不占每周那一个', async () => {
   const c = client();
   const bmonth = String((new Date(Date.now() + 8 * 3600000).getUTCMonth() + 1) % 12 + 1).padStart(2, '0'); // 下个月生日
   await c('POST', '/api/auth/register', { username: 'wisher', password: '12345678', agree: true, birth: { date: `1991-${bmonth}-15`, time: '08:00', gender: '女' } });
@@ -826,14 +826,12 @@ test('每周一个盲盒福袋：4 件善行或 20 分钟静心，先到先得�
   assert.equal((await c('POST', '/api/pouches/open')).status, 409, '还没攒满');
   assert.equal((await c('POST', '/api/deeds', { text: '' })).status, 400);
   for (const text of ['给爸妈打了个电话', '帮同事看了代码', '给外卖员说了谢谢']) assert.equal((await c('POST', '/api/deeds', { text })).data.pouch.ready, null);
-  assert.equal((await c('POST', '/api/deeds', { text: '让座' })).status, 409, '一天最多 3 件');
-  // 每周一清零：没攒满的那一周，进度不带到下一周；以前记的还在历史里
+  // 叶子不清零：没攒满的，下一周接着攒；第 4 件记完就是一棵四叶草
   nextWeek();
   l0 = await luck();
-  assert.deepEqual([l0.deeds.unused, l0.deeds.list.length, l0.deeds.total], [0, 0, 3]);
+  assert.deepEqual([l0.deeds.unused, l0.deeds.list.length, l0.deeds.total, l0.pouch.ready], [3, 3, 3, null]);
   assert.equal((await c('GET', '/api/deeds')).data.list.length, 3);
-  // 这一周记满 4 件（直接写库，避开一天 3 件的上限，周一跑也成立），打开好运页就拿到这周的福袋
-  for (const text of ['给爸妈打了个电话', '帮同事看了代码', '给外卖员说了谢谢', '耐心听朋友说完']) db.run('INSERT INTO deeds(user_id, day, text, created_at) VALUES(?,?,?,?)', uid, bjDay(), text, new Date().toISOString());
+  assert.equal((await c('POST', '/api/deeds', { text: '耐心听朋友说完' })).data.pouch.ready, 'deed');
   const d4 = { data: await luck() };
   assert.equal(d4.data.deeds.unused, 4);
   assert.equal(d4.data.pouch.ready, 'deed');
@@ -851,12 +849,11 @@ test('每周一个盲盒福袋：4 件善行或 20 分钟静心，先到先得�
   const cat = Object.keys(P.everyday).find((w) => P.everyday[w] === x.data.amulet.design) || '';
   assert.equal(x.data.amulet.wish, cat, '普通福袋的心愿就是它的类别');
   assert.equal((await c('POST', '/api/pouches/open')).status, 409, '一周只有一个');
-  db.run("UPDATE deeds SET day = '2000-01-01' WHERE user_id = ? AND text IN ('耐心听朋友说完', '给外卖员说了谢谢') AND day = date('now', '+8 hours')", uid); // 腾出今天的名额（直接写库的 4 件都记在今天）
   assert.equal((await c('POST', '/api/deeds', { text: '捡起了垃圾' })).data.pouch.ready, null);
-  // 下一周从零开始，上一周多记的不算
+  // 下一周：叶子接着攒（多出来 1 片），静心从零开始
   nextWeek();
   let l = await luck();
-  assert.deepEqual([l.deeds.unused, l.practice.have, l.pouch.earned], [0, 0, false]);
+  assert.deepEqual([l.deeds.unused, l.practice.have, l.pouch.earned], [5, 0, false]);
   assert.equal((await c('POST', '/api/practices', { kind: 'meditate', minutes: 7 })).status, 400);
   const r = await c('POST', '/api/practices', { kind: 'release', before: 8, after: 3, rounds: 2 });
   assert.equal(r.data.practice.have, 3);

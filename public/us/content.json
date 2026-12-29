@@ -4105,7 +4105,7 @@
   ]
  },
  "luck": {
-  "_about": "Grow your luck on the Luck page. wishes: English names for the wish names in content/amulets.json, with the pouch tint (a CSS filter). The counts (5 kind acts, 3 a day, 20 calm minutes, 3 minutes per Let it go) come from content/luck.json on the server.",
+  "_about": "Grow your luck on the Luck page. wishes: English names for the wish names in content/amulets.json, with the pouch tint (a CSS filter). The counts (4 kind acts a clover, 20 calm minutes, 3 minutes per Let it go) come from content/luck.json on the server.",
   "wishes": {
    "姻缘": {
     "name": "Love",

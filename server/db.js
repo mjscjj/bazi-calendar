@@ -395,6 +395,24 @@ CREATE TABLE IF NOT EXISTS pouch_grants (
   created_at TEXT NOT NULL,
   UNIQUE(user_id, week)
 );
+-- 宠物信箱：一行一封信，出门时就定好（server/petmail.js）。kind city / friend / mood，ref 是哪座城市、哪位朋友（日柱）、第几封心情信；low：和这个人不太合的城市；
+-- gift：朋友送的礼物；clover：吃掉了一棵四叶草（第一张明信片和生日帽是送的，不算）；wear_h / wear_b：出门那天戴着什么；back_at 之前是在外面
+CREATE TABLE IF NOT EXISTS pet_mail (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  low INTEGER NOT NULL DEFAULT 0,
+  gift TEXT,
+  clover INTEGER NOT NULL DEFAULT 0,
+  first INTEGER NOT NULL DEFAULT 0,
+  wear_h TEXT,
+  wear_b TEXT,
+  left_at TEXT NOT NULL,
+  back_at TEXT NOT NULL,
+  read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS pet_mail_user ON pet_mail(user_id, back_at);
 -- 送好运锦囊：专属会员每周多一个，只能送人。week 是周一的日期；送出去时记 to_id（直接送给朋友）或者只有 token（发链接，谁先领算谁的）。
 -- from_name 是送出时写的署名（注销后清空，显示成「一位朋友」）；对方打开后 amulet_id 指向开出来的那个福袋
 CREATE TABLE IF NOT EXISTS pouch_gifts (
@@ -489,6 +507,7 @@ const COLUMNS = [
   ['users', 'pet_kind', 'TEXT'], // 小伙伴（AI 的宠物形象）：会员挑的那只；没挑过、不是会员时用最缺五行的第一只
   ['users', 'pet_name', 'TEXT'], // 给它起的名字，谁都能起
   ['users', 'pet_outfit', 'TEXT'], // 会员给它换的装
+  ['users', 'pet_head', 'TEXT'], ['users', 'pet_body', 'TEXT'], // 朋友送的穿戴，谁都能戴：头上一件、身上一件（server/petmail.js WEAR）
   ['users', 'map_cities', 'TEXT'], // 旺运地图里自己加的、想看合不合的城市：编号的 JSON 数组，新加的在前，最多 12 个
 ];
 

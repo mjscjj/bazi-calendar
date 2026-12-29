@@ -2,7 +2,7 @@
 // Kind acts: note a kind thing you did (up to 3 a day); each one grows a leaf of a four-leaf clover, a full clover makes a pouch.
 // Calm energy: Breathe (3, 5 or 10 minutes) or Let it go (about 3 minutes); 20 calm minutes make a pouch.
 // One mystery pouch a week (Monday to Sunday): a full clover or 20 calm minutes, whichever comes first. A burned Lower lot brings one more, every time.
-// Both start over every Monday: the cards show this week only, earlier weeks are in each card's History.
+// Leaves are kept until a clover is full (server/app.js leavesOf); calm minutes start over every Monday.
 // After that you can keep logging, it just doesn't bring another one until Monday. Shake it open to see which one it is:
 // an everyday color, this solar term's, or very rarely the Lucky Clover. Holiday pouches hang themselves on Today on the day.
 // Hang one on Today for 24 hours, once; then it turns grey on the shelf. Earned only, never sold. The server decides everything.
@@ -77,22 +77,21 @@ export function bindGrow() {
 }
 function drawGrow() {
   if (!$('#clover')) return;
-  const d = L.deeds, p = L.practice, z = L.pouch, full = d.unused >= d.per;
-  $('#kindSub').textContent = t('This week: {n} leaves', { n: d.per });
+  const d = L.deeds, p = L.practice, z = L.pouch, full = d.unused > 0 && d.unused % d.per === 0;
+  $('#kindSub').textContent = t('{n} leaves make a clover', { n: d.per });
   $('#calmSub').textContent = t('This week: {n} calm minutes', { n: p.per });
   // the clover: one leaf slot per kind act needed, turned around the little face; lit leaves are the kind acts you have
-  const lit = Math.min(d.unused, d.per), was = drawGrow.lit ?? lit; drawGrow.lit = lit;
+  const lit = leaves().on, was = Math.min(drawGrow.lit ?? lit, lit); drawGrow.lit = lit;
   $('#clover').innerHTML = `${Array.from({ length: d.per }, (_, i) => `<i class="lk-leaf${i < lit ? ' on' : ''}${i < lit && i >= was ? ' pop' : ''}" style="--r:${(360 / d.per) * i}deg"></i>`).join('')}<span class="lk-face"></span><span class="lk-spark a">✦</span><span class="lk-spark b">✦</span>`;
   $('#clover').classList.toggle('full', full); $('#clover').setAttribute('role', 'img'); $('#clover').setAttribute('aria-label', t('{lit} of {n} clover leaves', { lit, n: d.per }));
   $('#leafDots').innerHTML = Array.from({ length: d.per }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('');
-  const left = d.dailyMax - d.today;
-  $('#kindLeft').textContent = full ? (d.unused > d.per ? t('Clover complete · {n} this week', { n: d.unused }) : t('Clover complete!')) : z.earned ? t('{n} logged · {left} left today', { n: d.unused, left: Math.max(0, left) }) : t('{more} more · {left} left today', { more: d.per - d.unused, left: Math.max(0, left) });
+  $('#kindLeft').textContent = full ? t('Clover complete!') : t('{more} more to go', { more: d.per - lit });
   $('#kindList').innerHTML = d.list.length ? d.list.slice(0, 2).map((x) => `<div><img src="${CLOVER}" alt=""><span>${esc(x.text)}</span><span class="small">${x.day === localDay() ? t('today') : fmt(x.day, 'md')}</span></div>`).join('')
-    : `<p class="small empty">${d.total ? t('Nothing this week yet. Small things count.') : t('Nothing yet. Small things count.')}</p>`;
-  // the cards count this week only; everything before is tucked into History (kind acts stay editable there)
+    : `<p class="small empty">${t('Nothing yet. Small things count.')}</p>`;
+  // the cards show the latest; everything before is tucked into History (kind acts stay editable there)
   const ka = $('#kindAll'); ka.hidden = !d.total; ka.textContent = t('History ›');
   const ca = $('#calmAll'), times = (p.total?.meditate || 0) + (p.total?.release || 0); ca.hidden = !times; ca.textContent = t('History ›');
-  const lb = $('#logKind'); lb.disabled = left <= 0; lb.textContent = left <= 0 ? t('Come back tomorrow') : t('＋ Log a kind act');
+  const lb = $('#logKind'); lb.textContent = t('＋ Log a kind act');
   $('#ring').style.setProperty('--p', `${Math.min(100, (p.have / p.per) * 100)}%`); 
   // after this week's pouch, practice still counts: the ring shows every minute you keep adding
   $('#ringIn').innerHTML = `<span>${z.earned ? t('{now}calm min', { now: `<b>${p.have}</b>` }) : t('{now}of {per} min', { now: `<b>${Math.min(p.have, p.per)}</b>`, per: `<i>${p.per}</i>` })}</span>`;
@@ -212,7 +211,7 @@ function drawShelf() {
     <p class="pz-how-n pz-how-lead">${t('One mystery pouch a week. Do any one of these, whichever comes first:')}</p><ul>
     ${way('deed', '#8fbf73', t('Kind acts'), t('{n} clover leaves', { n: L.deeds.per }))}${way('energy', '#a892d6', t('Calm energy'), t('{n} calm minutes', { n: L.practice.per }))}</ul>
     <p class="pz-how-n">${t('Draw a Lower lot and burn it, and an extra pouch comes with it, on top of the weekly one.')}</p>
-    <p class="pz-how-n">${t('Leaves and calm minutes start over every Monday. Earlier weeks stay in History.')}</p>
+    <p class="pz-how-n">${t('Leaves are never lost: spare ones count toward your next pouch. A clover also takes your companion on a trip. Calm minutes start over every Monday.')}</p>
     <p class="pz-how-n">${t('Holiday pouches hang themselves on Today, on the day.')}</p>
     <p class="pz-how-n pz-bonus">${t('Hang a pouch and that day’s score goes up: +2 for everyday and holiday pouches, +3 for season pouches, +5 for special ones.')}</p></div></div>`);
   if (!shelf) return;
@@ -273,13 +272,15 @@ async function hang(a) {
 // did this one bring the week's pouch? (asked before the new state is kept)
 const took = (r) => r.pouch.earned && !L.pouch.earned;
 // ---- log a kind act ----
-function kindSheet() {
+// also opened from the companion's card on Today: `done` then hears about the new leaf instead of this page
+export const leaves = (d = L.deeds) => ({ per: d.per, on: d.unused ? ((d.unused - 1) % d.per) + 1 : 0, clovers: Math.floor(d.unused / d.per) });
+export function kindSheet(ev, done) {
   const d = L.deeds;
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Kind acts · {have}/{per}', { have: Math.min(d.unused, d.per), per: d.per })}</p>
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">${t('Kind acts · {have}/{per}', { have: leaves().on % d.per, per: d.per })}</p>
     <h2 class="h2 lk-h">${t('What kind thing did you do?')}</h2>
     <textarea class="input lk-text" id="kt" maxlength="${d.maxLen}" placeholder="${t('Big or small, it counts')}"></textarea>
     <div class="lk-ideas">${T().kindExamples.map((x) => `<button type="button">${esc(x)}</button>`).join('')}</div>
-    <button class="btn block lk-btn" id="kSave">${t('Add it ✿')}</button><p class="small lk-c">${t('Up to {max} a day · {left} left today', { max: d.dailyMax, left: Math.max(0, d.dailyMax - d.today) })}</p>`, 'lkpanel');
+    <button class="btn block lk-btn" id="kSave">${t('Add it ✿')}</button>`, 'lkpanel');
   $$('.lk-ideas button').forEach((b) => b.addEventListener('click', () => { $('#kt').value = b.textContent; buzz(4); }));
   $('#kSave').addEventListener('click', async () => {
     const text = $('#kt').value.trim();
@@ -287,11 +288,12 @@ function kindSheet() {
     if (needAccount(t('Create a free account to keep your kind acts and earn a lucky pouch.'))) return;
     $('#kSave').disabled = true;
     try {
-      const r = await api('POST', 'deeds', { text }), got = took(r), was = L.pouch.earned;
+      const r = await api('POST', 'deeds', { text }), got = took(r);
       L = { ...L, deeds: r.deeds, pouch: r.pouch }; track('us_luck_deed');
       closeSheet(); buzz([10, 30, 10]);
-      const full = r.deeds.unused >= r.deeds.per;
-      toast(was ? t('Saved ✿') : full ? t('Four leaves! Your clover is complete ✦') : t('A new leaf ✿ {have}/{per}', { have: Math.min(r.deeds.unused, r.deeds.per), per: r.deeds.per }));
+      const full = r.deeds.unused % r.deeds.per === 0;
+      toast(full && got && done ? t('Four leaves! A lucky pouch is waiting on the Luck page, too ✦') : full ? t('Four leaves! Your clover is complete ✦') : t('A new leaf ✿ {have}/{per}', { have: leaves().on, per: r.deeds.per }));
+      if (done) { done(r); return; }
       drawGrow();
       if (got) setTimeout(openPouch, 700);
     } catch (e) { $('#kSave') && ($('#kSave').disabled = false); toast(say(e, t("That's {n} for today. Come back tomorrow.", { n: d.dailyMax }))); }
@@ -331,7 +333,7 @@ async function kindHistory() {
     });
     $('#kDel')?.addEventListener('click', async () => {
       try { const r = await api('DELETE', `deeds/${open}`); list = list.filter((x) => x.id !== open); total--; L = { ...L, deeds: r.deeds }; open = null; draw(); drawGrow(); toast(t('Deleted')); }
-      catch (e) { $('#kErr').textContent = say(e, t('This one brought this week’s pouch, so it stays.')); }
+      catch (e) { $('#kErr').textContent = say(e, t('This leaf is part of a clover you’ve already used, so it stays.')); }
     });
   };
   const load = async (before) => {

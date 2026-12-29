@@ -1,0 +1,733 @@
+{
+ "cities": {
+  "london": [
+   "London",
+   "Afternoon tea by the Thames",
+   "It rained, and then there was a rainbow. I held my tea and felt completely calm here.",
+   "Five showers in one day, and my fur never dried. The tea was good. Then I wanted to go home."
+  ],
+  "edinburgh": [
+   "Edinburgh",
+   "Bagpipes below the castle",
+   "The hill is purple with heather. When the pipes started, I stood up straighter.",
+   "The wind was so strong I hugged every lamp post. A lovely castle, best seen from far away."
+  ],
+  "dublin": [
+   "Dublin",
+   "Counting the colorful doors",
+   "Every door is a different color and everybody says hello. You’d never be bored here.",
+   "The fiddles played past midnight and so did I, by accident. Kind people. I’m tired now."
+  ],
+  "amsterdam": [
+   "Amsterdam",
+   "A bike ride with tulips",
+   "I sat in the basket next to the flowers. The water went slowly, and so did my thoughts.",
+   "Bikes came from everywhere. I stood at one corner for ten minutes and never crossed."
+  ],
+  "copenhagen": [
+   "Copenhagen",
+   "The painted houses of Nyhavn",
+   "I ate a pastry beside the boats. Nobody here seems to hurry, so I didn’t either.",
+   "The sun went to bed in the afternoon. I wasn’t done playing! It made me miss home."
+  ],
+  "stockholm": [
+   "Stockholm",
+   "Flower crowns at Midsummer",
+   "Everyone danced around the flower pole, and somebody made me a crown. I spun and spun!",
+   "It was still light at midnight. I put my paws over my eyes and still couldn’t sleep."
+  ],
+  "oslo": [
+   "Oslo",
+   "Waffles by the fjord",
+   "Hills, snow and sea, all in one look. One deep breath and my head was clear.",
+   "The sea wind made me sneeze seven times. The warm waffle was my best friend today."
+  ],
+  "helsinki": [
+   "Helsinki",
+   "A little sauna by the lake",
+   "First very warm, then a cool breeze off the lake. Everything let go. You need this, too.",
+   "It’s so quiet I could hear my own tummy. After a while I wanted someone to talk to."
+  ],
+  "berlin": [
+   "Berlin",
+   "A winter market by the Brandenburg Gate",
+   "Gingerbread, cocoa and strings of little lights. A cold day can be this warm.",
+   "It’s a very big city. I got lost three times and followed the gingerbread smell back."
+  ],
+  "munich": [
+   "Munich",
+   "A giant pretzel by the old town hall",
+   "The pretzel was bigger than my face! I feel solid now, and ready for anything.",
+   "A whole table of people sang at once. I finished my pretzel underneath it."
+  ],
+  "hamburg": [
+   "Hamburg",
+   "Canals between red brick warehouses",
+   "Ships came and went all day. Watching them, I knew where I want to go next.",
+   "It was foggy, and I jumped at every ship’s horn. That’s a lot of jumping."
+  ],
+  "vienna": [
+   "Vienna",
+   "A concert, then chocolate cake",
+   "The violins started and my tail kept time by itself. I saved you half the cake.",
+   "There are a lot of rules. I held in one sneeze for an entire concert."
+  ],
+  "prague": [
+   "Prague",
+   "Charles Bridge at sunrise",
+   "I had the bridge to myself when the sun came up. The city looked like a story waking up.",
+   "The cobbles hurt my feet, and it’s all uphill. Do people in fairy tales never get tired?"
+  ],
+  "budapest": [
+   "Budapest",
+   "A warm outdoor bath at dusk",
+   "I soaked and watched the sky go pink. All the tiredness melted. You should try it.",
+   "I stayed in too long and went as soft as a dumpling. One day here was enough for me."
+  ],
+  "zurich": [
+   "Zürich",
+   "Swans on the lake, snow on the Alps",
+   "Clear water, and mountains right across it. Deciding things feels easy here.",
+   "Everything runs exactly on time. I was one minute late, and the boat was gone."
+  ],
+  "barcelona": [
+   "Barcelona",
+   "Sun on a mosaic bench",
+   "The sun was just right under the orange trees. I had so many ideas, and I want to tell you all of them.",
+   "Dinner is at ten! I was so hungry I sniffed every orange on the street."
+  ],
+  "madrid": [
+   "Madrid",
+   "Churros and hot chocolate on the square",
+   "Someone played guitar and someone danced. I’d been sleepy, and then I wasn’t at all.",
+   "At noon the ground was hot. I crossed the square one small patch of shade at a time."
+  ],
+  "lisbon": [
+   "Lisbon",
+   "Up the hill in a yellow tram",
+   "The tram rang its bell, and there was the sea. I had two custard tarts. Fine, three.",
+   "It’s all hills! Three steps up, two steps back. In the end a tram picked me up."
+  ],
+  "rome": [
+   "Rome",
+   "Gelato by the Colosseum",
+   "The old stones were still warm. Touching them, I felt there’s no need to rush.",
+   "So many stones, so much sun. My gelato melted faster than I could eat it."
+  ],
+  "venice": [
+   "Venice",
+   "Under the bridges in a gondola",
+   "The boat rocked and my heart went soft. Even getting lost is nice here.",
+   "There’s water everywhere, and I held on to the boat the whole way. The ground is still moving."
+  ],
+  "florence": [
+   "Florence",
+   "Painting the red dome",
+   "I painted all afternoon. The painting isn’t very good, but I feel so full.",
+   "There’s too much beauty. By the third museum I was asleep against a column."
+  ],
+  "athens": [
+   "Athens",
+   "Olive trees below the temple",
+   "I sat under an olive tree in the breeze, and a few hard things became simple.",
+   "There’s no shade up there at all. I went to stand in yours, then remembered you weren’t there."
+  ],
+  "istanbul": [
+   "Istanbul",
+   "A small glass of tea by the Bosphorus",
+   "Asia on this side, Europe on that side, and me with my tea, looking at both.",
+   "I went into the bazaar for one lamp and nearly came out with three carpets."
+  ],
+  "moscow": [
+   "Moscow",
+   "Colorful domes in the snow",
+   "Snow on the domes, like sugar on a cake. I stood and looked, and I wasn’t cold at all.",
+   "There’s ice on my whiskers. It’s warm by the samovar, so I’m not going out again."
+  ],
+  "marrakesh": [
+   "Marrakesh",
+   "The spice market",
+   "Red, yellow and orange, piled up like little hills. I feel brighter just from the smell.",
+   "The spices went up my nose. I sneezed down the whole street, and now every seller knows me."
+  ],
+  "capetown": [
+   "Cape Town",
+   "Colorful huts below Table Mountain",
+   "The mountain is flat, and the cloud sits on it like a tablecloth! I ran the whole beach.",
+   "The wind made me walk backwards. A beautiful mountain. I saw it while hugging a fence."
+  ],
+  "nairobi": [
+   "Nairobi",
+   "Golden grass and acacia trees",
+   "The sky is huge and the grass goes on forever. Small worries really do get smaller here.",
+   "All I wanted was shade, and the nearest tree was twenty minutes away."
+  ],
+  "dubai": [
+   "Dubai",
+   "Sunset on the dunes",
+   "The sun went down and the city lit up, like stars on the ground. I feel I could do anything!",
+   "The sand was hot, so I hopped. The towers are so tall that my neck is sore."
+  ],
+  "mumbai": [
+   "Mumbai",
+   "Hot chai by the sea",
+   "Garlands and smiles everywhere, and the chai was sweet and hot. I made ten friends at once.",
+   "So many people and so many horns. I held my ears and drank my chai."
+  ],
+  "jaipur": [
+   "Jaipur",
+   "The pink Palace of Winds",
+   "The whole city is pink! The sky was full of kites, and mine went up very high.",
+   "It’s hot and dry, and I drank six bowls of water. All those windows, and not one breeze for me."
+  ],
+  "kathmandu": [
+   "Kathmandu",
+   "Prayer flags by the white stupa",
+   "The flags flutter as if they’re wishing for everyone. I made a wish for you, too.",
+   "Two steps and I’m out of breath. I’ll sit and look at the mountains. They’re not going anywhere."
+  ],
+  "bangkok": [
+   "Bangkok",
+   "Mangoes at the floating market",
+   "The boats were full of fruit and flowers. The seller gave me an extra mango, so sweet I closed my eyes.",
+   "I melted like candy. I just wanted to float in the water with the boats."
+  ],
+  "siemreap": [
+   "Siem Reap",
+   "Sunrise at Angkor Wat",
+   "When the light came, there was a second temple in the water. Everyone was quiet. So was I.",
+   "We got up at four for the sunrise. After it I fell asleep by the lotus pond."
+  ],
+  "hanoi": [
+   "Hanoi",
+   "Flower bikes in the old quarter",
+   "The bikes carry whole gardens, and people play chess by the lake. The days go at just the right speed.",
+   "You have to cross the street in one go, without stopping. I spent a long time getting ready."
+  ],
+  "singapore": [
+   "Singapore",
+   "The glowing trees at dusk",
+   "The trees sing and light up! Everything is looked after here, and I feel safe.",
+   "It’s summer outside and winter inside. My fur doesn’t know what to do."
+  ],
+  "kualalumpur": [
+   "Kuala Lumpur",
+   "Night market below the twin towers",
+   "When the lanterns came on, everything smelled good. My tummy is round and I’m very happy.",
+   "It rains at the same time every afternoon, and I get wet right on time. The barbecue smoke followed me around."
+  ],
+  "jakarta": [
+   "Jakarta",
+   "Painted boats in the old harbor",
+   "The boats are every color, and a sailor taught me a knot. Mine is very strong!",
+   "The cars were in a long, long line. I walked past twelve of them."
+  ],
+  "taipei": [
+   "Taipei",
+   "Sky lanterns by the hills",
+   "The lanterns went up one by one. I wrote your name on mine, and saved you some boba.",
+   "It’s so damp my fur went flat, and I look half my size. The bubble tea is great, though."
+  ],
+  "hongkong": [
+   "Hong Kong",
+   "Harbor lights and hot dim sum",
+   "All the lights came on across the water, like somebody spilled stars. One basket, four dumplings.",
+   "Everyone walks so fast. The crowd carried me somewhere I hadn’t planned to go."
+  ],
+  "macau": [
+   "Macau",
+   "Egg tarts by the old stone front",
+   "Stone walls, wavy streets, warm egg tarts. There’s a nice surprise every few steps.",
+   "The nights are brighter than the days. I couldn’t tell if it was bedtime, so I had another tart."
+  ],
+  "sanya": [
+   "Sanya",
+   "A hammock under the palms",
+   "The waves came in one by one. I did nothing at all, and I felt completely happy.",
+   "There’s sand in my fur. I’ve shaken five times, and there’s still a small beach in there."
+  ],
+  "xiamen": [
+   "Xiamen",
+   "Piano music on a small island",
+   "The flame trees are red and someone was playing piano. I sat on the steps until the sun went down.",
+   "The lanes go round and round. I met the same cat four times. It was lost, too."
+  ],
+  "guilin": [
+   "Guilin",
+   "A bamboo raft between the hills",
+   "Hills in the water, water by the hills, and me in the middle. I floated until I felt calm.",
+   "The raft is very narrow, so I didn’t move. I saw the hills from the corner of my eye."
+  ],
+  "hangzhou": [
+   "Hangzhou",
+   "A pot of tea by West Lake",
+   "The willows touch the water and the tea is just cool enough. It’s a good place to think something over.",
+   "There were so many people that I stood in line to see one lotus."
+  ],
+  "suzhou": [
+   "Suzhou",
+   "Through the round moon gate",
+   "I walked through the gate and the noise stopped. It’s a very good place to daydream.",
+   "I went around the garden and met the same rock three times. I think it was laughing at me."
+  ],
+  "chengdu": [
+   "Chengdu",
+   "Tea in a bamboo chair",
+   "I leaned back and time slowed down. Then I smelled hotpot, and sat up.",
+   "The hotpot is so spicy! It took two pots of tea to get my tongue back."
+  ],
+  "xian": [
+   "Xi’an",
+   "Flying a kite on the city wall",
+   "The wall is wide and strong, and I trotted along the top. My feet feel very sure here.",
+   "It’s a very long wall. I thought I was nearly done, and I’d walked one corner."
+  ],
+  "beijing": [
+   "Beijing",
+   "Golden ginkgo leaves by the Temple of Heaven",
+   "Very blue sky, very yellow leaves. I picked up the best leaf for you.",
+   "It’s so dry that I spark when I touch a door. And everything is a long walk away."
+  ],
+  "shanghai": [
+   "Shanghai",
+   "Sunset on the Bund, and soup dumplings",
+   "Old houses here, new towers there, and a shiny river between them. I want to start something big!",
+   "I ate the dumpling too fast and burned my tongue. Everything is quick here. It made me quick, too."
+  ],
+  "harbin": [
+   "Harbin",
+   "A glowing castle of ice",
+   "A whole castle made of ice, and then they switched on the colors! Cold nose, warm heart.",
+   "My eyelashes froze. I tried the candied fruit, and I’m still trying."
+  ],
+  "lhasa": [
+   "Lhasa",
+   "Big sky, golden barley",
+   "The sky is so close here. A lot of things suddenly look small and easy.",
+   "Three steps, then a rest. The stars are very near, but I just want to lie down."
+  ],
+  "seoul": [
+   "Seoul",
+   "A palace under red maples",
+   "The leaves fell on the roof and on my head. I left mine there.",
+   "The kimchi looked so gentle. It isn’t. My tongue is still dancing."
+  ],
+  "busan": [
+   "Busan",
+   "Painted houses above the sea",
+   "The houses look like a box of candy, with the sea right below. I counted colors all day.",
+   "So many stairs. So, so many. At the top I took a nap first."
+  ],
+  "tokyo": [
+   "Tokyo",
+   "Ramen under the cherry blossoms",
+   "A petal fell into my bowl, and the cook said it’s good luck. I drank all the soup.",
+   "The subway map looks like a bowl of noodles. I studied it for a while, then I walked."
+  ],
+  "kyoto": [
+   "Kyoto",
+   "Through the red gates",
+   "With every gate it got a little quieter inside me. At the end I only heard leaves.",
+   "I knelt for tea, and my legs disappeared. They came back ten minutes later."
+  ],
+  "osaka": [
+   "Osaka",
+   "Takoyaki below the castle",
+   "The cook told jokes. I didn’t get all of them, and I laughed anyway. People are fun here!",
+   "The outside is cool and the inside is very hot. It tricked me twice. Three times."
+  ],
+  "sapporo": [
+   "Sapporo",
+   "The Snow Festival",
+   "There’s a whole palace made of ice! My paws are cold, but I’m warm inside.",
+   "The snow is taller than me. I walked in and vanished. The bobble on my hat saved me."
+  ],
+  "sydney": [
+   "Sydney",
+   "Fireworks by the Opera House",
+   "The fireworks fell into the sea and we all counted down. I made a wish, and it’s about you.",
+   "The sun is fierce, and a seagull took my chip. A whole one!"
+  ],
+  "melbourne": [
+   "Melbourne",
+   "A tram ride and a good coffee",
+   "A slow tram, a perfect coffee, a painting down every lane. I’d like to stay a few more days.",
+   "Four seasons in one day. I had a scarf and no umbrella, and needed each at the wrong time."
+  ],
+  "auckland": [
+   "Auckland",
+   "Sailboats and a green volcano",
+   "Soft grass and blue sea. I rolled over twice. Even my breaths got longer here.",
+   "It’s so far away. When I’m awake, you’re asleep. I miss you a bit."
+  ],
+  "rio": [
+   "Rio de Janeiro",
+   "Dancing to the drums by the bay",
+   "The drums started and my feet just moved. I can dance! So can you.",
+   "The music never stopped. Halfway through a dance I sat down and fell asleep."
+  ],
+  "buenosaires": [
+   "Buenos Aires",
+   "Tango under purple trees",
+   "Purple petals all over the street, and slow music that sounded like a story.",
+   "The tango was so full of feeling that I cried, and I don’t even know why."
+  ],
+  "mexicocity": [
+   "Mexico City",
+   "The marigold square",
+   "Orange flowers and paper flags all over the street. I felt wide awake at once.",
+   "It’s higher up than it looks, so I ran out of breath. The chili is hotter than it looks, too."
+  ],
+  "havana": [
+   "Havana",
+   "An old car by the sea",
+   "A turquoise car took me along the water, and a wave splashed my face. It felt great.",
+   "Hot sun, loud music, and the old car broke down. I helped push it a little."
+  ],
+  "cancun": [
+   "Cancún",
+   "White sand and a small pyramid",
+   "The sea has seven blues. I counted. In the hammock there’s nothing to think about.",
+   "I forgot sunscreen on my ears. Now they’re both pink."
+  ],
+  "lima": [
+   "Lima",
+   "Paragliders over the cliffs",
+   "They float off the cliff like colorful birds. Watching them made me a little braver.",
+   "The sky was gray all day, but the blankets are warm. I wrapped up and watched the fog."
+  ],
+  "newyork": [
+   "New York",
+   "Central Park in the fall",
+   "Red leaves in front and tall towers behind. Here I feel like anything’s worth a try.",
+   "Everything’s faster than me, even the squirrels. One took the bun off my hot dog."
+  ],
+  "sanfrancisco": [
+   "San Francisco",
+   "The Golden Gate in the fog",
+   "The fog lifted and there was the bridge. Some things are like that. You wait a little.",
+   "I needed a coat in summer! Then I slid down a hill, right into a bakery."
+  ],
+  "losangeles": [
+   "Los Angeles",
+   "The pier at sunset",
+   "The sky was pink and the Ferris wheel had just lit up. I dreamed up something big.",
+   "You need a car for everything. I sat in one for two hours and saw a lot of other cars."
+  ],
+  "lasvegas": [
+   "Las Vegas",
+   "Fountains and lights in the desert",
+   "It’s as bright as day at midnight, and the fountains dance. My eyes are sparkling, too!",
+   "The lights are so bright that I slept with a mask on. My dreams still blinked."
+  ],
+  "honolulu": [
+   "Honolulu",
+   "Ukulele below Diamond Head",
+   "Somebody gave me a flower garland, and the waves kept the beat. You’d have smiled.",
+   "I stood on the surfboard for three seconds and drank three gulps of sea. I’m more of a sand animal."
+  ],
+  "montreal": [
+   "Montréal",
+   "Maple leaves and maple syrup",
+   "The leaves are like little flames. I ate warm pancakes with syrup, very seriously.",
+   "It’s only October and the wind’s already in my fur. I hugged the syrup jar to keep warm."
+  ],
+  "paris": [
+   "Paris",
+   "Croissants by the tower",
+   "I sat by the river for an hour and nobody hurried me. Wish you were here.",
+   "The line for the tower was very long. When it was my turn, the croissant was gone."
+  ],
+  "reykjavik": [
+   "Reykjavík",
+   "Northern lights over the big church",
+   "The whole sky was dancing. I felt wide awake here, and I think you would, too.",
+   "I stamped my cold feet until midnight. When the lights finally came, I was sneezing."
+  ],
+  "cairo": [
+   "Cairo",
+   "The pyramids and the Sphinx",
+   "Over four thousand years, and it still sits there so calmly. I sat down, too. It felt good.",
+   "So grand, and so hot! I got tired after ten steps. We could just look at the photo."
+  ]
+ },
+ "friends": {
+  "甲子": "It said to put a wish in the boat and let the river take it. I got the boat. The wish is yours.",
+  "乙丑": "This sprout glows at night. Even very small things are growing, it said.",
+  "丙寅": "It tried to teach me to whistle, and I only made wind. It said this would help.",
+  "丁卯": "There’s a row of lanterns at its door. It gave me one, so the way home is bright.",
+  "戊辰": "It kept this pearl for someone who takes the time to look. It said that’s you.",
+  "己巳": "It dried a whole summer of flowers. Smell them in winter, and summer comes back.",
+  "庚午": "Hold it to your ear and the shell sings. My friend sang along, a little out of tune.",
+  "辛未": "We played marbles on the floor. It beat me five times, then gave me all of them.",
+  "壬申": "It searched the river all afternoon and said this one is like me: round and reliable.",
+  "癸酉": "It said this color is like the water at home. It tied it on me itself.",
+  "甲戌": "It jumped up and caught this leaf before it touched the ground. Those are the lucky ones.",
+  "乙亥": "It waited for me under a tree after the rain, just to show me this mushroom.",
+  "丙子": "It rained in the sunshine, so it ran out and filled a bottle with rainbow. Keep the lid on tight.",
+  "丁丑": "We shared a tree stump and said nothing for a long while. It was lovely.",
+  "戊寅": "It made me a cup out of an acorn. Water tastes a little like the woods in it.",
+  "己卯": "Put it by your pillow when you can’t sleep, it said. The flowers will count sheep for you.",
+  "庚辰": "This compass doesn’t point north. It points to who you miss. It pointed home the whole way.",
+  "辛巳": "It found this feather where the sun goes down. It’s still warm.",
+  "壬午": "It showed me how to hear the sea in a shell. I heard you laughing. Really.",
+  "癸未": "It held the umbrella over me and got half wet itself. Then it gave me the umbrella.",
+  "甲申": "The wind was so strong that we nearly flew away together. I got to keep the kite.",
+  "乙酉": "It looked at itself in the lake for a long time, then said it suits me better.",
+  "丙戌": "The chestnuts were still hot, and it peeled them for me one by one. The rest are for you.",
+  "丁亥": "It got dark early. It pushed the candle my way and said: take your time writing.",
+  "戊子": "It rained, and we jumped in every single puddle.",
+  "己丑": "It saved these seeds all winter and gave me half. Spring is better when two of you wait for it.",
+  "庚寅": "Losing a button isn’t so bad, it said. You get to choose one you like more.",
+  "辛卯": "It sang, and a small piece of the moon fell down. I caught it for you.",
+  "壬辰": "We ran after the northern lights all night. It filled a bottle for you.",
+  "癸巳": "No wind? Then run, it said, and you’ll make some. We ran all afternoon.",
+  "甲午": "It gave me the two sweetest ones. I ate one. The other one’s yours.",
+  "乙未": "It had strawberry juice all over its face and said it hadn’t eaten a single one.",
+  "丙申": "This is its prettiest feather. When new ones grow, it said, the old ones go to friends.",
+  "丁酉": "It doesn’t like bright rooms, so it keeps this little moon. It said you need it more.",
+  "戊戌": "It kept this tea for years, for an afternoon when somebody could sit down and drink it slowly.",
+  "己亥": "It made tea and I watched the clouds. After the last cup, it wrapped up the teapot for me.",
+  "庚子": "It found this key in the attic. It opens a door you’ve been meaning to open, it said.",
+  "辛丑": "It keeps stars in a jar and gave me the brightest. Look at it when you can’t sleep.",
+  "壬寅": "The woods were dark. It carried this lamp and walked me all the way to the road.",
+  "癸卯": "It folded paper all morning and said this one flies best. I carried it home inside my coat.",
+  "甲辰": "When this bell rings, someone is thinking of you. It rang the whole way home!",
+  "乙巳": "It fanned me all afternoon. I think the lotus on it opened a little.",
+  "丙午": "Strawberry, lemon and pistachio. It told me to pick one. I picked all of them.",
+  "丁未": "It baked hearts. One had a crack, and it ate that one itself and said it was the best.",
+  "戊申": "The sand runs up. Go a little slower, it said, and good times stay longer.",
+  "己酉": "Three turns and the little tree spins. My friend danced along, its tail like a gown.",
+  "庚戌": "It has very small hands and knits very slowly. One is bigger than the other. I love them both.",
+  "辛亥": "Shake it and it snows. The light in the little house stays on. It said that’s for you.",
+  "壬子": "It knows every star, and it circled yours on the map.",
+  "癸丑": "It made the cup itself. The sun came out crooked, and it said a crooked sun is just as warm.",
+  "甲寅": "Everything this brush paints glows. It painted my nose, and it still hasn’t come off.",
+  "乙卯": "The sun was strong, so it lent me its hat. Then it said, keep it!",
+  "丙辰": "It caught a cloud after the rain. When you feel low, open the box, it said.",
+  "丁巳": "It cut its mooncake in two and gave me the bigger half. This whole one is for you.",
+  "戊午": "It said this brings a long and happy life. I didn’t eat it. I saved it for you.",
+  "己未": "We went to the flower fields and came back all sticky. The honey smells so good!",
+  "庚申": "It always wore this, so the stone is warm. It said it can look after you now.",
+  "辛酉": "It searched a whole year for this one. Luck grows when you give it away, it said.",
+  "壬戌": "Carrying your house around is tiring, it said. When I’m tired, I sleep on the stars.",
+  "癸亥": "It rolled the yarn to me and I rolled it back. We did that all day.",
+  "santa": "It had two of these and said one was always meant for me. Do I look festive?",
+  "lion": "The drums started and it put this on my head. Now good luck will know me when it sees me.",
+  "fu": "Red for a good year, it said. Then it wrapped me up twice.",
+  "heart": "Everybody should get a heart today, it said. It gave me two. One’s yours.",
+  "night": "We played ghosts in the woods. I scared nobody at all, but look how it flies!",
+  "moon": "We watched the moon together, and it pinned this on my head. Being together is the whole point, it said.",
+  "party": "Everyone knows it’s nearly your birthday! I put on my hat and blew out a candle for you. Happy birthday!"
+ },
+ "gifts": {
+  "pine": "Ribbon pine cone",
+  "star": "Star in a jar",
+  "bell": "Moon bell",
+  "shell": "Pink seashell",
+  "maple": "Maple leaf bookmark",
+  "acorn": "Acorn cup",
+  "pebble": "River pebble",
+  "feather": "Sky-blue feather",
+  "honey": "Jar of honey",
+  "berry": "Three strawberries",
+  "mitten": "Knitted mittens",
+  "tea": "Tin of flower tea",
+  "whistle": "Wooden whistle",
+  "boat": "Paper boat",
+  "candle": "Beeswax candle",
+  "marble": "Glass marbles",
+  "cookie": "Heart cookie",
+  "bouquet": "Dried flowers",
+  "yarn": "Ball of coral yarn",
+  "mushroom": "Little red mushroom",
+  "seeds": "Pouch of flower seeds",
+  "teapot": "Blue and white teapot",
+  "chestnut": "Roasted chestnuts",
+  "lavender": "Lavender sachet",
+  "umbrella": "Paper umbrella",
+  "kite": "Orange kite",
+  "cup": "Sunny clay cup",
+  "orange": "Two tangerines",
+  "fan": "Lotus silk fan",
+  "crane": "Paper crane",
+  "mooncake": "Mooncake",
+  "macaron": "Three macarons",
+  "pinwheel": "Rainbow pinwheel",
+  "lantern": "Little red lantern",
+  "button": "Three buttons",
+  "peach": "Long-life peach",
+  "cloud": "Cloud in a box",
+  "rainbow": "Bottled rainbow",
+  "moonlamp": "Moon lamp",
+  "singshell": "Singing shell",
+  "compass": "Compass of the heart",
+  "musicbox": "Golden tree music box",
+  "globe": "Snowy little house",
+  "key": "Clover key",
+  "firefly": "Firefly lantern",
+  "pillow": "Starry pillow",
+  "hourglass": "Upside-down hourglass",
+  "seedling": "Glowing sprout",
+  "paintbrush": "Rainbow brush",
+  "goldclover": "Golden clover",
+  "crystalmoon": "Crystal moon",
+  "pearl": "Lotus pearl",
+  "starmap": "Silk star map",
+  "aurora": "Bottled northern lights",
+  "phoenix": "Phoenix feather",
+  "jade": "Jade charm"
+ },
+ "moods": [
+  [
+   "Hope is the thing with feathers\nThat perches in the soul",
+   "Emily Dickinson",
+   "I heard it singing this morning."
+  ],
+  [
+   "Tongues in trees, books in the running brooks,\nSermons in stones, and good in every thing.",
+   "William Shakespeare",
+   "I read one whole brook today."
+  ],
+  [
+   "Forever is composed of nows",
+   "Emily Dickinson",
+   "So this one counts, too."
+  ],
+  [
+   "To see a World in a Grain of Sand\nAnd a Heaven in a Wild Flower",
+   "William Blake",
+   "I looked for an hour. It’s all in there."
+  ],
+  [
+   "The poetry of earth is never dead",
+   "John Keats",
+   "Today’s poem was by a grasshopper."
+  ],
+  [
+   "If Winter comes, can Spring be far behind?",
+   "Percy Bysshe Shelley",
+   "I asked a bud. It said, soon."
+  ],
+  [
+   "Who has seen the wind?\nNeither I nor you",
+   "Christina Rossetti",
+   "But my ears felt it, all day long."
+  ],
+  [
+   "A thing of beauty is a joy for ever",
+   "John Keats",
+   "I saw one today and saved it for you."
+  ],
+  [
+   "I am large, I contain multitudes.",
+   "Walt Whitman",
+   "Me too, and I’m quite small."
+  ],
+  [
+   "I wandered lonely as a cloud",
+   "William Wordsworth",
+   "Then I found the flowers, and you know the rest."
+  ],
+  [
+   "The world is so full of a number of things,\nI’m sure we should all be as happy as kings.",
+   "Robert Louis Stevenson",
+   "I counted nine before breakfast."
+  ],
+  [
+   "Ring out the old, ring in the new",
+   "Alfred, Lord Tennyson",
+   "You can do that on any day, not just one."
+  ],
+  [
+   "I met a river that never hurries.\nIt has been to more places than anyone I know.",
+   "",
+   ""
+  ],
+  [
+   "Nothing happened today.\nI lay in the grass for a long time, and it was good.",
+   "",
+   ""
+  ],
+  [
+   "A flower doesn’t know which day it will open,\nso it enjoys the sun every day.",
+   "",
+   ""
+  ],
+  [
+   "Some words don’t need saying right away.\nKeep them warm for a while first.",
+   "",
+   ""
+  ],
+  [
+   "I counted stars and lost my place three times.\nStarting over isn’t so hard.",
+   "",
+   ""
+  ],
+  [
+   "The wind took my hat.\nI chased it a little, then I just watched the wind.",
+   "",
+   ""
+  ],
+  [
+   "In winter a tree looks like it’s doing nothing.\nIt’s growing roots.",
+   "",
+   ""
+  ],
+  [
+   "I met a street lamp that lights one small patch of road.\nFor someone walking at night, that’s enough.",
+   "",
+   ""
+  ],
+  [
+   "Other people’s speed belongs to other people’s roads.\nMine has flowers on it.",
+   "",
+   ""
+  ],
+  [
+   "I felt homesick today.\nI think it means someone is worth missing.",
+   "",
+   ""
+  ],
+  [
+   "After the rain, a puddle held the whole sky.\nEven looking down, you can find some blue.",
+   "",
+   ""
+  ],
+  [
+   "I wrote my worries on the sand.\nThe sea came to read them, and took them along.",
+   "",
+   ""
+  ],
+  [
+   "The top of the hill was lovely.\nWhat I remember is the soup halfway up.",
+   "",
+   ""
+  ],
+  [
+   "A snail asked if I was in a hurry. I said no.\n“Then we’re going the same way,” it said.",
+   "",
+   ""
+  ],
+  [
+   "Eating well and sleeping well\nis the greatest skill I’ve ever seen.",
+   "",
+   ""
+  ],
+  [
+   "The moon isn’t full every night.\nIt shines anyway.",
+   "",
+   ""
+  ],
+  [
+   "I got a small thing wrong today.\nThe sunset was beautiful all the same.",
+   "",
+   ""
+  ],
+  [
+   "I walked a long way to find out\nthat my favorite place is next to you.",
+   "",
+   ""
+  ]
+ ]
+}

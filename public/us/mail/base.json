@@ -1,0 +1,439 @@
+{
+ "cities": {
+  "london": 2643743,
+  "edinburgh": 2650225,
+  "dublin": 2964574,
+  "amsterdam": 2759794,
+  "copenhagen": 2618425,
+  "stockholm": 2673730,
+  "oslo": 3143244,
+  "helsinki": 658225,
+  "berlin": 2950159,
+  "munich": 2867714,
+  "hamburg": 2911298,
+  "vienna": 2761369,
+  "prague": 3067696,
+  "budapest": 3054643,
+  "zurich": 2657896,
+  "barcelona": 3128760,
+  "madrid": 3117735,
+  "lisbon": 2267057,
+  "rome": 3169070,
+  "venice": 3164603,
+  "florence": 3176959,
+  "athens": 264371,
+  "istanbul": 745044,
+  "moscow": 524901,
+  "marrakesh": 2542997,
+  "capetown": 3369157,
+  "nairobi": 184745,
+  "dubai": 292223,
+  "mumbai": 1275339,
+  "jaipur": 1269515,
+  "kathmandu": 1283240,
+  "bangkok": 1609350,
+  "siemreap": 1822214,
+  "hanoi": 1581130,
+  "singapore": 1880252,
+  "kualalumpur": 1735161,
+  "jakarta": 1642911,
+  "taipei": 1668341,
+  "hongkong": 1819729,
+  "macau": 1821274,
+  "sanya": 1796556,
+  "xiamen": 1790645,
+  "guilin": 1809498,
+  "hangzhou": 1808926,
+  "suzhou": 1886760,
+  "chengdu": 1815286,
+  "xian": 1790630,
+  "beijing": 1816670,
+  "shanghai": 1796236,
+  "harbin": 2037013,
+  "lhasa": 1280737,
+  "seoul": 1835848,
+  "busan": 1838524,
+  "tokyo": 1850147,
+  "kyoto": 1857910,
+  "osaka": 1853909,
+  "sapporo": 2128295,
+  "sydney": 2147714,
+  "melbourne": 2158177,
+  "auckland": 2193733,
+  "rio": 3451190,
+  "buenosaires": 3435910,
+  "mexicocity": 3530597,
+  "havana": 3553478,
+  "cancun": 3531673,
+  "lima": 3936456,
+  "newyork": 5128581,
+  "sanfrancisco": 5391959,
+  "losangeles": 5368361,
+  "lasvegas": 5506956,
+  "honolulu": 5856195,
+  "montreal": 6077243,
+  "paris": 2988507,
+  "reykjavik": 3413829,
+  "cairo": 360630
+ },
+ "friends": {
+  "甲子": [
+   "poodle",
+   "boat",
+   "road"
+  ],
+  "乙丑": [
+   "rabbit",
+   "seedling",
+   "forest"
+  ],
+  "丙寅": [
+   "budgie",
+   "whistle",
+   "balloon"
+  ],
+  "丁卯": [
+   "golden",
+   "lantern",
+   "lantern"
+  ],
+  "戊辰": [
+   "koi",
+   "pearl",
+   "sea"
+  ],
+  "己巳": [
+   "bordercollie",
+   "bouquet",
+   "sunflower"
+  ],
+  "庚午": [
+   "cockatiel",
+   "singshell",
+   "sea"
+  ],
+  "辛未": [
+   "orangecat",
+   "marble",
+   "cafe"
+  ],
+  "壬申": [
+   "husky",
+   "pebble",
+   "forest"
+  ],
+  "癸酉": [
+   "koi",
+   "silk",
+   "lantern"
+  ],
+  "甲戌": [
+   "shiba",
+   "maple",
+   "forest"
+  ],
+  "乙亥": [
+   "pug",
+   "mushroom",
+   "forest"
+  ],
+  "丙子": [
+   "samoyed",
+   "rainbow",
+   "balloon"
+  ],
+  "丁丑": [
+   "ragdoll",
+   "pine",
+   "forest"
+  ],
+  "戊寅": [
+   "bordercollie",
+   "acorn",
+   "camp"
+  ],
+  "己卯": [
+   "rabbit",
+   "lavender",
+   "sunflower"
+  ],
+  "庚辰": [
+   "russianblue",
+   "compass",
+   "road"
+  ],
+  "辛巳": [
+   "siamese",
+   "phoenix",
+   "sea"
+  ],
+  "壬午": [
+   "orangecat",
+   "shell",
+   "sea"
+  ],
+  "癸未": [
+   "ragdoll",
+   "umbrella",
+   "lantern"
+  ],
+  "甲申": [
+   "pomeranian",
+   "kite",
+   "balloon"
+  ],
+  "乙酉": [
+   "whitecat",
+   "bow",
+   "road"
+  ],
+  "丙戌": [
+   "corgi",
+   "chestnut",
+   "snow"
+  ],
+  "丁亥": [
+   "tortoise",
+   "candle",
+   "cafe"
+  ],
+  "戊子": [
+   "poodle",
+   "rain",
+   "road"
+  ],
+  "己丑": [
+   "hamster",
+   "seeds",
+   "snow"
+  ],
+  "庚寅": [
+   "corgi",
+   "button",
+   "cafe"
+  ],
+  "辛卯": [
+   "sparrow",
+   "crystalmoon",
+   "camp"
+  ],
+  "壬辰": [
+   "husky",
+   "aurora",
+   "snow"
+  ],
+  "癸巳": [
+   "siamese",
+   "pinwheel",
+   "sunflower"
+  ],
+  "甲午": [
+   "samoyed",
+   "orange",
+   "lantern"
+  ],
+  "乙未": [
+   "guineapig",
+   "berry",
+   "sunflower"
+  ],
+  "丙申": [
+   "budgie",
+   "feather",
+   "forest"
+  ],
+  "丁酉": [
+   "russianblue",
+   "moonlamp",
+   "cafe"
+  ],
+  "戊戌": [
+   "goldfish",
+   "tea",
+   "spring"
+  ],
+  "己亥": [
+   "bluecat",
+   "teapot",
+   "balloon"
+  ],
+  "庚子": [
+   "blackcat",
+   "key",
+   "cafe"
+  ],
+  "辛丑": [
+   "pug",
+   "star",
+   "snow"
+  ],
+  "壬寅": [
+   "gecko",
+   "firefly",
+   "forest"
+  ],
+  "癸卯": [
+   "sparrow",
+   "crane",
+   "road"
+  ],
+  "甲辰": [
+   "shiba",
+   "bell",
+   "lantern"
+  ],
+  "乙巳": [
+   "bluecat",
+   "fan",
+   "spring"
+  ],
+  "丙午": [
+   "cockatiel",
+   "macaron",
+   "cafe"
+  ],
+  "丁未": [
+   "guineapig",
+   "cookie",
+   "cafe"
+  ],
+  "戊申": [
+   "turtle",
+   "hourglass",
+   "sea"
+  ],
+  "己酉": [
+   "betta",
+   "musicbox",
+   "lantern"
+  ],
+  "庚戌": [
+   "chinchilla",
+   "mitten",
+   "snow"
+  ],
+  "辛亥": [
+   "goldfish",
+   "globe",
+   "snow"
+  ],
+  "壬子": [
+   "blackcat",
+   "starmap",
+   "camp"
+  ],
+  "癸丑": [
+   "gecko",
+   "cup",
+   "spring"
+  ],
+  "甲寅": [
+   "pomeranian",
+   "paintbrush",
+   "sunflower"
+  ],
+  "乙卯": [
+   "hamster",
+   "straw",
+   "sea"
+  ],
+  "丙辰": [
+   "betta",
+   "cloud",
+   "balloon"
+  ],
+  "丁巳": [
+   "bichon",
+   "mooncake",
+   "camp"
+  ],
+  "戊午": [
+   "bichon",
+   "peach",
+   "spring"
+  ],
+  "己未": [
+   "golden",
+   "honey",
+   "sunflower"
+  ],
+  "庚申": [
+   "chinchilla",
+   "jade",
+   "spring"
+  ],
+  "辛酉": [
+   "whitecat",
+   "goldclover",
+   "balloon"
+  ],
+  "壬戌": [
+   "turtle",
+   "pillow",
+   "camp"
+  ],
+  "癸亥": [
+   "tortoise",
+   "yarn",
+   "cafe"
+  ]
+ },
+ "gifts": {
+  "pine": 0,
+  "star": 1,
+  "bell": 2,
+  "shell": 0,
+  "maple": 0,
+  "acorn": 0,
+  "pebble": 0,
+  "feather": 0,
+  "honey": 0,
+  "berry": 0,
+  "mitten": 0,
+  "tea": 0,
+  "whistle": 0,
+  "boat": 0,
+  "candle": 0,
+  "marble": 0,
+  "cookie": 0,
+  "bouquet": 0,
+  "yarn": 0,
+  "mushroom": 0,
+  "seeds": 0,
+  "teapot": 0,
+  "chestnut": 0,
+  "lavender": 0,
+  "umbrella": 0,
+  "kite": 0,
+  "cup": 0,
+  "orange": 0,
+  "fan": 0,
+  "crane": 0,
+  "mooncake": 0,
+  "macaron": 0,
+  "pinwheel": 0,
+  "lantern": 0,
+  "button": 0,
+  "peach": 0,
+  "cloud": 1,
+  "rainbow": 1,
+  "moonlamp": 1,
+  "singshell": 1,
+  "compass": 1,
+  "musicbox": 1,
+  "globe": 1,
+  "key": 1,
+  "firefly": 1,
+  "pillow": 1,
+  "hourglass": 1,
+  "seedling": 1,
+  "paintbrush": 1,
+  "goldclover": 2,
+  "crystalmoon": 2,
+  "pearl": 2,
+  "starmap": 2,
+  "aurora": 2,
+  "phoenix": 2,
+  "jade": 2
+ }
+}

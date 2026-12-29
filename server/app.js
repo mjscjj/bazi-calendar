@@ -15,7 +15,7 @@ import { makeSettings } from './settings.js';
 import { loadContent, makeContent } from './content.js';
 import { searchCities, cityByName, resolveBirth } from './solar.js';
 import { pickDays, fitsDay } from './pick.js';
-import { luckyPlaces, teaser, placeById, placeForZone, placeOut, searchPlaces, cityMatch, matchTeaser, dirsOf, IDEAS, cityGuide } from './lucky-map.js';
+import { luckyPlaces, teaser, placeById, placeForZone, placeOut, searchPlaces, cityMatch, matchTeaser, dirsOf, advisable, IDEAS, cityGuide } from './lucky-map.js';
 import { buildIcs, dayEvent } from './ics.js';
 import { adminStats } from './stats.js';
 import { visitorStats, testIps, ownIds, purgeVisitLogs } from './visitors.js';
@@ -29,6 +29,7 @@ import { registerNames } from './names.js';
 import { registerHome } from './home.js';
 import { petOf } from './pet.js';
 import { registerPet } from './pet.js';
+import { registerPetMail, MAIL } from './petmail.js';
 import { makeLotReader } from './lot-reading.js';
 import { parseIcs, fetchIcs, normalizeUrl, makeUrlBox } from './extcal.js';
 import { THEME, bestHours, hhShort } from '../public/js/data.js';
@@ -707,7 +708,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
         db.run('DELETE FROM email_codes WHERE email = ?', email);
         db.run('DELETE FROM email_logins WHERE email = ?', email);
       }
-      for (const t of ['sessions', 'apple_grants', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks', 'kin', 'home_plans']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
+      for (const t of ['sessions', 'apple_grants', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'pet_mail', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks', 'kin', 'home_plans']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
       // 送出去还没被打开的锦囊收回；已经打开的留在对方收纳架上，署名清掉
       db.run('DELETE FROM pouch_gifts WHERE (from_id = ? AND amulet_id IS NULL) OR to_id = ?', uid, uid);
       // week 换成这一行自己的编号：(from_id, week) 不能重复，不换的话同一周送过的第二个人就注销不了
@@ -1650,13 +1651,20 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   const grantOf = (u) => db.get('SELECT * FROM pouch_grants WHERE user_id = ? AND week = ?', u.id, monday())
     || db.all("SELECT id, way, created_at FROM amulets WHERE user_id = ? AND way IN ('deed', 'energy') AND id NOT IN (SELECT amulet_id FROM pouch_grants WHERE user_id = ? AND amulet_id IS NOT NULL) ORDER BY id DESC LIMIT 1", u.id, u.id)
       .map((a) => ({ way: a.way, amulet_id: a.id, created_at: a.created_at, old: true })).find((a) => a.created_at && bjDay(new Date(a.created_at)) >= monday()) || null;
-  // 进度从哪天算起：上一次（这一周之前）拿到福袋后的那个周一；一直没拿到就一直攒着
-  // 善行和静心每周一清零：只算这一周（周一到周日）记的，上周没攒满的不带过来
+  // 静心每周一清零：只算这一周（周一到周日）练的
   const countFrom = () => monday();
+  // 善行长的叶子不清零（2026-12 起，从 content/luck.json 的 deeds.from 那天算）。4 片叶子一棵四叶草，一棵两用：
+  // 换一个福袋（每周最多一个，多的留给下周），也够小伙伴出一趟门（server/petmail.js）。两边各记各的
+  const leafFrom = env.LEAF_FROM || C.luck.deeds.from;
+  function leavesOf(u) {
+    const n = deedsHave(u), per = C.luck.deeds.per_amulet, grown = Math.floor(n / per);
+    const pouches = db.get("SELECT COUNT(*) n FROM pouch_grants WHERE user_id = ? AND way = 'deed' AND week >= ?", u.id, leafFrom).n, trips = db.get('SELECT COUNT(*) n FROM pet_mail WHERE user_id = ? AND clover = 1', u.id).n;
+    return { n, per, pouch: Math.max(0, grown - pouches), trips: Math.max(0, grown - trips), spent: Math.max(pouches, trips) * per }; // spent：已经用掉的叶子，这些善行不能删
+  }
   // 满了就记下这一周的福袋。已经拿到的不再记
   function earnPouch(u) {
     if (grantOf(u)) return;
-    const by = deedsHave(u) >= C.luck.deeds.per_amulet ? 'deed' : energyHave(u) >= C.luck.energy.per_amulet_minutes ? 'energy' : null;
+    const by = leavesOf(u).pouch > 0 ? 'deed' : energyHave(u) >= C.luck.energy.per_amulet_minutes ? 'energy' : null;
     if (by) db.run('INSERT OR IGNORE INTO pouch_grants(user_id, week, way, created_at) VALUES(?,?,?,?)', u.id, monday(), by, nowIso());
   }
   // 烧掉一支下签另送一个，不占每周那一个（抽到下签是碰运气的事，不是攒出来的）：每支烧掉的签一个。
@@ -1862,15 +1870,15 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   // 做好事：记一件善行；攒够 per_amulet 件换一枚善缘款
   const LK = C.luck;
   const deedOut = (r) => ({ id: r.id, day: r.day, text: r.text, used: !!r.amulet_id, createdAt: r.created_at });
-  // 这一轮攒了几件（amulet_id 是老规则里已经换掉的，不算）
-  const deedsHave = (u) => db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ? AND amulet_id IS NULL AND day >= ?', u.id, countFrom(u)).n;
+  // 一共长了几片叶子（amulet_id 是老规则里已经换掉的，不算）
+  const deedsHave = (u) => db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ? AND amulet_id IS NULL AND day >= ?', u.id, leafFrom).n;
   function deedInfo(u) {
     return {
       per: LK.deeds.per_amulet, dailyMax: LK.deeds.daily_max, maxLen: LK.deeds.max_len, examples: LK.deeds.examples,
       unused: deedsHave(u), today: db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ? AND day = ?', u.id, bjDay()).n,
       total: db.get('SELECT COUNT(*) n FROM deeds WHERE user_id = ?', u.id).n,
-      list: db.all('SELECT * FROM deeds WHERE user_id = ? AND day >= ? ORDER BY id DESC LIMIT 30', u.id, countFrom(u)).map(deedOut), // 卡片上只放这一周的，以前的在历史里
-      weekStart: countFrom(u),
+      list: db.all('SELECT * FROM deeds WHERE user_id = ? AND day >= ? ORDER BY id DESC LIMIT 30', u.id, leafFrom).map(deedOut),
+      from: leafFrom,
     };
   }
   // 能量：这一周练了多少分钟
@@ -1939,7 +1947,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const r = db.get('SELECT * FROM deeds WHERE id = ? AND user_id = ?', Number(params.id), u.id);
     if (!r) throw new HttpError(404, '这条善行不在了');
     if (r.amulet_id) throw bad('这件已经换成御守了，不能删');
-    if (grantOf(u)?.way === 'deed' && r.day >= countFrom(u) && deedsHave(u) <= LK.deeds.per_amulet) throw bad('这件已经换成福袋了，不能删');
+    if (r.day >= leafFrom) { const v = leavesOf(u); if (v.n - 1 < v.spent) throw bad('这件的叶子已经用掉了，不能删'); }
     db.run('DELETE FROM deeds WHERE id = ?', r.id);
     return { deeds: deedInfo(u) };
   });
@@ -2269,7 +2277,13 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
 
   // AI 追问（美国版）：一天一段对话，技能由规则算，见 server/chat.js
   chatApi(route);
-  registerPet({ route, db, requireUser, chartOf, paidPlus, HttpError, bad });
+  const petApi = registerPet({ route, db, requireUser, chartOf, paidPlus, HttpError, bad });
+  // 信箱里的城市：75 座画好的城市，按合不合这个人排（和好运城市同一套算法）
+  const rankFor = (u, req) => {
+    const { xi, lucky, ji } = mapLuck(chartOf(u)), home = homeOf(u, req), dirs = dirsOf(lucky);
+    return Object.entries(MAIL.cities).filter(([, id]) => id !== home.id && advisable(placeById(id), home)).map(([k, id]) => [k, cityMatch(placeById(id), home, xi, ji, dirs).score]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map((x) => x[0]);
+  };
+  registerPetMail({ route, db, requireUser, HttpError, bad, bjDay, tzNow: () => reqTz.getStore() || 'Asia/Shanghai', nowIso, leaves: leavesOf, rankFor, holidays: PZ.holiday, petFor: petApi.petFor, limit });
   registerHome({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, requireSharing, chartOf, nowIso, bjDay, paidPlus, limit });
   names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, yearlyPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
 

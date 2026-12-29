@@ -13,6 +13,7 @@ import { bdayWhen, bdayKey, bdayOf, giftIdea } from './friends.js';
 import { pouchName, timeLeft } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
 import { pushWidget } from './native.js';
+import { mountPetMail, petStatus } from './petmail.js';
 
 const view = () => $('#view');
 let strip = null, sel = null;
@@ -25,7 +26,7 @@ export async function pageToday(want) {
   view().innerHTML = `<div class="page split today" style="${elStyle(elOf(me))}">
     <div class="cols"><div class="sticky">
       <div class="tdhead phead"><div><p class="eyebrow" id="tdKicker">${t('Today')}</p><h1 class="h1" id="tdTitle">${fmt(sel, 'full')}</h1></div>
-</div><div id="leafSlot"></div>
+</div><div id="petSlot"></div><div id="leafSlot"></div>
       <div class="week" id="week">${loading(56)}</div>
       <div class="cup-legend" aria-label="${t('What the tea cups mean')}">${CUPS.map((c) => `<span><img src="${cup(c).art}" alt="" width="24" height="24">${esc(cup(c).name)}<small>${esc(cup(c).note)}</small></span>`).join('')}</div>
       <div class="daywrap"><article class="daycard" id="daycard">${loading(460)}</article></div>
@@ -39,6 +40,7 @@ export async function pageToday(want) {
     if (S.me) S.me.p = byGz(t.chart.pillars[2]) || S.me.p; // local solar time can move the birth day across midnight
     if (!dayOf(sel)) { try { strip = await data.week(sel); } catch { sel = localDay(); strip = t.strip; } }
     renderWeek(); renderDay(false);
+    if (S.me) mountPetMail($('#petSlot'));
     pushWidget();
     if (S.me) {
       accuracyChip(t.rate?.summary);
@@ -305,7 +307,7 @@ function renderBelow(x) {
         : `<button class="card" id="backToday"><p class="label">${t('Back to')}</p><h3 class="h3">${t('Today')}</h3><p>${fmt(today, 'md')}</p></button>`}
       <a class="card" href="#/calendar"><p class="label">${t('Plan something')}</p><h3 class="h3">${t('Find your best day')}</h3><p>${t('Interview, date, launch…')}</p></a>
     </div>`;
-  if (showAsk && !ask) bindAskBox(below);
+  if (showAsk && !ask) { bindAskBox(below); if (S.me) petStatus(); }
   if (isToday) { wireTonight(); wireCheckin(td); }
   $('#pzDown')?.addEventListener('click', () => takeDown(hung()));
   $('#tmr')?.addEventListener('click', () => { go(addDays(today, 1), 1); scrollTo({ top: 0, behavior: 'smooth' }); });

@@ -23,6 +23,9 @@ hant.pickFor = zhC.pickFor;
 hant.relationshipRoleGroups = hant.relationshipRoleGroups.map((g, i) => ({ ...g, same: zhC.relationshipRoleGroups[i].same, opposite: zhC.relationshipRoleGroups[i].opposite }));
 write('content.zh-Hant.json', hant);
 
+// 宠物信箱里的信
+write('mail/zh-Hant.json', deep(read('mail/zh.json')));
+
 // 求签认话题（服务端 content/lot-topics.json）：中文关键词补上繁体写法（逐字和台湾用词两种），繁体提问也能认出问的是哪类事
 const twChar = OpenCC.Converter({ from: 'cn', to: 'tw' });
 const topicsFile = path.join(ROOT, 'content/lot-topics.json'), lt = JSON.parse(fs.readFileSync(topicsFile, 'utf8'));

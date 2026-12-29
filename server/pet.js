@@ -45,7 +45,7 @@ export function petOf(u, c, paid) {
   const kind = paid && options.includes(u.pet_kind) ? u.pet_kind : options[0];
   const outfit = paid && OUTFITS.includes(u.pet_outfit) ? u.pet_outfit : null;
   const sum = c.force.reduce((a, b) => a + b, 0) || 1, mix = Object.fromEntries(c.force.map((v, i) => [EL[i], Math.round((v / sum) * 100)])); // 五行各占多少，宠物页画成条
-  return { el: EL[el], gz: c.pillars[2], xi: c.xi.map((i) => EL[i]), mix, options, els: Object.fromEntries(options.map((k) => [k, EL[PET[k][0]]])), kind, name: u.pet_name || null, outfit, canChange: !!paid };
+  return { el: EL[el], gz: c.pillars[2], xi: c.xi.map((i) => EL[i]), mix, options, els: Object.fromEntries(options.map((k) => [k, EL[PET[k][0]]])), kind, name: u.pet_name || null, outfit, wear: { h: u.pet_head || null, b: u.pet_body || null }, canChange: !!paid };
 }
 
 export function registerPet({ route, db, requireUser, chartOf, paidPlus, HttpError, bad }) {

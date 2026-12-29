@@ -1,0 +1,733 @@
+{
+ "cities": {
+  "london": [
+   "Londres",
+   "Té de la tarde junto al Támesis",
+   "Llovió y luego salió un arcoíris. Con mi té en las patas, sentí una calma enorme.",
+   "Cinco chaparrones en un día y mi pelo nunca se secó. El té, muy rico. Luego quise volver a casa."
+  ],
+  "edinburgh": [
+   "Edimburgo",
+   "Gaitas bajo el castillo",
+   "La colina está morada de brezo. Cuando sonaron las gaitas, me puse muy derechito.",
+   "Hacía tanto viento que abracé todas las farolas. Un castillo precioso, visto de lejos."
+  ],
+  "dublin": [
+   "Dublín",
+   "Contar puertas de colores",
+   "Cada puerta es de un color y todo el mundo saluda. Aquí no te aburrirías nunca.",
+   "Los violines siguieron hasta la madrugada, y yo también, sin querer. Gente linda. Ya tengo sueño."
+  ],
+  "amsterdam": [
+   "Ámsterdam",
+   "Paseo en bici con tulipanes",
+   "Fui en la canasta, al lado de las flores. El agua iba despacio, y mi cabeza también.",
+   "Venían bicis por todos lados. Pasé diez minutos en una esquina y no crucé."
+  ],
+  "copenhagen": [
+   "Copenhague",
+   "Las casas de colores de Nyhavn",
+   "Me comí un pan dulce junto a los barcos. Aquí nadie tiene prisa, y yo tampoco.",
+   "El sol se fue a dormir por la tarde. ¡Yo quería seguir jugando! Extrañé mi casa."
+  ],
+  "stockholm": [
+   "Estocolmo",
+   "Coronas de flores en pleno verano",
+   "Todos bailaban alrededor del poste de flores, y me hicieron una corona. ¡Di mil vueltas!",
+   "A medianoche todavía era de día. Me tapé los ojos con las patas y ni así pude dormir."
+  ],
+  "oslo": [
+   "Oslo",
+   "Gofres junto al fiordo",
+   "Montañas, nieve y mar en una sola mirada. Respiré hondo y se me aclaró la cabeza.",
+   "El viento del mar me hizo estornudar siete veces. El gofre calentito fue mi mejor amigo."
+  ],
+  "helsinki": [
+   "Helsinki",
+   "Una sauna junto al lago",
+   "Primero mucho calor, después la brisa del lago. Se me aflojó todo. Tú también lo necesitas.",
+   "Hay tanto silencio que oí mi propia panza. Después de un rato quise hablar con alguien."
+  ],
+  "berlin": [
+   "Berlín",
+   "Mercado de invierno en la Puerta de Brandeburgo",
+   "Pan de jengibre, chocolate y lucecitas. Un día frío también puede ser así de cálido.",
+   "Es enorme. Me perdí tres veces y volví siguiendo el olor a jengibre."
+  ],
+  "munich": [
+   "Múnich",
+   "Un pretzel gigante frente al ayuntamiento viejo",
+   "¡El pretzel era más grande que mi cara! Ahora tengo fuerzas para todo.",
+   "Una mesa entera se puso a cantar. Terminé mi pretzel debajo de ella."
+  ],
+  "hamburg": [
+   "Hamburgo",
+   "Canales entre almacenes de ladrillo rojo",
+   "Los barcos iban y venían. Mirándolos, supe adónde quiero ir después.",
+   "Había niebla y yo saltaba con cada bocina de barco. Son muchos saltos."
+  ],
+  "vienna": [
+   "Viena",
+   "Un concierto y pastel de chocolate",
+   "Sonaron los violines y mi cola llevó el compás sola. Te guardé medio pastel.",
+   "Hay muchas reglas. Aguanté un estornudo durante todo el concierto."
+  ],
+  "prague": [
+   "Praga",
+   "El puente de Carlos al amanecer",
+   "Cuando salió el sol, el puente era solo mío. La ciudad parecía un cuento que despierta.",
+   "El empedrado me lastimó las patas y todo es subida. ¿En los cuentos nadie se cansa?"
+  ],
+  "budapest": [
+   "Budapest",
+   "Baño caliente al aire libre",
+   "Me quedé en el agua viendo el cielo rosa. Se me derritió el cansancio. Deberías probarlo.",
+   "Estuve demasiado rato y quedé blandito como un ravioli. Con un día me bastó."
+  ],
+  "zurich": [
+   "Zúrich",
+   "Cisnes en el lago y nieve en los Alpes",
+   "Agua clara y montañas justo enfrente. Aquí parece fácil decidir cosas.",
+   "Todo es puntualísimo. Llegué un minuto tarde y el barco ya no estaba."
+  ],
+  "barcelona": [
+   "Barcelona",
+   "Sol en un banco de mosaico",
+   "Bajo los naranjos el sol estaba perfecto. Tuve mil ideas y quiero contártelas todas.",
+   "¡Se cena a las diez! Tenía tanta hambre que olí todas las naranjas de la calle."
+  ],
+  "madrid": [
+   "Madrid",
+   "Churros con chocolate en la plaza",
+   "Alguien tocaba la guitarra y alguien bailaba. Yo tenía sueño, y de pronto ya no.",
+   "Al mediodía el suelo quemaba. Crucé la plaza de sombrita en sombrita."
+  ],
+  "lisbon": [
+   "Lisboa",
+   "Cuesta arriba en el tranvía amarillo",
+   "El tranvía tocó la campana y apareció el mar. Comí dos pastelitos de nata. Bueno, tres.",
+   "¡Todo son cuestas! Tres pasos arriba, dos abajo. Al final me recogió un tranvía."
+  ],
+  "rome": [
+   "Roma",
+   "Un helado junto al Coliseo",
+   "Las piedras antiguas seguían tibias. Las toqué y sentí que no hay prisa.",
+   "Muchas piedras y mucho sol. El helado se derretía más rápido de lo que yo comía."
+  ],
+  "venice": [
+   "Venecia",
+   "En góndola bajo los puentes",
+   "La barca se mecía y se me ablandó el corazón. Aquí hasta perderse es bonito.",
+   "Hay agua por todas partes y no solté la barca. Ya en tierra, todo se sigue moviendo."
+  ],
+  "florence": [
+   "Florencia",
+   "Pintar la cúpula roja",
+   "Pinté toda la tarde. El cuadro no es muy bueno, pero me siento feliz.",
+   "Demasiada belleza. En el tercer museo me dormí contra una columna."
+  ],
+  "athens": [
+   "Atenas",
+   "Olivos al pie del templo",
+   "Me senté bajo un olivo, con la brisa, y algunas cosas difíciles se volvieron sencillas.",
+   "Arriba no hay nada de sombra. Busqué la tuya y me acordé de que no estabas."
+  ],
+  "istanbul": [
+   "Estambul",
+   "Un vasito de té junto al Bósforo",
+   "Asia de este lado, Europa del otro, y yo con mi té, mirando las dos.",
+   "Entré al bazar por una lámpara y casi salgo con tres alfombras."
+  ],
+  "moscow": [
+   "Moscú",
+   "Cúpulas de colores en la nieve",
+   "Nieve sobre las cúpulas, como azúcar en un pastel. Me quedé mirando y no sentí frío.",
+   "Tengo hielo en los bigotes. Junto al samovar se está bien, así que no salgo más."
+  ],
+  "marrakesh": [
+   "Marrakech",
+   "El mercado de especias",
+   "Rojo, amarillo y naranja, en montañitas. Solo con olerlas me siento con más luz.",
+   "Las especias se me metieron en la nariz. Estornudé toda la calle y ya me conocen todos."
+  ],
+  "capetown": [
+   "Ciudad del Cabo",
+   "Casitas de colores bajo la Montaña de la Mesa",
+   "La montaña es plana, ¡y la nube le hace de mantel! Corrí toda la playa.",
+   "El viento me hizo caminar hacia atrás. Qué montaña tan linda. La vi abrazado a una valla."
+  ],
+  "nairobi": [
+   "Nairobi",
+   "Hierba dorada y acacias",
+   "El cielo es enorme y la hierba no termina. Aquí las penas chicas se hacen más chicas.",
+   "Yo solo quería sombra, y el árbol más cercano estaba a veinte minutos."
+  ],
+  "dubai": [
+   "Dubái",
+   "Atardecer en las dunas",
+   "Se fue el sol y se encendió la ciudad, como estrellas en el suelo. ¡Me siento capaz de todo!",
+   "La arena quemaba, así que fui a saltitos. Y de mirar las torres me duele el cuello."
+  ],
+  "mumbai": [
+   "Bombay",
+   "Un chai caliente junto al mar",
+   "Guirnaldas y sonrisas por todas partes, y un chai dulce. Hice diez amistades de golpe.",
+   "Mucha gente y muchas bocinas. Me tapé las orejas y me tomé mi chai."
+  ],
+  "jaipur": [
+   "Jaipur",
+   "El Palacio de los Vientos, todo rosa",
+   "¡La ciudad entera es rosa! El cielo estaba lleno de cometas y la mía subió altísimo.",
+   "Calor seco: me tomé seis tazones de agua. Tantas ventanas, y ni una brisa para mí."
+  ],
+  "kathmandu": [
+   "Katmandú",
+   "Banderas de oración junto a la estupa blanca",
+   "Las banderas se mueven como si pidieran deseos por todos. Yo pedí uno por ti.",
+   "Dos pasos y me quedo sin aire. Mejor miro las montañas sentado. No se van a ir."
+  ],
+  "bangkok": [
+   "Bangkok",
+   "Mangos en el mercado flotante",
+   "Barcas llenas de fruta y flores. Me regalaron un mango tan dulce que cerré los ojos.",
+   "Me derretí como un caramelo. Solo quería flotar en el agua con las barcas."
+  ],
+  "siemreap": [
+   "Siem Riep",
+   "Amanecer en Angkor Wat",
+   "Cuando llegó la luz, había otro templo en el agua. Todos callados. Yo también.",
+   "Nos levantamos a las cuatro para ver el amanecer. Después me dormí junto a los lotos."
+  ],
+  "hanoi": [
+   "Hanói",
+   "Bicis con flores en el barrio antiguo",
+   "Las bicis llevan jardines enteros, y junto al lago juegan ajedrez. El día va a buen paso.",
+   "Hay que cruzar la calle de una vez, sin parar. Tardé mucho en prepararme."
+  ],
+  "singapore": [
+   "Singapur",
+   "Los árboles que brillan al anochecer",
+   "¡Los árboles cantan y se encienden! Aquí todo está bien cuidado y me siento a salvo.",
+   "Afuera es verano y adentro es invierno. Mi pelo no sabe qué hacer."
+  ],
+  "kualalumpur": [
+   "Kuala Lumpur",
+   "Mercado nocturno bajo las torres gemelas",
+   "Se encendieron los faroles y todo olía rico. Tengo la panza redonda y estoy feliz.",
+   "Cada tarde llueve a la misma hora, y a esa hora me mojo. El humo de la parrilla me persigue."
+  ],
+  "jakarta": [
+   "Yakarta",
+   "Barcos pintados en el puerto viejo",
+   "Hay barcos de todos los colores, y un marinero me enseñó un nudo. ¡El mío es fuertísimo!",
+   "La fila de autos era larguísima. Yo iba a pie y pasé a doce."
+  ],
+  "taipei": [
+   "Taipéi",
+   "Farolillos volando junto a las colinas",
+   "Los farolillos subieron uno por uno. En el mío escribí tu nombre.",
+   "Hay tanta humedad que se me aplastó el pelo y parezco la mitad. El té de burbujas, eso sí, delicioso."
+  ],
+  "hongkong": [
+   "Hong Kong",
+   "Luces de la bahía y dim sum",
+   "Se encendió toda la otra orilla, como si alguien hubiera tirado estrellas. Cesta de cuatro.",
+   "Todos caminan rapidísimo. La gente me llevó a un sitio adonde yo no iba."
+  ],
+  "macau": [
+   "Macao",
+   "Tartaletas de huevo junto a la vieja fachada",
+   "Muros de piedra, calles con olas, tartaletas tibias. Hay una sorpresa cada pocos pasos.",
+   "Las noches brillan más que los días. No supe si era hora de dormir y me comí otra tartaleta."
+  ],
+  "sanya": [
+   "Sanya",
+   "Una hamaca entre palmeras",
+   "Las olas llegaban una por una. No hice nada de nada y me sentí feliz.",
+   "Tengo arena en el pelo. Me sacudí cinco veces y todavía me queda una playita."
+  ],
+  "xiamen": [
+   "Xiamen",
+   "Piano en una isla pequeña",
+   "Los árboles están rojos de flores y alguien tocaba el piano. Me quedé hasta que se fue el sol.",
+   "Las callecitas dan vueltas y vueltas. Vi al mismo gato cuatro veces. Él también andaba perdido."
+  ],
+  "guilin": [
+   "Guilin",
+   "Una balsa de bambú entre montañas",
+   "Montañas en el agua, agua entre montañas, y yo en medio. Floté hasta sentir calma.",
+   "La balsa es muy angosta y no me moví nada. Vi las montañas de reojo."
+  ],
+  "hangzhou": [
+   "Hangzhou",
+   "Un té junto al Lago del Oeste",
+   "Los sauces tocan el agua y el té ya no quema. Es un buen lugar para pensar algo importante.",
+   "Había tanta gente que hice fila para ver un loto."
+  ],
+  "suzhou": [
+   "Suzhou",
+   "Por la puerta redonda de la luna",
+   "Crucé la puerta y se acabó el ruido. Es perfecto para soñar despierto.",
+   "Di vueltas al jardín y vi la misma roca tres veces. Creo que se reía de mí."
+  ],
+  "chengdu": [
+   "Chengdu",
+   "Té en una silla de bambú",
+   "Me recosté y el tiempo se hizo lento. Luego olí la olla picante y me enderecé.",
+   "¡Cómo pica esa olla! Necesité dos teteras para recuperar la lengua."
+  ],
+  "xian": [
+   "Xi'an",
+   "Una cometa en la muralla",
+   "La muralla es ancha y firme, y corrí por arriba. Aquí piso con mucha seguridad.",
+   "Es larguísima. Creí que ya terminaba y solo llevaba una esquina."
+  ],
+  "beijing": [
+   "Pekín",
+   "Hojas doradas junto al Templo del Cielo",
+   "Cielo muy azul, hojas muy amarillas. Recogí la mejor para ti.",
+   "El aire es tan seco que saco chispas al tocar una puerta. Y todo queda lejísimos."
+  ],
+  "shanghai": [
+   "Shanghái",
+   "Atardecer en el Bund y dumplings con caldo",
+   "Casas viejas aquí, torres nuevas allá y un río brillante en medio. ¡Quiero empezar algo grande!",
+   "Comí muy rápido y me quemé la lengua. Aquí todo va deprisa, y me la contagió."
+  ],
+  "harbin": [
+   "Harbin",
+   "Un castillo de hielo que brilla",
+   "Todo un castillo de hielo, ¡y le encendieron los colores! Nariz fría, corazón tibio.",
+   "Se me congelaron las pestañas. Probé la fruta caramelizada, y todavía sigo probándola."
+  ],
+  "lhasa": [
+   "Lhasa",
+   "Cielo inmenso y cebada dorada",
+   "El cielo está tan cerca que muchas cosas de pronto parecen pequeñas y fáciles.",
+   "Tres escalones y un descanso. Las estrellas están cerquita, pero yo solo quiero acostarme."
+  ],
+  "seoul": [
+   "Seúl",
+   "Un palacio entre arces rojos",
+   "Las hojas cayeron en el tejado y en mi cabeza. La mía la dejé ahí.",
+   "El kimchi parecía muy tierno. No lo es. Mi lengua sigue bailando."
+  ],
+  "busan": [
+   "Busan",
+   "Casas de colores sobre el mar",
+   "Las casas parecen una caja de dulces, con el mar abajo. Conté colores todo el día.",
+   "Cuántas escaleras. Cuántas, cuántas. Al llegar arriba, primero dormí una siesta."
+  ],
+  "tokyo": [
+   "Tokio",
+   "Ramen bajo los cerezos",
+   "Un pétalo cayó en mi tazón y el cocinero dijo que trae suerte. Me tomé todo el caldo.",
+   "El mapa del metro parece un plato de fideos. Lo estudié un rato y me fui caminando."
+  ],
+  "kyoto": [
+   "Kioto",
+   "Por las puertas rojas",
+   "Con cada puerta había más silencio en mí. Al final solo oía las hojas.",
+   "Me arrodillé para el té y mis patas desaparecieron. Volvieron a los diez minutos."
+  ],
+  "osaka": [
+   "Osaka",
+   "Takoyaki al pie del castillo",
+   "El cocinero contaba chistes. No los entendí todos, pero me reí igual. ¡Qué gente divertida!",
+   "Por fuera está tibio y por dentro quema. Me engañó dos veces. Tres."
+  ],
+  "sapporo": [
+   "Sapporo",
+   "El Festival de la Nieve",
+   "¡Hay un palacio entero de hielo! Tengo las patas frías y el corazón calentito.",
+   "La nieve es más alta que yo. Entré y desaparecí. Me salvó el pompón del gorro."
+  ],
+  "sydney": [
+   "Sídney",
+   "Fuegos artificiales junto a la Ópera",
+   "Las luces caían al mar y contamos todos juntos. Pedí un deseo, y es sobre ti.",
+   "El sol quema, y una gaviota me quitó una papa frita. ¡Entera!"
+  ],
+  "melbourne": [
+   "Melbourne",
+   "Un tranvía y un buen café",
+   "Un tranvía lento, un café perfecto, un mural en cada callejón. Me quedaría unos días más.",
+   "Cuatro estaciones en un día. Llevé bufanda y no paraguas, y todo me tocó al revés."
+  ],
+  "auckland": [
+   "Auckland",
+   "Veleros y un volcán verde",
+   "Hierba suave y mar azul. Rodé dos veces. Aquí hasta la respiración es más larga.",
+   "Está lejísimos. Cuando yo despierto, tú duermes. Te extraño un poquito."
+  ],
+  "rio": [
+   "Río de Janeiro",
+   "Bailar con los tambores junto a la bahía",
+   "Sonaron los tambores y mis patas se movieron solas. ¡Sé bailar! Y tú también.",
+   "La música no paró nunca. A mitad de un baile me senté y me dormí."
+  ],
+  "buenosaires": [
+   "Buenos Aires",
+   "Tango bajo las jacarandas",
+   "Pétalos morados por toda la calle y una música lenta que parecía contar un cuento.",
+   "El tango tenía tanto sentimiento que lloré, y ni siquiera sé por qué."
+  ],
+  "mexicocity": [
+   "Ciudad de México",
+   "La plaza de los cempasúchiles",
+   "Flores naranjas y papel picado por toda la calle. Se me quitó el sueño al instante.",
+   "Está más alto de lo que parece y me quedé sin aire. El chile también pica más de lo que parece."
+  ],
+  "havana": [
+   "La Habana",
+   "Un carro antiguo junto al mar",
+   "Un carro turquesa me llevó por el malecón y una ola me mojó la cara. ¡Qué gusto!",
+   "Mucho sol, mucha música, y el carro se descompuso. Ayudé a empujar un poquito."
+  ],
+  "cancun": [
+   "Cancún",
+   "Arena blanca y una pirámide pequeña",
+   "El mar tiene siete azules. Los conté. En la hamaca no hay nada que pensar.",
+   "Se me olvidó el protector en las orejas. Ahora las tengo rosas."
+  ],
+  "lima": [
+   "Lima",
+   "Parapentes sobre el acantilado",
+   "Salen flotando como pájaros de colores. Mirarlos me dio un poco más de valor.",
+   "El cielo estuvo gris todo el día, pero las mantas abrigan. Me envolví y miré la neblina."
+  ],
+  "newyork": [
+   "Nueva York",
+   "Central Park en otoño",
+   "Hojas rojas delante y torres altas detrás. Aquí siento que todo se puede intentar.",
+   "Todo va más rápido que yo, hasta las ardillas. Una me quitó el pan del hot dog."
+  ],
+  "sanfrancisco": [
+   "San Francisco",
+   "El Golden Gate entre la niebla",
+   "Se levantó la niebla y ahí estaba el puente. Hay cosas así: se espera un poquito.",
+   "¡Necesité abrigo en verano! Luego resbalé cuesta abajo, directo a una panadería."
+  ],
+  "losangeles": [
+   "Los Ángeles",
+   "El muelle al atardecer",
+   "El cielo estaba rosa y la rueda acababa de encenderse. Soñé algo muy grande.",
+   "Para todo hace falta carro. Pasé dos horas en uno y vi muchos otros carros."
+  ],
+  "lasvegas": [
+   "Las Vegas",
+   "Fuentes y luces en el desierto",
+   "A medianoche brilla como de día y las fuentes bailan. ¡A mí también me brillan los ojos!",
+   "Hay tanta luz que dormí con antifaz. Y mis sueños seguían parpadeando."
+  ],
+  "honolulu": [
+   "Honolulu",
+   "Ukelele al pie de Diamond Head",
+   "Me pusieron un collar de flores y las olas llevaban el ritmo. Te habría hecho sonreír.",
+   "Aguanté tres segundos en la tabla y tragué tres sorbos de mar. Lo mío es la arena."
+  ],
+  "montreal": [
+   "Montreal",
+   "Hojas de arce y miel de maple",
+   "Las hojas parecen llamitas. Comí panqueques calientes con maple, muy en serio.",
+   "Apenas es octubre y ya se me metió el viento en el pelo. Abracé el frasco de maple."
+  ],
+  "paris": [
+   "París",
+   "Cruasanes junto a la torre",
+   "Me senté una hora junto al río y nadie me apuró. Ojalá estuvieras aquí.",
+   "La fila para la torre era larguísima. Cuando me tocó, ya no quedaba cruasán."
+  ],
+  "reykjavik": [
+   "Reikiavik",
+   "Auroras sobre la gran iglesia",
+   "Todo el cielo bailaba. Aquí me sentí con mucha energía, y creo que tú también.",
+   "Esperé hasta medianoche pataleando de frío. Cuando salió la aurora, justo estornudé."
+  ],
+  "cairo": [
+   "El Cairo",
+   "Las pirámides y la Esfinge",
+   "Más de cuatro mil años, y ahí sigue, tan tranquila. Me senté yo también. Qué paz.",
+   "¡Qué grandioso y qué calor! Me cansé a los diez pasos. Mejor miramos la foto."
+  ]
+ },
+ "friends": {
+  "甲子": "Me dijo que pusiera un deseo en el barco y lo soltara en el río. El barco es mío. El deseo es tuyo.",
+  "乙丑": "Este brote brilla de noche. Hasta lo más pequeño está creciendo, me dijo.",
+  "丙寅": "Quiso enseñarme a silbar y solo me salió aire. Dijo que esto me ayudaría.",
+  "丁卯": "Tiene una fila de faroles en la puerta. Me dio uno para que el camino a casa tenga luz.",
+  "戊辰": "Guardó esta perla para alguien que sepa mirar despacio. Dijo que eres tú.",
+  "己巳": "Secó las flores de todo un verano. Huélelas en invierno y el verano vuelve.",
+  "庚午": "Póntela en la oreja y canta. Mi amistad cantó también, un poquito desafinada.",
+  "辛未": "Jugamos a las canicas en el suelo. Me ganó cinco veces y luego me las regaló todas.",
+  "壬申": "Buscó en el río toda la tarde y dijo que esta piedra se me parece: redonda y de fiar.",
+  "癸酉": "Dijo que este color es como el agua de su casa. Me lo ató con sus propias aletas.",
+  "甲戌": "Dio un salto y atrapó esta hoja antes de que tocara el suelo. Esas son las de la suerte.",
+  "乙亥": "Me esperó bajo un árbol después de la lluvia, solo para enseñarme este hongo.",
+  "丙子": "Llovía con sol, así que salió corriendo y llenó una botella de arcoíris. Ciérrala bien.",
+  "丁丑": "Compartimos un tronco sin decir nada durante mucho rato. Fue precioso.",
+  "戊寅": "Me hizo una taza con una bellota. El agua sabe un poquito a bosque.",
+  "己卯": "Ponla junto a la almohada cuando no puedas dormir. Las flores contarán ovejas por ti.",
+  "庚辰": "Esta brújula no señala el norte, sino a quien extrañas. Todo el camino señaló a casa.",
+  "辛巳": "Encontró esta pluma donde se pone el sol. Todavía está tibia.",
+  "壬午": "Me enseñó a oír el mar en una caracola. Te oí reír. De verdad.",
+  "癸未": "Me cubrió con el paraguas y se mojó la mitad. Después me lo regaló.",
+  "甲申": "Había tanto viento que casi salimos volando. Me quedé con la cometa.",
+  "乙酉": "Se miró un buen rato en el lago y dijo que a mí me queda mejor.",
+  "丙戌": "Las castañas aún quemaban y me las peló una por una. Las demás son para ti.",
+  "丁亥": "Oscureció temprano. Me acercó la vela y dijo: escribe sin prisa.",
+  "戊子": "Llovió y saltamos en todos los charcos. En todos.",
+  "己丑": "Guardó estas semillas todo el invierno y me dio la mitad. La primavera se espera mejor entre dos.",
+  "庚寅": "Perder un botón no es tan malo, dijo. Así eliges otro que te guste más.",
+  "辛卯": "Cantó, y se cayó un pedacito de luna. Lo atrapé para ti.",
+  "壬辰": "Corrimos toda la noche detrás de la aurora. Llenó una botella para ti.",
+  "癸巳": "¿No hay viento? Pues corre, dijo, y lo haces tú. Corrimos toda la tarde.",
+  "甲午": "Me dio las dos más dulces. Me comí una. La otra es tuya.",
+  "乙未": "Tenía la cara llena de fresa y decía que no se había comido ninguna.",
+  "丙申": "Es su pluma más bonita. Cuando salen nuevas, dijo, las viejas son para los amigos.",
+  "丁酉": "No le gustan los cuartos muy claros y usa esta lunita. Dijo que tú la necesitas más.",
+  "戊戌": "Guardó este té durante años, para una tarde en que alguien pudiera tomarlo despacio.",
+  "己亥": "Preparó el té y yo miré las nubes. Tras la última taza, me envolvió la tetera.",
+  "庚子": "Halló esta llave en el ático. Abre una puerta que llevas tiempo queriendo abrir, dijo.",
+  "辛丑": "Guarda estrellas en un frasco y me dio la más brillante. Mírala cuando no puedas dormir.",
+  "壬寅": "El bosque estaba oscuro. Llevó esta lámpara y me acompañó hasta el camino.",
+  "癸卯": "Dobló papel toda la mañana y dijo que esta vuela mejor. La traje bien abrigada.",
+  "甲辰": "Cuando suena esta campana, alguien piensa en ti. ¡Sonó todo el camino!",
+  "乙巳": "Me abanicó toda la tarde. Creo que el loto del abanico se abrió un poco.",
+  "丙午": "Fresa, limón y pistacho. Me dijo que eligiera uno. Elegí todos.",
+  "丁未": "Horneó corazones. Uno salió con una grieta, se lo comió y dijo que era el mejor.",
+  "戊申": "La arena sube. Ve un poco más despacio, dijo, y lo bueno dura más.",
+  "己酉": "Tres vueltas y el arbolito gira. También bailó, con su cola como un vestido.",
+  "庚戌": "Tiene manos muy chiquitas y teje muy despacio. Uno es más grande que el otro. Me encantan los dos.",
+  "辛亥": "La agitas y nieva. La luz de la casita no se apaga. Dijo que es para ti.",
+  "壬子": "Conoce todas las estrellas, y en el mapa marcó la tuya.",
+  "癸丑": "Hizo la taza a mano. El sol le salió torcido, y dijo que un sol torcido calienta igual.",
+  "甲寅": "Todo lo que pinta este pincel brilla. Me pintó la nariz y todavía no se quita.",
+  "乙卯": "El sol pegaba fuerte y me prestó su sombrero. Luego dijo: ¡quédatelo!",
+  "丙辰": "Atrapó una nube después de la lluvia. Si tienes un mal día, dijo, abre la caja.",
+  "丁巳": "Partió su pastel de luna y me dio la mitad más grande. Este entero es para ti.",
+  "戊午": "Dijo que trae una vida larga y feliz. No me lo comí. Lo guardé para ti.",
+  "己未": "Fuimos a los campos de flores y volvimos muy pegajosos. ¡Qué bien huele la miel!",
+  "庚申": "Siempre lo llevaba encima, por eso la piedra está tibia. Dijo que ahora te cuide a ti.",
+  "辛酉": "Lo buscó un año entero. La suerte crece cuando la regalas, dijo.",
+  "壬戌": "Cargar la casa cansa, dijo. Cuando me canso, duermo sobre las estrellas.",
+  "癸亥": "Me rodó el ovillo y yo se lo devolví rodando. Así todo el día.",
+  "santa": "Tenía dos y dijo que uno siempre fue para mí. ¿Me veo navideño?",
+  "lion": "Sonaron los tambores y me lo puso en la cabeza. Así la buena suerte me reconoce.",
+  "fu": "Rojo para un buen año, dijo. Y me dio dos vueltas.",
+  "heart": "Hoy todos merecen un corazón, dijo. Me dio dos. Uno es tuyo.",
+  "night": "Jugamos a los fantasmas en el bosque. No asusté a nadie, ¡pero mira cómo vuela!",
+  "moon": "Vimos la luna y me puso esto en la cabeza. Lo importante es verla con alguien, dijo.",
+  "party": "¡Todos saben que ya casi es tu cumpleaños! Me puse el gorro y soplé una vela por ti. ¡Feliz cumpleaños!"
+ },
+ "gifts": {
+  "pine": "Piña con lazo",
+  "star": "Estrella en un frasco",
+  "bell": "Campana de la luna",
+  "shell": "Caracola rosa",
+  "maple": "Marcapáginas de arce",
+  "acorn": "Taza de bellota",
+  "pebble": "Piedra de río",
+  "feather": "Pluma celeste",
+  "honey": "Tarro de miel",
+  "berry": "Tres fresas",
+  "mitten": "Mitones de lana",
+  "tea": "Lata de té de flores",
+  "whistle": "Silbato de madera",
+  "boat": "Barco de papel",
+  "candle": "Vela de cera de abeja",
+  "marble": "Canicas de vidrio",
+  "cookie": "Galleta de corazón",
+  "bouquet": "Flores secas",
+  "yarn": "Ovillo color coral",
+  "mushroom": "Hongo rojo",
+  "seeds": "Saquito de semillas",
+  "teapot": "Tetera azul y blanca",
+  "chestnut": "Castañas asadas",
+  "lavender": "Saquito de lavanda",
+  "umbrella": "Paraguas de papel",
+  "kite": "Cometa naranja",
+  "cup": "Taza con un sol",
+  "orange": "Dos mandarinas",
+  "fan": "Abanico con un loto",
+  "crane": "Grulla de papel",
+  "mooncake": "Pastel de luna",
+  "macaron": "Tres macarons",
+  "pinwheel": "Rehilete de colores",
+  "lantern": "Farolito rojo",
+  "button": "Tres botones",
+  "peach": "Durazno de larga vida",
+  "cloud": "Nube en una caja",
+  "rainbow": "Arcoíris en botella",
+  "moonlamp": "Lámpara de luna",
+  "singshell": "Caracola que canta",
+  "compass": "Brújula del corazón",
+  "musicbox": "Cajita de música del árbol dorado",
+  "globe": "Casita con nieve",
+  "key": "Llave de trébol",
+  "firefly": "Farol de luciérnagas",
+  "pillow": "Almohada de estrellas",
+  "hourglass": "Reloj de arena al revés",
+  "seedling": "Brote que brilla",
+  "paintbrush": "Pincel arcoíris",
+  "goldclover": "Trébol de oro",
+  "crystalmoon": "Luna de cristal",
+  "pearl": "Perla de loto",
+  "starmap": "Mapa de estrellas",
+  "aurora": "Aurora en botella",
+  "phoenix": "Pluma de fénix",
+  "jade": "Amuleto de jade"
+ },
+ "moods": [
+  [
+   "Caminante, no hay camino,\nse hace camino al andar.",
+   "Antonio Machado",
+   "Hoy no llevaba mapa y llegué a un sitio precioso."
+  ],
+  [
+   "Nada te turbe,\nnada te espante,\ntodo se pasa.",
+   "Santa Teresa de Jesús",
+   "También se pasó la lluvia de esta mañana."
+  ],
+  [
+   "Cultivo una rosa blanca,\nen julio como en enero",
+   "José Martí",
+   "Te guardé un pétalo entre dos hojas."
+  ],
+  [
+   "Volverán las oscuras golondrinas\nen tu balcón sus nidos a colgar",
+   "Gustavo Adolfo Bécquer",
+   "Si las ves antes que yo, salúdalas."
+  ],
+  [
+   "que toda la vida es sueño,\ny los sueños, sueños son.",
+   "Pedro Calderón de la Barca",
+   "Entonces voy a dormir otro ratito."
+  ],
+  [
+   "Verde que te quiero verde.\nVerde viento. Verdes ramas.",
+   "Federico García Lorca",
+   "Aquí todo es así. Hasta mis patas."
+  ],
+  [
+   "Margarita, está linda la mar,\ny el viento",
+   "Rubén Darío",
+   "No me llamo Margarita, pero es verdad."
+  ],
+  [
+   "la música callada,\nla soledad sonora",
+   "San Juan de la Cruz",
+   "Me quedé muy quieto y la oí."
+  ],
+  [
+   "¡Qué descansada vida\nla del que huye del mundanal ruido!",
+   "Fray Luis de León",
+   "Hoy solo oí un arroyo y un grillo."
+  ],
+  [
+   "¡Vida, nada me debes!\n¡Vida, estamos en paz!",
+   "Amado Nervo",
+   "Lo pensé mirando cómo se iba el sol."
+  ],
+  [
+   "Hoy es siempre todavía.",
+   "Antonio Machado",
+   "Todavía hay tiempo. Me gusta esa palabra."
+  ],
+  [
+   "Hoy la tierra y los cielos me sonríen,\nhoy llega al fondo de mi alma el sol",
+   "Gustavo Adolfo Bécquer",
+   "Ojalá hoy te sonrían a ti también."
+  ],
+  [
+   "Conocí un río que nunca tiene prisa.\nHa estado en más lugares que nadie.",
+   "",
+   ""
+  ],
+  [
+   "Hoy no pasó nada.\nMe tumbé en la hierba un buen rato, y estuvo bien.",
+   "",
+   ""
+  ],
+  [
+   "La flor no sabe qué día se abrirá,\npor eso disfruta del sol cada día.",
+   "",
+   ""
+  ],
+  [
+   "Hay palabras que no corren prisa.\nPrimero se guardan un rato al calor.",
+   "",
+   ""
+  ],
+  [
+   "Conté estrellas y me perdí tres veces.\nVolver a empezar no es tan difícil.",
+   "",
+   ""
+  ],
+  [
+   "El viento se llevó mi sombrero.\nCorrí un poco y luego me quedé mirando el viento.",
+   "",
+   ""
+  ],
+  [
+   "En invierno el árbol parece no hacer nada.\nEstá echando raíces.",
+   "",
+   ""
+  ],
+  [
+   "Vi una farola que alumbra solo un trocito de camino.\nA quien anda de noche le basta.",
+   "",
+   ""
+  ],
+  [
+   "La prisa de los demás es de su camino.\nEl mío tiene flores.",
+   "",
+   ""
+  ],
+  [
+   "Hoy eché de menos la casa.\nSerá que hay alguien a quien echar de menos.",
+   "",
+   ""
+  ],
+  [
+   "Después de la lluvia, un charco guardaba todo el cielo.\nTambién mirando al suelo se ve el azul.",
+   "",
+   ""
+  ],
+  [
+   "Escribí mis preocupaciones en la arena.\nEl mar vino a leerlas y se las llevó.",
+   "",
+   ""
+  ],
+  [
+   "La cima era preciosa.\nPero lo que recuerdo es la sopa a mitad de camino.",
+   "",
+   ""
+  ],
+  [
+   "Un caracol me preguntó si tenía prisa. Le dije que no.\n«Entonces vamos por el mismo camino», me dijo.",
+   "",
+   ""
+  ],
+  [
+   "Comer bien y dormir bien:\nno conozco talento más grande.",
+   "",
+   ""
+  ],
+  [
+   "La luna no está llena todas las noches.\nY brilla igual.",
+   "",
+   ""
+  ],
+  [
+   "Hoy me equivoqué en una cosita.\nEl atardecer fue bonito de todos modos.",
+   "",
+   ""
+  ],
+  [
+   "Caminé muy lejos para descubrir\nque mi lugar favorito está a tu lado.",
+   "",
+   ""
+  ]
+ ]
+}

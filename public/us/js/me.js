@@ -1,5 +1,5 @@
 import { allowAI } from './ai-permissions.js';
-import { petSrc, petName, openPet } from './pet.js';
+import { petPic, petName, openPet } from './pet.js';
 import { openChat } from './chat.js';
 import { TYPE as CAREER_TYPE } from './career.js';
 import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits.js';
@@ -63,7 +63,7 @@ function sigState() {
   };
   const seen = store.get('sigSeen') || {};
   // the companion greets you first each day; once you have talked, anything new leads, and it comes back when nothing is
-  const lead = ['bday', 'gift', 'career', 'pet', 'song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k] && (k !== 'gift' || news.gift.startsWith('due'))) || (news.pet ? 'pet' : news.read ? 'read' : 'song');
+  const lead = ['bday', 'gift', 'pet', 'career', 'song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k] && (k !== 'gift' || news.gift.startsWith('due'))) || (news.pet ? 'pet' : news.read ? 'read' : 'song');
   return { month, member, gLeft, song: song?.key === `${S.me.user.id}|${month}` && (member ? song.m === month : true) ? song : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, bday, news, seen, lead };
 }
 // The companion's card: it bobs and blinks, says a line for today, and offers questions to ask it. Tapping it gets
@@ -77,7 +77,7 @@ const dayN = (day) => Number(day.replaceAll('-', ''));
 function petLead() {
   const p = S.me.pet, n = dayN(localDay()), qs = [0, 1, 2].map((i) => PET_QS[(n + i * 2) % PET_QS.length]);
   return `<div class="sg-lead sg-l-pet" id="sigLead" data-k="pet" role="group" aria-label="${esc(petName(p))}">
-      <button type="button" class="pl-pet" id="plPet" aria-label="${esc(t('Pat {name}', { name: petName(p) }))}"><img src="${petSrc(p)}" alt="" width="320" height="320"><span class="pl-love" aria-hidden="true"></span></button>
+      <button type="button" class="pl-pet" id="plPet" aria-label="${esc(t('Pat {name}', { name: petName(p) }))}">${petPic(p)}<span class="pl-love" aria-hidden="true"></span></button>
       <div class="pl-x">
         <small><b>${esc(petName(p))}</b><span class="ai-tag">AI</span><button type="button" class="pl-why" id="plWhy">${t('Why this one?')}</button></small>
         <button type="button" class="pl-say" id="plSay"><span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-txt" data-t="${esc(t(PET_SAYS[n % PET_SAYS.length]))}"></span></button>
@@ -132,8 +132,8 @@ function bindSigPet() { $('#sigPet')?.addEventListener('click', () => { track('u
 // a new name or look shows on the member card right away
 document.addEventListener('pet-changed', () => {
   const p = S.me?.pet; if (!p) return;
-  const b = $('#sigPet'); if (b) { b.querySelector('img').src = petSrc(p); b.querySelector('small').textContent = petName(p); }
-  const l = $('#sigLead.sg-l-pet'); if (l) { l.querySelector('.pl-pet img').src = petSrc(p); l.querySelector('.pl-x small b').textContent = petName(p); }
+  const b = $('#sigPet'); if (b) { b.querySelector('.si-c').innerHTML = petPic(p, 'si-pic'); b.querySelector('small').textContent = petName(p); }
+  const l = $('#sigLead.sg-l-pet'); if (l) { l.querySelector('.pl-pet > img, .pl-pet > .pw-box').outerHTML = petPic(p); l.querySelector('.pl-x small b').textContent = petName(p); }
 });
 function sigIcons(s) {
   const dot = (k) => (s.news[k] && k !== s.lead && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
@@ -149,7 +149,7 @@ function sigIcons(s) {
   ];
   // your companion comes first: the one icon that is yours alone; it opens its sheet (members switch and dress it up)
   const p = S.me?.pet;
-  const petIcon = p && s.lead !== 'pet' ? `<button type="button" class="si si-pet" id="sigPet"><span class="si-c"><img class="si-pic" src="${petSrc(p)}" alt="" width="46" height="46"></span><small>${esc(petName(p))}</small></button>` : '';
+  const petIcon = p && s.lead !== 'pet' ? `<button type="button" class="si si-pet" id="sigPet"><span class="si-c">${petPic(p, 'si-pic')}</span><small>${esc(petName(p))}</small></button>` : '';
   return petIcon + all.filter(([k]) => k !== (s.lead === 'bday' ? 'match' : s.lead)).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${dot(k)}</span><small>${label}</small></a>`).join('');
 }
 function signature() {

@@ -32,7 +32,7 @@ export function zoneOffset(timeZone, utcMs) {
 }
 
 // 时区里的钟表时间 → 世界时毫秒。偏移取决于时刻本身，所以迭代几次；跳过的夏令时小时取后一个偏移。
-function wallToUtc({ year, month, day, hour, minute }, timeZone) {
+export function wallToUtc({ year, month, day, hour, minute }, timeZone) {
   const naive = Date.UTC(year, month - 1, day, hour, minute);
   let utc = naive - zoneOffset(timeZone, naive) * MINUTE;
   for (let i = 0; i < 3; i++) {

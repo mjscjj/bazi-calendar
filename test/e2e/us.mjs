@@ -148,13 +148,15 @@ if (await p.$('.reading')) {
     await p.reload(); await p.waitForSelector('#orc .rd-title'); check(rx('Bad luck, sent away').test(await p.textContent('#orc .rd-title')), 'still burned after a reload'); await shot(p, 'o9-burned', true);
   } }
 else console.log('oracle ended in:', (await p.$('#begin')) ? 'rephrase' : 'closed for today');
+step('mailbox'); await p.goto(base + '#/today'); await p.waitForSelector('#pmBox.pm-is-mail'); await p.$eval('#pmBox', (x) => x.click()); await p.waitForSelector('.pm-letter .pm-photo'); check((await p.textContent('.pm-letter .pm-t p')).length > 20, 'the first postcard opens'); await p.waitForTimeout(1500);
+await p.$eval('.pm-letter .x', (x) => x.click()); await p.waitForSelector('.pm-road #pmOut'); check(await p.locator('.pm-grid button').count() === 1, 'then the mailbox shows the clover it needs and keeps the letter'); await p.$eval('.pm-panel .x', (x) => x.click());
 step('grow your luck'); await p.goto(base + '#/oracle?tab=grow'); await p.waitForSelector('#growSec:not([hidden]) #logKind'); await p.waitForFunction(() => document.querySelector('#kindSub')?.textContent);
 const kind = async (t) => { await p.click('#logKind'); await p.fill('#kt', t); await p.click('#kSave'); await p.waitForFunction(() => document.querySelector('#sheet').hidden); await p.waitForTimeout(400); };
 for (const t of ['Called my mom', 'Brought a coworker coffee', 'Thanked the bus driver']) await kind(t);
-await p.waitForSelector('#kindAll:not([hidden])'); check((await p.$$('#leafDots i.on')).length === 3, '3 kind acts counted in the card (this week)');
+await p.waitForSelector('#kindAll:not([hidden])'); check((await p.$$('#leafDots i.on')).length === 3, '3 kind acts counted in the card');
 await p.click('#kindAll'); await p.waitForSelector('#khList .lk-hrow'); check(await p.locator('#khList .lk-hrow').count() === 3 && await p.locator('#khList .lk-hdate:not(.none)').count() === 1 && await p.locator('#khList .lk-htime').count() === 3, 'history: one date leaf for the day, three acts, each with a time');
 await p.click('#khList button.lk-hrow'); await p.fill('#ke', 'Edited kind act'); await p.click('#kOk'); await p.waitForFunction(() => /Edited kind act/.test(document.querySelector('#khList').textContent)); check(true, 'a kind act can be edited'); await shot(p, 'l1b-kind-history'); await p.click('#sheet .x'); await p.waitForTimeout(300);
- check(await p.locator('#clover .lk-leaf.on').count() === 3, 'three clover leaves have grown'); check((await p.textContent('#logKind')).includes(tx('tomorrow')) && await p.$eval('#logKind', (x) => x.disabled), 'up to 3 a day'); await shot(p, 'l1-kind3', true);
+ check(await p.locator('#clover .lk-leaf.on').count() === 3, 'three clover leaves have grown'); check(!(await p.$eval('#logKind', (x) => x.disabled)), 'no daily limit on kind acts'); await shot(p, 'l1-kind3', true);
 if (dbPath) {
   // 把今天记的 3 件挪到昨天，再记 1 件，四叶草长满，换福袋
   const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(dbPath); const u = db.prepare('SELECT id FROM users WHERE username = ?').get(AMY);

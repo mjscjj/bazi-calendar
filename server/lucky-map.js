@@ -132,7 +132,7 @@ export const matchTeaser = ({ score, sum, good, bad, ...rest }) => ({ ...rest, l
 
 // 战乱或多国劝阻前往的国家（2026-12 定，局势变了就改这里）：不推荐去住、去玩。住在本国的人照常推荐本国的；自己搜、自己加也照常能看
 const RISKY = new Set('AF BF BY CD CF HT IQ IR KP LB LY ML MM NE PK PS RU SD SO SS SY TD UA VE YE'.split(' '));
-const advisable = (p, home) => !RISKY.has(p.cc) || p.cc === home.cc;
+export const advisable = (p, home) => !RISKY.has(p.cc) || p.cc === home.cc;
 
 // els：幸运元素，按重要程度排（第一个是主方位，第二个是次方位）。
 // 挑地方。每一档里主方位挑 4 个、次方位挑 3 个；元素有两个方位的（土）两头轮着挑。挑的时候彼此隔开、远行每个国家最多两个，免得挤在一处。
