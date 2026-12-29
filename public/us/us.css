@@ -1415,3 +1415,4 @@ button.si { border: 0; background: none; padding: 0; cursor: pointer; font: inhe
 @media (prefers-reduced-motion: reduce) { .pm-road .pm-walker, .pm-road .pm-w2 { animation: none !important; } }
 .pm-two .pm-bub { left: 12.5%; width: 41%; } .pm-two .pm-bub2 { left: 45.5%; }
 .pm-m-fly > .pm-bg { object-position: 50% 100%; transform: scale(1.1); transform-origin: 50% 100%; }
+.pm-road .pm-say { z-index: 3; }
