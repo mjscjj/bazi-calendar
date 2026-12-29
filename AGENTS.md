@@ -48,6 +48,7 @@
 
 - 口径和对账都在 `server/ads.js`：来源由 `public/us/js/origin.js` 从链接的 `utm_*` 读，跟着每个事件上报；搜索落地页不加载应用，用 `public/us/js/visit.js` 记。注册时把 30 天内最后一次来源存进 `users.last_src`。
 - 视频的专用链接是 `utm_medium=video&utm_content=<视频编号>`（准确）；主页链接是 `utm_medium=bio`，算给当时最新的一条视频（页面标「估算」）。广告链接用 `utm_medium=paid`。
+- 视频的播放、流量来源、观众等明细没有官方接口，是从 TikTok 创作者后台读出来，再用 `scripts/import-videos.mjs` 在美国站服务器上写入（走后台接口）；存在 `ad_videos.detail`，字段见 `server/ads.js` 的 `cleanDetail`。
 - TikTok 的点击编号（ttclid）只记有没有，不存内容；隐私政策写了来源不交给广告平台，要回传给平台得先改隐私政策。
 - 广告花费自动同步（`server/tiktok-ads.js`）要在 `/etc/flowday.env` 配 `TIKTOK_ADS_TOKEN`、`TIKTOK_ADVERTISER_ID`，没配就不跑；还没用真实广告账户验证过。
 

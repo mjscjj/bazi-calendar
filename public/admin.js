@@ -306,13 +306,42 @@ function adCells(x) {
 }
 function num0(v) { return v == null ? '<span class="sub2">—</span>' : v.toLocaleString('en-US'); }
 var adVideos = [];
+var TRAFFIC = { 'For You': '推荐', 'Personal Profile': '个人主页', Search: '搜索', Following: '关注', Follow: '关注', Sound: '音乐', Music: '音乐', Others: '其他', Other: '其他', 'Direct Message': '私信', Hashtag: '话题' }, GENDER = { female_vv: '女性', male_vv: '男性', other_vv: '其他' };
+var regionName = (function () { var n; try { n = new Intl.DisplayNames(['zh-CN'], { type: 'region' }); } catch (e) {} return function (k) { try { return n && /^[A-Z]{2}$/.test(k) ? n.of(k) : /^others?$/i.test(k) ? '其他' : k; } catch (e) { return k; } }; })();
+function p1(v) { return v == null ? '—' : v > 0 && v < 0.001 ? '<0.1%' : (v * 100).toFixed(1).replace('.0', '') + '%'; }
+function shares(title, rows, name) {
+  return '<div class="chart"><h3>' + title + '</h3>' + (rows && rows.length ? '<div class="funnel">' + rows.filter(function (x) { return x[1] > 0; }).sort(function (a, b) { var o = function (x) { return /^others?(_vv)?$/i.test(x[0]) ? 1 : 0; }; return title === '年龄' ? 0 : o(a) - o(b) || b[1] - a[1]; }).slice(0, 12).map(function (x) { return '<div class="fr"><span>' + esc(name ? name(x[0]) : x[0]) + '</span><span class="fbar2"><i style="width:' + Math.min(100, x[1] * 100).toFixed(1) + '%"></i></span><b>' + p1(x[1]) + '</b><small></small></div>'; }).join('') + '</div>' : '<p class="sub2">平台还没给出数据</p>') + '</div>';
+}
+function lineChart(title, pts, label, fmt, top) {
+  if (!pts || pts.length < 2) return '<div class="chart"><h3>' + title + '</h3><p class="sub2">平台还没给出数据</p></div>';
+  var W = 560, H = 150, L = 38, B = 18, max = top || Math.max.apply(null, [1].concat(pts.map(function (p) { return p[1]; }))), x = function (i) { return L + i / (pts.length - 1) * (W - L - 8); }, y = function (v) { return (H - B) * (1 - Math.min(v, max) / max) + 4; };
+  var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(p[1]).toFixed(1); }).join(''), step = Math.max(1, Math.ceil(pts.length / 6)), h = '';
+  [0, 0.5, 1].forEach(function (f) { h += '<line x1="' + L + '" x2="' + W + '" y1="' + y(max * f) + '" y2="' + y(max * f) + '" stroke="var(--line)"/><text class="ax" x="' + (L - 6) + '" y="' + (y(max * f) + 3) + '" text-anchor="end">' + fmt(max * f) + '</text>'; });
+  pts.forEach(function (p, i) { if (i % step === 0) h += '<text class="ax" x="' + x(i) + '" y="' + (H + 2) + '" text-anchor="' + (i ? 'middle' : 'start') + '">' + label(p[0], i) + '</text>'; h += '<circle cx="' + x(i) + '" cy="' + y(p[1]) + '" r="' + (pts.length > 30 ? 5 : 3) + '" fill="' + (pts.length > 30 ? 'transparent' : 'var(--accent)') + '"><title>' + label(p[0], i) + '：' + fmt(p[1]) + '</title></circle>'; });
+  return '<div class="chart"><h3>' + title + '</h3><svg viewBox="0 0 ' + W + ' ' + (H + 6) + '" role="img" aria-label="' + esc(title) + '"><path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2"/>' + h + '</svg></div>';
+}
+function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + pad(s % 60); }
+function videoDetail(v) {
+  var d = v.detail, link = '<a href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">在平台上看 ↗</a>';
+  if (!d) return '<p class="sub2">还没读到这条的明细。' + link + '</p>';
+  var one = d.retention.filter(function (p) { return p[0] === 3; })[0], hour = d.trend.unit === 1;
+  return '<p class="sub2 vdesc">' + esc(d.desc) + ' ' + link + '</p><div class="kpis">' + kpi('平均观看', d.avg == null ? '—' : d.avg.toFixed(1) + ' 秒', d.sec ? '视频长 ' + mmss(d.sec) : '') + kpi('看完整条', p1(d.finish), one ? '第 3 秒还剩 ' + p1(one[1]) : '') + kpi('观众数', num0(d.viewers), d.fresh == null ? '' : '新观众 ' + p1(d.fresh)) + kpi('新增粉丝', num0(d.fans), '收藏 ' + (d.saves || 0) + ' · 分享 ' + (v.shares || 0)) + '</div>'
+    + '<div class="charts">' + lineChart(hour ? '发布后每小时播放' : '发布后每天播放', d.trend.list, function (t, i) { return hour ? i + 'h' : bj(t * 1000).slice(0, 5); }, function (n) { return Math.round(n); }) + lineChart('观众留存（还在看的比例）', d.retention, function (t) { return mmss(t); }, function (n) { return Math.round(n * 100) + '%'; }, 1)
+    + shares('流量来源', d.traffic, function (k) { return TRAFFIC[k] || k; }) + shares('国家和地区', d.countries, regionName) + shares('年龄', d.age) + shares('性别', d.gender, function (k) { return GENDER[k] || k; }) + '</div>';
+}
+// 全部视频合起来：按播放量加权，只算平台给了这一项的视频
+function audience(list) {
+  var mix = function (k) { var w = 0, m = {}; list.forEach(function (v) { var r = v.detail && v.detail[k]; if (!r || !r.length || !v.views) return; w += v.views; r.forEach(function (x) { m[x[0]] = (m[x[0]] || 0) + x[1] * v.views; }); }); return Object.keys(m).map(function (x) { return [x, m[x] / w]; }); };
+  if (!list.some(function (v) { return v.detail; })) return '';
+  return '<div class="grp">谁在看、从哪来（' + list.filter(function (v) { return v.detail && v.detail.countries.length; }).length + ' 条有观众数据的视频，按播放量合计）</div><div class="charts">' + shares('国家和地区', mix('countries'), regionName) + shares('流量来源', mix('traffic'), function (k) { return TRAFFIC[k] || k; }) + shares('年龄', mix('age')) + shares('性别', mix('gender'), function (k) { return GENDER[k] || k; }) + '</div>';
+}
 function videoTable(d, plat) {
   adVideos = d.videos.filter(function (v) { return !plat || v.platform === plat; });
-  return '<div class="grp">每条视频的累计效果</div><div class="tbl vids"><table><thead><tr><th>视频</th><th>发布</th><th class="num">播放</th><th class="num">点赞</th><th class="num">评论</th><th class="num">分享</th><th class="num">到站</th><th class="num">激活</th><th class="num">注册</th><th class="num">每千次播放注册</th><th class="num">付费</th><th></th></tr></thead><tbody>'
+  return '<div class="grp">每条视频的累计效果</div><div class="tbl vids"><table><thead><tr><th>视频</th><th>发布</th><th class="num">播放</th><th class="num">点赞</th><th class="num">评论</th><th class="num">看完率</th><th class="num">到站</th><th class="num">激活</th><th class="num">注册</th><th class="num">每千次播放注册</th><th class="num">付费</th></tr></thead><tbody>'
     + (adVideos.map(function (v, i) {
-      return '<tr><td><a href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(v.title) + '</b></a><div class="sub2">' + d.platforms[v.platform] + (v.stats_at ? ' · 数据更新于 ' + bj(v.stats_at) : ' · 还没填播放数据') + '</div></td><td class="nw">' + bj(v.posted_at) + '</td><td class="num">' + num0(v.views) + '</td><td class="num">' + num0(v.likes) + '</td><td class="num">' + num0(v.comments) + '</td><td class="num">' + num0(v.shares) + '</td><td class="num">' + v.arrivals + '</td><td class="num">' + v.activated + '</td><td class="num"><b>' + v.signups + '</b>' + (v.est ? '<div class="sub2">估算 ' + v.est + '</div>' : '') + '</td><td class="num">' + (v.views ? (v.signups / v.views * 1000).toFixed(2) : '—') + '</td><td class="num">' + v.buyers + (v.revenue ? '<div class="sub2">' + usd(v.revenue) + '</div>' : '') + '</td><td><div class="acts"><button class="btn sm ghost" data-ad="video" data-i="' + i + '">更新数据</button><button class="btn sm ghost" data-ad="vlink" data-i="' + i + '">专用链接</button><button class="btn sm ghost" data-ad="vdel" data-i="' + i + '">移除</button></div></td></tr>';
-    }).join('') || '<tr><td colspan="12" class="sub2" style="text-align:center;padding:26px">点「加视频」，贴上视频链接就开始统计</td></tr>') + '</tbody></table></div>'
-    + '<p class="sub2" style="margin:0">「专用链接」进来的注册能准确对到视频；「主页链接」进来的算给当时最新发布的一条，标为估算。老视频突然又火时，估算会偏到新视频上。</p>';
+      return '<tr><td><button class="adopen" data-vopen="' + i + '" aria-expanded="false"><b>' + esc(v.title) + '</b></button><div class="sub2">' + d.platforms[v.platform] + (v.stats_at ? ' · 更新于 ' + bj(v.stats_at) : ' · 还没填播放数据') + '</div></td><td class="nw">' + bj(v.posted_at) + '</td><td class="num">' + num0(v.views) + '</td><td class="num">' + num0(v.likes) + '</td><td class="num">' + num0(v.comments) + '</td><td class="num">' + p1(v.detail && v.detail.finish) + '</td><td class="num">' + v.arrivals + '</td><td class="num">' + v.activated + '</td><td class="num"><b>' + v.signups + '</b>' + (v.est ? '<div class="sub2">估算 ' + v.est + '</div>' : '') + '</td><td class="num">' + (v.views ? (v.signups / v.views * 1000).toFixed(2) : '—') + '</td><td class="num">' + v.buyers + (v.revenue ? '<div class="sub2">' + usd(v.revenue) + '</div>' : '') + '</td></tr><tr class="vdetail" data-vsub="' + i + '" hidden><td colspan="11"></td></tr>';
+    }).join('') || '<tr><td colspan="11" class="sub2" style="text-align:center;padding:26px">点「加视频」，贴上视频链接就开始统计</td></tr>') + '</tbody></table></div>'
+    + '<p class="sub2" style="margin:0">「专用链接」进来的注册能准确对到视频；「主页链接」进来的算给当时最新发布的一条，标为估算。老视频突然又火时，估算会偏到新视频上。点视频名字看观看、流量和观众明细；平台的数字口径不完全一致，观众数有时会比播放数大。</p>' + audience(adVideos);
 }
 function copyDialog(title, desc, url) { dialog(title, desc, [{ name: 'url', label: '链接', type: 'textarea', value: url }], '复制').then(function (r) { if (r) navigator.clipboard.writeText(r.url).then(function () { toast('已复制'); }, function () { toast('复制失败，请手动复制'); }); }); }
 function pageAds() {
@@ -380,6 +409,7 @@ document.addEventListener('click', function (e) {
   var t = e.target.closest ? e.target : null; if (!t) return;
   var b = t.closest('[data-ad]'); if (b) { adActions[b.dataset.ad](b.dataset.i == null ? undefined : adVideos[+b.dataset.i]); return; }
   b = t.closest('[data-adstrip]'); if (b) { e.preventDefault(); loadAdStrip(+b.dataset.adstrip); return; }
+  b = t.closest('[data-vopen]'); if (b) { var open = b.getAttribute('aria-expanded') !== 'true', sub = $('[data-vsub="' + b.dataset.vopen + '"]'); b.setAttribute('aria-expanded', open); if (open) sub.firstChild.innerHTML = '<div class="vbox"><div class="btnrow">' + [['vlink', '专用链接'], ['video', '手动改数据'], ['vdel', '移除']].map(function (x) { return '<button class="btn sm ghost" data-ad="' + x[0] + '" data-i="' + b.dataset.vopen + '">' + x[1] + '</button>'; }).join('') + '</div>' + videoDetail(adVideos[+b.dataset.vopen]) + '</div>'; sub.hidden = !open; return; }
   b = t.closest('[data-adopen]'); if (b) { var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); document.querySelectorAll('[data-adsub="' + b.dataset.adopen + '"]').forEach(function (r) { r.hidden = !on; }); }
 });
 

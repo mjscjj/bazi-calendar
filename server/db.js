@@ -483,6 +483,7 @@ const COLUMNS = [
   ['users', 'lang', 'TEXT'], // 界面语言 en / zh，跟账号走
   ['events', 'ip', 'TEXT'], // 访问来源 IP 和浏览器 UA：后台分真实用户和测试；90 天后清空
   ['events', 'ua', 'TEXT'],
+  ['ad_videos', 'detail', 'TEXT'], // 平台分析页的明细（JSON，server/ads.js 的 cleanDetail）：观看、留存、流量来源、观众
   ['users', 'first_src', 'TEXT'], ['users', 'last_src', 'TEXT'], // 注册前 30 天内第一次、最后一次带来源的访问（JSON，server/ads.js），后台「投放」用
   ['users', 'home_place', 'INTEGER'], // 旺运地图的出发城市（server/places.json 里的编号）；没选过是空的，按时区猜
   ['users', 'pet_kind', 'TEXT'], // 小伙伴（AI 的宠物形象）：会员挑的那只；没挑过、不是会员时用最缺五行的第一只

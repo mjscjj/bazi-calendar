@@ -146,16 +146,28 @@ export function parseVideoUrl(url) {
   return null;
 }
 const STATS = [['views', '播放'], ['likes', '点赞'], ['comments', '评论'], ['shares', '分享']];
+// 平台分析页的明细：只收认识的字段，数字不对的丢掉。比例都是 0–1；trend.unit：1 按小时、2 按天
+function cleanDetail(d) {
+  if (!d || typeof d !== 'object') return null;
+  const n = (v, max = 1e12) => (typeof v === 'number' && v >= 0 && v <= max ? v : null), rows = (v, max, cap) => (Array.isArray(v) ? v.slice(0, cap).filter((x) => Array.isArray(x) && n(x[1], max) != null) : []);
+  const share = (v) => rows(v, 1, 30).map(([k, x]) => [String(k).slice(0, 40), x]), curve = (v, max, cap) => rows(v, max, cap).filter((x) => n(x[0]) != null).map(([k, x]) => [k, x]);
+  const out = { desc: String(d.desc || '').slice(0, 2200), sec: n(d.sec), saves: n(d.saves), watch: n(d.watch), avg: n(d.avg), finish: n(d.finish, 1), fans: n(d.fans), viewers: n(d.viewers), fresh: n(d.fresh, 1),
+    trend: { unit: d.trend?.unit === 1 ? 1 : 2, list: curve(d.trend?.list, 1e12, 200) }, retention: curve(d.retention, 10, 700), traffic: share(d.traffic), age: share(d.age), gender: share(d.gender), countries: share(d.countries) };
+  return JSON.stringify(out);
+}
 export function saveVideo(db, b, bad, now = Date.now()) {
   const v = parseVideoUrl(b.url);
   if (!v) throw bad('要视频的完整链接，像 https://www.tiktok.com/@用户名/video/数字；手机上复制的短链接先在浏览器里打开，再复制地址栏');
   if (!(v.at > Date.parse('2016-01-01') && v.at < now + DAY_MS)) throw bad('这个链接里的视频编号不对');
-  const title = String(b.title || '').trim().slice(0, 120); if (!title) throw bad('给视频写个名字，方便认');
+  const old = db.get('SELECT title FROM ad_videos WHERE platform = ? AND id = ?', v.platform, v.id); // 自动更新时不带名字，沿用原来的
+  const title = String(b.title || '').trim().slice(0, 120) || old?.title; if (!title) throw bad('给视频写个名字，方便认');
+  // 编号里是上传时间；定时发布的会晚几个小时，读到了平台显示的发布时间就用它
+  const shown = Date.parse(b.postedAt || ''), posted = shown >= v.at - 60000 && shown < now + DAY_MS ? new Date(shown).toISOString() : null;
   const nums = STATS.map(([k, label]) => { const s = String(b[k] ?? '').replace(/[,\s]/g, ''); if (!s) return null; if (!/^\d{1,12}$/.test(s)) throw bad(`${label}要填整数`); return Number(s); });
   const at = new Date(now).toISOString(), any = nums.some((n) => n != null);
-  db.run(`INSERT INTO ad_videos(platform, id, title, url, posted_at, views, likes, comments, shares, stats_at, created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)
-    ON CONFLICT(platform, id) DO UPDATE SET title=excluded.title, views=COALESCE(excluded.views,views), likes=COALESCE(excluded.likes,likes), comments=COALESCE(excluded.comments,comments), shares=COALESCE(excluded.shares,shares), stats_at=COALESCE(excluded.stats_at,stats_at)`,
-  v.platform, v.id, title, v.url, new Date(v.at).toISOString(), ...nums, any ? at : null, at);
+  db.run(`INSERT INTO ad_videos(platform, id, title, url, posted_at, views, likes, comments, shares, stats_at, created_at, detail) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(platform, id) DO UPDATE SET title=excluded.title, posted_at=COALESCE(?,posted_at), views=COALESCE(excluded.views,views), likes=COALESCE(excluded.likes,likes), comments=COALESCE(excluded.comments,comments), shares=COALESCE(excluded.shares,shares), stats_at=COALESCE(excluded.stats_at,stats_at), detail=COALESCE(excluded.detail,detail)`,
+  v.platform, v.id, title, v.url, posted || new Date(v.at).toISOString(), ...nums, any ? at : null, at, cleanDetail(b.detail), posted);
   return { platform: v.platform, id: v.id, title };
 }
 export function removeVideo(db, b, bad) {
@@ -175,7 +187,7 @@ function videoFinder(db) {
 // 每条视频到现在一共带来多少（到站和激活看近 90 天的访问记录，注册和收入不限时间）
 export function videoReport(db, settings) {
   const zero = () => ({ arrivals: 0, activated: 0, signups: 0, buyers: 0, revenue: 0, est: 0 }), find = videoFinder(db), fx = Number(settings.get('ads_cny_usd')) || 0.14, own = ownIds(settings);
-  const rows = new Map(db.all('SELECT * FROM ad_videos ORDER BY posted_at DESC').map((v) => [v.platform + '|' + v.id, { ...v, ...zero() }]));
+  const rows = new Map(db.all('SELECT * FROM ad_videos ORDER BY posted_at DESC').map((v) => [v.platform + '|' + v.id, { ...v, detail: v.detail ? JSON.parse(v.detail) : null, ...zero() }]));
   const hit = (t) => { const v = find(t); return v && { row: rows.get(t.src + '|' + v.id), est: v.est }; };
   const kinds = new Map(devices(db, settings, 90).map((d) => [d.id, d.kind])), last = new Map(), seen = new Set();
   for (const e of db.all('SELECT anon_id, name, props, created_at FROM events WHERE created_at >= ? ORDER BY id', new Date(Date.now() - 90 * DAY_MS).toISOString())) {

@@ -118,3 +118,17 @@ test('自己的视频：发布时间从编号认；专用链接准确，主页�
   assert.equal((await adm('POST', '/video/remove', { platform: 'tiktok', id: newId })).status, 200);
   assert.equal((await call('POST', '/api/admin/ads/video', {})).status, 401); assert.equal((await call('POST', '/api/admin/ads/video/remove', {})).status, 401);
 });
+
+test('视频明细：只收认识的字段；不带名字、不带明细的更新沿用原来的', async () => {
+  const id = String((BigInt(Math.floor(Date.now() / 1000) - 7200) << 32n) + 9n), url = `https://www.tiktok.com/@flowday/video/${id}`;
+  assert.equal((await adm('POST', '/video', { url, views: '5' })).status, 400, '新视频要有名字');
+  const detail = { desc: '<b>x</b>', avg: 2.5, finish: 0.03, viewers: -4, trend: { unit: 1, list: [[1, 3], ['x', 1], [2, 4]] }, retention: [[0, 1], [1, 0.5]], traffic: [['For You', 0.9], ['Bad', 7]], countries: [['MY', 0.5]], evil: 'no' };
+  assert.equal((await adm('POST', '/video', { url, title: '有明细', views: '5', detail })).status, 200);
+  assert.equal((await adm('POST', '/video', { url, views: '9' })).status, 200);
+  const v = (await adm('GET', '?days=7')).data.videos.find((x) => x.id === id);
+  assert.deepEqual([v.title, v.views, v.detail.avg, v.detail.viewers, v.detail.evil], ['有明细', 9, 2.5, null, undefined]);
+  const shown = new Date(Date.now() - 3600000).toISOString();
+  await adm('POST', '/video', { url, postedAt: shown }); await adm('POST', '/video', { url, postedAt: '2020-01-01' }); await adm('POST', '/video', { url });
+  assert.equal((await adm('GET', '?days=7')).data.videos.find((x) => x.id === id).posted_at, shown, '定时发布的用平台显示的时间；明显不对的不收');
+  assert.deepEqual(v.detail.trend, { unit: 1, list: [[1, 3], [2, 4]] }); assert.deepEqual(v.detail.traffic, [['For You', 0.9]]);
+});
