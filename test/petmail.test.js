@@ -25,6 +25,8 @@ test('名单：75 座城市、60 位朋友各送一样礼物、30 封心情信�
   assert.deepEqual([Object.keys(MAIL.cities).length, Object.keys(MAIL.friends).length], [75, 60]);
   const gifts = Object.values(MAIL.friends).map((f) => f[1]); assert.equal(new Set(gifts).size, 60, '不重复');
   for (const [kind, g, bg] of Object.values(MAIL.friends)) { assert.ok(PET[kind], kind); assert.ok(g in MAIL.gifts || g in WEAR, g); art(`mail/${bg}.webp`); art(`mail/${g in WEAR ? 'wear' : 'gift'}-${g}.webp`); }
+  const homes = fs.readFileSync(new URL('js/petmail.js', dir), 'utf8').match(/const HOMES = \{(.+?)\};/)[1], at = [...homes.matchAll(/(\w+): '([^']+)'/g)].flatMap(([, h, ks]) => { art(`mail/road-${h}.webp`); return ks.split(' '); });
+  assert.deepEqual([...at, 'rabbit'].sort(), Object.keys(PET).sort(), '每只宠物都有自己的家');
   for (const k of Object.keys(MAIL.cities)) art(`mail/${k}.webp`);
   for (const [k, part] of Object.entries(WEAR)) { art(`mail/wear-${k}.webp`); if (part === 'b') for (const p of Object.keys(PET)) art(`pets/wear/${p}-${k}.webp`); }
   for (const l of ['en', 'zh', 'zh-Hant', 'es']) {
@@ -32,6 +34,8 @@ test('名单：75 座城市、60 位朋友各送一样礼物、30 封心情信�
     assert.deepEqual(Object.keys(x.cities).sort(), Object.keys(MAIL.cities).sort()); assert.ok(Object.values(x.cities).every((v) => v.length === 4 && v.every(Boolean)));
     for (const k of [...Object.keys(MAIL.friends), 'santa', 'lion', 'fu', 'heart', 'night', 'moon', 'party']) assert.ok(x.friends[k], l + k);
     assert.deepEqual(Object.keys(x.gifts).sort(), Object.keys(MAIL.gifts).sort()); assert.equal(x.moods.length, MOODS); assert.ok(x.moods.every((m) => m[0] && (!m[1] || m[2])));
+    for (const g of ['fish', 'bird', 'scale']) for (const [k, v] of Object.entries(x.alt[g])) { const [c, i] = k.split('.'); assert.ok(v && (x.cities[c]?.[i] || x.friends[k] || x.moods[k.slice(1)]), `${l} ${g} ${k}`); }
+    for (const k of ['london.3', 'taipei.3', 'moscow.3', 'mumbai.3']) assert.ok(x.alt.fish[k] && x.alt.bird[k] && x.alt.scale[k], '鱼、鸟、龟没有毛和耳朵');
   }
 });
 

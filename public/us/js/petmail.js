@@ -33,16 +33,23 @@ function draw() {
   if (!slot?.isConnected) return; drawBox(); status(); clearTimeout(timer);
   const ms = M.trip && Date.parse(M.trip.back) - Date.now(); if (M.trip && ms < 6 * 36e5) timer = setTimeout(() => { if (slot?.isConnected) load().then(draw, () => {}); }, Math.max(ms, 0) + 1500);
 }
+// where each of them is at home: the mailbox shows it there, and it leaves the way it moves
+const HOMES = { pond: 'goldfish koi', lagoon: 'betta', branch: 'budgie cockatiel sparrow', stream: 'turtle', desert: 'tortoise gecko', burrow: 'hamster guineapig chinchilla', snow: 'husky samoyed', roof: 'orangecat ragdoll whitecat siamese russianblue blackcat bluecat', park: 'corgi shiba golden pug pomeranian poodle bichon bordercollie' };
+const homeOf = (k) => Object.keys(HOMES).find((h) => HOMES[h].split(' ').includes(k)) || ''; // the bunny: the clover meadow
+const isFish = (k) => ['pond', 'lagoon'].includes(homeOf(k)), moves = (k) => (isFish(k) ? 'swim' : homeOf(k) === 'branch' ? 'fly' : 'walk');
+const scene = () => { const h = homeOf(pet().kind); return `<img class="pm-bg" src="art/mail/road${h ? '-' + h : ''}.webp" alt="" width="1200" height="800">`; };
 // ---------- the mailbox by the date ----------
 // it acts out what is going on, almost without words: a letter hops out of it, the companion peeks from behind it with the clover it has or still needs, or paw prints lead away
 const mini = () => { const n = M.clovers ? M.per : lit(); return `<span class="lk-grow pm-clv" role="img" aria-label="${n}/${M.per}"><span class="lk-clover${M.clovers ? ' full' : ''}">${Array.from({ length: M.per }, (_, i) => `<i class="lk-leaf${i < n ? ' on' : ''}${i === n - 1 ? ' pop' : ''}" style="--r:${(360 / M.per) * i}deg"></i>`).join('')}<span class="lk-face"></span></span><b>${n}/${M.per}</b></span>`; };
 const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.6" ry="4.8"/><circle cx="5" cy="10" r="2.3"/><circle cx="9.5" cy="6" r="2.4"/><circle cx="14.5" cy="6" r="2.4"/><circle cx="19" cy="10" r="2.3"/></svg>';
+// what it leaves behind on the way out: paw prints, a bird's prints, or bubbles
+const TRACK = { walk: PAW, fly: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4M12 13 5 6M12 13l7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>', swim: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="rgba(190,230,245,.55)" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="2" fill="#fff"/></svg>' };
 function drawBox() {
   const fresh = M.letters.filter((x) => !x.read).length, state = fresh ? 'mail' : M.trip ? 'away' : M.clovers ? 'ready' : 'need', name = petName();
   let b = $('#pmBox'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'pmBox'; $('.tdhead')?.append(b); b.addEventListener('click', tapBox); }
   b.className = `pm-box pm-is-${state}`;
   b.setAttribute('aria-label', { mail: t('Mailbox: a new letter'), away: t('Mailbox: {name} is out', { name }), ready: t('Mailbox: {name} wants to go out', { name }), need: t('Mailbox') }[state]);
-  b.innerHTML = `${state === 'mail' ? '<span class="pm-hopper"><img src="art/mail/envelope.webp" alt="" width="320" height="320"></span><i class="pm-tw a">✦</i><i class="pm-tw b">✦</i>' : ''}${state === 'ready' || state === 'need' ? `${me('pm-peek')}<span class="pm-think">${mini()}</span>` : ''}${state === 'away' ? `<span class="pm-paws">${PAW.repeat(4)}</span>` : ''}
+  b.innerHTML = `${state === 'mail' ? '<span class="pm-hopper"><img src="art/mail/envelope.webp" alt="" width="320" height="320"></span><i class="pm-tw a">✦</i><i class="pm-tw b">✦</i>' : ''}${state === 'ready' || state === 'need' ? `${me('pm-peek')}<span class="pm-think">${mini()}</span>` : ''}${state === 'away' ? `<span class="pm-paws pm-t-${moves(pet().kind)}">${TRACK[moves(pet().kind)].repeat(4)}</span>` : ''}
     <img class="pm-boxart" src="art/mail/box-full.webp" alt="" width="320" height="320">${fresh ? `<em>${fresh}</em>` : ''}`;
 }
 // a new letter opens right away; the first one leads on to the mailbox, where the clover is explained
@@ -74,15 +81,18 @@ async function leave(p) {
 
 // ---------- one letter: a small card in the middle of the screen, out of its envelope ----------
 // the photo keeps what it had on that day
-const shot = (x) => { if (x.kind === 'mood') return `<span class="pm-paper${x.ref % 2 ? ' pm-night' : ''}"><span>${esc(TX.moods[x.ref][0])}</span>${me('pm-seal', x.w)}</span>`;
-  const f = x.kind === 'friend' && B.friends[x.ref]; return `<span class="pm-photo${f ? ' pm-two' : ''}"><img class="pm-bg" src="art/mail/${f ? f[2] : x.ref}.webp" alt="" width="900" height="600" loading="lazy">${me('pm-me', x.w)}${f ? `<img class="pm-fr" src="${petSrc(null, f[0], null)}" alt="" width="320" height="320">` : ''}</span>`; };
+const shot = (x) => { if (x.kind === 'mood') return `<span class="pm-paper${x.ref % 2 ? ' pm-night' : ''}"><span>${esc(mood(x.ref)[0])}</span>${me('pm-seal', x.w)}</span>`;
+  const f = x.kind === 'friend' && B.friends[x.ref]; return `<span class="pm-photo${f ? ' pm-two' : ''}"><img class="pm-bg" src="art/mail/${f ? f[2] : x.ref}.webp" alt="" width="900" height="600" loading="lazy">${isFish(pet().kind) ? '<i class="pm-bub"></i>' : ''}${me('pm-me', x.w)}${f ? `${isFish(f[0]) ? '<i class="pm-bub pm-bub2"></i>' : ''}<img class="pm-fr" src="${petSrc(null, f[0], null)}" alt="" width="320" height="320">` : ''}</span>`; };
 const nameOf = (x) => (x.kind === 'city' ? TX.cities[x.ref][0] : x.kind === 'friend' ? t('Met a friend: {animal}', { animal: species(B.friends[x.ref][0]) }) : t('A few words'));
+// words about fur, paws and walking are told another way by a fish, a bird, or a turtle and its like (TX.alt, by letter)
+const alt = (k) => TX.alt[{ swim: 'fish', fly: 'bird' }[moves(pet().kind)] || (['stream', 'desert'].includes(homeOf(pet().kind)) ? 'scale' : '')]?.[k];
+const mood = (i) => { const m = TX.moods[i], a = alt('m' + i); return !a ? m : m[1] ? [m[0], m[1], a] : [a, '', '']; };
 // a festival thing comes with its own words; everything else with its friend's
-const words = (x) => (x.kind === 'city' ? TX.cities[x.ref][x.low ? 3 : 2] : TX.friends[x.gift === B.friends[x.ref][1] ? x.ref : x.gift]);
+const words = (x) => (x.kind === 'city' ? alt(`${x.ref}.${x.low ? 3 : 2}`) || TX.cities[x.ref][x.low ? 3 : 2] : ((k) => alt(k) || TX.friends[k])(x.gift === B.friends[x.ref][1] ? x.ref : x.gift));
 async function letter(x, after) {
   const fresh = !x.read;
   if (fresh) { try { Object.assign(x, (await api('POST', `petmail/${x.id}/read`)).letter); } catch (e) { toast(oops()); return; } drawBox(); buzz([8, 40, 14]); track('us_petmail_open', { type: x.kind, id: String(x.ref) }); }
-  const g = x.gift, m = x.kind === 'mood' && TX.moods[x.ref];
+  const g = x.gift, m = x.kind === 'mood' && mood(x.ref);
   const inner = m ? `${shot(x)}<div class="pm-t">${m[1] ? `<small>${esc(m[1])}</small><p>${esc(m[2])}</p>` : ''}</div>`
     : `${shot(x)}${g ? `<span class="pm-gf pm-r${rare(g)}"><img src="${giftArt(g)}" alt="" width="320" height="320"></span>` : ''}<div class="pm-t"><b>${esc(nameOf(x))}</b><small>${g ? t('{who} gave you: {gift}', { who: esc(byGz(x.ref)?.name || ''), gift: esc(giftName(g)) }) : esc(TX.cities[x.ref][1])}</small><p>${esc(words(x))}</p></div>`;
   const p = openSheet(`<div class="pm-one${fresh && !reduced() ? ' pm-anim' : ''}"><img class="pm-shut" src="art/mail/envelope.webp" alt="" width="320" height="320"><article class="pm-letter"><button class="x" aria-label="${t('Close')}">×</button>${inner}
@@ -99,14 +109,15 @@ async function dress(k, id) {
 
 // ---------- the mailbox: what it needs or where it is, every letter so far, and the gifts ----------
 // while it is away, where it is now stays a secret; only when the letter should be here is told
-const road = () => { const l = [t('I just passed a field that smells of honey.'), t('I’m having a snack under a tree. The clover is delicious.'), t('The wind is behind me today. Easy walking!'), t('I already know what to write to you.')]; return l[Math.floor(Date.now() / 108e5) % l.length]; };
+const road = () => { const l = { walk: [t('I just passed a field that smells of honey.'), t('I’m having a snack under a tree. The clover is delicious.'), t('The wind is behind me today. Easy walking!')], fly: [t('I just flew over a field that smells of honey.'), t('I’m having a snack on a branch. The clover is delicious.'), t('The wind is behind me today. Easy flying!')], swim: [t('I just swam under a very long bridge.'), t('I’m having a snack under a lotus leaf. The clover is delicious.'), t('The current is with me today. Easy swimming!')] }[moves(pet().kind)];
+  l.push(t('I already know what to write to you.')); return l[Math.floor(Date.now() / 108e5) % l.length]; };
 function roadHtml() {
-  const bg = '<img class="pm-bg" src="art/mail/road.webp" alt="" width="1200" height="800">';
+  const bg = scene(), go = `pm-m-${moves(pet().kind)}`;
   if (!M.trip) { const ok = M.clovers > 0, n = M.per - lit();
-    return `<div class="pm-road pm-home${ok ? ' pm-ok' : ''}">${bg}<p class="pm-say">${ok ? t('The clover is ready! Can I go?') : t('I want to go out, but I need a clover to eat on the way.')}</p>${me('pm-walker')}${mini()}
+    return `<div class="pm-road pm-home ${go}${ok ? ' pm-ok' : ''}">${bg}<p class="pm-say">${ok ? t('The clover is ready! Can I go?') : t('I want to go out, but I need a clover to eat on the way.')}</p>${me('pm-walker')}${mini()}
     <div class="pm-sign"><b>${ok ? t('One trip, one letter') : n === 1 ? t('One more leaf') : t('{n} more leaves', { n })}</b><small>${ok ? t('It will write to you from there') : t('One kind act, one leaf')}</small></div><button type="button" class="pm-ask" id="pmOut">${ok ? t('Off you go') : t('Log a kind act')}</button></div>`; }
   const d = daysTo(M.trip.back);
-  return `<div class="pm-road">${bg}<p class="pm-say">${road()}</p><span class="pm-walker pm-go2">${me('pm-w2')}<img class="pm-bg2" src="art/mail/bag.webp" alt="" width="320" height="320"></span>
+  return `<div class="pm-road ${go}">${bg}<p class="pm-say">${road()}</p><span class="pm-walker pm-go2">${me('pm-w2')}<img class="pm-bg2" src="art/mail/bag.webp" alt="" width="320" height="320"></span>
     <div class="pm-sign"><b>${t('{name} is out', { name: esc(petName()) })}</b><small>${d > 1 ? t('It went far. A letter in a few days') : d === 1 ? t('The letter comes tomorrow') : t('The letter comes tonight')}</small></div><button type="button" class="pm-ask" id="pmAsk">${t('Text it')}</button></div>`;
 }
 function box(tab) {
