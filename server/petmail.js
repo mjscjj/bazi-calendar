@@ -1,11 +1,11 @@
 // 宠物信箱：小伙伴吃一棵四叶草（4 件善事长一棵，和每周福袋共用同一棵，见 app.js leavesHave）出一趟门，带一封信回来。
 // 信有三种，出门时随机定好，回来之前不告诉页面：城市明信片（按八字最合的 30 座、最不合的 10 座）、遇见的朋友（60 个日柱各一位，各送一样礼物）、只写心情的信。
-// 名单在 public/us/mail/base.json（前后端共用），信里的话在同目录各语言的文件里；这里只存「哪一封」。
+// 名单在 public/us/i18n/mail/base.json（前后端共用），信里的话在同目录各语言的文件里；这里只存「哪一封」。
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { wallToUtc } from './solar.js';
 
-export const MAIL = JSON.parse(fs.readFileSync(new URL('../public/us/mail/base.json', import.meta.url), 'utf8'));
+export const MAIL = JSON.parse(fs.readFileSync(new URL('../public/us/i18n/mail/base.json', import.meta.url), 'utf8'));
 export const MOODS = 30, BEST = 30, WORST = 10;
 // 穿戴：h 戴在头上，b 围在身上。前四样是朋友平常送的；后面几样只在节日前后几天有机会收到，生日帽在生日前后直接送到
 export const WEAR = { straw: 'h', bow: 'h', silk: 'b', rain: 'b', santa: 'h', lion: 'h', fu: 'b', heart: 'h', night: 'b', moon: 'h', party: 'h' };

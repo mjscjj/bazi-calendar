@@ -1,7 +1,7 @@
 // Your companion goes out and writes home. On Today there is only a mailbox beside the date.
 // It needs a whole four-leaf clover to go: the one from Grow your luck, four kind acts. No clover, no trip, and that is fine.
 // It comes back with one letter, and nothing says which kind it is until it is opened: a postcard from a city, another companion it met
-// (sixty of them, one for each day sign) with a gift, or only a mood. The server picks and keeps them (server/petmail.js); the words are in mail/<lang>.json.
+// (sixty of them, one for each day sign) with a gift, or only a mood. The server picks and keeps them (server/petmail.js); the words are in i18n/mail/<lang>.json.
 import { $, $$, esc, S, api, t, lang, buzz, track, reduced, byGz, openSheet, closeSheet, toast } from './core.js';
 import { early } from './i18n.js';
 import { pet, petName, petSrc, petPic, species } from './pet.js';
@@ -11,7 +11,7 @@ import { WEAR } from './petwear.js';
 
 const oops = () => t("Couldn't do that. Try again.");
 let M = null, B = null, TX = null, slot = null, timer = 0; // M: your mail; B: who gives what, and where; TX: the words
-const texts = async () => { if (!TX) { const [b, x] = await Promise.all([early('mail/base.json'), early(`mail/${lang}.json`)]); B = b; TX = x; } };
+const texts = async () => { if (!TX) { const [b, x] = await Promise.all([early('i18n/mail/base.json'), early(`i18n/mail/${lang}.json`)]); B = b; TX = x; } };
 const set = (r) => { M = r; if (r.pet && S.me) S.me.pet = r.pet; return r; };
 const load = async () => set(await api('GET', 'petmail'));
 const isWear = (g) => !!WEAR[g], giftArt = (g) => `art/mail/${isWear(g) ? 'wear' : 'gift'}-${g}.webp`, giftName = (g) => (isWear(g) ? t(WEAR[g].n) : TX.gifts[g]);

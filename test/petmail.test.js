@@ -28,7 +28,7 @@ test('名单：75 座城市、60 位朋友各送一样礼物、30 封心情信�
   for (const k of Object.keys(MAIL.cities)) art(`mail/${k}.webp`);
   for (const [k, part] of Object.entries(WEAR)) { art(`mail/wear-${k}.webp`); if (part === 'b') for (const p of Object.keys(PET)) art(`pets/wear/${p}-${k}.webp`); }
   for (const l of ['en', 'zh', 'zh-Hant', 'es']) {
-    const x = JSON.parse(fs.readFileSync(new URL(`mail/${l}.json`, dir)));
+    const x = JSON.parse(fs.readFileSync(new URL(`i18n/mail/${l}.json`, dir)));
     assert.deepEqual(Object.keys(x.cities).sort(), Object.keys(MAIL.cities).sort()); assert.ok(Object.values(x.cities).every((v) => v.length === 4 && v.every(Boolean)));
     for (const k of [...Object.keys(MAIL.friends), 'santa', 'lion', 'fu', 'heart', 'night', 'moon', 'party']) assert.ok(x.friends[k], l + k);
     assert.deepEqual(Object.keys(x.gifts).sort(), Object.keys(MAIL.gifts).sort()); assert.equal(x.moods.length, MOODS); assert.ok(x.moods.every((m) => m[0] && (!m[1] || m[2])));
