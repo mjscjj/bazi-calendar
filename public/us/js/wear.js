@@ -144,7 +144,7 @@ const svg = (x) => `<svg class="wr-sky" viewBox="0 0 24 24" aria-hidden="true">$
 const SKY = { sun: svg(SUN), cloud: svg(`<circle cx="16.5" cy="8" r="4" fill="#F2B63C"/>${CLOUD}`), rain: svg(`<g transform="translate(0 -3)">${CLOUD}</g><path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3" stroke="#4C8DAE" stroke-width="2" stroke-linecap="round"/>`) };
 const wxLine = () => { // the city is a button, to change it
   const w = now(); if (!w?.city) return ''; const c = (zh && w.city.zh) || (es && w.city.es) || w.city.n, live = w.real && mine()?.day !== localDay();
-  return `${live ? SKY[w.sky] : ''}<button type="button" class="wr-city" aria-label="${esc(t('{city}. Change city', { city: c }))}">${esc(c)}</button>${live ? ` ${w.lo}–${w.hi}°` : ''} · `;
+  return `${live ? SKY[w.sky] : ''}<button type="button" class="wr-city" aria-label="${esc(t('{city}. Change city', { city: c }))}">${esc(c)}</button>${live ? ` ${w.lo === w.hi ? w.lo : `${w.lo}–${w.hi}`}°` : ''} · `;
 };
 async function changeCity(kind) {
   const { findCity } = await import('./map.js');
