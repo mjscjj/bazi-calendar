@@ -246,18 +246,20 @@ function daysHtml(mo) {
 }
 
 // ---------- finding a city: for where you set off from, and for the cities you want to look at ----------
-function findCity(title, note, pick) {
+export function findCity(title, note, pick, first = []) { // first: cities to show before anything is typed
   const panel = openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="mp-pick"><h2 class="h3">${title}</h2><p class="muted">${note}</p>
     <input id="mpQ" type="search" inputmode="search" autocomplete="off" placeholder="${t('Search a city')}" aria-label="${t('Search a city')}"><ul class="mp-hits" id="mpHits"></ul></div>`, 'mp-sheet');
   const q = $('#mpQ', panel), hits = $('#mpHits', panel); let timer, seq = 0;
+  const rows = (list) => list.map((p) => `<li><button type="button" data-id="${p.id}"><b>${esc(nameOf(p))}</b><small>${esc([regionOf(p), country(p.cc)].filter((x) => x && x !== nameOf(p)).join(' · '))}</small></button></li>`).join('');
+  hits.innerHTML = rows(first);
   q.addEventListener('input', () => {
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const mine = ++seq, text = q.value.trim();
-      if (!text) { hits.innerHTML = ''; return; }
+      if (!text) { hits.innerHTML = rows(first); return; }
       let list = []; try { list = (await api('GET', 'places?q=' + encodeURIComponent(text))).list; } catch {}
       if (mine !== seq) return;
-      hits.innerHTML = list.length ? list.map((p) => `<li><button type="button" data-id="${p.id}"><b>${esc(nameOf(p))}</b><small>${esc([regionOf(p), country(p.cc)].filter((x) => x && x !== nameOf(p)).join(' · '))}</small></button></li>`).join('') : `<li class="muted">${t('No city by that name. Try the nearest big one.')}</li>`;
+      hits.innerHTML = list.length ? rows(list) : `<li class="muted">${t('No city by that name. Try the nearest big one.')}</li>`;
     }, 220);
   });
   hits.addEventListener('click', async (e) => {

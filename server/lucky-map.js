@@ -14,6 +14,9 @@ export const placeById = (id) => BY_ID.get(Number(id)) || null;
 // 没选过出发城市的人：按浏览器时区猜（这个时区里人最多的城市）
 export const placeForZone = (tz) => (tz && Object.hasOwn(DATA.zone, tz) ? placeById(DATA.zone[tz]) : null);
 
+// 选城市时先列出来的几座：和用户时区同一个国家里最有名的，点一下就选好
+export const bigCities = (tz, n = 8) => { const z = placeForZone(tz); return z ? PLACES.filter((p) => p.cc === z.cc).sort((a, b) => worth(b) - worth(a)).slice(0, n).map(brief) : []; };
+
 // 幸运元素（木火土金水）→ 方位，度数从正北顺时针。土在中央，取东北和西南两头
 export const DIRS = [[90], [180], [45, 225], [270], [0]];
 export const HALF = 22.5; // 每个方位左右各 22.5 度，正好是八方里的一格

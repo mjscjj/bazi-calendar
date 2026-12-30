@@ -14,6 +14,7 @@ import { pouchName, timeLeft } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
 import { pushWidget } from './native.js';
 import { mountPetMail, petStatus } from './petmail.js';
+import { wearChip } from './wear.js';
 
 const view = () => $('#view');
 let strip = null, sel = null;
@@ -197,7 +198,7 @@ function renderDay(animate, dir = 1) {
     bindRoleMap(panel, S.today.chart, d);
   });
   $$('[data-h]', card).forEach((x2) => x2.addEventListener('click', () => dialSheet(d.hours, isToday, +x2.dataset.h)));
-  card.querySelector('[data-luck]').addEventListener('click', () => toast(t('A color palette inspired by today’s reading — wear what feels good to you.')));
+  if (!(isToday && S.me && wearChip(card.querySelector('[data-luck]')))) card.querySelector('[data-luck]').addEventListener('click', () => toast(t('A color palette inspired by today’s reading — wear what feels good to you.')));
   card.querySelector('.band')?.addEventListener('click', () => dialSheet(d.hours, isToday));
   if (!gated()) swipe(card);
   card.querySelector('#shareDay').addEventListener('click', () => shareDay(x, th, lv));

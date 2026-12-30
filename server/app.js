@@ -30,6 +30,7 @@ import { registerHome } from './home.js';
 import { petOf } from './pet.js';
 import { registerPet } from './pet.js';
 import { registerPetMail, MAIL } from './petmail.js';
+import { registerWear } from './wear.js';
 import { makeLotReader } from './lot-reading.js';
 import { parseIcs, fetchIcs, normalizeUrl, makeUrlBox } from './extcal.js';
 import { THEME, bestHours, hhShort } from '../public/js/data.js';
@@ -2283,6 +2284,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const { xi, lucky, ji } = mapLuck(chartOf(u)), home = homeOf(u, req), dirs = dirsOf(lucky);
     return Object.entries(MAIL.cities).filter(([, id]) => id !== home.id && advisable(placeById(id), home)).map(([k, id]) => [k, cityMatch(placeById(id), home, xi, ji, dirs).score]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map((x) => x[0]);
   };
+  registerWear({ route, db, requireUser, bad, bjDay, tzNow: () => reqTz.getStore() || 'Asia/Shanghai', env });
   registerPetMail({ route, db, requireUser, HttpError, bad, bjDay, tzNow: () => reqTz.getStore() || 'Asia/Shanghai', nowIso, leaves: leavesOf, rankFor, holidays: PZ.holiday, petFor: petApi.petFor, limit });
   registerHome({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, requireSharing, chartOf, nowIso, bjDay, paidPlus, limit });
   names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, yearlyPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });

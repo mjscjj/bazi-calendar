@@ -209,6 +209,51 @@ export async function sendPairCard(o, share) {
   let tm; $('#pcOwn').addEventListener('input', (e) => { clearTimeout(tm); tm = setTimeout(() => { const v = e.target.value.trim(); $$('.pc-notes .chip').forEach((c) => c.classList.remove('on')); note = v || ''; draw(); }, 300); });
   $('#pcNext').addEventListener('click', () => shareImage(() => drawPairCard({ ...o, note }), 'flowday-us.jpg', share?.kind || 'pair', { ...share, withText: true }));
 }
+// today's outfit as a page from a lookbook made for one person: who it is for, the lucky color as a paint chip as tall as the
+// photo with their own three colors under it, and why. o.photo: the dyed picture, o.base: [[name, hex] × 3]
+async function drawWearCard(o) {
+  await Promise.all(["800 120px 'Nunito'", '700 44px Nunito', '600 28px Nunito'].map((f) => document.fonts.load(f + CJK)));
+  const W = 1080, H = 1920, X = 72, IW = W - 2 * X, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), [img, who] = await Promise.all([loadImg(o.photo), loadImg(o.art)]), INK = '#3A2F25', MUTE = '#85786A';
+  const rgb = [1, 3, 5].map((i) => parseInt(o.hex.slice(i, i + 2), 16)), mix = (k, to = [255, 251, 243]) => `rgb(${rgb.map((v, i) => Math.round(v + (to[i] - v) * k)).join()})`;
+  const light = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return r * .3 + g * .59 + b * .11 > 150; };
+  const fit = (txt, weight, size, min, max) => { do { ctx.font = `${weight} ${size}px 'Nunito'` + CJK; size -= 2; } while (ctx.measureText(txt).width > max && size > min); };
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, mix(.62)); bg.addColorStop(.45, mix(.86)); bg.addColorStop(1, '#FFFBF3'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // header
+  ctx.save(); rrect(ctx, X, 72, 56, 56, 14); ctx.clip(); ctx.drawImage(await loadImg('logo-96.png'), X, 72, 56, 56); ctx.restore();
+  ctx.fillStyle = INK; ctx.font = "800 48px 'Nunito'"; ctx.fillText('flow day', X + 72, 115);
+  ctx.font = '700 32px Nunito' + CJK; ctx.textAlign = 'right'; ctx.fillText(o.date, W - X, 112); ctx.textAlign = 'left';
+  // who it is made for
+  const A = 92, ay = 178, k = Math.max(A / who.width, A / who.height);
+  ctx.save(); ctx.beginPath(); ctx.arc(X + A / 2, ay + A / 2, A / 2, 0, Math.PI * 2); ctx.fillStyle = '#FFFBF3'; ctx.fill(); ctx.clip(); ctx.drawImage(who, X + (A - who.width * k) / 2, ay + (A - who.height * k) / 2, who.width * k, who.height * k); ctx.restore();
+  ctx.fillStyle = INK; fit(o.made, 800, 42, 26, IW - A - 22); ctx.fillText(o.made, X + A + 22, ay + 42, IW - A - 22); ctx.fillStyle = MUTE; fit(o.look, 700, 31, 22, IW - A - 22); ctx.fillText(o.look, X + A + 22, ay + 84, IW - A - 22);
+  // the color, big
+  ctx.fillStyle = INK; fit(o.title, 800, 92, 50, IW); ctx.fillText(o.title, X - 3, 384);
+  // the photo and the paint chips
+  const PY = 432, PH = 1068, PW = 712, CX = X + PW + 20, CW = W - X - CX;
+  ctx.save(); ctx.shadowColor = 'rgba(50,35,20,.28)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 20; rrect(ctx, X, PY, PW, PH, 40); ctx.fillStyle = '#EEE'; ctx.fill(); ctx.restore();
+  ctx.save(); rrect(ctx, X, PY, PW, PH, 40); ctx.clip(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, X, PY, PW, PH); ctx.restore();
+  ctx.font = '800 32px Nunito' + CJK; const sw = ctx.measureText(o.style).width + 52; rrect(ctx, X + 24, PY + 24, sw, 60, 30); ctx.fillStyle = 'rgba(255,253,248,.92)'; ctx.fill(); ctx.fillStyle = INK; ctx.fillText(o.style, X + 50, PY + 66);
+  const chip = (y, h, hex, name, small) => {
+    ctx.save(); ctx.shadowColor = 'rgba(50,35,20,.16)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8; rrect(ctx, CX, y, CW, h, 28); ctx.fillStyle = hex; ctx.fill(); ctx.restore();
+    ctx.fillStyle = light(hex) ? INK : '#FFFBF3'; ctx.font = '700 25px Nunito' + CJK; if (small) wrapLines(ctx, small, CW - 44).forEach((l, i) => ctx.fillText(l, CX + 24, y + 50 + i * 32));
+    let fs = small ? 46 : 32, ls; do { ctx.font = `800 ${fs}px Nunito` + CJK; ls = wrapLines(ctx, name, CW - 44); fs -= 2; } while (fs > 22 && (ls.length > 2 || ls.some((l) => ctx.measureText(l).width > CW - 44)));
+    ls.forEach((l, i) => ctx.fillText(l, CX + 24, y + h - 26 - (ls.length - 1 - i) * (fs + 8)));
+  };
+  chip(PY, 510, o.hex, o.color, o.today);
+  ctx.fillStyle = MUTE; ctx.font = '700 25px Nunito' + CJK; ctx.fillText(o.baseLabel, CX + 6, PY + 562, CW);
+  o.base.forEach(([n, h], i) => chip(PY + 584 + i * 166, 152, h, n));
+  // why it is this person's
+  ctx.fillStyle = INK; let ws = 38, wl; do { ctx.font = `700 ${ws}px Nunito` + CJK; wl = wrapLines(ctx, o.why, IW); ws -= 2; } while (wl.length > 3 && ws > 26);
+  const wy = 1572 + (3 - wl.length) * 14; wl.forEach((l, i) => ctx.fillText(l, X, wy + i * (ws + 18)));
+  // footer: a QR code to find your own
+  const FY = H - 188, Q = 148; let qr = null; try { qr = await loadImg(`../api/qr.svg?p=${encodeURIComponent(o.qr)}${lang !== 'en' ? '&lang=' + lang : ''}`); } catch {}
+  ctx.fillStyle = 'rgba(58,47,37,.14)'; ctx.fillRect(X, FY - 24, IW, 2);
+  ctx.fillStyle = INK; const tw = IW - Q - 36; fit(o.cta, 800, 48, 30, tw); ctx.fillText(o.cta, X, FY + 62); ctx.fillStyle = MUTE; ctx.font = '700 28px Nunito'; ctx.fillText(SITE, X, FY + 114);
+  if (qr) { rrect(ctx, W - X - Q, FY, Q, Q, 18); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.drawImage(qr, W - X - Q + 9, FY + 9, Q - 18, Q - 18); }
+  return cv;
+}
+export const shareWear = (make, share) => shareImage(async () => drawWearCard(await make()), 'flowday-look.jpg', 'wear', share);
 // a lot from the oracle: one painting, one kind line, nothing else (never the question that was asked).
 // o.seal: the person's chosen Chinese name; its red seal is pressed in the painting's lower right corner, the way a painter signs
 export async function drawBlessing(o) {

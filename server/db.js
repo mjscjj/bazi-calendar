@@ -503,6 +503,8 @@ const COLUMNS = [
   ['events', 'ua', 'TEXT'],
   ['ad_videos', 'detail', 'TEXT'], // 平台分析页的明细（JSON，server/ads.js 的 cleanDetail）：观看、留存、流量来源、观众
   ['users', 'first_src', 'TEXT'], ['users', 'last_src', 'TEXT'], // 注册前 30 天内第一次、最后一次带来源的访问（JSON，server/ads.js），后台「投放」用
+  ['users', 'wear_place', 'INTEGER'], // 今天穿什么用的城市：出门在外时和常住的（home_place）不一样；空的就用常住的
+  ['users', 'wear_tz', 'TEXT'], // 选那座城市时手机的时区；时区变了，多半是人到了别处，再问一次
   ['users', 'home_place', 'INTEGER'], // 旺运地图的出发城市（server/places.json 里的编号）；没选过是空的，按时区猜
   ['users', 'pet_kind', 'TEXT'], // 小伙伴（AI 的宠物形象）：会员挑的那只；没挑过、不是会员时用最缺五行的第一只
   ['users', 'pet_name', 'TEXT'], // 给它起的名字，谁都能起
