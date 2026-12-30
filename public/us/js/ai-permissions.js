@@ -8,6 +8,7 @@ function details() {
     recap: [t('Monthly letters'), t('When you open a monthly recap, Flow Day may send OpenAI your moods, notes, plans, kind acts, lot questions, practice details and activity counts to write your letter. You can still read a basic letter without AI.')],
     name: [t('Name suggestions'), t('To suggest Chinese names, Flow Day sends OpenAI the name and style you enter, your chart elements and sex at birth if provided.')],
     home: [t('Floor plan reading'), t('To read your floor plan, Flow Day sends OpenAI the picture you upload. It is used once to find the rooms and furniture and is not kept.')],
+    photo: [t('Photo questions'), t('To tell you if something suits you, Flow Day sends OpenAI the photo you take or choose, with your question, recent chat, nickname, chart summary and daily reading. If you ask about a gift, it also sends what suits that person. Flow Day does not keep the photo.')],
     audio: [t('Name pronunciation'), t('To read your Chinese name aloud, Flow Day sends OpenAI the Chinese characters and their pronunciation.')],
   };
 }

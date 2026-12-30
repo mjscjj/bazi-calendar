@@ -383,7 +383,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
 
   // Only the real provider transmits data. Grants belong to one account and one purpose.
   const externalAI = env.CHAT_AI === 'openai' && !!env.OPENAI_API_KEY;
-  const aiFeatures = ['chat', 'lot', 'recap', 'name', 'home', ...(env.NAME_TTS === '0' ? [] : ['audio'])];
+  const aiFeatures = ['chat', 'lot', 'recap', 'name', 'home', 'photo', ...(env.NAME_TTS === '0' ? [] : ['audio'])];
   const aiPermissions = (u) => {
     if (!externalAI) return null;
     const granted = new Set(db.all('SELECT feature FROM ai_permissions WHERE user_id = ?', u.id).map(r => r.feature));
@@ -2082,7 +2082,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       const fc = mine && f.birth_date ? chartOf(f) : null;
       // 两个人今天各自的档位（美国版「朋友的今天」）：只给 1–5 档，不给精确分数和日柱，免得被拼出生日
       const tx = fc && usToday ? dayOut(fc, usToday.y, usToday.m, usToday.d, false) : null, today = tx ? { me: usToday.me, them: { k: tx.level.k, s: tx.score } } : undefined;
-      return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...pairOf(mine, fc), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(fc && !brief && !withDm && plus ? { gift: giftOf(fc) } : {}), ...(withDm && fc ? { dm: fc.dm } : {}) };
+      return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...pairOf(mine, fc), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(fc && !brief && !withDm && plus ? { gift: giftOf(fc) } : {}), ...(withDm && fc ? { id: f.id, dm: fc.dm } : {}) };
     }).filter(Boolean);
   }
   // 打开了我的链接、还没注册的朋友：只有两人的画和打开的日子
@@ -2818,7 +2818,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
         const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
         let body = {}, rawBody = '';
         if (req.method !== 'GET' && req.method !== 'HEAD') {
-          rawBody = await readBody(req, p === '/api/extcals/file' || p === '/api/home/read' || p === '/api/admin/ads/csv' ? 4 * 1024 * 1024 : undefined);
+          rawBody = await readBody(req, p === '/api/extcals/file' || p === '/api/home/read' || p === '/api/chat' || p === '/api/admin/ads/csv' ? 4 * 1024 * 1024 : undefined);
           const ct = String(req.headers['content-type'] || '');
           if (p === '/api/pay/notify' || p === '/api/pay/gumroad/ping' || /^\/api\/auth\/\w+\/callback$/.test(p)) { /* 支付宝、Gumroad 的表单通知；Apple 登录表单 POST 回来 */ } else {
             if (!ct.includes('application/json')) throw new HttpError(415, '请求格式不对');

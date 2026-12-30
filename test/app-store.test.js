@@ -11,7 +11,7 @@ async function site(env) {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const get = (p) => fetch(base + p).then((r) => r.text());
-  return { get, close: () => new Promise((r) => server.close(r)).then(() => db.close()) };
+  return { get, close: () => new Promise((r) => server.close(r)) };
 }
 
 test('the US site points to the iPhone app', async () => {

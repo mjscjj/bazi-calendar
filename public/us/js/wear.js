@@ -131,6 +131,8 @@ async function paint(root) {
     await img.decode?.().catch(() => {}); el.classList.add('on');
   }
 }
+// the same photos of single things, for the chat's "does it suit me?" (fit.js)
+export const itemPhoto = (id, hex, cls, in2) => photo({ id, hex }, cls, in2), paintItems = paint;
 const colorName = (hex) => S.C.luckyColors[hex.toUpperCase()] || t('lucky color');
 const title = (l) => { const { own, two, pair } = parts(l.id), [a, b] = own || two; const x = t('{a} with {b}', { a: t('{color} {piece}', { color: colorName(l.hex), piece: t(a) }), b: own ? t(b) : t('{color} {piece}', { color: t(STYLE[pair][1][0]), piece: t(b) }) }); return x[0].toUpperCase() + x.slice(1); };
 

@@ -1,4 +1,5 @@
 // AI 追问：技能卡片、每天的次数、流式回答里的建议、OpenAI 的流式技能调用
+import { fitOne, betterColors } from '../server/fit.js';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { openDb } from '../server/db.js';
@@ -43,7 +44,8 @@ async function boot(extra, fetchImpl) {
   assert.equal((await c('POST', '/api/auth/register', { username: `chat${servers.length}@example.com`, password: 'password123', agree: true, birth: { date: '1992-03-14', time: '08:30', gender: '女', cal: 'solar' } })).status, 200);
   return { c, db };
 }
-after(async () => { for (const [s, db] of servers) { await new Promise((r) => s.close(r)); db.close(); } });
+// the in-memory databases stay open: work a request started may still finish after its server closes
+after(async () => { for (const [s] of servers) await new Promise((r) => s.close(r)); });
 
 test('chat is off without CHAT_AI', async () => {
   const { c } = await boot({});
@@ -100,7 +102,8 @@ test('OpenAI Responses: streamed skill call, then streamed text; the suggestions
   assert.equal(calls[0].reasoning.effort, 'high');
   assert.match(calls[0].instructions, /Simplified Chinese/);
   assert.equal(calls[0].input.at(-1).content, '今天怎么样');
-  assert.equal(calls[0].tools.length, 8);
+  assert.equal(calls[0].tools.length, 9);
+  assert.match(calls[0].instructions, /"luckyElements":\["/, 'it knows their lucky elements');
   // the second round goes on from the first and only sends the skill's result
   assert.equal(calls[1].previous_response_id, 'resp_1');
   assert.equal(calls[1].input[0].call_id, 'c1');
@@ -137,7 +140,7 @@ test('AI sharing starts off per account, checks the account, and falls back with
     return new Response(JSON.stringify({ output: [{ content: [{ type: 'output_text', text: JSON.stringify({ lines: ['First.', 'Second.', 'Third.'] }) }] }] }));
   });
   const { id: userId, aiPermissions } = (await c('GET', '/api/me')).data.user;
-  assert.deepEqual(aiPermissions, { chat: false, lot: false, recap: false, name: false, home: false, audio: false });
+  assert.deepEqual(aiPermissions, { chat: false, lot: false, recap: false, name: false, home: false, photo: false, audio: false });
   for (const feature of ['all', 'unknown']) assert.equal((await c('PUT', '/api/me/ai', { userId, feature, allow: true })).status, 400);
   assert.equal((await c('PUT', '/api/me/ai', { userId, feature: 'chat', allow: 'false' })).status, 400);
   assert.equal((await c('PUT', '/api/me/ai', { userId: userId + 1, feature: 'chat', allow: true })).status, 409);
@@ -178,4 +181,51 @@ test('a revoked chat grant stops further tool rounds', async () => {
   const r = await c('POST', '/api/chat', { text: 'my day' });
   assert.equal(r.events.at(-1).t, 'error');
   assert.equal(count, 1);
+});
+
+test('does it suit me, and is it a good gift: judged by the lucky elements of the one who gets it', async () => {
+  const { c, db } = await boot({ CHAT_AI: 'fake' });
+  const ask = async (text) => { const r = await c('POST', '/api/chat', { text }); return r.events.find((e) => e.t === 'card')?.card; };
+  const one = await ask('does this brown bag suit me?');
+  assert.deepEqual([one.kind, one.item, one.who, one.opts.length, one.best], ['fit', 'bag', null, 1, null]);
+  assert.ok(one.better.length && one.better.every((x) => x.hex && x.color !== 'brown'));
+  assert.equal((await ask('black or white bag, which suits me?')).opts.length, 2);
+  const gift = await ask('is this red mug a good gift for my mom?');
+  assert.equal(gift.who, 'Mom');
+  assert.doesNotMatch(JSON.stringify(gift), /1962/, 'no birthday in the card');
+  assert.ok(db);
+});
+
+test('the suitability rules', () => {
+  const c = { xi: [4, 0], ji: [2, 3], dm: '乙' }; // lucky in water and wood
+  assert.equal(fitOne(c, { color: 'navy' }).v, 'yes');
+  assert.equal(fitOne(c, { color: 'teal' }).v, 'yes');
+  assert.equal(fitOne(c, { color: 'brown', material: 'leather' }).v, 'swap');
+  assert.equal(fitOne(c, { color: 'red' }).v, 'ok');
+  assert.equal(fitOne(c, { color: 'gold', material: 'gold metal' }).rows.length, 1);
+  assert.throws(() => fitOne(c, {}), /color/);
+  assert.throws(() => fitOne(c, { color: 'constructor' }), /color/);
+  // whatever the lucky elements, every color offered as better does suit
+  for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) if (a !== b) {
+    const x = { xi: [a, b], ji: [0, 1, 2, 3, 4].filter((e) => e !== a && e !== b), dm: '甲' }, list = betterColors(x);
+    assert.equal(list.length, 3); for (const k of list) assert.equal(fitOne(x, { color: k.color }).v, 'yes');
+  }
+  assert.ok(betterColors({ xi: [], ji: [], dm: '甲' }).length);
+});
+
+test('a photo question: its own permission, the photo goes to the model once and is not stored', async () => {
+  const seen = [], image = 'data:image/jpeg;base64,/9j/4AAQ';
+  const { c, db } = await boot({ CHAT_AI: 'openai', OPENAI_API_KEY: 'sk-test' }, async (url, init) => { seen.push(JSON.parse(init.body)); return fakeOpenAi(url, init); });
+  const userId = (await c('GET', '/api/me')).data.user.id, allow = (feature) => c('PUT', '/api/me/ai', { feature, allow: true, userId });
+  await allow('chat');
+  assert.equal((await c('POST', '/api/chat', { text: 'Does this suit me?', image })).status, 403, 'the chat permission does not cover photos');
+  await allow('photo');
+  assert.equal((await c('POST', '/api/chat', { text: 'x', image: 'https://example.com/a.jpg' })).status, 400);
+  const r = await c('POST', '/api/chat', { text: 'Does this suit me?', image });
+  assert.equal(r.events.at(-1).t, 'done');
+  assert.deepEqual(seen[0].input.at(-1).content.map((x) => x.type), ['input_text', 'input_image']);
+  assert.ok(!JSON.stringify(db.all('SELECT * FROM chat_msgs')).includes('base64'));
+  assert.deepEqual((await c('GET', '/api/chat')).data.list[0].cards, [{ kind: 'photo' }]);
+  seen.length = 0; await c('POST', '/api/chat', { text: 'and in blue?' });
+  assert.ok(!JSON.stringify(seen).includes('input_image')); assert.match(JSON.stringify(seen[0].input), /with a photo/);
 });

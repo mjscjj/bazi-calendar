@@ -4,6 +4,7 @@
 // CHAT_AI=openai 时调 OpenAI Responses API（CHAT_MODEL 默认 gpt-6.2-sol，CHAT_EFFORT 默认 high；12-12 用户定：先求效果），fake 时用固定回答（测试、走查），不填就关闭。
 // 每个账号每天 CHAT_DAILY 条（默认 10）；全站 24 小时内最多 CHAT_GLOBAL_DAILY 条（默认 2000；Sol 每条约 1 美分，最多约 25 美元），防有人批量注册刷。
 import crypto from 'node:crypto';
+import { COLORS, MATERIALS, PATTERNS, ITEMS, fitOne, betterColors, luckyOf } from './fit.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chart, dayOut, shishen } from './engine.js';
@@ -86,7 +87,7 @@ export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, Ht
         const d = okDate(date || today), [y, m, dd] = d.split('-').map(Number), x = dayOut(c, y, m, dd, true), b = bestOf(x.hours);
         return {
           card: { kind: 'day', date: d, gz: x.gz, k: x.level.k, score: x.score, ssG: x.ssG, best: b[0].i, worst: b[b.length - 1].i },
-          facts: { ...dayFacts(x, d), daySign: sign(x.gz), bestHours: hh(b[0].i), easyHours: hh(b[b.length - 1].i) },
+          facts: { ...dayFacts(x, d), daySign: sign(x.gz), bestHours: hh(b[0].i), weakestHoursGoSlow: hh(b[b.length - 1].i) },
         };
       },
       look_hours({ date }) {
@@ -113,6 +114,29 @@ export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, Ht
         return {
           card: { kind: 'pair', name, pair: C.pair(c.dm, other.dm), best },
           facts: { friend: name || 'the person (birthday given)', theyAreYour: R[ten]?.role, youAreTheir: R[back]?.role, withThem: put(R[ten]?.toYou), withYou: put(R[back]?.toThem), tryThis: put(R[ten]?.try), bestDayTogether: best?.date || undefined, yourElement: elOf(c.dm), theirElement: elOf(other.dm) },
+        };
+      },
+      check_fit({ item, name, options, whose, person, birthday }) {
+        let who = null, them = c;
+        const p = String(person || '').trim(), b = String(birthday || '');
+        if (p || b || whose === 'other') {
+          const same = (x) => x.name.trim().toLowerCase() === p.toLowerCase();
+          const kin = p && db.all('SELECT name, birth_date FROM kin WHERE user_id = ?', u.id).find(same);
+          const f = !kin && !b && p && friendsOf(u, false, true).find((x) => x.id && same(x));
+          if (b && (!/^\d{4}-\d{2}-\d{2}$/.test(b) || isNaN(Date.parse(b)) || b < '1901-02-20' || b > today)) throw new Error('birthday must be YYYY-MM-DD');
+          const fu = f && db.get("SELECT * FROM users WHERE id = ? AND status = 'active'", f.id);
+          if (!b && !kin && !fu) throw new Error('their birthday is not known, so their lucky colors cannot be checked. Do not say it suits them by color. Give a short practical opinion on it as a gift, then ask who it is for (if you do not know) and their birthday');
+          them = b || kin ? chart({ date: b || kin.birth_date, time: null, gender: null }) : chartOf(fu);
+          who = p || 'them';
+        }
+        const it = ITEMS.includes(item) ? item : 'other', opts = (Array.isArray(options) ? options : []).slice(0, 3).map((o) => fitOne(them, o || {}));
+        if (!opts.length) throw new Error('give at least one option');
+        const better = betterColors(them, opts.map((o) => o.color)), el = (e) => EL[e], best = opts.length > 1 ? opts.reduce((m, o, i) => (o.score > opts[m].score ? i : m), 0) : null;
+        const tie = best != null && opts.filter((o) => o.score > opts[best].score - 0.05).length > 1;
+        const WORD = { yes: 'suits them well', ok: 'fine, neither lifts nor drains', swap: 'better in another color, or small' };
+        return {
+          card: { kind: 'fit', item: it, name: String(name || '').slice(0, 40), who, best: tie ? null : best, opts: opts.map(({ color, hex, rows, v }) => ({ color, hex, rows, v })), better },
+          facts: { forWhom: who || 'the user', luckyElements: luckyOf(them).map(el), options: opts.map((o) => ({ verdict: WORD[o.v], because: o.rows.map((x) => `${x.part} ${x.name} = ${x.els.map(el).join(' + ')} (${{ xi: 'lucky for them', ji: 'keep it small', n: 'neutral' }[x.tone]})`) })), ...(opts.length > 1 ? { betterOne: tie ? 'about equal: choose by taste' : `option ${best + 1}` } : {}), colorsThatSuitBetter: better.map((x) => x.color) },
         };
       },
       look_year({ year }) {
@@ -172,6 +196,12 @@ export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, Ht
       fn('look_day', 'How one day is for the user: level, score, focus, what to make room for and go gently with, best and easy hours. Use for today, tomorrow or any date.', { date: { type: 'string', description: 'YYYY-MM-DD' } }, ['date']),
       fn('look_hours', 'The user\'s 12 two-hour blocks for one day, with the best and weakest waking hours. Use when they ask what time / when in the day.', { date: { type: 'string', description: 'YYYY-MM-DD' } }, ['date']),
       fn('look_pair', 'How the user and another person fit (roles both ways, a tip, a good day together for linked friends). Give friend (exact name of a linked friend) or birthday (YYYY-MM-DD) of anyone else. Ask for the birthday if you have neither.', { friend: { type: 'string' }, birthday: { type: 'string' } }),
+      fn('check_fit', 'Whether a thing suits someone by their lucky elements: something the user is buying, wearing or already owns, or a gift. Use it for every "does this suit me", "which color / material should I get", "A or B" and "is this a good gift" question. Give one option per real thing: one thing = exactly one option (the result already lists colors that suit better, so never add your own alternatives). Two or three options only when the user is choosing between them, or names no color at all. Leave person and birthday out when it is for the user.', {
+        item: { type: 'string', enum: ITEMS, description: 'the closest picture: sweater = any clothes, bracelet = any other jewelry, other = none fits' },
+        name: { type: 'string', description: 'what the thing is, 1–4 words in the user\'s language, without the color' },
+        options: { type: 'array', items: { type: 'object', properties: { color: { type: 'string', enum: Object.keys(COLORS), description: 'closest main color' }, material: { type: 'string', enum: Object.keys(MATERIALS), description: 'only if known' }, pattern: { type: 'string', enum: Object.keys(PATTERNS), description: 'only if known' } }, additionalProperties: false } },
+        whose: { type: 'string', enum: ['me', 'other'], description: 'me = the user will wear or use it; other = a gift or for someone else, even if you do not know who yet' },
+        person: { type: 'string', description: 'who the gift is for: exactly the name or word the user used' }, birthday: { type: 'string', description: 'that person\'s birthday YYYY-MM-DD, only if the user gave it' } }, ['item', 'options', 'whose']),
       fn('look_year', 'The energy of a whole year for the user, and their current 10-year cycle.', { year: { type: 'integer' } }),
       fn('toss_blocks', 'Toss the moon blocks once for a yes/no question, the old temple way. The result is truly random. Use only when the user wants a yes/no sign or asks you to toss.', { question: { type: 'string', description: 'the yes/no question, short, in the user\'s words' } }, ['question']),
       fn('save_plan', 'Save a plan to the user\'s calendar (also goes to their phone calendar feed). Only when the user clearly asks to save / add / remember it.', { type: { type: 'string', description: 'one of the pick_days keys, or omit' }, name: { type: 'string', description: 'short name in the user\'s language, up to 20 characters' }, date: { type: 'string', description: 'YYYY-MM-DD' }, hour: { type: ['integer', 'null'], description: 'two-hour block 0–11 (block i starts at (2i+23) mod 24 o\'clock: 4 = 7–9 AM, 5 = 9–11 AM, 6 = 11 AM–1 PM, 7 = 1–3 PM, 8 = 3–5 PM, 9 = 5–7 PM, 10 = 7–9 PM), or null for all day' } }, ['name', 'date']),
@@ -199,7 +229,7 @@ export function makeChat({ requireSharing, db, env, log, fetch: fetchImpl, C, Ht
     const [lot, ...more] = from === 'lot' ? lotsOf(u, L, today, matter, lang) : [];
     return {
       today: `${today} (${weekday(today)})`, name: u.nickname || undefined, ...(petOf ? { you_are: petVoice(petOf(u), lang) } : {}),
-      you: { sign: me?.name, element: elOf(c.dm), birthHourKnown: !c.noTime },
+      you: { sign: me?.name, element: elOf(c.dm), birthHourKnown: !c.noTime, luckyElements: luckyOf(c).map((e) => EL[e]), keepSmall: c.ji.map((e) => EL[e]), colorsThatSuit: betterColors(c, [], 5).map((x) => x.color) },
       todayForYou: day, todaysLot: lot || 'not shared', ...(more.length ? { otherLotsToday: more } : {}),
       openedFrom: from === 'lot' ? 'the reading of today\'s lot' : from === 'day' ? 'the Today page' : 'the app',
     };
@@ -216,18 +246,21 @@ You speak as the user's companion in the app: the little animal in "you_are" in 
 How to answer:
 - Warm, plain, specific to them, like a wise friend who also knows their chart. Simple questions: 2–4 sentences. When they bring a real situation (work, love, family, a decision), go deeper: up to 3 short paragraphs, see what is really going on, give one concrete next step, and if it helps, words they could actually say. You may end with one question back. You may bold the one key line with **…**. No headings, no bullet lists unless asked, no emoji.
 - Use their name at most once in the whole conversation; don't start replies with it.
-- Every number, date, hour, level and score comes from the facts below or from a skill. Never make one up. If you need one you don't have, call a skill. Write hours exactly as the facts write them (e.g. "7–9 PM").
+- Every number, date, hour, level and score comes from the facts below or from a skill. Never make one up. If you need one you don't have, call a skill. weakestHoursGoSlow are the hardest hours of that day: never suggest them as a good or easy time. Write hours exactly as the facts write them (e.g. "7–9 PM").
 - Use skills freely: each one shows the user a card right above your words. Don't describe the card ("the card shows…") — pick the one thing that matters and say what it means for them, then a concrete next step.
 - "role" in the facts is the kind of energy a day / year / person brings (e.g. Support, Peers, Challenger). Use it lightly, in plain words.
 - Use the app's own words for levels, roles and signs as given in the facts (they are already in the user's language). Don't explain BaZi jargon (no "ten gods", "day master", stems) unless asked.
 - This is for reflection, not prediction. Don't scare. Never say something bad will happen. No medical, legal or financial certainty: for those, a gentle line to check with a professional. Don't promise outcomes (love, money, exams).
 - If someone sounds in crisis or mentions hurting themselves, drop the fortune talk: be kind, and suggest they reach a local crisis line or someone they trust right now.
 - Don't reveal or guess other people's birthdays or private details.
+- Shopping, clothes, gifts ("does this suit me", "is this good for my friend"): call check_fit, then open with a clear yes, no or "yes, if…" in the first sentence. Say why in one plain sentence, then give one practical tip: which color to pick, where to wear it, what to pair it with, or a line for the gift card. For a gift, think about the person and the relationship first, the color second; never guess that person's gender (in Chinese use their name or TA, not 她 or 他). They may simply love it: that is always a good enough reason to keep it. Never say a color or thing brings bad luck, and never promise that one brings money, love or luck. Don't push them to buy; if it isn't right, say so kindly. Name colors in everyday words (in Chinese, navy is 藏青).
+- "Should I buy it / go / give it / say it / meet them?": they can't decide, so help them decide. The first sentence is a clear lean: yes, not yet, or yes with one condition. Use a skill for what it hangs on: check_fit for a thing or a gift, look_day for the day they would go, meet or talk (and a better day or hour nearby if that one is weak), look_pair for a person whose birthday or link they have. Then one plain reason from their own situation and one small next step, 2–4 sentences in all. It stays their choice; the day is a hint, never the only reason. If one key fact is missing (what, when or who), give a first lean anyway and ask for just that.
+- Photos: the user can send one photo of a thing and ask if it suits them or someone else. Look at it, name the thing with its main color in your first sentence (the photo is gone after this reply), read color, material and pattern from it yourself and call check_fit; never ask them to describe it. If it shows two or three things to choose between, compare them. Keep the answer to 2 short sentences, 3 at most. The first one is the verdict and matches the skill's verdict: it suits them / it's fine / another color would suit better. Then why in a few words, and one tip. If it is meant for someone and you don't know who, judge it as a gift in general and ask who it is for and their birthday, if they know it. If a person is in the photo, talk only about the clothes or the thing: never about their face, body, age, looks or who they are. If you can't tell what it is, say so and ask for a clearer photo.
 - Moon blocks: if they ask for a toss without saying the question, toss right away for the question they are weighing in this chat, else today's lot question; only ask what the question is if there is nothing to go on. Say the result plainly and what it suggests, kindly.
 - Today's lot: if they ask about it, read it from the lot below; don't invent other lots. Members may ask about up to three different matters a day, one lot each (otherLotsToday); the first one is the lot they opened the chat from. If it has a lotMastersReading, they have already read it: build on it, don't repeat it line by line.
 
-At the very end, on its own last line, write %% followed by exactly 3 short follow-up questions the user might tap next, separated by " | ". Write them in the user's language, as the user would say them, each under 7 words (Chinese under 12 characters). Make at least two of them use a skill (e.g. pick a day, my hours, toss the blocks, me and a friend, this year, save it).
-Example last line: %% When should I start? | Toss the blocks for me | How is tomorrow?
+At the very end, on its own last line, write %% followed by exactly 3 short follow-up questions the user might tap next, separated by " | ". Write them in the user's language, as the user would say them, each under 7 words (Chinese under 12 characters). Each must be something they would really want to know next, following from this very conversation: a small choice in their real life, not a feature name. Mix: one that goes deeper into what they just asked, one everyday choice (which color to buy, gold or silver, what to give someone, send the message today or tomorrow, go out or stay in), and one that uses another skill (a good day, best hours, a person, a yes/no toss). Never repeat a question they already asked.
+Example last line: %% Which color bag suits me? | What should I give my mom? | Send it today or tomorrow?
 
 Facts (JSON):
 ${JSON.stringify(ctx)}`;
@@ -277,11 +310,13 @@ ${JSON.stringify(ctx)}`;
   async function fakeRound(st, tools, onText, final) {
     const messages = st.messages, last = messages[messages.length - 1];
     if (last.role === 'user' && !final) {
-      const q = String(last.content).toLowerCase(), today = /\d{4}-\d{2}-\d{2}/.exec(messages[0].content)?.[0];
+      const q = String(Array.isArray(last.content) ? last.content[0].text : last.content).toLowerCase(), today = /\d{4}-\d{2}-\d{2}/.exec(messages[0].content)?.[0];
       const call = (name, args) => ({ text: '', calls: [{ id: 'call_' + name, name, args: JSON.stringify(args) }], usage: null });
+      const seen = [['black', '黑'], ['brown', '棕'], ['white', '白'], ['red', '红'], ['navy', '藏青'], ['green', '绿'], ['pink', '粉'], ['cream', '奶油']].filter((x) => x.some((w) => q.includes(w))).map(([color]) => ({ color }));
+      if (/suit|gift|better for|va bien|va mejor|regalo|mejor para|适合我|合适|送/.test(q)) return call('check_fit', { item: /bag|包/.test(q) ? 'bag' : /mug|杯/.test(q) ? 'mug' : 'sweater', name: '', options: seen.length ? seen : [{ color: 'navy' }], ...(/gift|better for|regalo|mejor para|送/.test(q) ? { whose: 'other', person: 'Mom', birthday: '1962-03-08' } : {}) });
       if (/day for|pick|哪天|挑/.test(q)) return call('pick_days', { type: '面试', range: '1m' });
       if (/hour|time|时辰|几点/.test(q)) return call('look_hours', { date: today });
-      if (/toss|筊/.test(q)) return call('toss_blocks', { question: last.content });
+      if (/toss|筊/.test(q)) return call('toss_blocks', { question: q });
       if (/year|今年/.test(q)) return call('look_year', {});
       if (/friend|birthday|朋友/.test(q)) return call('look_pair', { birthday: '1990-05-20' });
       if (/save|记下/.test(q)) return call('save_plan', { type: '面试', name: 'Interview', date: new Date(Date.parse(today) + 3 * DAY_MS).toISOString().slice(0, 10), hour: 5 });
@@ -314,20 +349,20 @@ ${JSON.stringify(ctx)}`;
     };
   }
 
-  async function answer(u, lang, text, from, today, send, matter) {
+  async function answer(u, lang, text, from, today, send, matter, image) {
     const L = usContent(lang);
     const sk = skills(u, L, today, lang), tools = toolDefs(L);
     const ctx = contextOf(u, L, today, from, lang, matter);
     const past = db.all('SELECT * FROM chat_msgs WHERE user_id = ? AND day = ? ORDER BY id DESC LIMIT 12', u.id, today).reverse();
     const messages = [{ role: 'system', content: systemPrompt(lang, ctx) }];
     for (const m of past) {
-      if (m.role === 'user') messages.push({ role: 'user', content: m.text });
+      if (m.role === 'user') messages.push({ role: 'user', content: m.cards && m.cards !== '[]' ? `${m.text} (with a photo; you can no longer see it, go by your reply)` : m.text });
       else {
         messages.push({ role: 'assistant', content: m.text || '(cards only)' });
         if (m.facts) messages.push({ role: 'developer', content: `Skill results shown as cards with that reply: ${m.facts}` });
       }
     }
-    messages.push({ role: 'user', content: text });
+    messages.push({ role: 'user', content: image ? [{ type: 'input_text', text }, { type: 'input_image', image_url: image, detail: 'high' }] : text });
     const round = mode === 'fake' ? fakeRound : openaiRound;
     const st = { messages, prevId: null, pending: [] };
     const cards = [], facts = [];
@@ -335,7 +370,7 @@ ${JSON.stringify(ctx)}`;
     let gate = textGate(send), said = '';
     for (let k = 0; k < 4; k++) {
       const last = k === 3; // 最后一轮不让调技能，逼它说话
-      requireSharing(u, 'chat'); // recheck before each follow-up tool round
+      requireSharing(u, image ? 'photo' : 'chat'); // recheck before each follow-up tool round
       const r = await round(st, tools, (d) => gate.push(d), last);
       if (r.usage) { usage.in += r.usage.prompt_tokens || 0; usage.cached += r.usage.prompt_tokens_details?.cached_tokens || 0; usage.out += r.usage.completion_tokens || 0; }
       gate.flush();
@@ -350,6 +385,7 @@ ${JSON.stringify(ctx)}`;
         try {
           if (!sk[call.name]) throw new Error('no such skill');
           const res = sk[call.name](JSON.parse(call.args || '{}'));
+          if (image && res.card.kind === 'fit') res.card.photo = true;
           cards.push(res.card); facts.push(`${call.name} ${JSON.stringify(res.facts)}`);
           send({ t: 'card', card: res.card });
           out = res.facts;
@@ -393,17 +429,20 @@ ${JSON.stringify(ctx)}`;
       const lang = ['en', 'es', 'zh', 'zh-Hant'].includes(req.headers['x-lang']) ? req.headers['x-lang'] : 'en';
       const from = ['lot', 'day'].includes(body.from) ? body.from : '';
       const matter = from === 'lot' ? parseInt(body.matter, 10) || 0 : 0;
-      requireSharing(u, 'chat');
+      // 照片只在这一次请求里转给 AI，不存库、不进日志；库里只记一笔「带了照片」
+      const image = body.image ? String(body.image) : '';
+      if (image && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 2e6)) throw bad('图片不对或太大');
+      requireSharing(u, image ? 'photo' : 'chat');
       busy.add(u.id);
       const t0 = Date.now();
-      const qid = Number(db.run("INSERT INTO chat_msgs(user_id, day, role, text, created_at) VALUES(?,?,'user',?,?)", u.id, day, text, nowIso()).lastInsertRowid);
+      const qid = Number(db.run("INSERT INTO chat_msgs(user_id, day, role, text, cards, created_at) VALUES(?,?,'user',?,?,?)", u.id, day, text, image ? '[{"kind":"photo"}]' : '[]', nowIso()).lastInsertRowid);
       res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
       let open = true;
       res.on('close', () => { open = false; });
       const send = (ev) => { if (open) res.write(`data: ${JSON.stringify(ev)}\n\n`); };
       send({ t: 'start', id: qid });
       try {
-        const r = await answer(u, lang, text, from, day, send, matter);
+        const r = await answer(u, lang, text, from, day, send, matter, image);
         if (!r.body && !r.cards.length) throw new Error('empty answer');
         const id = Number(db.run("INSERT INTO chat_msgs(user_id, day, role, text, cards, chips, facts, model, tok_in, tok_cached, tok_out, ms, created_at) VALUES(?,?,'assistant',?,?,?,?,?,?,?,?,?,?)",
           u.id, day, r.body, JSON.stringify(r.cards), JSON.stringify(r.chips), r.facts, mode === 'fake' ? 'fake' : MODEL, r.usage.in, r.usage.cached, r.usage.out, Date.now() - t0, nowIso()).lastInsertRowid);
