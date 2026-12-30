@@ -33,7 +33,7 @@ export function pageSettings() {
       : `<div class="sec"><div class="card"><h3 class="h3">${t('Keep your days on any device')}</h3><p class="small" style="margin:4px 0 12px;color:var(--ink-2)">${t('A free account keeps your collection, moods, plans, oracle journal and friends.')}</p><div class="btnrow"><button class="btn sm" id="stSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div></div>`}
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('App')}</h2></div><div class="card linklist">
       <button data-a="lang"><span>${t('Language')}</span><small>${langName()} ›</small></button>
-      <div class="setrow"><span>${t('Appearance')}</span>${seg('data-theme', [['light', t('Light')], ['dark', t('Dark')], ['auto', t('Auto')]], store.get('theme') || 'auto')}</div>
+      <div class="setrow"><span>${t('Appearance')}</span>${seg('data-look', [['light', t('Light')], ['dark', t('Dark')], ['auto', t('Auto')]], store.get('theme') || 'light')}</div>
       <div class="setrow"><span>${t('Sounds')}</span>${seg('data-sound', [['1', t('On')], ['0', t('Off')]], soundOn() ? '1' : '0')}</div>
       ${updateRow()}
       ${S.appStore && !iosApp() ? `<a href="${esc(S.appStore)}" target="_blank" rel="noopener" id="getApp"><span>${t('Get the iPhone app')}</span><small>App Store ›</small></a>` : ''}
@@ -55,7 +55,7 @@ export function pageSettings() {
   $$('[data-sex]').forEach((x) => x.addEventListener('click', () => saveBirth({ ...birthNow(), gender: x.dataset.sex || null })));
   $('[data-a=lang]').addEventListener('click', langSheet);
   bindUpdateRow(pageSettings);
-  $$('[data-theme]').forEach((x) => x.addEventListener('click', () => { store.set('theme', x.dataset.theme); applyTheme(); $$('[data-theme]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); }));
+  $$('[data-look]').forEach((x) => x.addEventListener('click', () => { store.set('theme', x.dataset.look); applyTheme(); $$('[data-look]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); }));
   $$('[data-sound]').forEach((x) => x.addEventListener('click', () => { store.set('sound', +x.dataset.sound); $$('[data-sound]').forEach((y) => y.setAttribute('aria-pressed', String(y === x))); if (+x.dataset.sound) sfx('chime'); }));
   $$('[data-ai]').forEach(b => b.onclick = () => toggleAI(b));
   $$('[data-feed]').forEach((x) => x.addEventListener('click', () => addFeed(x.dataset.feed)));
