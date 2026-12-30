@@ -203,6 +203,8 @@ test('the suitability rules', () => {
   assert.equal(fitOne(c, { color: 'brown', material: 'leather' }).v, 'swap');
   assert.equal(fitOne(c, { color: 'red' }).v, 'ok');
   assert.equal(fitOne(c, { color: 'gold', material: 'gold metal' }).rows.length, 1);
+  assert.equal(fitOne(c, { color: 'caramel', material: 'leather', pattern: 'plain' }).v, 'swap', 'a plain thing has no pattern to weigh');
+  assert.equal(fitOne(c, { color: 'navy', material: 'not sure', pattern: 'plain' }).rows.length, 1);
   assert.throws(() => fitOne(c, {}), /color/);
   assert.throws(() => fitOne(c, { color: 'constructor' }), /color/);
   // whatever the lucky elements, every color offered as better does suit
