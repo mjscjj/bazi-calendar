@@ -4,16 +4,14 @@ import { openChat } from './chat.js';
 import { TYPE as CAREER_TYPE } from './career.js';
 import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits.js';
 import { phaseOf, PHASE_LEVEL } from './phases.js';
-// You (from the avatar): your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
+// For You (a tab): the members' corner, then your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
 // with what this one means. Also all 60 signs, a sign's page, your month, the living lock screen,
 // how Flow Day works, and the terms.
 import { iosApp, $, $$, esc, S, api, store, track, toast, openHelp, helpButton, reduced, buzz, localDay, fmt, byGz, bySlug, pillarOf, signName, fullName, stemOf, elOf, art, elStyle, chipEl,
   WX, EL, GAN, ZHI, ANIMAL, theme, loading, failed, countUp, you, data, isMember, plusHidden, houseHidden, shishen, tenName, toneOf, t, zh, hz, lang, LOCALE, MONTHS, shareLink, aSign } from './core.js';
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
-import { needAccount } from './onboard.js';
 import { gated, openGate, joinCard, wireJoin, LOCK } from './gate.js';
 import { elCycle, CYC } from './elcycle.js';
-import { updateLine, lineNow } from './update.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
 import { seasonOf, songColors, elColor } from './songname.js';
@@ -21,12 +19,10 @@ import { placeName, passStub, PLANE, topEl } from './mapname.js';
 import { bdayWhen, bdayKey, giftIdea } from './friends.js';
 
 const view = () => $('#view');
-// a cog with real teeth: short rays around a circle read as brightness, and as the sun on the Today tab
-const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
 
-// ---------- the members' corner on You ----------
-// One band under the profile. Whatever has something new leads, as one wide card; the rest wait below as a row of icons
-// (it scrolls sideways when there are many), each a way into its own page. What counts as new, in this order: this
+// ---------- the members' corner on For You ----------
+// One band under your sign. Whatever has something new leads, as one wide card; the rest are all in sight below it as
+// a grid of icons, each a way into its own page. What counts as new, in this order: this
 // a friend's birthday within two weeks, again five days before and on the day (with a gift that suits them); this month's song not played yet; one of the best days to travel within 30 days; a name that may be chosen (three waiting,
 // or the 30 days are up); readings left today. A reading comes every day, so it leads only when nothing else does.
 // Opening the leading card marks that piece of news as seen, so the next one can lead. What each part last said is kept
@@ -153,10 +149,10 @@ function sigIcons(s) {
   return petIcon + all.filter(([k]) => k !== (s.lead === 'bday' ? 'match' : s.lead)).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${dot(k)}</span><small>${label}</small></a>`).join('');
 }
 function signature() {
-  const until = isMember() && S.me.access.memberUntil, s = sigState();
+  const until = isMember() && S.me.access.memberUntil, s = sigState(), icons = sigIcons(s);
   return `<section class="sig${until ? '' : ' guest'}" id="sig">
-      ${plusHidden() ? `<div class="sig-hd"><b><span aria-hidden="true">✦</span> ${t('Made from your birthday')}</b></div>` : `<a class="sig-hd" href="#/plus"><b><span aria-hidden="true">✦</span> ${t('Flow Day Signature')}</b><small>${until ? t('Until {date}', { date: fmt(until.slice(0, 10), 'long') }) : t('Become a member')} ›</small></a>`}
-      ${sigLead(s)}<div class="si-row">${sigIcons(s)}</div>
+      ${plusHidden() ? `<div class="sig-hd"><b><span aria-hidden="true">✦</span> ${t('Made from your birthday')}</b></div>` : `<a class="sig-hd" href="#/plus"><b><span aria-hidden="true">✦</span> ${t('Flow Day Signature')}</b><small>${until ? t('Until {date}', { date: zh ? fmt(until.slice(0, 10), 'long') : new Date(until.slice(0, 10) + 'T12:00:00').toLocaleDateString(LOCALE, { year: 'numeric', month: 'short', day: 'numeric' }) }) : t('Become a member')} ›</small></a>`}
+      ${sigLead(s)}<div class="si-row${[5, 6].includes(icons.split('class="si ').length - 1) ? ' by3' : ''}">${icons}</div>
     </section>`;
 }
 let sigWas = '';
@@ -184,27 +180,21 @@ function sigFill() {
   jobs.filter(Boolean).forEach((j) => j.then(sigPaint, () => {}));
 }
 
-// ---------- You ----------
-export async function pageMe(want) {
-  const p = you(), u = S.me?.user;
-  tab = ['chart', 'life', 'trail'].includes(want) ? want : ['chart', 'life', 'trail'].includes(store.get('meTab')) ? store.get('meTab') : 'chart';
-  if ((tab === 'trail' && !S.me) || gated()) tab = 'chart';
+// ---------- For You ----------
+export async function pageYou(want) {
+  const p = you(), u = S.me?.user, tabs = ['chart', 'life'];
+  tab = tabs.includes(want) ? want : tabs.includes(store.get('meTab')) ? store.get('meTab') : 'chart';
+  if (gated()) tab = 'chart';
   view().innerHTML = `<div class="page me2" style="${elStyle(elOf(p))}">
-    <div id="updLine" data-now="${esc(lineNow())}">${updateLine()}</div>
-    <div class="card me-top">
-      <div class="profile"><img src="${art(p)}" alt=""><div><p class="label">${esc(u?.nickname || t('Your sign'))}</p><div class="name">${signName(p)}</div><p>${esc(fullName(p))}</p></div><a class="iconbtn" href="#/settings" aria-label="${t('Settings')}">${GEAR}</a></div>
-      ${S.me || gated() ? '' : `<div class="div"><p class="small" style="margin:0 0 10px">${t("You're using Flow Day without an account — your birthday stays on this phone.")}</p><div class="btnrow"><button class="btn sm" id="meSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div>`}
-      ${!S.me && !zh && !plusHidden() ? `<a class="div me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
-    </div>
+    <a class="me-sign" href="#/sign/${p.slug}"><img src="${art(p)}" alt=""><span><small>${u?.nickname ? t('Made for {name}', { name: esc(u.nickname) }) : t('Your sign')}</small><b>${signName(p)}</b><i>${esc(fullName(p))}</i></span><em aria-hidden="true">${ARROW}</em></a>
+    ${!S.me && !zh && !plusHidden() ? `<a class="card me-plus me-name" href="#/name"><span><b class="nm-mark" aria-hidden="true">名</b>${t('Your Chinese name')}</span><small>${t('New')} ›</small></a>` : ''}
     ${S.me ? signature() : ''}
-    <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')], ['trail', t('Footprints')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
+    <div class="me-tabs" role="tablist">${[['chart', t('Your chart')], ['life', t('Living guide')]].map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('')}</div>
     <div id="meBody"></div>
     </div>`;
-  $('#meSave')?.addEventListener('click', () => needAccount());
   if (S.me) sigFill();
   $$('.me-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.tab === 'life' && gated()) return openGate('life', t('Food, places and habits that suit your elements.'), 'me');
-    if (b.dataset.tab === 'trail' && needAccount(t('Create a free account to keep your footprints.'))) return;
+    if (b.dataset.tab === 'life' && gated()) return openGate('life', t('Food, places and habits that suit your elements.'), 'you');
     tab = b.dataset.tab; store.set('meTab', tab); $$('.me-tabs [data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); track('us_me_tab', { tab }); drawTab();
   }));
   drawTab();
@@ -224,7 +214,7 @@ function topTwo(force) {
 // a guest's chart: the pillars and the five elements are theirs to see; what to do with them opens with an account
 function shutChart(force) {
   $('#elemsCard').innerHTML = topTwo(force);
-  $$('#elemsCard .t2-shut').forEach((x) => x.addEventListener('click', () => openGate('elements', t('See all five of your elements and how much you have of each.'), 'me')));
+  $$('#elemsCard .t2-shut').forEach((x) => x.addEventListener('click', () => openGate('elements', t('See all five of your elements and how much you have of each.'), 'you')));
   $('#decadesSec').remove();
   const why = t('Your chart, your years and your living guide are ready.');
   // on a phone the card follows the elements; on a computer it fills the column beside them
@@ -235,11 +225,10 @@ function shutChart(force) {
     ['art/luck/sig-career.webp', t('Year by year'), t('Is {y} your year?', { y: new Date().getFullYear() + 1 })],
     ['art/luck/clover-full.webp', t('Footprints'), t('How well do we know you?')],
   ] });
-  wireJoin($('#yearsSec'), why, 'me');
+  wireJoin($('#yearsSec'), why, 'you');
 }
 async function drawTab() {
   const box = $('#meBody'); if (!box) return;
-  if (tab === 'trail') return trailTab(box);
   box.innerHTML = loading(300);
   let td;
   try { td = S.today && S.today.date === localDay() ? S.today : await data.today(localDay()); } catch (e) { box.innerHTML = failed(e.message); return; }
@@ -301,7 +290,7 @@ function chartTab(box, td) {
   };
   const draw = () => { $('#pillars').innerHTML = store.get('fullChart') === true && !gated() ? fullHtml() : simple(); $$('#pillars [data-gz]').forEach((x) => x.addEventListener('click', () => { location.hash = `#/sign/${byGz(x.dataset.gz).slug}`; })); $('#pillars [data-add]')?.addEventListener('click', () => editBirth('time')); };
   draw();
-  $('#fullBtn').addEventListener('click', (e) => { if (gated()) return openGate('fullchart', t('Your full chart is ready.'), 'me'); const on = store.get('fullChart') !== true; store.set('fullChart', on); e.currentTarget.setAttribute('aria-expanded', String(on)); e.currentTarget.textContent = `${on ? t('Simple view') : t('Full chart')} ${on ? '▴' : '▾'}`; track('us_full_chart', { on }); draw(); });
+  $('#fullBtn').addEventListener('click', (e) => { if (gated()) return openGate('fullchart', t('Your full chart is ready.'), 'you'); const on = store.get('fullChart') !== true; store.set('fullChart', on); e.currentTarget.setAttribute('aria-expanded', String(on)); e.currentTarget.textContent = `${on ? t('Simple view') : t('Full chart')} ${on ? '▴' : '▾'}`; track('us_full_chart', { on }); draw(); });
   const p = you();
     const force = card.force || [];
     if (gated()) return shutChart(force);
@@ -372,10 +361,10 @@ function lifeTab(box, ch, card) {
 }
 
 // ---------- your footprints: what you've done in Flow Day, each opening its history ----------
-async function trailTab(box) {
-  box.innerHTML = loading(240);
-  let f; try { f = await api('GET', 'me/footprint'); } catch (e) { box.innerHTML = failed(e.message); return; }
-  if (!$('#meBody') || tab !== 'trail') return;
+// your footprints, at the top of the avatar's page (settings.js): what you have done here so far
+export async function footprints(box) {
+  let f; try { f = await api('GET', 'me/footprint'); } catch (e) { if (box.isConnected) box.innerHTML = failed(e.message); return; }
+  if (!box.isConnected) return;
   const tiles = [
     ['days', f.days, t('days together'), '#/recap', f.streak > 1 ? t('{n} in a row', { n: f.streak }) : ''],
     ['friends', f.friends, t('friends'), '#/friends'],
@@ -387,10 +376,9 @@ async function trailTab(box) {
     ['moods', f.moods, t('moods logged'), '#/recap'],
     ['ratings', f.ratings, t('days rated'), '#/recap'],
   ];
-  box.innerHTML = `<div class="trail">${f.since ? `<p class="small trail-since">${t('With Flow Day since {date}', { date: fmt(f.since, 'md') })}</p>` : ''}
-    <div class="trailgrid">${tiles.map(([k, n, label, href, sub]) => `<a class="ttile" href="${href}" data-k="${k}"><b data-n="${n}">0</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</a>`).join('')}</div>
-    <a class="card recap-link" href="#/recap"><span>✦</span><div><b>${t('Your month')}</b><p class="small">${t('Your days, moods and best moments this month')}</p></div><small>›</small></a>
-    <div class="card linklist me-links"><a href="#/lockscreen">${t('Living lock screen')} <small>›</small></a>${plusHidden() ? '' : `<a href="#/plus">${t('Membership')} <small>›</small></a>`}</div></div>`;
+  if (f.since) $('#since').textContent = t('With Flow Day since {date}', { date: fmt(f.since, 'md') });
+  box.innerHTML = `<div class="trailgrid">${tiles.map(([k, n, label, href, sub]) => `<a class="ttile" href="${href}" data-k="${k}"><b data-n="${n}">0</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</a>`).join('')}</div>
+    <a class="recap-link" href="#/recap"><span>✦</span><div><b>${t('Your month')}</b><p class="small">${t('Your days, moods and best moments this month')}</p></div><small>›</small></a>`;
   $$('.ttile [data-n]').forEach((b) => countUp(b, +b.dataset.n, 600));
 }
 // the ten-year cycles: a row to scroll, this one in the middle, and a line on what it means

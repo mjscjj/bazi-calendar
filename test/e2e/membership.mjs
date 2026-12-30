@@ -44,8 +44,8 @@ async function run(lang, who) {
       db.run("INSERT INTO orders(out_trade_no, user_id, amount_cents, days, subject, status, created_at, expires_at, paid_at, product, provider, currency) VALUES('T1',?,2999,365,'member','paid',?,?,?,'member','gumroad','USD')", me.id, now, end, now); }
     await p.goto(`${base}/?lang=${lang}`); await p.waitForSelector('#daycard');
 
-    // You: the features in a row, no locks for anyone
-    await open('me', '#sig .si-row'); await p.waitForTimeout(700);
+    // For You: every feature in sight, no locks for anyone
+    await open('you', '#sig .si-row'); await p.waitForTimeout(700);
     assert.equal(await p.locator('#sig .si-song, #sig .sg-l-song').count(), 1); assert.equal(await p.locator('#sig .si-lock, #sig .si-try, #sig .sl-lock').count(), 0);
     assert.equal(await p.locator('#sig a[href="#/plus"]').count(), who === 'app' ? 0 : 1);
     if (who === 'app') await clean('me'); await shot('me');
@@ -73,12 +73,12 @@ async function run(lang, who) {
     await p.click('#hsGo'); await p.waitForSelector('.hs-rep');
     const steps = await p.locator('.hs-step').count(); assert.ok(who === 'member' ? steps > 1 : steps === 1, `${steps} steps`);
     assert.equal(await p.locator('.hs-parts, .hs-year, #hsNew, .hs-toggle').count() > 0, who === 'member'); await wayIn('house'); await clean('house'); await shot('house');
-    await open('me', '.me-top'); await open('house', '.hs-rep'); // it is kept
+    await open('you', '.me-sign'); await open('house', '.hs-rep'); // it is kept
 
     // Match Profiles: one for free
     await open('friends', '#addKin'); await clean('friends'); await shot('friends-start');
     assert.equal((await call('POST', 'kin', { name: 'Ryan', date: '1988-05-02' })).status, 200);
-    await open('me', '.me-top'); await open('friends', '[data-f]'); assert.equal(await p.locator('#addKin').count(), who === 'member' ? 1 : 0); await wayIn('friends'); await clean('friends'); await shot('friends');
+    await open('you', '.me-sign'); await open('friends', '[data-f]'); assert.equal(await p.locator('#addKin').count(), who === 'member' ? 1 : 0); await wayIn('friends'); await clean('friends'); await shot('friends');
 
     // Soul Guide: the lot is read for everyone; the master's reading shows its way in on the website, and nothing in the app
     await call('POST', 'draws/today', { date: day, question: 'Should I take the new job?' }); assert.equal((await call('POST', 'draws/today/toss', { date: day })).data.draw.status, 'done');
@@ -88,7 +88,7 @@ async function run(lang, who) {
     if (who === 'member') { await p.click('.deep-row'); await p.waitForSelector('.deep-card'); }
 
     // the membership page: three lines and two plans; the name comes with the year
-    if (who === 'app') { for (const x of ['plus', 'name']) { await p.goto(`${base}/#/${x}`); await p.waitForFunction(() => location.hash === '#/me'); } }
+    if (who === 'app') { for (const x of ['plus', 'name']) { await p.goto(`${base}/#/${x}`); await p.waitForFunction(() => location.hash === '#/you'); } }
     else { await open('plus', '.nat-perks'); assert.equal(await p.locator('.nat-perks li').count(), 3); assert.equal(await p.locator('[data-plan]').count(), 2); await shot('plus');
       assert.equal(await p.locator('#view a[href="#/name"]').count(), who === 'web' && lang !== 'zh' ? 1 : 0); }
     await open('terms', '#view h1'); await clean('terms');

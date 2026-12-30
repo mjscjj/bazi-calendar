@@ -24,7 +24,7 @@ async function run(who, ua) {
   if (app) { await p.click('.glance .best'); await p.waitForSelector('#dial'); await p.click('#sheet .x'); await p.waitForSelector('#dial', { state: 'detached' }); }
   await asked('#week .shut', 'another day'); await asked('#joinSlot .jn-go', 'the card');
   await go('#/calendar', '#agenda .join'); assert.equal(await n('#cal button[class*=lv]'), 1, `${tag}: the month colors today only`); await asked('#cal .shut', 'a day in the month'); await shot('calendar');
-  await go('#/me', '#yearsSec .join'); assert.equal(await n('#elemsCard .t2-shut'), 3, `${tag}: three elements are closed`); await asked('#fullBtn', 'the full chart'); await asked('.me-tabs [data-tab=life]', 'the living guide'); await shot('me');
+  await go('#/you', '#yearsSec .join'); assert.equal(await n('#elemsCard .t2-shut'), 3, `${tag}: three elements are closed`); await asked('#fullBtn', 'the full chart'); await asked('.me-tabs [data-tab=life]', 'the living guide'); await shot('me');
   assert.deepEqual(errors, [], tag); await ctx.close(); console.log(tag, 'ok');
 }
 await Promise.all([run('web'), run('app', IOS + ' FlowDayCamera'), run('app107', IOS + ' FlowDayCamera FlowDay/1.0.7'), run('app105', IOS)]);

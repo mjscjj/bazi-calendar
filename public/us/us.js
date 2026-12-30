@@ -77,19 +77,19 @@ async function loadMe(first) {
   if (!S.me) { const g = store.get('guest'); if (g?.gz && byGz(g.gz)) S.guest = { ...g, p: byGz(g.gz) }; }
 }
 
-const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'me', 'settings', 'music', 'map', 'career']; // a birthday is enough
+const APP = ['today', 'calendar', 'pick', 'oracle', 'luck', 'friends', 'you', 'me', 'settings', 'music', 'map', 'career']; // a birthday is enough
 const ACCOUNT = ['collection', 'recap', 'lockscreen']; // these keep things, so they need an account
 const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'mail', 'needbirth'];
 const WITH_FOOT = ['home', 'terms', 'privacy', 'sign', 'sixty', 'how'];
 let lastPath = '', firstRender = false, lastFd = 0, upFd = 0;
 // where Back goes when there is no in-app page to go back to (the page was opened from a link or a reload)
-const PARENT = { me: '#/today', settings: '#/me', recap: '#/me', lockscreen: '#/me', plus: '#/me', name: '#/me', house: '#/me', career: '#/me', music: '#/me', map: '#/me', pair: '#/friends', how: '#/', sixty: '#/', terms: '#/', privacy: '#/', sign: '#/' };
+const PARENT = { me: '#/today', settings: '#/today', recap: '#/me', lockscreen: '#/me', plus: '#/you', name: '#/you', house: '#/you', career: '#/you', music: '#/you', map: '#/you', pair: '#/friends', how: '#/', sixty: '#/', terms: '#/', privacy: '#/', sign: '#/' };
 function backTo(page, q) {
   if (page === 'today' && q.get('d')) return '#/today';
   if (page === 'calendar' && q.get('t')) return '#/calendar';
   return PARENT[page] || '';
 }
-// a back arrow at the top left of every page below the four tabs; it steps back through the app, or up to the parent page
+// a back arrow at the top left of every page below the five tabs; it steps back through the app, or up to the parent page
 function topBack(page, q) {
   const to = backTo(page, q);
   let b = $('#topBack');
@@ -115,7 +115,7 @@ function render() {
   if (S.noBirth && !['terms', 'privacy'].includes(page)) page = 'needbirth';
   else if (APP.includes(page) && !you()) page = 'home';
   else if (ACCOUNT.includes(page) && !S.me) page = you() ? 'me' : 'home';
-  if ((PLUS_PAGES.includes(page) && plusHidden()) || (page === 'house' && houseHidden())) { location.replace('#/me'); return; }
+  if ((PLUS_PAGES.includes(page) && plusHidden()) || (page === 'house' && houseHidden())) { location.replace('#/you'); return; }
   clearUnrelatedDraft(page === 'pick' ? 'calendar' : page === 'luck' ? 'oracle' : page);
   turn++;
   let code = parts[1] || '', wait = null; // wait: this page's code is still on its way
@@ -126,8 +126,9 @@ function render() {
   else if (page === 'oracle' || page === 'luck') { page = 'oracle'; wait = open('oracle', (m) => m.pageOracle(q.get('tab'), q.get('do'))); }
   else if (page === 'recap') wait = open('me', (m) => m.pageRecap(q.get('m')));
   else if (page === 'lockscreen') wait = open('me', (m) => m.pageLockscreen());
-  else if (page === 'me') wait = open('me', (m) => m.pageMe(q.get('tab')));
-  else if (page === 'settings') wait = open('settings', (m) => m.pageSettings());
+  else if (page === 'me' && ['chart', 'life'].includes(q.get('tab'))) { location.replace('#/you?tab=' + q.get('tab')); return; } // where they were before they had a tab
+  else if (page === 'you') wait = open('me', (m) => m.pageYou(q.get('tab')));
+  else if (page === 'me' || page === 'settings') { page = 'me'; wait = open('settings', (m) => m.pageSettings()); } // the avatar's page: footprints and settings
   else if (page === 'plus') wait = open('plus', (m) => m.pagePlus());
   else if (page === 'name') wait = open('name', (m) => m.pageName());
   else if (page === 'house') wait = open('house', (m) => m.pageHouse()); // Home Harmony
@@ -155,18 +156,18 @@ function render() {
   if (wait) wait.then(drawn, (e) => { if (n === turn) couldNotLoad(e); }); else drawn();
   if (history.state?.fd) lastFd = history.state.fd; else { lastFd = upFd || lastFd + 1; upFd = 0; history.replaceState({ fd: lastFd }, ''); } // how deep into the app this entry is
   topBack(page, q);
-  const tab = page === 'pair' ? 'friends' : page;
+  const tab = page === 'pair' ? 'friends' : PARENT[page] === '#/you' ? 'you' : page;
   $$('.tabs a').forEach((a) => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (path !== lastPath) { scrollTo(0, 0); lastPath = path; track('us_visit', { page, guest: !S.me && !!S.guest }); }
   if (q.get('r') === '1') { q.delete('r'); const rest = q.toString(); history.replaceState(history.state, '', `#${path}${rest ? '?' + rest : ''}`); }
 }
-// top right: your avatar (opens You); "Sign in" for anyone without an account (not on needbirth: they're signed in, the birthday is missing)
+// top right: your avatar (opens your footprints and settings); "Sign in" for anyone without an account (not on needbirth: they're signed in, the birthday is missing)
 function topRight(page) {
-  const p = you(), mine = ['me', 'settings', 'collection', 'recap', 'lockscreen'].includes(page);
-  const badge = hasStore() ? 'Plus' : t('Signature member');
+  const p = you(), mine = ['me', 'collection', 'recap', 'lockscreen'].includes(page);
+  const badge = hasStore() ? 'Plus' : t('Signature');
   const paid = isMember(); // a real paid member (the beta's everyone-is-a-member doesn't count)
   $('#topRight').innerHTML = `<button class="toplang" id="langBtn" aria-label="${esc(t('Language'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>${langShort()}</span></button>${!S.me && !['signin', 'reveal', 'needbirth'].includes(page) ? `<a class="toplink" href="#/signin${['plus', 'name'].includes(page) ? '?next=' + page : ''}">${t('Sign in')}</a>` : ''}
-    ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip${paid ? ' paid' : ''}" href="#/me" aria-label="${esc(t('You · {name} — your energy card', { name: p.name }))}${paid ? ' · ' + esc(badge) : ''}"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>${paid ? `<i aria-hidden="true">✦</i> ${badge}` : t('You')}</small>${esc(p.name)}</span></a>` : ''}`;
+    ${p && !['reveal', 'signin'].includes(page) ? `<a class="avatar me-chip${paid ? ' paid' : ''}" href="#/me" aria-label="${esc(t('{name} · footprints and settings', { name: p.name }))}${paid ? ' · ' + esc(badge) : ''}"${mine ? ' aria-current="page"' : ''}><img src="${art(p)}" alt=""><span><small>${paid ? `<i aria-hidden="true">✦</i> ${badge}` : t('You')}</small>${esc(p.name)}</span></a>` : ''}`;
 }
 document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-up]'); if (a) track('us_plus_entry', { from: a.dataset.up }); }); // which feature led to the membership page
 $('#topRight').addEventListener('click', (e) => { if (e.target.closest('#langBtn')) langSheet(); });
@@ -179,7 +180,7 @@ document.getElementById('legalLinks').addEventListener('click', (e) => {
 addEventListener('flowday:badge', () => topRight(location.hash.split('/')[1]));
 addEventListener('flowday:membership', () => {
   if (S.me) topRight(location.hash.split('/')[1]);
-  if ($('#sheet').hidden && /^#\/(plus|music|name|friends|oracle|me|settings)\b/.test(location.hash)) render();
+  if ($('#sheet').hidden && /^#\/(plus|music|name|friends|oracle|you|me|settings)\b/.test(location.hash)) render();
 });
 // tapping the tab you're already on refreshes it (back to today on Today)
 $$('.tabs a').forEach((a) => a.addEventListener('click', () => { if (location.hash === a.getAttribute('href')) render(); }));

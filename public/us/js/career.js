@@ -173,7 +173,7 @@ function draw(c, member) {
     </section>
     <section class="cr-sec"><h2 class="h3">${t('The years ahead')}</h2>
       ${c.decade ? `<div class="cr-decade tone-${c.decade.tone}"><small>${t('Your ten years · {from}–{to}', { from: c.decade.from, to: c.decade.to })}</small><p>${t(DECADE[c.decade.k])}</p></div>`
-        : c.noGender ? `<p class="small cr-lede">${t('Add your sex at birth in Me to bring your ten-year cycle in.')}</p>` : ''}
+        : c.noGender ? `<p class="small cr-lede">${t('Add your sex at birth in Settings to bring your ten-year cycle in.')}</p>` : ''}
       ${c.jump ? `<div class="cr-jump"><span class="cr-jump-y"><small>↗</small>${c.jump.y}</span><div><b>${t('Your best year to change jobs')}</b><p>${t('In your next ten years, {y} is the kindest year of change. That year shakes your work base, so new jobs, teams and offers turn up; and the year fuels you, so a move tends to go well.', { y: c.jump.y })}</p></div></div>` : ''}
       <div class="cr-years">${c.years.map((y, i) => `<div class="cr-year tone-${y.tone}${i ? '' : ' now'}${c.jump?.y === y.y ? ' jump' : ''}"><small>${y.y}${i ? '' : ` · ${t('this year')}`}</small><span class="cr-tone">${y.tone === 'xi' ? t('Tailwind') : y.tone === 'ji' ? t('Pace yourself') : t('Even year')}</span>${c.jump?.y === y.y ? `<span class="cr-move">${t('Best year to change jobs')}</span>` : y.move ? `<span class="cr-move">${t('Change year')}</span>` : ''}
         <p>${t(YEAR[y.k])}</p><p class="cr-under">${t(UNDER[y.kb])}${y.move && c.jump?.y !== y.y ? (zh ? '' : ' ') + (y.score > 0 ? t('Your work base shifts: a good year to move.') : t('Your work base shifts: if you move, plan it well.')) : ''}</p></div>`).join('')}</div>

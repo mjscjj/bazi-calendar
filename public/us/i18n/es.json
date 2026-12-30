@@ -62,7 +62,7 @@
  "When is your best day?": "¿Cuál es tu mejor día?",
  "Sign in": "Iniciar sesión",
  "You": "Tú",
- "You · {name} — your energy card": "Tú · {name} — tu tarjeta de energía",
+ "{name} · footprints and settings": "{name} · recorrido y ajustes",
  "Flow Day could not load. Please refresh.": "No se pudo cargar Flow Day. Actualiza la página.",
  "Try again": "Reintentar",
  "Best day this week": "Mejor día de la semana",
@@ -2366,7 +2366,7 @@
  "Suits you": "Te va",
  "The years ahead": "Los años que vienen",
  "Your ten years · {from}–{to}": "Tus diez años · {from}–{to}",
- "Add your sex at birth in Me to bring your ten-year cycle in.": "Añade tu sexo de nacimiento en Yo para incluir tu ciclo de diez años.",
+ "Add your sex at birth in Settings to bring your ten-year cycle in.": "Añade tu sexo de nacimiento en Ajustes para incluir tu ciclo de diez años.",
  "Ten years of climbing: titles, teams and responsibility come to you.": "Diez años de subir: puestos, equipos y responsabilidad llegan a ti.",
  "Ten years of building depth: skills, credentials and mentors.": "Diez años de ganar profundidad: habilidades, títulos y mentores.",
  "Ten years of making your name with what you create.": "Diez años de hacerte un nombre con lo que creas.",
@@ -2868,5 +2868,8 @@
  "Like: asking my boss for a raise": "Ej.: pedir un aumento",
  "Like: dinner with an old friend on Friday": "Ej.: cenar el viernes",
  "Not sure? Ask here": "¿Dudas? Pregúntame",
- "Not sure? Ask {name}": "¿Dudas? {name} te ayuda"
+ "Not sure? Ask {name}": "¿Dudas? {name} te ayuda",
+ "For You": "Para ti",
+ "Made for {name}": "Hecho para {name}",
+ "Your birthday stays on this phone.": "Tu cumpleaños se queda en este teléfono."
 }

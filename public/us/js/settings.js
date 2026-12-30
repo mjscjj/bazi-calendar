@@ -1,23 +1,29 @@
 import { aiSettings, toggleAI } from './ai-permissions.js';
-// Settings: birth details (all picked, none typed), name, appearance, sounds, lock screen, calendar app, help and account.
+// The avatar's page: your footprints, then the settings: birth details (all picked, none typed), name, appearance, sounds, lock screen, calendar app, help and account.
 // Works for guests too: their birth details stay on this phone.
-import { $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh, isMember, plusHidden, iosApp, applyTheme } from './core.js';
+import { you, art, signName, elOf, elStyle, loading, $, $$, esc, S, api, store, track, toast, closeSheet, openSheet, soundOn, sfx, fmt, ageOf, t, zh, isMember, plusHidden, iosApp, applyTheme } from './core.js';
 import { updateRow, bindUpdateRow } from './update.js';
 import { pickDate, pickTime, pickCity, timeLabel, cityLabel, loadCityNames } from './pickers.js';
 import { needAccount, setGuest, loginMethods } from './onboard.js';
 import { langName } from './i18n.js';
 import { langSheet } from './langs.js';
 import { canReminder, reminderStatus, setReminder, cancelReminder, clearWidget } from './native.js';
+import { footprints } from './me.js';
+import { updateLine, lineNow } from './update.js';
 
 const view = () => $('#view');
 const FB_TYPE = '建议'; // the Chinese edition's feedback category; the US edition files everything as a suggestion
 const birthNow = () => ({ ...(S.me ? S.me.user.birth : S.guest?.birth) });
 
+let toBirth = false; // sent here to fill in a birth detail: past the footprints, straight to it
 export function pageSettings() {
-  const b = birthNow(), u = S.me?.user;
+  const b = birthNow(), u = S.me?.user, p = you();
   const seg = (attr, opts, cur) => `<div class="seg">${opts.map(([v, l]) => `<button ${attr}="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
-  view().innerHTML = `<div class="page">
-    <div class="phead"><p class="eyebrow">${t('You')}</p><h1 class="h1">${t('Settings')}</h1></div>
+  view().innerHTML = `<div class="page set2" style="${elStyle(elOf(p))}">
+    <div id="updLine" data-now="${esc(lineNow())}">${updateLine()}</div>
+    <div class="set-who"><img src="${art(p)}" alt=""><div><h1 class="h1">${esc(u?.nickname || signName(p))}</h1><p class="small" id="since">${u ? '' : t('Your birthday stays on this phone.')}</p></div></div>
+    ${u ? `<div class="sec set-foot"><div class="sec-h"><h2 class="h3">${t('Footprints')}</h2></div><div class="card" id="footBox">${loading(300)}</div></div>` : ''}
+    <h2 class="h2 set-h" id="setTop">${t('Settings')}</h2>
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('Your birth details')}</h2></div>
       <div class="card linklist">
         <button data-e="date"><span>${t('Birthday')}</span><small>${b.date ? fmt(b.date, 'long') : t('Add')} ›</small></button>
@@ -29,7 +35,7 @@ export function pageSettings() {
         <button data-a="name"><span>${t('First name')}</span><small>${esc(u.nickname || t('Add'))} ›</small></button>
         <div class="setrow"><span>${t('Email')}</span><small>${esc(u.username)}</small></div>
         <button data-a="methods"><span>${t('Sign-in methods')}</span><small>›</small></button>
-        ${plusHidden() ? '' : `<a href="#/plus"><span>${t('Membership')}</span><small>${isMember() ? t('Member until {date}', { date: fmt(S.me.access.memberUntil.slice(0, 10), 'long') }) : t('Become a member')} ›</small></a>`}</div></div>`
+        ${plusHidden() || !isMember() ? '' : `<a href="#/plus"><span>${t('Membership')}</span><small>${t('Member until {date}', { date: fmt(S.me.access.memberUntil.slice(0, 10), 'long') })} ›</small></a>`}</div></div>`
       : `<div class="sec"><div class="card"><h3 class="h3">${t('Keep your days on any device')}</h3><p class="small" style="margin:4px 0 12px;color:var(--ink-2)">${t('A free account keeps your collection, moods, plans, oracle journal and friends.')}</p><div class="btnrow"><button class="btn sm" id="stSave">${t('Create a free account')}</button><a class="btn sm ghost" href="#/signin">${t('Sign in')}</a></div></div></div>`}
     <div class="sec"><div class="sec-h"><h2 class="h3">${t('App')}</h2></div><div class="card linklist">
       <button data-a="lang"><span>${t('Language')}</span><small>${langName()} ›</small></button>
@@ -51,6 +57,8 @@ export function pageSettings() {
 </div>
   </div>`;
   if (b.city && zh) loadCityNames().then(() => { const el = $('#cityVal'); if (el) el.textContent = `${cityLabel(b.city)} ›`; });
+  if (u) footprints($('#footBox'));
+  if (toBirth) { toBirth = false; requestAnimationFrame(() => $('#setTop')?.scrollIntoView()); }
   $$('[data-e]').forEach((x) => x.addEventListener('click', () => { if (!x.disabled) editBirth(x.dataset.e); }));
   $$('[data-sex]').forEach((x) => x.addEventListener('click', () => saveBirth({ ...birthNow(), gender: x.dataset.sex || null })));
   $('[data-a=lang]').addEventListener('click', langSheet);
@@ -86,7 +94,7 @@ export function pageSettings() {
 // open one picker and save; also used from You (add birth time, add sex at birth)
 export async function editBirth(field) {
   const b = birthNow();
-  if (field === 'sex') { location.hash = '#/settings'; return; }
+  if (field === 'sex') { toBirth = true; location.hash = '#/settings'; return; }
   if (field === 'date') { const v = await pickDate(b.date); if (v) saveBirth({ ...b, date: v }); return; }
   if (field === 'time') {
     const v = await pickTime(b.time || null);

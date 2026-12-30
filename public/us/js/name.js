@@ -36,7 +36,7 @@ export function fillGlyphs(root = document) {
 
 // ---------- the page ----------
 export async function pageName() {
-  if (zh) { location.replace('#/me'); return; }
+  if (zh) { location.replace('#/you'); return; }
   if (!S.me) { st = null; landing(); return; }
   view().innerHTML = `<div class="page nm">${loading(440)}</div>`;
   try { st = await api('GET', 'name'); } catch (x) { if (location.hash.startsWith('#/name')) view().innerHTML = `<div class="page">${failed(x.message)}</div>`; return; }

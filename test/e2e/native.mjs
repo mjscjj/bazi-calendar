@@ -63,7 +63,7 @@ try {
       await p.waitForFunction(() => /Off/.test(document.querySelector('#remindVal')?.textContent || ''));
       assert.ok(await p.evaluate(() => calls.some((c) => c[0] === 'cancel')));
       // share from You: the image goes to the native sheet
-      await p.goto(base + '/#/me'); await p.waitForTimeout(1200);
+      await p.goto(base + '/#/you'); await p.waitForTimeout(1200);
       const shareBtn = p.locator('button', { hasText: /^Share$/ }).first();
       await shareBtn.scrollIntoViewIfNeeded(); await shareBtn.click();
       await p.waitForSelector('#doShare'); await p.click('#doShare');
@@ -81,24 +81,24 @@ try {
     }
     if (!deny) {
       // nothing for sale in the app while in-app purchase is off: no way to membership, no locked buttons
-      await p.goto(base + '/#/me'); await p.waitForSelector('#sig');
+      await p.goto(base + '/#/you'); await p.waitForSelector('#sig');
       assert.equal(await p.locator('#sig a[href="#/plus"], #sig a[href="#/name"], #sig a[href="#/house"]').count(), 0, 'the features, without the way to membership');
-      await p.goto(base + '/#/me?tab=trail'); await p.waitForSelector('.me-links');
-      assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership link on You');
+      await p.goto(base + '/#/me'); await p.waitForSelector('.ttile');
+      assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership link by the footprints');
       await p.goto(base + '/#/settings'); await p.waitForSelector('[data-a=out]');
       assert.equal(await p.locator('a[href="#/plus"]').count(), 0, 'no membership row in Settings');
       assert.equal(await p.locator('#getApp').count(), 0, 'no App Store link inside the app');
       await p.goto(base + '/#/friends'); await p.waitForSelector('#invite');
       assert.equal(await p.locator('#addKin').count(), 1, 'one person by birthday is free');
       for (const pg of ['plus', 'name', 'house']) { // this shell never declared the camera: picking a picture could end the app, so no floor plans
-        await p.goto(base + '/#/' + pg); await p.waitForFunction(() => location.hash === '#/me');
+        await p.goto(base + '/#/' + pg); await p.waitForFunction(() => location.hash === '#/you');
       }
       await p.goto(base + '/#/terms'); await p.waitForSelector('#view h1');
       assert.ok(!/Gumroad|App Store purchases/.test(await p.locator('#view').innerText()), 'terms do not describe paying');
       assert.equal(await p.locator('#view').getByText(/For members|Become a member|Unlock Flow Day/).count(), 0);
       // a membership bought on the website still opens everything in the app
       db.run("UPDATE users SET member_until = ? WHERE username LIKE 'native-appfalse-%'", new Date(Date.now() + 30 * 864e5).toISOString());
-      await p.goto(base + '/#/me'); await p.reload(); await p.waitForSelector('#sig');
+      await p.goto(base + '/#/you'); await p.reload(); await p.waitForSelector('#sig');
       await p.goto(base + '/#/plus'); await p.getByText(/You're a .* member/).waitFor();
       db.run("UPDATE users SET member_until = NULL WHERE username LIKE 'native-appfalse-%'");
       await p.goto(base + '/#/settings'); await p.reload();

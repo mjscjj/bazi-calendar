@@ -2,7 +2,7 @@
  "Account changed. Please reload.": "账号已经换了，请刷新页面。",
  "Sign in": "登录",
  "You": "我",
- "You · {name} — your energy card": "我 · {name} —— 你的能量卡",
+ "{name} · footprints and settings": "{name} · 足迹与设置",
  "Flow Day could not load. Please refresh.": "Flow Day 没加载出来，请刷新一下。",
  "Try again": "再试一次",
  "Best day this week": "本周最好的一天",
@@ -60,5 +60,6 @@
  "A helper day: support shows up when you ask.": "贵人日：开口求助，帮手就会出现。",
  "A traditionally quiet hour in the old almanac.": "老黄历里的黑道时辰，宜安静。",
  "A traditionally lucky hour in the old almanac.": "老黄历里的黄道时辰，传统上的好时辰。",
- "No. {n} this week": "本周第 {n} 好"
+ "No. {n} this week": "本周第 {n} 好",
+ "For You": "专属"
 }

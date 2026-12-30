@@ -83,7 +83,7 @@ try {
   { // a birthday kept on the phone goes straight to Today; pages open on demand; the last tap wins; everything is there offline later
     const p = await open({ guest: true }); await p.goto(base + '/?lang=en'); await p.waitForSelector('#daycard'); await gone(p);
     await p.waitForFunction(() => ['calendar', 'oracle', 'friends', 'me', 'settings', 'plus', 'name'].every((k) => performance.getEntriesByType('resource').some((e) => e.name.endsWith(`/js/${k}.js`)))); await wait(300);
-    await p.route('**/*.js', (r) => r.abort()); for (const [h, sel] of [['calendar', '#view .page'], ['me', '.me-top'], ['settings', '[data-a=lang]'], ['terms', '#view h1']]) { await p.evaluate((x) => { location.hash = '#/' + x; }, h); await p.waitForSelector(sel); }
+    await p.route('**/*.js', (r) => r.abort()); for (const [h, sel] of [['calendar', '#view .page'], ['you', '.me-sign'], ['settings', '[data-a=lang]'], ['terms', '#view h1']]) { await p.evaluate((x) => { location.hash = '#/' + x; }, h); await p.waitForSelector(sel); }
     assert.deepEqual(p.errors, []); await p.context().close(); step('pages fetched ahead');
     const q = await open({ guest: true }); await q.route('**/js/calendar.js', async (r) => { await wait(1500); await r.continue(); }); await q.goto(base + '/?lang=en'); await q.waitForSelector('#daycard'); await gone(q);
     await q.evaluate(() => { location.hash = '#/calendar'; }); await wait(400); assert.equal(await q.locator('#view .skeleton').count() > 0, true, 'a page on its way shows a placeholder');

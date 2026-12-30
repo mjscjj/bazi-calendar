@@ -53,7 +53,7 @@ step('guest grow'); await p.click('#tabGrow'); await p.waitForSelector('#growSec
 await p.click('#logKind'); await p.click('.lk-ideas button'); await p.click('#kSave'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'guest saving a kind act asks for an account'); await p.click('#sheet .x');
 await p.click('#tabAsk'); check(!(await p.isHidden('#askSec')), 'back on Ask the Oracle');
 step('guest friends'); await p.click('.tabs a[data-tab=friends]'); await p.waitForSelector('.sample'); await shot(p, 'g0-guest');
-step('guest you'); await p.click('.avatar'); await p.waitForSelector('.pillars'); await p.waitForTimeout(800); await shot(p, 'f0-guest', true); check((await p.$$('.t2-shut')).length === 3 && !/\d%/.test(await p.innerText('#meBody')), 'a guest sees two of their elements and no amounts'); await p.click('.me-tabs [data-tab=life]'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'the living guide asks for an account'); await p.click('#sheet .x');
+step('guest you'); await p.click('.tabs a[data-tab=you]'); await p.waitForSelector('.pillars'); await p.waitForTimeout(800); await shot(p, 'f0-guest', true); check((await p.$$('.t2-shut')).length === 3 && !/\d%/.test(await p.innerText('#meBody')), 'a guest sees two of their elements and no amounts'); await p.click('.me-tabs [data-tab=life]'); check(!!(await p.waitForSelector('#signup', { timeout: 5000 }).catch(() => null)), 'the living guide asks for an account'); await p.click('#sheet .x');
 await p.goto(base + '#/settings'); await p.waitForSelector('[data-e=date]'); await shot(p, 'f0-settings', true);
 
 step('signup'); await p.goto(base + '#/today'); await p.click('.join .jn-go');
@@ -188,9 +188,9 @@ if (await p.$('#l3Open')) { await p.click('#l3Open'); await p.waitForTimeout(550
 check(!!(await p.$('.l3-keep .l3-gold')) && !(await p.$('.miniwall')), 'recap opens the month as a letter with a keepsake line');
 await shot(p, 'f3-recap-letter', true);
 await p.goto(base + '#/collection'); await p.waitForFunction(() => location.hash === '#/recap'); await p.waitForSelector('.recap h1'); check(true, 'the old collection link lands on the month recap');
-await p.goto(base + '#/me'); await p.waitForSelector('.me-tabs'); await p.click('.me-tabs [data-tab=chart]'); await p.waitForSelector('#meBody .ychip'); await p.waitForTimeout(1000); await shot(p, 'f1-me', true);
+await p.goto(base + '#/me?tab=chart'); await p.waitForSelector('.me-tabs'); await p.click('.me-tabs [data-tab=chart]'); await p.waitForSelector('#meBody .ychip'); await p.waitForTimeout(1000); await shot(p, 'f1-me', true);
 await p.click('.me-tabs [data-tab=life]'); await p.waitForSelector('#meBody [class^=lvb]'); check(!(await p.$('#meBody a.hs-link')), 'the living guide has no home card'); await shot(p, 'f1-me-life', true);
-await p.click('.me-tabs [data-tab=trail]'); await p.waitForSelector('#meBody .ttile'); await shot(p, 'f1-me-trail', true); check(true, 'Me tabs show chart, living guide and footprints');
+await p.goto(base + '#/me'); await p.waitForSelector('#footBox .ttile'); await shot(p, 'f1-me-trail', true); check(true, 'For You shows the chart and living guide, the avatar the footprints');
 step('invite'); const code = await p.evaluate(async () => (await (await fetch('../api/me/invite')).json()).code);
 const q = await mk(); await q.goto(base + `#/i/${code}`); await q.waitForSelector('#pairForm'); await q.waitForTimeout(400); await shot(q, 'g1-invite');
 await q.click('#pday'); await wheelTo(q, 1990, 7, 4); await q.waitForSelector('.mergebox'); await q.waitForTimeout(400); await shot(q, 'g2-merge'); await q.waitForTimeout(1600); await shot(q, 'g3-pair');

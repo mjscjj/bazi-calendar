@@ -9,7 +9,7 @@ const db = openDb(':memory:');
 const server = createServer({ db, alipay: null, env: { BASE_PATH: '/', US_EDITION: '1', PUBLIC_URL: 'https://flowday.mindflow.zone', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1' } });
 let base, cookie = '';
 before(async () => { await new Promise((r) => server.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${server.address().port}`; });
-after(async () => { await new Promise((r) => server.close(r)); db.close(); });
+after(async () => { await new Promise((r) => server.close(r)); });
 const c = async (method, path, body) => {
   const r = await fetch(base + path, { method, headers: { cookie, 'X-Lang': 'zh', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const sc = r.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
