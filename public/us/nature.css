@@ -1798,9 +1798,10 @@ button.mc-score { border:0; font-family:var(--sans); cursor:pointer; -webkit-tap
 [data-theme=dark] .lvb-top b, [data-theme=dark] .lvb-tags, [data-theme=dark] .lvb-n { color:color-mix(in srgb, var(--c) 35%, #fff3e0); } [data-theme=dark] .lvb-tags { background:rgba(20,15,10,.3); }
 [data-theme=dark] .lvb-much { background:var(--bad-bg); box-shadow:none; color:#f6c3b6; }
 /* a sheet is one step above the page behind it */
-[data-theme=dark] #sheet .panel { background:#251f19; box-shadow:0 -1px 0 var(--line), 0 -18px 50px rgba(0,0,0,.45); }
+[data-theme=dark] #sheet .panel:not(.pm-small) { background:#251f19; box-shadow:0 -1px 0 var(--line), 0 -18px 50px rgba(0,0,0,.45); }
 [data-theme=dark] .hs-gains b { color:#8fd0bd; }
 [data-theme=dark] .bp-tr i { color:color-mix(in srgb, var(--c, var(--ink-3)) 45%, #fff3e0); }
 [data-theme=dark] .answer2 { background:var(--soft); }
 [data-theme=dark] .planopt.top, [data-theme=dark] .lk-wishes button[aria-pressed=true] { background:color-mix(in srgb, #8fae74 18%, var(--card)); }
 [data-theme=dark] .lk-grow .pz-slot.pz-holiday { background:linear-gradient(160deg, #54421f, var(--card)); } [data-theme=dark] .lk-grow .pz-slot.pz-lucky { background:linear-gradient(160deg, #37452c, var(--card)); } [data-theme=dark] .lk-grow .pz-slot.pz-season { background:linear-gradient(160deg, #33414e, var(--card)); }
+[data-theme=dark] .fc-extra > div.day { background:color-mix(in srgb, #8fb0cc 26%, var(--card)); }

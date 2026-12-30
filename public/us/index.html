@@ -34,6 +34,8 @@
   ['content' + (lang === 'en' ? '' : '.' + lang) + '.json'].concat(lang === 'en' ? [] : ['i18n/' + lang + '.json']).forEach(function (u) {
     pre[u] = fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); pre[u].catch(function () {});
   });
+  // a dark choice (js/core.js, applyTheme) is known here, so the first paint isn't light
+  var look = read('localStorage', 'sixty.theme'); if (look === '"dark"' || (look === '"auto"' && W.matchMedia('(prefers-color-scheme: dark)').matches)) d.setAttribute('data-theme', 'dark');
   var app = !!((W.webkit && W.webkit.messageHandlers && W.webkit.messageHandlers.bridge) || (W.Capacitor && W.Capacitor.isNativePlatform && W.Capacitor.isNativePlatform()));
   var h = location.hash.replace(/^#\/?/, '');
   var member = d.classList.contains('boot'), guest = read('localStorage', 'sixty.guest'); // the server marks a signed-in visitor

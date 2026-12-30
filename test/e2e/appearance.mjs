@@ -24,6 +24,10 @@ try {
       await p.reload(); await p.waitForSelector('[data-look]'); await is(look, page, `${look} after a reload`);
     }
     await p.emulateMedia({ colorScheme: phone === 'dark' ? 'light' : 'dark' }); await p.waitForTimeout(200); await is('auto', phone === 'dark' ? 'light' : 'dark', 'auto follows the phone');
+    // the first paint already has the chosen look, before the app's code runs
+    await p.click('[data-look=dark]'); let first = null;
+    await p.route(/\/us\.js/, async (r) => { first = await p.evaluate(() => document.documentElement.dataset.theme || ''); await r.continue(); });
+    await p.reload(); await p.waitForSelector('[data-look]'); assert.equal(first, 'dark', `phone ${phone}: dark from the first paint`);
     assert.deepEqual(errors, []); await ctx.close(); console.log('phone', phone, 'ok');
   }));
 } finally { await browser.close(); server.close(); }
