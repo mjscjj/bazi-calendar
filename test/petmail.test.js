@@ -73,6 +73,9 @@ test('走一遍：送的明信片 → 四叶草 → 出门 → 收信 → 戴上
   // 穿戴：收到并拆开的才能戴；头上、身上各一件；旧信里还是当天的样子
   assert.equal((await c('POST', '/api/petmail/wear', { k: 'straw', on: true })).status, 400);
   db.run("UPDATE pet_mail SET kind = 'friend', ref = '乙卯', gift = 'straw' WHERE id = ?", id); await c('POST', `/api/petmail/${id}/read`);
+  // writing back: one of three lines, once; a postcard from a city has nobody to answer
+  assert.equal((await c('POST', `/api/petmail/${id}/reply`, { n: 3 })).status, 400); assert.equal((await c('POST', `/api/petmail/${first.id}/reply`, { n: 0 })).status, 404);
+  assert.equal((await c('POST', `/api/petmail/${id}/reply`, { n: 1 })).data.letter.reply, 1); assert.equal((await c('POST', `/api/petmail/${id}/reply`, { n: 2 })).data.letter.reply, 1);
   const w = (await c('POST', '/api/petmail/wear', { k: 'straw', on: true, letter: id })).data;
   assert.deepEqual([w.wear, w.pet.wear, w.letters.find((x) => x.id === id).w, w.letters.find((x) => x.id === first.id).w], [{ h: 'straw', b: null }, { h: 'straw', b: null }, { h: 'straw', b: null }, { h: null, b: null }]);
   assert.equal((await c('GET', '/api/me')).data.pet.wear.h, 'straw');

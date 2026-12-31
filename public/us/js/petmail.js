@@ -89,6 +89,11 @@ const alt = (k) => TX.alt[{ swim: 'fish', fly: 'bird' }[moves(pet().kind)] || ([
 const mood = (i) => { const m = TX.moods[i], a = alt('m' + i); return !a ? m : m[1] ? [m[0], m[1], a] : [a, '', '']; };
 // a festival thing comes with its own words; everything else with its friend's
 const words = (x) => (x.kind === 'city' ? alt(`${x.ref}.${x.low ? 3 : 2}`) || TX.cities[x.ref][x.low ? 3 : 2] : ((k) => alt(k) || TX.friends[k])(x.gift === B.friends[x.ref][1] ? x.ref : x.gift));
+// writing back: three short lines to choose from, once per letter, and an answer from whoever the letter is about:
+// the friend it met, or your own companion when it only wrote how it felt
+const replies = (x) => (x.kind === 'friend' ? [[t('Thank you for the gift!'), t('You’re welcome. I saved it just for you.')], [t('Come and visit us!'), t('Yes! Next time I’ll come to you.')], [t('You’re so cute!'), t('Now I’m blushing…')]]
+  : [[t('Sending you a hug'), t('Got it. So warm!')], [t('I’m glad you’re home'), t('Home is the best place.')], [t('I missed you too'), t('Then I’ll stay close today.')]]);
+const talkOf = (x) => { const [a, b] = replies(x)[x.reply], f = x.kind === 'friend' && B.friends[x.ref][0]; return `<div class="pm-talk"><p class="you">${esc(a)}</p><p class="it">${f ? `<img src="${petSrc(null, f, null)}" alt="" width="320" height="320">` : me('pm-ta', x.w)}<span>${esc(b)}</span></p></div>`; };
 async function letter(x, after) {
   const fresh = !x.read;
   if (fresh) { try { Object.assign(x, (await api('POST', `petmail/${x.id}/read`)).letter); } catch (e) { toast(oops()); return; } drawBox(); buzz([8, 40, 14]); track('us_petmail_open', { type: x.kind, id: String(x.ref) }); }
@@ -96,10 +101,20 @@ async function letter(x, after) {
   const inner = m ? `${shot(x)}<div class="pm-t">${m[1] ? `<small>${esc(m[1])}</small><p>${esc(m[2])}</p>` : ''}</div>`
     : `${shot(x)}${g ? `<span class="pm-gf pm-r${rare(g)}"><img src="${giftArt(g)}" alt="" width="320" height="320"></span>` : ''}<div class="pm-t"><b>${esc(nameOf(x))}</b><small>${g ? t('{who} gave you: {gift}', { who: esc(byGz(x.ref)?.name || ''), gift: esc(giftName(g)) }) : esc(TX.cities[x.ref][1])}</small><p>${esc(words(x))}</p></div>`;
   const p = openSheet(`<div class="pm-one${fresh && !reduced() ? ' pm-anim' : ''}"><img class="pm-shut" src="art/mail/envelope.webp" alt="" width="320" height="320"><article class="pm-letter"><button class="x" aria-label="${t('Close')}">×</button>${inner}
-    <footer><span>${esc(petName())} · ${md(x.at)}</span>${x.kind === 'city' ? `<a href="#/map" id="pmMap">${t('Does it suit me?')} ›</a>` : g && isWear(g) ? `<button type="button" id="pmWear">${on(g) ? t('Take it off') : t('Put it on')} ›</button>` : `<button type="button" id="pmTalk">${t('Write back')} ›</button>`}</footer></article></div>`, 'pm-small', after || null);
+    <div id="pmReply">${x.reply != null ? talkOf(x) : ''}</div><footer><span>${esc(petName())} · ${md(x.at)}</span>${x.kind === 'city' ? `<a href="#/map" id="pmMap">${t('Does it suit me?')} ›</a>` : g && isWear(g) ? `<button type="button" id="pmWear">${on(g) ? t('Take it off') : t('Put it on')} ›</button>` : x.reply != null ? '' : `<button type="button" id="pmTalk">${t('Write back')} ›</button>`}</footer></article></div>`, 'pm-small', after || null);
   $('#pmWear', p)?.addEventListener('click', async () => { if (await dress(g, x.id)) letter(M.letters.find((v) => v.id === x.id) || x, after); });
-  $('#pmTalk', p)?.addEventListener('click', () => openChat({ from: 'pet' })); $('#pmMap', p)?.addEventListener('click', () => { track('us_petmail_map', { id: x.ref }); closeSheet(); });
+  $('#pmTalk', p)?.addEventListener('click', () => pickReply(x, p)); $('#pmMap', p)?.addEventListener('click', () => { track('us_petmail_map', { id: x.ref }); closeSheet(); });
   p.addEventListener('click', (e) => { if (e.target === p) closeSheet(); });
+}
+function pickReply(x, p) {
+  const box = $('#pmReply', p); buzz(6); $('#pmTalk', p).hidden = true;
+  box.innerHTML = `<div class="pm-say3">${replies(x).map(([a], n) => `<button type="button" data-n="${n}">${esc(a)}</button>`).join('')}</div>`; box.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+  $$('[data-n]', box).forEach((b) => b.addEventListener('click', async () => {
+    $$('button', box).forEach((e) => { e.disabled = true; });
+    try { Object.assign(x, (await api('POST', `petmail/${x.id}/reply`, { n: +b.dataset.n })).letter); } catch { toast(oops()); $$('button', box).forEach((e) => { e.disabled = false; }); return; }
+    track('us_petmail_reply', { type: x.kind, n: x.reply }); buzz([8, 40, 14]);
+    if (box.isConnected) { box.innerHTML = talkOf(x); box.firstElementChild.classList.add('new'); box.scrollIntoView({ block: 'nearest' }); }
+  }));
 }
 async function dress(k, id) {
   try { set(await api('POST', 'petmail/wear', { k, on: !on(k), letter: id })); } catch (e) { toast(oops()); return false; }

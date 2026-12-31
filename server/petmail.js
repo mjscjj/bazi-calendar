@@ -60,7 +60,7 @@ export function registerPetMail({ route, db, requireUser, HttpError, bad, bjDay,
   const wearOf = (u) => ({ h: u.pet_head || null, b: u.pet_body || null });
   const add = (u, x) => db.run('INSERT INTO pet_mail(user_id, kind, ref, low, gift, clover, first, wear_h, wear_b, left_at, back_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
     u.id, x.kind, x.ref, x.low || 0, x.gift || null, x.clover || 0, x.first || 0, u.pet_head || null, u.pet_body || null, nowIso(), x.back || nowIso());
-  const open = (r) => ({ id: r.id, kind: r.kind, ref: r.kind === 'mood' ? Number(r.ref) : r.ref, low: !!r.low, gift: r.gift, at: r.back_at, read: true, w: { h: r.wear_h, b: r.wear_b } });
+  const open = (r) => ({ id: r.id, kind: r.kind, ref: r.kind === 'mood' ? Number(r.ref) : r.ref, low: !!r.low, gift: r.gift, at: r.back_at, read: true, reply: r.reply ?? null, w: { h: r.wear_h, b: r.wear_b } });
   // 生日前后几天，朋友们直接寄来一顶生日帽（只寄一次；拆过第一张明信片以后才有）
   function birthday(u, had) {
     if (!had.some((r) => r.read_at) || had.some((r) => r.gift === 'party')) return false;
@@ -95,6 +95,14 @@ export function registerPetMail({ route, db, requireUser, HttpError, bad, bjDay,
     if (!r) throw new HttpError(404, '没有这封信');
     db.run('UPDATE pet_mail SET read_at = ? WHERE id = ? AND read_at IS NULL', nowIso(), r.id);
     return { letter: open(r) };
+  });
+  // 回信：三句里挑一句，每封只回一次。城市明信片没有谁可回
+  route('POST', '/api/petmail/:id/reply', async ({ req, params, body }) => {
+    const u = user(req), r = db.get("SELECT * FROM pet_mail WHERE id = ? AND user_id = ? AND read_at IS NOT NULL AND kind != 'city'", Number(params.id), u.id);
+    if (!r) throw new HttpError(404, '没有这封信');
+    if (![0, 1, 2].includes(body.n)) throw bad('没有这一句');
+    db.run('UPDATE pet_mail SET reply = ? WHERE id = ? AND reply IS NULL', body.n, r.id);
+    return { letter: open(db.get('SELECT * FROM pet_mail WHERE id = ?', r.id)) };
   });
   // 穿戴：只能用收到过的。letter：从哪封信里直接戴上的，那封信的照片也跟着戴上
   route('POST', '/api/petmail/wear', async ({ req, body }) => {
