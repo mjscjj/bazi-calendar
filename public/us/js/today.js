@@ -9,6 +9,7 @@ import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, coun
   level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, openHelp, helpButton, shareLink } from './core.js';
 import { needAccount, dayJoin, dayWhy } from './onboard.js';
 import { gated, dayShut, openGate, wireJoin, LOCK } from './gate.js';
+import { yearCard, yearAgain, playYear } from './yearcard.js';
 import { bdayWhen, bdayKey, bdayOf, giftIdea } from './friends.js';
 import { pouchName, timeLeft } from './luck.js';
 import { askBoxHtml, bindAskBox } from './chat.js';
@@ -30,10 +31,12 @@ export async function pageToday(want) {
 </div><div id="petSlot"></div><div id="leafSlot"></div>
       <div class="week" id="week">${loading(56)}</div>
       <div class="cup-legend" aria-label="${t('What the tea cups mean')}">${CUPS.map((c) => `<span><img src="${cup(c).art}" alt="" width="24" height="24">${esc(cup(c).name)}<small>${esc(cup(c).note)}</small></span>`).join('')}</div>
-      <div class="daywrap"><article class="daycard" id="daycard">${loading(460)}</article></div>
+      ${yearCard()}
+      <div class="daywrap"><article class="daycard" id="daycard">${loading(460)}</article></div>${yearAgain()}
     </div>
     <div id="below" class="stack"><div id="dayUpdates" class="stack"></div></div></div>
   </div>`;
+  playYear();
   try {
     const t = await data.today(localDay());
     if (!$('#daycard')) return; // left the page while loading

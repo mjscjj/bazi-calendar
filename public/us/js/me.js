@@ -12,6 +12,7 @@ import { iosApp, $, $$, esc, S, api, store, track, toast, openHelp, helpButton, 
 import { shareSign, sharePair, shareImage, drawCardPublic } from './share.js';
 import { gated, openGate, joinCard, wireJoin, LOCK } from './gate.js';
 import { elCycle, CYC } from './elcycle.js';
+import { YEAR } from './yearcard.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
 import { seasonOf, songColors, elColor } from './songname.js';
@@ -55,6 +56,7 @@ function sigState() {
     read: read?.key === `${S.me.user.id}|${day}` && read.left > 0 ? day : null,
     pet: S.me?.pet ? day : null, // your companion says hello once a day
     gift: gLeft == null || gLeft < 0 ? null : gLeft <= 1 ? `due|${gc.last}|${gLeft}` : `week|${gc.last}`,
+    year: store.get('yearSeen') ? null : 'v1',
     career: 'v1', // new: leads once, for members and not, until you open it
   };
   const seen = store.get('sigSeen') || {};
@@ -134,6 +136,7 @@ document.addEventListener('pet-changed', () => {
 function sigIcons(s) {
   const dot = (k) => (s.news[k] && k !== s.lead && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
   const all = [
+    ['year', 'year', `<img class="si-pic" src="art/year/lamb.webp" alt="" width="46" height="46">`, t('My {y}', { y: YEAR }), ''],
     ...(zh || plusHidden() ? [] : [['name', 'name', pic('sig-name'), t('Chinese Name'), '']]),
     ['song', 'music', pic('sig-music'), t('Soul Music'), ''],
     ['map', 'map', pic('sig-map'), t('Lucky Cities'), ''],
@@ -152,7 +155,7 @@ function signature() {
   const until = isMember() && S.me.access.memberUntil, s = sigState(), icons = sigIcons(s);
   return `<section class="sig${until ? '' : ' guest'}" id="sig">
       ${plusHidden() ? `<div class="sig-hd"><b><span aria-hidden="true">✦</span> ${t('Made from your birthday')}</b></div>` : `<a class="sig-hd" href="#/plus"><b><span aria-hidden="true">✦</span> ${t('Flow Day Signature')}</b><small>${until ? t('Until {date}', { date: zh ? fmt(until.slice(0, 10), 'long') : new Date(until.slice(0, 10) + 'T12:00:00').toLocaleDateString(LOCALE, { year: 'numeric', month: 'short', day: 'numeric' }) }) : t('Become a member')} ›</small></a>`}
-      ${sigLead(s)}<div class="si-row${[5, 6].includes(icons.split('class="si ').length - 1) ? ' by3' : ''}">${icons}</div>
+      ${sigLead(s)}<div class="si-row${[5, 6, 9].includes(icons.split('class="si ').length - 1) ? ' by3' : ''}">${icons}</div>
     </section>`;
 }
 let sigWas = '';

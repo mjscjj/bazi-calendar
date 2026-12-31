@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import qrcode from 'qrcode-generator';
-import { chart, calendar, dayOut, levelFor, almanac, lunarToSolar, solarToLunar, lunarMonths, termOf, termSpan, jieqiOn, ZHI, WX, dayGz } from './engine.js';
+import { chart, shishen, calendar, dayOut, levelFor, almanac, lunarToSolar, solarToLunar, lunarMonths, termOf, termSpan, jieqiOn, ZHI, WX, dayGz } from './engine.js';
 import { makeSettings } from './settings.js';
 import { loadContent, makeContent } from './content.js';
 import { searchCities, cityByName, resolveBirth } from './solar.js';
@@ -891,6 +891,35 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       return { type: type.name, range, ...pickDays(chart(b, null, engineVer()), type, C.pick.all_ji, validDay(body.today), range) };
     });
   }
+
+  // 我的 2027：年干对日主的十神定是哪一张牌；十二个月按每天分数的平均值排，只和这个人自己的一年比（最顺三个月、慢一点两个月）。
+  // 每个月最好的一天只给会员。一年要算 365 天，同一张命盘算过就记住
+  const YEAR = 2027, yearSeen = new Map();
+  const yearOf = (c, member) => {
+    const key = JSON.stringify([c.pillars, c.xi, c.ji, c.gender, c.engine, c.dayuns?.[0]?.startYear]);
+    let r = yearSeen.get(key);
+    if (!r) {
+      const raw = Array.from({ length: 12 }, (_, k) => {
+        const days = Array.from({ length: new Date(Date.UTC(YEAR, k + 1, 0)).getUTCDate() }, (_, i) => dayOut(c, YEAR, k + 1, i + 1, false)), top = days.reduce((a, b) => (b.score > a.score ? b : a));
+        return { m: k + 1, avg: days.reduce((s, x) => s + x.score, 0) / days.length, ten: shishen(c.dm, days[14].mgz[0]), best: `${YEAR}-${String(k + 1).padStart(2, '0')}-${String(top.d).padStart(2, '0')}` };
+      });
+      const order = [...raw].sort((a, b) => b.avg - a.avg || a.m - b.m), hi = order[0].avg, span = hi - order[11].avg || 1;
+      // xi、ji、n：挑「多一点 / 少一点」用（year.js 的 picks），n 由四柱定，同一张命盘每次一样
+      r = { y: YEAR, ten: shishen(c.dm, dayOut(c, YEAR, 7, 1, false).ygz[0]), xi: c.xi, ji: c.ji, n: [...c.pillars.join('')].reduce((h, x) => (h * 31 + x.codePointAt(0)) % 9973, 7), months: raw.map((x) => ({ m: x.m, v: Math.round((1 - (hi - x.avg) / span) * 100), tag: order.indexOf(x) < 3 ? 'good' : order.indexOf(x) > 9 ? 'slow' : 'mid', ten: x.ten, best: x.best })) };
+      if (yearSeen.size > 500) yearSeen.clear();
+      yearSeen.set(key, r);
+    }
+    return member ? r : { ...r, months: r.months.map(({ best, ...x }) => x) };
+  };
+  route('GET', '/api/year', async ({ req }) => {
+    const u = requireUser(req);
+    if (!u.birth_date) throw new HttpError(409, '请先填写出生信息', { error: 'need_birth' });
+    return yearOf(chartOf(u), paidPlus(u));
+  });
+  if (env.US_EDITION === '1') route('POST', '/api/us/guest/year', async ({ body, ip }) => {
+    if (!limit('guest-year:' + ip, 60, 3600000)) throw new HttpError(429, '操作太频繁，请稍后再试');
+    return yearOf(chart(validBirth(body.birth, false), null, engineVer()), false);
+  });
 
   // 能量卡：访客不用注册就能看（不保存），登录用户看自己的
   route('POST', '/api/preview/card', async ({ body, ip }) => {
@@ -2028,8 +2057,8 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   // 分享卡上的二维码：只给本站的邀请链接（i/码）和画像链接（s/slug），扫码打开同一个页面
   route('GET', '/api/qr.svg', async ({ req, q }) => {
     const path = String(q.get('p') || ''), lg = String(q.get('lang') || '');
-    if (!/^(?:i\/[A-Z0-9]{3,10}|s\/[a-z0-9-]{1,40}|)$/.test(path) || (lg && !LANG_CODES.includes(lg))) throw new HttpError(404, 'Not found');
-    const url = publicBase(req).replace(/\/?$/, '/') + path + '?utm_source=share&utm_content=pair_qr' + (lg && lg !== 'en' ? '&lang=' + lg : '');
+    if (!/^(?:i\/[A-Z0-9]{3,10}|s\/[a-z0-9-]{1,40}|y\/[a-z]{3,12}|)$/.test(path) || (lg && !LANG_CODES.includes(lg))) throw new HttpError(404, 'Not found');
+    const url = publicBase(req).replace(/\/?$/, '/') + path + '?utm_source=share&utm_content=' + (path.startsWith('y/') ? 'year_qr' : 'pair_qr') + (lg && lg !== 'en' ? '&lang=' + lg : '');
     return { __raw: qrSvg(url), __type: 'image/svg+xml', __headers: { 'Cache-Control': 'public, max-age=86400' } };
   });
   route('GET', '/api/invite/:code', async ({ params }) => {

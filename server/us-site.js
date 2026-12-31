@@ -7,6 +7,11 @@ import { dayOut } from './engine.js';
 import { createUsSeo, appStoreIdOf } from './us-seo.js';
 import { bestHours } from '../public/js/data.js';
 
+const YEAR_CARDS = {
+  ride: ['The Ride-or-Die', '结伴年', 'Uña y Carne'], contender: ['The Contender', '竞跑年', 'Rival Digno'], foodie: ['The Foodie', '享受年', 'Buen Diente'], headliner: ['The Headliner', '发光年', 'Estrella del Show'], explorer: ['The Adventurer', '机会年', 'Alma Viajera'],
+  gardener: ['The Gardener', '攒钱年', 'Mano Verde'], climber: ['The Climber', '闯关年', 'Rumbo a la Cima'], captain: ['The Captain', '立足年', 'Al Timón'], nightowl: ['The Night Owl', '灵感年', 'Ave Nocturna'], nester: ['The Nester', '充电年', 'Modo Nido'],
+};
+
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
@@ -474,6 +479,13 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
         if (zh) { const z = CL(lg).pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} 60 幅自然画像，看看哪一幅是你？`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, null, lg); }
         if (lg === 'es') { const z = CL('es').pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} Descubre 60 retratos de la naturaleza inspirados en BaZi. ¿Cuál es el tuyo?`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, null, lg); }
         return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, seo?.sharePath(x.slug));
+      }
+      // 我的 2027：朋友分享的那张牌（牌名和 public/us/js/year.js 的 CARDS 一致）
+      m = p.match(/^\/y\/([a-z]{3,12})\/?$/);
+      if (m) {
+        const y = YEAR_CARDS[m[1]]; if (!y) return null;
+        const name = say(lg, y[0], y[1], y[2]);
+        return sharePage(req, hz(lg, say(lg, `My 2027 card: ${name}`, `我的 2027 是「${name}」`, `Mi carta de 2027: ${name}`)), hz(lg, say(lg, 'Ten cards. One is yours. Which one are you?', '一共十张，有一张是你的。你抽到哪一张？', 'Diez cartas. Una es tuya. ¿Cuál eres tú?')), `${homePath}art/year/og-${m[1]}.jpg`, `${homePath}${q}#/year?c=${m[1]}`, null, lg);
       }
       m = p.match(/^\/i\/([A-Za-z0-9]{4,12})\/?$/);
       if (m) {
