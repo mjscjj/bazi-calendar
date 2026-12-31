@@ -113,7 +113,7 @@ export function registerStory({ route, db, requireUser, requireSharing, HttpErro
   }
   // 今天这件小事：先写它自己在干什么，再写它会怎么顺口问你
   const THREAD = {
-    wear: (f) => `It has decided to wear something small in ${f.color.name} all day (a ribbon, a sock, a leaf: its choice) and thinks the two of you should match. It wonders what the user is wearing today.`,
+    wear: (f) => `It has decided to wear something small in today's colour all day: ${f.color.name}, ${f.color.hex}. Say the colour in plain lower-case words anyone can picture (pale icy blue, not "Frost"; in Chinese the given colour name is fine). It is one thing (a ribbon, a sock, a leaf: its choice) and thinks the two of you should match. It wonders what the user is wearing today.`,
     breath: (f, H) => `It has had too much day already, and keeps stopping to ${H.breath}. It would like company for three slow breaths.`,
     kind: () => 'It did one tiny kind thing this morning and is unbearably proud of it, bringing it up at odd moments. It wonders what small kind thing the user did today.',
     city: () => 'A cousin has moved to a city far away and sends postcards. It keeps imagining the two of you there and wonders what that city would be like for the user. Do not name the city.',
