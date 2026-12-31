@@ -193,6 +193,7 @@ function shareLook(l) {
     why: t('{color} belongs to {el}, one of my lucky elements. My everyday colors are {a}, {b} and {c}.', { color, el, a: names[0], b: names[1], c: names[2] }), cta: t('What’s your lucky color today?'), qr: `s/${me.slug}` }),
   { link: shareLink(`s/${me.slug}`, 'wear'), slug: me.slug, text: t('My lucky color today is {color}, and Flow Day picked my outfit. What’s yours?', { color }), onClose: null });
 }
+export const openWear = () => { load(); track('us_wear_open'); return wearSheet(); };
 async function wearSheet(kind) {
   if (!now()) { openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="wr-head"><h2 class="h2">${t('What to wear today')}</h2></div><div class="wr-wait"></div>`, 'wr-panel'); const w = $('.wr-wait'); await Promise.race([load(), new Promise((r) => setTimeout(r, 5000))]); if (!w.isConnected) return; if (!now()) { closeSheet(); toast(t("Couldn't do that. Try again.")); return; } }
   if (now() && !now().city) return changeCity(kind); // never guessed: first you say where you are

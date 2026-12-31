@@ -1,5 +1,6 @@
 // Each opt-in only covers one feature. Keep the underlying sheet and drafts intact.
 import { $, S, api, t, toast, esc } from './core.js';
+import { pet, STORY_KINDS } from './pet.js';
 
 function details() {
   return {
@@ -9,6 +10,7 @@ function details() {
     name: [t('Name suggestions'), t('To suggest Chinese names, Flow Day sends OpenAI the name and style you enter, your chart elements and sex at birth if provided.')],
     home: [t('Floor plan reading'), t('To read your floor plan, Flow Day sends OpenAI the picture you upload. It is used once to find the rooms and furniture and is not kept.')],
     photo: [t('Photo questions'), t('To tell you if something suits you, Flow Day sends OpenAI the photo you take or choose, with your question, recent chat, nickname, chart summary and daily reading. If you ask about a gift, it also sends what suits that person. Flow Day does not keep the photo.')],
+    story: [t('Stories with your companion'), t('To write your story and paint its pictures, Flow Day sends OpenAI what you say in it, your earlier stories, the name you gave your companion, and today’s reading, lucky color and best hours. The stories and pictures are kept with your account.')],
     audio: [t('Name pronunciation'), t('To read your Chinese name aloud, Flow Day sends OpenAI the Chinese characters and their pronunciation.')],
   };
 }
@@ -68,7 +70,7 @@ export function aiSettings() {
   if (!permissions) return '';
   const labels = details();
   return `<section class="sec"><div class="sec-h"><h2 class="h3">${t('Sharing with OpenAI')}</h2></div>
-    <div class="card linklist">${Object.entries(permissions).map(([key, on]) => `
+    <div class="card linklist">${Object.entries(permissions).filter(([key, on]) => key !== 'story' || on || STORY_KINDS.includes(pet()?.kind)).map(([key, on]) => `
       <button data-ai="${key}" role="switch" aria-checked="${on}"><span>${esc(labels[key][0])}</span>
       <small>${on ? t('On') : t('Off')}</small></button>`).join('')}</div>
     <p class="hint">${t('Turn off a feature to stop future sharing. This does not erase past results.')}</p></section>`;

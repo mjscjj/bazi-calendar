@@ -23,13 +23,14 @@ import { adsReport, addSpend, importCsv, addCreators, saveVideo, removeVideo, sa
 import { makeMeihua, momentOf } from './meihua.js';
 import { castAdvice } from './casting.js';
 import { makeAi, checkReading, checkFollow, checkLines, makeLinesWriter } from './ai.js';
-import { makeChat, usContent } from './chat.js';
+import { makeChat, usContent, hourText } from './chat.js';
 import { appleIAP } from './apple-iap.js';
 import { registerNames } from './names.js';
 import { registerHome } from './home.js';
 import { petOf } from './pet.js';
 import { registerPet } from './pet.js';
 import { registerPetMail, MAIL } from './petmail.js';
+import { registerStory } from './story.js';
 import { registerWear } from './wear.js';
 import { makeLotReader } from './lot-reading.js';
 import { parseIcs, fetchIcs, normalizeUrl, makeUrlBox } from './extcal.js';
@@ -383,7 +384,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
 
   // Only the real provider transmits data. Grants belong to one account and one purpose.
   const externalAI = env.CHAT_AI === 'openai' && !!env.OPENAI_API_KEY;
-  const aiFeatures = ['chat', 'lot', 'recap', 'name', 'home', 'photo', ...(env.NAME_TTS === '0' ? [] : ['audio'])];
+  const aiFeatures = ['chat', 'lot', 'recap', 'name', 'home', 'photo', 'story', ...(env.NAME_TTS === '0' ? [] : ['audio'])];
   const aiPermissions = (u) => {
     if (!externalAI) return null;
     const granted = new Set(db.all('SELECT feature FROM ai_permissions WHERE user_id = ?', u.id).map(r => r.feature));
@@ -701,6 +702,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     return uid;
   }
   // 删掉一个账号和它的全部数据（订单只解除关联，留作账目）：注销，以及刚建的号补生日时发现不满 13 岁
+  let story = null; // 每日故事（server/story.js），注销时连画一起删
   function removeUser(uid) {
     const grants = db.all('SELECT * FROM apple_grants WHERE user_id = ?', uid);
     db.tx(() => {
@@ -720,6 +722,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       db.run("UPDATE orders SET status = 'closed', closed_at = ? WHERE user_id = ? AND status = 'pending'", nowIso(), uid);
       db.run('UPDATE orders SET user_id = 0, buyer = NULL, notify_raw = NULL, qr_code = NULL WHERE user_id = ?', uid);
       db.run('DELETE FROM iap_renewal WHERE (env,original) IN (SELECT env,original FROM iap_transactions WHERE user_id=?)',uid);
+      story?.forget(uid);
       db.run('DELETE FROM users WHERE id = ?', uid);
     });
     for (const grant of grants) void oauth.revoke(grant);
@@ -2315,6 +2318,12 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   };
   registerWear({ route, db, requireUser, bad, bjDay, tzNow: () => reqTz.getStore() || 'Asia/Shanghai', env });
   registerPetMail({ route, db, requireUser, HttpError, bad, bjDay, tzNow: () => reqTz.getStore() || 'Asia/Shanghai', nowIso, leaves: leavesOf, rankFor, holidays: PZ.holiday, petFor: petApi.petFor, limit });
+  // 每日故事：今天的幸运色和白天最好的一段时辰，都是算好的
+  story = registerStory({ route, db, requireUser, requireSharing, HttpError, bad, limit, log, env, fetch: fetchImpl, bjDay, nowIso, petFor: petApi.petFor, rankFor, facts(u, lang) {
+    const c = chartOf(u), [y, m, d] = bjDay().split('-').map(Number), day = dayOut(c, y, m, d, true), col = C.outfit(c, day).colors[0], h = day.hours.filter((x) => x.i >= 4 && x.i <= 10).sort((a, b) => b.score - a.score)[0];
+    const L = usContent(lang), a = (h.i * 2 + 23) % 24, zh = lang.startsWith('zh');
+    return { date: bjDay(), dayLevel: L?.levels?.[day.level.k]?.word || day.level.k, color: { hex: col.hex, name: (zh ? col.name : L?.luckyColors?.[col.hex.toUpperCase()]) || col.name || col.hex }, hour: { from: a, text: hourText(h.i, lang) } };
+  } });
   registerHome({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, requireSharing, chartOf, nowIso, bjDay, paidPlus, limit });
   names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, yearlyPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
 

@@ -25,7 +25,7 @@ export function usContent(lang) {
 }
 const cycleIndex = (s) => { const [y, m, d] = s.split('-').map(Number); return ((Math.floor(Date.UTC(y, m - 1, d) / DAY_MS) + 17) % 60 + 60) % 60; };
 // a two-hour block the way the page writes it (core.js hourRange): 7–9 PM, 7–9 p. m., 19–21点
-function hourText(i, lang) {
+export function hourText(i, lang) {
   const a = (i * 2 + 23) % 24, b = (a + 2) % 24;
   // 中文写清上午/晚上：只写「7–9点」，模型会当成晚上
   if (lang === 'zh' || lang === 'zh-Hant') return `${a < 5 ? '凌晨' : a < 11 ? '上午' : a < 13 ? '中午' : a < 17 ? '下午' : a < 19 ? '傍晚' : '晚上'}${a}–${b || 24}${lang === 'zh' ? '点' : '點'}`;

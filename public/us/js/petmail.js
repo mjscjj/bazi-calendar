@@ -6,6 +6,8 @@ import { $, $$, esc, S, api, t, lang, buzz, track, reduced, byGz, openSheet, clo
 import { early } from './i18n.js';
 import { pet, petName, petSrc, petPic, species } from './pet.js';
 import { openChat } from './chat.js';
+import { loadStory, storyWaits, storyLine, storyWindow, openStory } from './story.js';
+export const cityName = async (k) => { await texts(); return TX.cities[k][0]; };
 import { loadLuck, kindSheet } from './luck.js';
 import { WEAR } from './petwear.js';
 
@@ -25,7 +27,7 @@ const daysTo = (iso) => Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Dat
 
 export async function mountPetMail(root) {
   if (!pet() || !root) return; slot = root;
-  try { await load(); } catch { return; }
+  try { await Promise.all([load(), loadStory()]); } catch { return; }
   if (slot.isConnected) { draw(); texts().catch(() => {}); }
 }
 // still on the page when it comes home: the letter arrives by itself
@@ -63,11 +65,14 @@ const feed = async () => { try { await loadLuck(); } catch (e) { toast(oops()); 
 function status() {
   const f = $('.askbox-main'); if (!f || !M) return; const name = esc(petName()), v = { name, a: lit(), b: M.per };
   let p = $('.pm-stat', f); if (!p) { p = document.createElement('p'); p.className = 'pm-stat'; f.prepend(p); }
+  storyWindow(); // goldfish have a story a day (story.js): until you have read today's, that is what the line is about
+  if (storyWaits()) { const [a, go] = storyLine(); p.innerHTML = `${esc(a)} <button type="button">${go} ›</button>`; $('button', p).addEventListener('click', openStory); return; }
   const d = M.trip ? daysTo(M.trip.back) : 0;
   p.innerHTML = M.trip ? (d > 1 ? t('{name} went far this time. Back in a few days.', v) : d === 1 ? t('{name} is out, back tomorrow.', v) : t('{name} is out, back tonight.', v))
     : M.clovers ? `${t('{name} is ready to go', v)} <button type="button">${t('Send it off')} ›</button>` : `${t('{name} is home', v)} <button type="button">${t('Clover {a}/{b}', v)} ›</button>`;
   $('button', p)?.addEventListener('click', () => texts().then(() => box(), () => {}));
 }
+document.addEventListener('storied', () => petStatus());
 export const petStatus = () => { if (pet()) status(); };
 // it sets off right there in the mailbox's little scene, and the scene becomes "out"
 async function leave(p) {

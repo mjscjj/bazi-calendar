@@ -413,6 +413,19 @@ CREATE TABLE IF NOT EXISTS pet_mail (
   read_at TEXT
 );
 CREATE INDEX IF NOT EXISTS pet_mail_user ON pet_mail(user_id, back_at);
+-- 每日故事（server/story.js）：一天一集。beats 是每个来回，plan 是当天的素材，remember 是以后要记得的事；画和角色图是 story/ 下的文件
+CREATE TABLE IF NOT EXISTS pet_story (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, n INTEGER NOT NULL, day TEXT NOT NULL,
+  beats TEXT NOT NULL DEFAULT '[]', plan TEXT NOT NULL DEFAULT '{}', title TEXT, hook TEXT, remember TEXT NOT NULL DEFAULT '[]', picture TEXT, done_at TEXT, created_at TEXT NOT NULL,
+  UNIQUE (user_id, n)
+);
+-- 用户自己编的朋友（friend）和给它穿戴的东西（wear），画一次，一直是他的
+CREATE TABLE IF NOT EXISTS pet_story_cast (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, look TEXT NOT NULL, first_n INTEGER NOT NULL, last_n INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pet_story_cast_user ON pet_story_cast(user_id);
+CREATE TABLE IF NOT EXISTS pet_story_art (k TEXT PRIMARY KEY, tries INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS pet_story_use (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind));
 -- 送好运锦囊：专属会员每周多一个，只能送人。week 是周一的日期；送出去时记 to_id（直接送给朋友）或者只有 token（发链接，谁先领算谁的）。
 -- from_name 是送出时写的署名（注销后清空，显示成「一位朋友」）；对方打开后 amulet_id 指向开出来的那个福袋
 CREATE TABLE IF NOT EXISTS pouch_gifts (
