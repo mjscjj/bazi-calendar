@@ -1918,3 +1918,9 @@ button.mc-score { border:0; font-family:var(--sans); cursor:pointer; -webkit-tap
 .yr-one { display:grid; place-items:center; margin:0 0 22px; padding-top:104px; } .yr-one .yc { width:168px; aspect-ratio:1/1.32; transform:rotate(-1.5deg); } .yr-one .yc > img { position:absolute; z-index:3; left:9%; bottom:100%; width:82%; margin-bottom:-12%; animation:shrFloat 4.5s ease-in-out infinite; }
 @media (max-height:720px) { .yr-one { padding-top:76px; margin-bottom:14px; } .yr-one .yc { width:122px; } .yr-one .yc-back.q b { font-size:70px; } .yr-one .yc-art, .yr-one .yc-back { border-width:5px; } }
 @media (prefers-reduced-motion:reduce) { .yr-one .yc > img { animation:none; } }
+/* the draw on the landing page: the sheep climbs over the banner's top edge */
+.ld-draw { position:relative; margin:62px 0 14px; } .ld-draw .yr-in { margin:0; min-height:132px; } .ld-deck { position:absolute; z-index:2; right:24px; bottom:13px; width:90px; height:108px; pointer-events:none; --q:#6b2fa0; }
+.ld-deck .yi-face.s { --q:#1c2c63; } .ld-deck .yi-face.s::before { content:none; } .ld-deck .l { transform:rotate(-12deg) translate(-15px, 6px); } .ld-deck .r { transform:rotate(12deg) translate(15px, 6px); } .ld-deck .yi-face b { font-size:58px !important; margin-top:16px; }
+.ld-deck img { position:absolute; left:50%; bottom:100%; width:98px; height:auto; margin:0 0 -13px -49px; animation:ldBob 3.6s ease-in-out infinite; } @keyframes ldBob { 50% { transform:translateY(-3px) rotate(1.5deg); } }
+@media (max-width:359px) { .ld-deck { right:18px; width:78px; height:100px; bottom:16px; } .ld-deck .yi-face b { font-size:48px !important; } .ld-deck img { width:86px; margin-left:-43px; } .ld-draw { margin-top:54px; } }
+@media (prefers-reduced-motion:reduce) { .ld-deck img { animation:none; } }

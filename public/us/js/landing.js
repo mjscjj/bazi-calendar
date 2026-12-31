@@ -18,19 +18,26 @@ export const cycleIndex = (s) => { const [y, m, d] = s.split('-').map(Number); r
 // what you get, and an example of the calendar (the days are made up, and it says so)
 const GETS = [['luck/clover-full.webp', 'Your lucky days'], ['energy/cup-full.webp', 'Best hours, daily'], ['luck/lucky-pouch.webp', 'Luck tips for you']];
 const LUCKY = { 3: 'lucky', 5: 'easy', 8: 'lucky', 10: 'easy', 12: 'lucky' };
+// The draw for the new year (year.js), for people who have never been here: the little sheep holds a card nobody has turned.
+// Same year and same last day as Today's banner (yearcard.js, which can't be imported here: it needs a browser).
+export const DRAW = { year: 2027, until: '2027-03-01' };
+const draw = (t) => (Date.now() > Date.parse(DRAW.until) ? '' : `<div class="ld-draw"><a class="yr-in" id="ldDraw" href="#/year" aria-label="${t('Will {y} be good to you?', { y: DRAW.year })}">
+          <span class="yi-x"><small>${t('Will {y} be', { y: DRAW.year })}</small><b>${t('good to you?')}</b><i>${t('Flip to find out')}</i></span><span></span></a>
+          <span class="ld-deck" aria-hidden="true"><span class="yi-face s l"></span><span class="yi-face s r"></span><span class="yi-face"><b>?</b></span><img src="art/year/peek.webp" alt="" width="556" height="530"></span></div>`);
 // Kept as a parameter so this file stays pure: i18n.js reads window/localStorage.
 // appStore: the iPhone app's App Store link on the copy of the site the app belongs to (not shown inside the app)
-export function landingHtml(C, today, t = (s) => s, appStore = null) {
+export function landingHtml(C, today, t = (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m) : s), appStore = null) {
   return `
     <div class="page landing split">
       <div>
         <span class="chip kicker"><span class="dot" style="background:var(--fire)"></span>${t('From your Chinese birth chart')}</span>
         <h1 class="display">${t('Your own guide')} <em>${t('to Chinese luck.')}</em></h1>
         <p class="lede">${t('Enter your birthday. Flow Day turns your Chinese birth chart into a daily calendar and planner: your lucky days, your best hours and what to do with them.')}</p>
-        <ul class="ld-gets">${GETS.map(([img, k]) => `<li><img src="art/${img}" alt="" width="44" height="44"><span>${t(k)}</span></li>`).join('')}</ul>
+        ${draw(t)}
         <form class="card ask" id="birthForm"><label class="label" for="bday" style="display:block;margin-bottom:8px">${t('Your birthday')}</label>
           <div class="row"><button type="button" class="input pickfield empty" id="bday" data-v="">${t('Select your birthday')}</button><button class="btn" type="submit">${t('Get my lucky calendar')}</button></div>
           <p class="err"></p><p class="hint">${t('Free · see today’s without signing up')} · <a href="#/signin">${t('I have an account')}</a></p></form>
+        <ul class="ld-gets">${GETS.map(([img, k]) => `<li><img src="art/${img}" alt="" width="44" height="44"><span>${t(k)}</span></li>`).join('')}</ul>
         ${appStore ? `<a class="ld-app" id="ldApp" href="${appStore}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>${t('Get the iPhone app')}</a>` : ''}
       </div>
       <div class="art hero ld-cal">

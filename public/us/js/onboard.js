@@ -23,6 +23,7 @@ export function pageLanding() {
   // person opening Today would otherwise download a row of full-size paintings that are replaced before they are ever seen
   if (iosApp()) $('#ldApp')?.remove(); // the server's first paint carries the App Store link; not inside the app itself
   v.querySelectorAll('.hero img[data-src], .strip img[data-src]').forEach((i) => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+  $('#ldDraw')?.addEventListener('click', () => track('us_year', { step: 'home' }));
   const f = $('#birthForm'), field = $('#bday'), err = f.querySelector('.err');
   const go = async () => {
     if (!field.dataset.v) { field.click(); return; }

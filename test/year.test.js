@@ -37,6 +37,13 @@ test('the best day of each month is for members only', async () => {
   const { data } = await c('GET', '/api/year');
   assert.ok(data.months.every((m) => m.best.startsWith(`2027-${String(m.m).padStart(2, '0')}-`)));
 });
+test('the landing page carries the draw: same year as the page itself, words filled in, gone when the year is no longer new', async () => {
+  const { landingHtml, DRAW } = await import('../public/us/js/landing.js'), js = fs.readFileSync(new URL('../public/us/js/yearcard.js', import.meta.url), 'utf8');
+  assert.match(js, new RegExp(`YEAR = ${DRAW.year};`)); assert.equal(DRAW.until, `${DRAW.year}-03-01`);
+  const x = { natureArt: 'art/nature/jimao-v1.webp', name: 'x', slug: 'x' }, now = Date.now, page = (d) => { Date.now = () => Date.parse(d); try { return landingHtml({ pillars: [] }, x); } finally { Date.now = now; } };
+  assert.match(page('2027-01-05'), /id="ldDraw" href="#\/year" aria-label="Will 2027 be good to you\?"/); assert.doesNotMatch(page('2027-01-05'), /\{y\}/);
+  assert.doesNotMatch(page('2027-03-02'), /ldDraw/);
+});
 test('a shared card opens with its own picture and leads to your own card', async () => {
   const src = fs.readFileSync(new URL('../public/us/js/year.js', import.meta.url), 'utf8'), keys = [...src.matchAll(/^ {2}..: \['([a-z]+)', 'The /gm)].map((m) => m[1]);
   assert.equal(keys.length, 10);
