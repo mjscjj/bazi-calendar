@@ -70,7 +70,9 @@ try {
       await p.waitForFunction(() => calls.some((c) => c[0] === 'share'));
       const sh = await p.evaluate(() => calls.find((c) => c[0] === 'share')[1]);
       assert.ok(sh.image.startsWith('data:image/jpeg'), 'image shared natively');
-      assert.equal(await p.locator('#doSave').count(), 0, 'no download link in the app');
+      assert.equal(await p.locator('a#doSave').count(), 0, 'no download link in the app');
+      // saving: through the system menu, or straight into Photos when the app can
+      await p.evaluate(() => { calls.length = 0; }); await p.click('#doSave'); await p.waitForFunction(() => calls.some((c) => c[0] === 'share' && c[1].image && !c[1].text));
       // invite a friend: text and link go to the native sheet
       await p.goto(base + '/#/friends'); await p.waitForSelector('#view');
       await p.evaluate(() => { calls.length = 0; });

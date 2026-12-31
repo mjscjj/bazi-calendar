@@ -78,6 +78,7 @@ const pic = (k) => `art/year/${k}.webp`;
 const tint = (c) => `--yc:${c[3]};--yc2:${c[4]}`;
 const face = (ten) => { const c = CARDS[ten]; return `<span class="yc-num">${ROMAN[KEYS.indexOf(ten)]}</span><span class="yc-art"><img src="${pic(c[0])}" alt=""><b${zh ? ' class="z"' : ''}>${t(c[1])}</b></span>`; };
 const BACK = `<span class="yc-back"><i></i><img src="art/year/lamb.webp" alt=""><b>${YEAR}</b></span>`;
+const PEEK = 'art/year/peek.webp', HIDDEN = '<span class="yc-back q"><i></i><b>?</b></span>'; // before the draw no other card is shown: seeing them would spoil it
 const iphone = () => /iphone|ipod/i.test(navigator.userAgent);
 const store_ = () => (!iosApp() && S.appStore) || '';
 const mon = (m) => (zh ? `${m}月` : MONTHS[m - 1]);
@@ -96,7 +97,7 @@ function ask(fr) {
   const c = CARDS[fr] || CARDS.七杀;
   view().innerHTML = `<div class="page yr"><div class="yr-stage" style="${tint(c)}">
       <h1>${fr ? t('Your friend is {card}. Which one are you?', { card: t(c[1]) }) : t('Will {y} be good to you?', { y: YEAR })}</h1>
-      <div class="yr-two">${fr ? `<div class="yc mini">${face(fr)}</div>` : `<div class="yc mini">${face('伤官')}</div>`}<div class="yc mini">${BACK}</div></div>
+      ${fr ? `<div class="yr-two"><div class="yc mini">${face(fr)}</div><div class="yc mini">${HIDDEN}</div></div>` : `<div class="yr-one"><div class="yc">${HIDDEN}<img src="${PEEK}" alt=""></div></div>`}
       <form id="yrForm"><p>${fr ? t('There are ten cards. Your birthday picks yours.') : t('Your best month, when to slow down, and what to do more. All from your birthday.')}</p>${dateField('yrDay')}<button class="btn block" type="submit">${t('Get my card')}</button><p class="err"></p></form></div></div>`;
   track('us_year', { step: 'ask', friend: !!fr });
   const f = $('#yrForm'), d = $('#yrDay'); let busy = false;
@@ -143,13 +144,15 @@ function draw(r, fr, go) {
   month(top.m); $$('.yr-bars button').forEach((b) => b.addEventListener('click', () => month(+b.dataset.m, true)));
   const flip = () => {
     const st = $('#yrStage'); if (st.classList.contains('up')) return;
+    new Image().src = PEEK; // the share page's little helper
     st.classList.add('up', 'pop'); buzz(18); sfx('chime'); store.set('yearSeen', r.ten); track('us_year', { step: 'flip', card: c[0] });
     setTimeout(() => { const e = $('#yrRest'); if (e) e.hidden = false; }, reduced() ? 0 : 1300);
   };
   $('#yrCard').addEventListener('click', flip);
   if (go && !seen) { $('#yrStage').classList.add('auto'); setTimeout(flip, reduced() ? 0 : 1500); }
   $('#yrWhy').addEventListener('click', () => why(r));
-  $('#yrShare').addEventListener('click', () => shareImage(() => drawYear(r.ten, ins, outs), `flowday-${YEAR}.jpg`, 'year', { link: shareLink(`s/${YEAR}-${c[0]}`, 'year'), text: t('My {y} card is {card}. Which one are you?', { y: YEAR, card: name }) }));
+  $('#yrShare').addEventListener('click', () => shareImage(() => drawYear(r.ten, ins, outs), `flowday-${YEAR}.jpg`, 'year', { link: shareLink(`s/${YEAR}-${c[0]}`, 'year'), text: t('My {y} card is {card}. Which one are you?', { y: YEAR, card: name }),
+    title: t('You got {a}. What will they get?', { a: name }), peek: PEEK }));
   $('#yrJoin')?.addEventListener('click', () => { track('us_year', { step: 'signup' }); needAccount(t('See what each month of your {y} is good for.', { y: YEAR }), 'year'); });
   $$('.yr-app').forEach((a) => a.addEventListener('click', () => track('us_year', { step: 'app' })));
   track('us_year', { step: 'open', card: c[0], friend: !!fr });

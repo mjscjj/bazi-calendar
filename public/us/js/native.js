@@ -5,9 +5,14 @@ const kit = () => window.Capacitor?.Plugins?.FlowDayNative;
 export const canNativeShare = () => typeof kit()?.share === 'function';
 export const canReminder = () => typeof kit()?.setReminder === 'function';
 
-// { image?: data URL, text?, url? } → true when the sheet opened (whether or not they picked an app)
+// { image?: data URL, text?, url? } → { completed, activity } once the sheet closes, or false when it could not open
 export async function nativeShare(o) {
-  try { await kit().share(o); return true; } catch { return false; }
+  try { return (await kit().share(o)) || {}; } catch { return false; }
+}
+// straight into Photos, without the menu (app builds that have it) → true, 'denied' or false
+export const canSaveImage = () => typeof kit()?.saveImage === 'function';
+export async function saveImage(image) {
+  try { const r = await kit().saveImage({ image }); return r?.saved ? true : r?.denied ? 'denied' : false; } catch { return false; }
 }
 
 export const reminderStatus = () => kit().reminderStatus();
