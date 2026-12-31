@@ -5,7 +5,9 @@
 // server's (server/home.js); this page draws the plan, lets it be edited, and says the findings in words.
 // Someone who isn't a member can have one floor plan read: the score, and the one change that helps most. The rest of the
 // reading (every change, the four parts, this year's map, the home after) is for members.
-import { $, $$, esc, S, api, t, zh, toast, track, buzz, loading, failed, elStyle, openSheet, closeSheet, sigEyebrow, upsell, canPickPicture } from './core.js';
+import { $, $$, esc, S, api, t, zh, toast, track, buzz, loading, failed, elStyle, openSheet, closeSheet, sigEyebrow, upsell, canPickPicture, localDay } from './core.js';
+import { buyHtml } from './housebuy.js';
+import { leads } from './dayplan.js';
 import { allowAI } from './ai-permissions.js';
 
 const view = () => $('#view');
@@ -114,8 +116,9 @@ function planSvg(plan, o = {}) {
 // ---------- the page ----------
 let st = null, plan = null, mode = 'start', rep = null, show = 'before', stepOn = 0, sel = null, photo = null;
 export async function pageHouse() {
-  view().innerHTML = `<div class="page house"><div class="phead">${sigEyebrow()}<h1 class="h1">${t('Home Harmony')}</h1></div><div id="hsBody">${loading(360)}</div></div>`;
+  view().innerHTML = `<div class="page house"><div class="phead">${sigEyebrow()}<h1 class="h1">${t('Home Harmony')}</h1></div><div id="hsBody">${loading(360)}</div><div id="hsNew1"></div></div>`;
   if (!S.me) { $('#hsBody').innerHTML = guest(); return; }
+  api('GET', 'month').then((m) => { xi = m.xi; buy(); }, () => {});
   try { st = await api('GET', 'home'); } catch (e) { if (here()) $('#hsBody').innerHTML = failed(e.message); return; }
   if (!here()) return;
   track('us_house_open', { member: st.member, saved: !!st.report });
@@ -123,10 +126,12 @@ export async function pageHouse() {
   mode = rep ? 'report' : 'start'; show = 'before'; stepOn = 0;
   draw();
 }
+let xi = null; // your lucky elements, for this month's idea; above your home's score, below the start page (above it on the day it is the reason to come), gone while you edit the plan
+function buy() { const e = $('#hsNew1'), b = $('#hsBody'); if (!e) return; mode === 'start' && !leads('home') ? b.after(e) : b.before(e); e.innerHTML = xi && st && mode !== 'edit' ? buyHtml(localDay().slice(0, 7), xi, st.member) : ''; }
 const guest = () => `<div class="card hs-hero"><img src="art/luck/sig-home.webp" alt="" width="120" height="120"><h2 class="h2">${t('Live in a home that lifts you')}</h2><p class="muted">${t('A few changes to your layout, and life runs smoother. We read your floor plan, score it, and show you exactly what to move.')}</p><a class="btn block" href="#/signin?next=%23%2Fhouse">${t('Sign in to start')}</a></div>`;
 function draw() {
   if (!here()) return;
-  const el = $('#hsBody'); if (!el) return;
+  const el = $('#hsBody'); if (!el) return; buy();
   if (mode === 'start') return start(el);
   if (mode === 'edit') return editor(el);
   rep.after ? report(el) : freeReport(el); // the server sends the rest of the reading to members only

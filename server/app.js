@@ -15,6 +15,7 @@ import { makeSettings } from './settings.js';
 import { loadContent, makeContent } from './content.js';
 import { searchCities, cityByName, resolveBirth } from './solar.js';
 import { pickDays, fitsDay } from './pick.js';
+import { makeMonth } from './month.js';
 import { luckyPlaces, teaser, placeById, placeForZone, placeOut, searchPlaces, cityMatch, matchTeaser, dirsOf, advisable, IDEAS, cityGuide } from './lucky-map.js';
 import { buildIcs, dayEvent } from './ics.js';
 import { adminStats } from './stats.js';
@@ -2193,6 +2194,8 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       months: months.map((m) => { const r = recipeOf(m); return { month: m, guest: r.guest, yang: r.yang }; }),
     };
   });
+  // ----- 这个月的真日子：专属页每天一件事、事业方向的「这个月」 -----
+  makeMonth({ db, C, bad, bjDay, requireUser, chartOf, paidPlus, kinCap: KIN_CAP }).routes(route);
   // ----- 旺运地图：没开通的人看得到方位、最合的那一座城市和自己住的城市，全部城市和出发日子是会员的 -----
   // 出发城市：选过的用选过的；没选过按浏览器时区猜一个，页面上会问对不对
   const homeOf = (u, req) => {

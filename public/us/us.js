@@ -1,7 +1,7 @@
 // Flow Day — entry and routing. Same backend and features as the Chinese edition (流日历), in English.
 // Tabs: Today / Calendar / Oracle / Friends; You and Settings open from the avatar. Without an account the app still
 // works on a birthday kept on this phone; saving things asks for a free account.
-import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords, isMember, plusHidden, houseHidden, PLUS_PAGES, applyTheme, loading, iosApp } from './js/core.js';
+import { $, $$, S, api, track, closeSheet, pillarOf, byGz, art, store, you, esc, toast, hzWords, isMember, localDay, plusHidden, houseHidden, PLUS_PAGES, applyTheme, loading, iosApp } from './js/core.js';
 import { pageLanding, pageReveal, pageSignin, pageInvite, pageReset, pageNeedBirth, pageMail, authResult, resumeEmailCode, clearUnrelatedDraft } from './js/onboard.js';
 import { hasStore, syncStore } from './js/storekit.js';
 import { t, lang, chosen, loadLang, early, save as saveLang } from './js/i18n.js';
@@ -160,6 +160,7 @@ function render() {
   topBack(page, q);
   const tab = page === 'pair' ? 'friends' : PARENT[page] === '#/you' ? 'you' : page;
   $$('.tabs a').forEach((a) => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  $('.tabs [data-tab=you]')?.classList.toggle('dot', page !== 'you' && isMember() && store.get('youDay') !== localDay()); // today's reason to come is waiting for a member
   if (path !== lastPath) { scrollTo(0, 0); lastPath = path; track('us_visit', { page, guest: !S.me && !!S.guest }); }
   if (q.get('r') === '1') { q.delete('r'); const rest = q.toString(); history.replaceState(history.state, '', `#${path}${rest ? '?' + rest : ''}`); }
 }

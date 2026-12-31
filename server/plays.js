@@ -1,0 +1,21 @@
+// 小伙伴的开场（专属页「每天一件事」里宠物的日子用）。给 AI 看的英文；页面上的说法在 public/us/js/dayplan.js 的 PLAY，编号要对得上
+export const PLAYS = {
+  letter: 'A letter has arrived for it with no name on the back. It has not dared to open it and wants the user to guess who it is from.',
+  key: 'It has found a small old key and is sure it opens something wonderful. It asks the user what it opens.',
+  rain: 'It is stuck under a leaf in a sudden downpour and cannot get home. It asks the user for a way to get back without getting its head wet.',
+  party: 'It wants to give a very small party tonight and has got as far as one chair. It asks the user who should come.',
+  shop: 'It has opened a tiny shop this morning and forgotten to decide what it sells. It asks the user what to put on the shelf.',
+  dream: 'It has woken from a very odd dream and remembers only the ending: everybody was clapping. It asks the user what must have happened before that.',
+  dark: 'It has to cross a dark stretch tonight and insists it is not scared. It asks the user to come along and what they should bring.',
+  cook: 'It is cooking for the first time in its life and something in the pot is humming. It asks the user what to add next.',
+  map: 'It has found half of a treasure map. It asks the user where they think the other half is.',
+  knock: 'Somebody is knocking, three slow knocks, and it is hiding. It asks the user who they think is outside.',
+  secret: 'It has kept a small silly secret all week and cannot hold it any longer. It asks the user to promise something first.',
+  race: 'It has signed up for a race by mistake and it starts very soon. It asks the user for a plan.',
+  kite: 'A kite has landed on its home and there is a tag on the string it cannot read. It asks the user what the tag says.',
+  photo: 'It has to have its portrait painted today and cannot find a good face. It asks the user what face to make.',
+  neighbour: 'Somebody new has moved in next door and only a pair of very small boots can be seen. It asks the user who the neighbour is.',
+  jar: 'It has a jar of saved-up laughter with a loose lid. It asks the user what they should use it on.',
+  boat: 'It has built a boat out of a leaf and it needs a name before it can sail. It asks the user for the name.',
+  star: 'Something small and shiny fell from the sky last night and is still warm. It asks the user what it is.',
+};

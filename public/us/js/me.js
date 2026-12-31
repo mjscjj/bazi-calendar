@@ -1,7 +1,7 @@
 import { allowAI } from './ai-permissions.js';
 import { petPic, petName, openPet } from './pet.js';
-import { openChat } from './chat.js';
-import { TYPE as CAREER_TYPE } from './career.js';
+import { planCard, planShown, bindPlan } from './dayplan.js';
+import { loadStory, storyState } from './story.js';
 import { portraitIdentity, familyExplorer, wireFamily, polEl } from './portraits.js';
 import { phaseOf, PHASE_LEVEL } from './phases.js';
 // For You (a tab): the members' corner, then your sign and numbers, the four pillars, your elements and what fuels you, the ten-year cycles
@@ -15,29 +15,22 @@ import { elCycle, CYC } from './elcycle.js';
 import { YEAR } from './yearcard.js';
 import { editBirth } from './settings.js';
 import { legal, LEGAL_UPDATED } from './legal.js';
-import { seasonOf, songColors, elColor } from './songname.js';
-import { placeName, passStub, PLANE, topEl } from './mapname.js';
-import { bdayWhen, bdayKey, giftIdea } from './friends.js';
+import { placeName } from './mapname.js';
+import { bdayKey } from './friends.js';
 
 const view = () => $('#view');
 
 // ---------- the members' corner on For You ----------
-// One band under your sign. Whatever has something new leads, as one wide card; the rest are all in sight below it as
-// a grid of icons, each a way into its own page. What counts as new, in this order: this
-// a friend's birthday within two weeks, again five days before and on the day (with a gift that suits them); this month's song not played yet; one of the best days to travel within 30 days; a name that may be chosen (three waiting,
-// or the 30 days are up); readings left today. A reading comes every day, so it leads only when nothing else does.
-// Opening the leading card marks that piece of news as seen, so the next one can lead. What each part last said is kept
+// One band under your sign: today's thing to do with one of the features (dayplan.js) leads, a new one every day; the features are all in sight below
+// as a grid of icons, each a way into its own page, with a dot while it has something new. What each part last said is kept
 // on this device, so the band is there at once and doesn't change under the eye.
 // Someone who isn't a member gets the same band: every part opens to what is free in it, with no locks here. The app with
 // nothing for sale shows it under its own name, without the way to membership.
-const PLAY = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 // the small pictures: a brush writing in a practice square, a compass, two circles meeting
 // the small pictures are one watercolor set with the tube the lots are drawn from: a name tag, a record, a globe, two hearts
 const pic = (k) => `<img class="si-pic" src="art/luck/${k}.webp" alt="" width="46" height="46">`;
-const big = (k, inner = '') => `<span class="sl-pic"><img src="art/luck/${k}.webp" alt="">${inner}</span>`;
 const TUBE = pic('oracle-tube');
-const bars = (seed) => `<svg class="sl-bars" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 30 }, (_, i) => { const h = 6 + Math.abs(Math.sin(i * 1.7 + seed) * Math.cos(i * 0.6 + seed * 2)) * 32; return `<rect x="${i * 4}" y="${40 - h}" width="2.400" height="${h}" rx="1.200"/>`; }).join('')}</svg>`;
 const TRIP_DAYS = 30; // one of the best days to travel coming up within a month
 const daysTo = (date) => Math.round((Date.parse(date + 'T12:00:00Z') - Date.parse(localDay() + 'T12:00:00Z')) / 864e5);
 const kept = (k) => { const had = store.get(k); return had && String(had.key).split('|')[0] === String(S.me.user.id) ? had : null; };
@@ -57,84 +50,24 @@ function sigState() {
     pet: S.me?.pet ? day : null, // your companion says hello once a day
     gift: gLeft == null || gLeft < 0 ? null : gLeft <= 1 ? `due|${gc.last}|${gLeft}` : `week|${gc.last}`,
     year: store.get('yearSeen') ? null : 'v1',
-    career: 'v1', // new: leads once, for members and not, until you open it
+    career: `m${month}`, // a new month at work
   };
   const seen = store.get('sigSeen') || {};
-  // the companion greets you first each day; once you have talked, anything new leads, and it comes back when nothing is
-  const lead = ['bday', 'gift', 'pet', 'career', 'song', 'map', 'name'].find((k) => news[k] && seen[k] !== news[k] && (k !== 'gift' || news.gift.startsWith('due'))) || (news.pet ? 'pet' : news.read ? 'read' : 'song');
-  return { month, member, gLeft, song: song?.key === `${S.me.user.id}|${month}` && (member ? song.m === month : true) ? song : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, bday, news, seen, lead };
+  return { month, member, gLeft, song: song?.key === `${S.me.user.id}|${month}` && (member ? song.m === month : true) ? song : null, map, name, read: read?.key === `${S.me.user.id}|${day}` ? read : null, trip, bday, news, seen, home: kept('homeCard'), cal: ((c) => (c?.key === `${S.me.user.id}|${month}|${+member}` ? c.v : null))(kept('monthCard')), shown: ((c) => (c?.key === String(S.me.user.id) ? c.l : {}))(store.get('planShown')), story: ((c) => (c?.key === `${S.me.user.id}|${day}` ? c.st : null))(kept('storyCard')), giftSent: gc ? !gc.unsent : false };
 }
-// The companion's card: it bobs and blinks, says a line for today, and offers questions to ask it. Tapping it gets
-// another line (and a hop); tapping the words or a question opens the chat with it
-const PET_SAYS = ['I’m here. What’s on your mind today?', 'I’ve read your day already. Want the short version?', 'Something stuck? Tell me, we’ll untangle it.',
-  'Slow is fine today. Ask me where to start.', 'Pick a question, or just say hi.'];
-const PET_TAPS = ['Hehe, that tickles.', 'Okay okay, I’m awake!', 'Tap me again, I don’t mind.', 'Ask me something, I’m all ears.'];
-const PET_QS = ['What suits me today?', 'What should I watch out for today?', 'Which hours are best for me today?', 'What color should I wear today?',
-  'Any advice for work today?', 'How can I feel less tired?'];
-const dayN = (day) => Number(day.replaceAll('-', ''));
-function petLead() {
-  const p = S.me.pet, n = dayN(localDay()), qs = [0, 1, 2].map((i) => PET_QS[(n + i * 2) % PET_QS.length]);
-  return `<div class="sg-lead sg-l-pet" id="sigLead" data-k="pet" role="group" aria-label="${esc(petName(p))}">
-      <button type="button" class="pl-pet" id="plPet" aria-label="${esc(t('Pat {name}', { name: petName(p) }))}">${petPic(p)}<span class="pl-love" aria-hidden="true"></span></button>
-      <div class="pl-x">
-        <small><b>${esc(petName(p))}</b><span class="ai-tag">AI</span><button type="button" class="pl-why" id="plWhy">${t('Why this one?')}</button></small>
-        <button type="button" class="pl-say" id="plSay"><span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-txt" data-t="${esc(t(PET_SAYS[n % PET_SAYS.length]))}"></span></button>
-        <div class="pl-qs">${qs.map((q) => `<button type="button" data-q="${esc(t(q))}">${esc(t(q))}</button>`).join('')}</div>
-      </div>
-    </div>`;
-}
-function bindPetLead() {
-  const box = $('#sigLead.sg-l-pet'); if (!box) return;
-  const txt = box.querySelector('.pl-txt'), say = (line) => {
-    clearInterval(box._ty); box.classList.remove('typing'); let i = 0; txt.textContent = '';
-    if (reduced()) { txt.textContent = line; return; }
-    box._ty = setInterval(() => { txt.textContent = line.slice(0, ++i); if (i >= line.length) clearInterval(box._ty); }, 38);
-  };
-  box.classList.add('typing'); setTimeout(() => say(txt.dataset.t), reduced() ? 0 : 900);
-  let taps = 0;
-  $('#plPet').addEventListener('click', (e) => {
-    e.stopPropagation(); buzz(8); const b = e.currentTarget; b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
-    say(t(PET_TAPS[taps++ % PET_TAPS.length])); track('us_pet_pat', {});
-  });
-  $('#plWhy').addEventListener('click', (e) => { e.stopPropagation(); track('us_pet_open', { from: 'lead' }); openPet(); });
-  const talk = (text) => { const s = sigState(); if (s.news.pet) store.set('sigSeen', { ...s.seen, pet: s.news.pet }); track('us_me_sig', { lead: 'pet', q: !!text }); openChat({ from: 'pet', text }); };
-  $('#plSay').addEventListener('click', (e) => { e.stopPropagation(); talk(''); });
-  box.querySelectorAll('[data-q]').forEach((q) => q.addEventListener('click', (e) => { e.stopPropagation(); talk(q.dataset.q); }));
-}
-function sigLead(s) {
-  const k = s.lead;
-  if (k === 'pet') return petLead();
-  if (k === 'gift') return `<a class="sg-lead sg-l-gift" id="sigLead" data-k="gift" href="#/luck?tab=grow&do=gift"><span class="sl-pic"><img src="art/luck/gift-pouch.webp" alt=""></span>
-      <span class="sl-x"><small>✦ ${t('Send Luck')}</small><b>${s.gLeft === 0 ? t('Last day to give it') : t('1 day left to give it')}</b><i>${t('Send this week’s pouch to a good friend')}</i></span><span class="sl-pill">${t('Send luck')}</span></a>`;
-  const mon = MONTHS[Number(s.month.slice(5)) - 1];
-  const wrap = (cls, style, vis, eye, head, line, go) => `<a class="sg-lead sg-l-${cls}" id="sigLead" data-k="${k}" href="#/${{ bday: 'friends', song: 'music', map: 'map', name: 'name', read: 'oracle', career: 'career' }[k]}"${style ? ` style="${style}"` : ''}>
-        ${vis}<span class="sl-x">${eye ? `<small>${eye}</small>` : ''}<b>${head}</b><i>${line}</i></span>${go}</a>`;
-  const go = (cls = '') => `<span class="sl-go ${cls}" aria-hidden="true">${ARROW}</span>`;
-  if (k === 'bday') return wrap('bday', '', big('gift-box'), '', bdayWhen(s.bday), t('Gift idea: {idea}', { idea: giftIdea(s.bday.want) }), go('ink'));
-  if (k === 'map') { const n = daysTo(s.trip), d = new Date(s.trip + 'T12:00:00');
-    return wrap('map', `--c:${elColor(topEl(s.map.els))}`, big('sig-map'), `${PLANE}${t('Lucky Cities')}`, t('Best day to travel'),
-      `${d.toLocaleDateString(LOCALE, { weekday: 'long' })} · ${n === 0 ? t('today') : n === 1 ? t('tomorrow') : t('in {n} days', { n })}`,
-      `<span class="sl-cal" aria-hidden="true"><em>${zh ? mon : mon.slice(0, 3)}</em><b>${d.getDate()}</b></span>`); }
-  if (k === 'name') { const again = s.name.again;
-    return wrap('name', '', big('sig-name'), t('Pick a Chinese name'), again ? t('A new name?') : t('Three names ready'), again ? t('Your 30 days are up') : t('Choose the one that is yours'), go('ink')); }
-  if (k === 'career') { const ty = CAREER_TYPE[you()?.cn?.[0]];
-    return wrap('career', '', big('sig-career'), `✦ ${t('Career Compass')} · ${t('New')}`, ty ? t('You are {type} at work', { type: t(ty[0]) }) : t('Your talent at work'),
-      s.member ? t('The fields that suit you, how you work, and your best year to change jobs') : t('See the field that suits you best'), go('ink')); }
-  if (k === 'read') return wrap('read', '', big('oracle-tube'), t('Soul Guide'), s.read.left === 1 ? t('1 reading left today') : t('{n} readings left today', { n: s.read.left }), t('Bring a matter and ask'), go('gold'));
-  const fresh = !!s.news.song, sm = s.member ? s.month : s.song?.m, seed = Number(s.month.slice(5));
-  return wrap('song' + (fresh ? ' fresh' : ''), s.song ? songColors(s.song.r) : '', `${bars(seed)}${big('sig-music', fresh ? `<em>${t('New')}</em>` : '')}`, t('Soul Music'), sm ? esc(seasonOf(sm)) : t('Your first song'),
-    !s.member ? (sm ? t('Your first song') : '') : fresh ? t('New for {month}', { month: mon }) : mon, `<span class="ms-go" aria-hidden="true">${PLAY}<span class="ms-bars"><u></u><u></u><u></u></span></span>`);
-}
+const pals = () => kept('palCard')?.l || []; // your friends, and those you added by birthday: the day's thing may be about one of them
 // each icon is labelled with its feature's own name (the same names as the membership page), on up to two lines
 function bindSigPet() { $('#sigPet')?.addEventListener('click', () => { track('us_pet_open', { from: 'sig' }); openPet(); }); }
 // a new name or look shows on the member card right away
 document.addEventListener('pet-changed', () => {
   const p = S.me?.pet; if (!p) return;
-  const b = $('#sigPet'); if (b) { b.querySelector('.si-c').innerHTML = petPic(p, 'si-pic'); b.querySelector('small').textContent = petName(p); }
   const l = $('#sigLead.sg-l-pet'); if (l) { l.querySelector('.pl-pet > img, .pl-pet > .pw-box').outerHTML = petPic(p); l.querySelector('.pl-x small b').textContent = petName(p); }
+  const b = $('#sigPet'); if (b) { b.querySelector('.si-c').innerHTML = petPic(p, 'si-pic'); b.querySelector('small').textContent = petName(p); }
 });
-function sigIcons(s) {
-  const dot = (k) => (s.news[k] && k !== s.lead && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
+// what leads today isn't repeated in the grid
+const LEAD_ICON = { bday: 'match', invite: 'match' };
+function sigIcons(s, lead) {
+  const dot = (k) => (s.news[k] && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
   const all = [
     ['year', 'year', `<img class="si-pic" src="art/year/lamb.webp" alt="" width="46" height="46">`, t('My {y}', { y: YEAR }), ''],
     ...(zh || plusHidden() ? [] : [['name', 'name', pic('sig-name'), t('Chinese Name'), '']]),
@@ -148,26 +81,25 @@ function sigIcons(s) {
   ];
   // your companion comes first: the one icon that is yours alone; it opens its sheet (members switch and dress it up)
   const p = S.me?.pet;
-  const petIcon = p && s.lead !== 'pet' ? `<button type="button" class="si si-pet" id="sigPet"><span class="si-c">${petPic(p, 'si-pic')}</span><small>${esc(petName(p))}</small></button>` : '';
-  return petIcon + all.filter(([k]) => k !== (s.lead === 'bday' ? 'match' : s.lead)).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${dot(k)}</span><small>${label}</small></a>`).join('');
+  const petIcon = p && lead !== 'pet' ? `<button type="button" class="si si-pet" id="sigPet"><span class="si-c">${petPic(p, 'si-pic')}</span><small>${esc(petName(p))}</small></button>` : '';
+  return petIcon + all.filter(([k]) => k !== lead).map(([k, to, vis, label, style]) => `<a class="si si-${k}" href="#/${to}"${style ? ` style="${style}"` : ''}><span class="si-c">${vis}${dot(k)}</span><small>${label}</small></a>`).join('');
 }
 function signature() {
-  const until = isMember() && S.me.access.memberUntil, s = sigState(), icons = sigIcons(s);
+  const until = isMember() && S.me.access.memberUntil, s = sigState(), top = S.me.pet ? planCard(s, pals()) : '', k = top.match(/data-k="(\w+)"/)?.[1], icons = sigIcons(s, LEAD_ICON[k] || k);
   return `<section class="sig${until ? '' : ' guest'}" id="sig">
       ${plusHidden() ? `<div class="sig-hd"><b><span aria-hidden="true">✦</span> ${t('Made from your birthday')}</b></div>` : `<a class="sig-hd" href="#/plus"><b><span aria-hidden="true">✦</span> ${t('Flow Day Signature')}</b><small>${until ? t('Until {date}', { date: zh ? fmt(until.slice(0, 10), 'long') : new Date(until.slice(0, 10) + 'T12:00:00').toLocaleDateString(LOCALE, { year: 'numeric', month: 'short', day: 'numeric' }) }) : t('Become a member')} ›</small></a>`}
-      ${sigLead(s)}<div class="si-row${[5, 6, 9].includes(icons.split('class="si ').length - 1) ? ' by3' : ''}">${icons}</div>
+      ${top}<div class="si-row${[5, 6, 9].includes(icons.split('class="si ').length - 1) ? ' by3' : ''}">${icons}</div>
     </section>`;
 }
 let sigWas = '';
 function sigPaint() {
   const el = $('#sig'); if (!el) return;
   const html = signature();
-  if (html !== sigWas) { el.outerHTML = html; sigWas = html; bindSigPet(); bindPetLead(); } else return;
-  $('#sigLead')?.addEventListener('click', (e) => { const k = e.currentTarget.dataset.k, s = sigState(); if (k === 'bday') store.set('giftOpen', s.bday.kin); if (s.news[k] && k !== 'read') store.set('sigSeen', { ...s.seen, [k]: s.news[k] }); track('us_me_sig', { lead: k }); });
+  if (html !== sigWas) { el.outerHTML = html; sigWas = html; bindSigPet(); bindPlan(() => [sigState(), pals()]); }
 }
 // ask each part what it has now; the band is painted again as the answers come
 function sigFill() {
-  sigWas = ''; sigPaint();
+  sigWas = ''; sigPaint(); store.set('youDay', localDay()); $('.tabs [data-tab=you]')?.classList.remove('dot');
   const uid = S.me.user.id, month = localDay().slice(0, 7), day = localDay(), s0 = sigState();
   const jobs = [
     api('GET', 'music').then((m) => { const { lead, second, third, guest } = m.recipe; store.set('songCard', { key: `${uid}|${month}`, m: m.month, r: { lead, second, third, guest } }); }),
@@ -175,12 +107,16 @@ function sigFill() {
       const best = m.guide.live[0] || m.mine, trip = (m.best || []).map((x) => x.date).filter((d) => daysTo(d) >= 0 && daysTo(d) <= TRIP_DAYS).sort()[0];
       store.set('mapCard', { key: String(uid), top: placeName(best), id: best.id, els: best.els, icon: best.icon, trip: trip || null });
     }),
+    api('GET', 'month').then((v) => store.set('monthCard', { key: `${uid}|${month}|${+s0.member}`, v }), () => { if (!s0.cal) store.set('monthCard', { key: `${uid}|${month}|${+s0.member}`, v: { full: false } }); }),
+    loadStory().then(() => store.set('storyCard', { key: `${uid}|${day}`, st: storyState() })),
+    api('GET', 'friends').then((f) => { store.set('palCard', { key: String(uid), l: [...f.list, ...f.kin].map((x) => ({ name: x.nickname || x.name, kin: x.kin || null })).filter((x) => x.name).slice(0, 60) }); }),
+    houseHidden() ? null : api('GET', 'home').then((h) => store.set('homeCard', { key: String(uid), read: !!h.saved })),
     s0.member ? api('GET', 'gifts').then((g) => store.set('giftCard', { key: String(uid), unsent: !!g.mine && !g.mine.sent, last: g.last })) : null,
     zh || plusHidden() ? null : api('GET', 'name').then((r) => { const n = r.name, c = n?.unlocked && n.chosen != null ? n.candidates[n.chosen] : null;
       store.set('nameCard', { key: String(uid), ready: !!n && !c, again: !!c && !n.keptUntil, full: c?.full || null, pinyin: c?.pinyin || null }); }),
-    (S.today && S.today.date === day ? Promise.resolve(S.today) : data.today(day)).then((td) => { store.set('bdayCard', { key: `${uid}|${day}`, b: td.bday || null }); const max = td.oracle?.max || 1, used = (td.draws || (td.draw ? [td.draw] : [])).length; store.set('readCard', { key: `${uid}|${day}`, left: Math.max(0, max - used), max }); }),
+    (S.today && S.today.date === day ? Promise.resolve(S.today) : data.today(day)).then((td) => { S.today = td; store.set('bdayCard', { key: `${uid}|${day}`, b: td.bday || null }); const max = td.oracle?.max || 1, used = (td.draws || (td.draw ? [td.draw] : [])).length; store.set('readCard', { key: `${uid}|${day}`, left: Math.max(0, max - used), max }); }),
   ];
-  jobs.filter(Boolean).forEach((j) => j.then(sigPaint, () => {}));
+  Promise.allSettled(jobs.filter(Boolean).map((j) => j.then(sigPaint, () => {}))).then(() => { if ($('#sig')) planShown(sigState(), pals()); });
 }
 
 // ---------- For You ----------

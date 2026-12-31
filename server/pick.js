@@ -52,3 +52,15 @@ export function pickDays(c, type, allJi, today, range) {
     end: `${new Date(end).getUTCFullYear()}-${new Date(end).getUTCMonth() + 1}-${new Date(end).getUTCDate()}`,
   };
 }
+
+// 一整个月里这类事的排名（不管今天几号，同一个月每次都一样）。work：只看周一到周五
+export function rankMonth(c, type, allJi, y, m, work = false) {
+  const out = [], n = new Date(Date.UTC(y, m, 0)).getUTCDate(), ji = new Set([...type.ji, ...allJi]);
+  for (let d = 1; d <= n; d++) {
+    const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); if (work && (wd === 0 || wd === 6)) continue;
+    const x = dayOut(c, y, m, d, false); if (x.lunar.ji.some((w) => ji.has(w)) || isChong(x.gz[1], x.mgz[1]) || isChong(x.gz[1], x.ygz[1]) || x.chongDay) continue;
+    const fit = type.ss.includes(x.ssG), yi = x.lunar.yi.some((w) => type.yi.includes(w)), tag = type.tag && x.tags.includes(type.tag);
+    out.push({ x, d, fit, s: x.score + (fit ? 15 : 0) - (type.avoid.includes(x.ssG) ? 20 : 0) + (tag ? 8 : 0) + (yi ? 6 : 0) });
+  }
+  return out.sort((a, b) => b.s - a.s || a.d - b.d);
+}

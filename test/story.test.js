@@ -23,8 +23,8 @@ async function join(date = '1989-07-04', ok = true) {
 const until = async (f) => { for (let i = 0; i < 100; i++) { const v = await f(); if (v) return v; await new Promise((r) => setTimeout(r, 20)); } assert.fail('等不到'); };
 const files = () => (fs.existsSync(path.join(dir, 'story')) ? fs.readdirSync(path.join(dir, 'story')) : []);
 
-test('别的宠物没有；没同意发给 AI 就不发', async () => {
-  const o = await join('1988-06-15'); assert.deepEqual((await o.c('GET', 'story')).data, { on: false }); assert.equal((await o.c('POST', 'story/start')).status, 404);
+test('每种宠物都有，开场照着当天的由头；没同意发给 AI 就不发', async () => {
+  const o = await join('1988-06-15'); assert.equal((await o.c('GET', 'story')).data.on, true); assert.equal((await o.c('POST', 'story/start', { play: 'boat' })).data.now.beats.length, 1); assert.match(sent.at(-1).b.input, /boat out of a leaf/); assert.match(sent.at(-1).b.instructions, /small round bunny/); sent.length = 0; for (const t of ['pet_story_use', 'pet_story']) db.run(`DELETE FROM ${t}`);
   const u = await join(undefined, false); assert.equal((await u.c('GET', 'story')).data.on, true); assert.equal((await u.c('POST', 'story/start')).data.error, 'ai_permission'); assert.equal(sent.length, 0);
 });
 test('一天一集：五句讲完，朋友和穿戴留下来，画各画一次；今天只有一集，明天接着讲；注销全删', async () => {
@@ -64,7 +64,9 @@ test('乌龟和蓝猫也有：各在自己的地方，画各用各的标准图�
   r = (await t.c('POST', 'story/start')).data.now; assert.deepEqual([r.n, r.beats.length, r.beats[0].wear], [1, 1, null]); assert.equal(db.get('SELECT count(*) n FROM pet_story WHERE user_id = ?', t.uid).n, 1);
 });
 test('图都在，两边的名单一样', () => {
-  const f = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'), world = Object.fromEntries([...f('public/us/js/pet.js').match(/STORY_WORLD = \{(.*?)\}/)[1].matchAll(/(\w+): '(.*?)'/g)].map((x) => [x[1], x[2]]));
-  assert.deepEqual([...f('server/story.js').matchAll(/^  (\w+): \{ word:/gm)].map((x) => x[1]), Object.keys(world));
-  for (const [k, w] of Object.entries(world)) for (const s of [...'home door market wreck storm deep garden'.split(' ').map((x) => 'bg-' + w + x), ...'base sad sleepy scared proud'.split(' ').map((x) => `${k}-${x}`)]) assert.ok(fs.existsSync(new URL(`../public/us/art/story/${s}.webp`, import.meta.url)), s);
+  const f = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'), pet = f('public/us/js/pet.js'), srv = f('server/story.js'), has = (x) => assert.ok(fs.existsSync(new URL(`../public/us/art/${x}.webp`, import.meta.url)), x);
+  const kinds = [...pet.match(/const SPECIES = \{(.*?)\}/)[1].matchAll(/(\w+):/g)].map((x) => x[1]), full = pet.match(/STORY_FACES = \[(.*?)\]/)[1].match(/\w+/g), at = (n) => pet.match(new RegExp(n + " = '(.*?)'"))[1].split(' '), sea = at('SEA'), roof = at('ROOF');
+  assert.deepEqual([...srv.matchAll(/^  (\w+): \{ word:/gm)].map((x) => x[1]), full); const more = Object.fromEntries([...srv.matchAll(/(\w+): \['[^']+', '(sea|pond|roof)'/g)].map((x) => [x[1], x[2]])); assert.deepEqual([...full, ...Object.keys(more)].sort(), [...kinds].sort());
+  for (const [k, w] of Object.entries(more)) assert.equal(w, sea.includes(k) ? 'sea' : roof.includes(k) ? 'roof' : 'pond', k);
+  for (const w of ['', 'pond-', 'roof-']) for (const x of 'home door market wreck storm deep garden'.split(' ')) has(`story/bg-${w}${x}`); for (const k of full) for (const x of 'base sad sleepy scared proud'.split(' ')) has(`story/${k}-${x}`); for (const k of kinds) has(`pets/${k}`);
 });

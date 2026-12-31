@@ -19,7 +19,10 @@ export function petPic(p = pet(), cls = '', w = p?.wear) {
   const { h, b } = w || {}, src = b ? bodySrc(p.kind, b) : petSrc(p, p.kind, h && p.outfit === 'crown' ? null : p.outfit), img = (c) => `<img class="${c}" src="${src}" alt="" width="320" height="320">`;
   return h ? `<span class="pw-box ${cls}">${img('')}${wearHtml(p.kind, h)}</span>` : img(cls);
 }
-export const STORY_WORLD = { goldfish: '', turtle: 'pond-', russianblue: 'roof-' }, STORY_KINDS = Object.keys(STORY_WORLD); // who has a story a day (js/story.js) and which set of places it happens in; also HEROES in server/story.js
+// where each one's story a day happens (js/story.js): under the sea, by the pond or on the rooftops; the same as in server/story.js. The three in STORY_FACES have a face for every mood
+const SEA = 'goldfish koi betta', ROOF = 'russianblue orangecat ragdoll whitecat siamese blackcat bluecat budgie cockatiel sparrow';
+export const STORY_KINDS = Object.keys(SPECIES);
+export const STORY_WORLD = Object.fromEntries(STORY_KINDS.map((k) => [k, SEA.split(' ').includes(k) ? '' : ROOF.split(' ').includes(k) ? 'roof-' : 'pond-'])), STORY_FACES = ['goldfish', 'turtle', 'russianblue'];
 export const petFace = (p = pet(), cls = 'pet-av') => (p ? petPic(p, cls) : '');
 
 // why this companion. Two parts: its nature fits your day sign (what the day stem is like, and what the day branch

@@ -3,7 +3,8 @@
 // on), how you like to work (which roles fill your other pillars), and what the next three years ask of your career.
 // Everything is worked out here from the chart Today already has; someone who isn't a member sees their talent type, and
 // four questions the membership answers (where nothing may be sold, in the iPhone app, the first field instead).
-import { $, $$, esc, S, t, zh, track, store, you, art, signName, loading, failed, localDay, data, shishen, toneOf, isMember, sigEyebrow, plusHidden, GAN, ZHI, WX } from './core.js';
+import { $, $$, esc, S, api, buzz, MONTHS, LOCALE, hourRange, t, zh, track, store, you, art, signName, loading, failed, localDay, data, shishen, toneOf, isMember, sigEyebrow, plusHidden, GAN, ZHI, WX } from './core.js';
+import { leads } from './dayplan.js';
 
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
 const here = () => location.hash.startsWith('#/career');
@@ -15,7 +16,7 @@ export const TYPE = {
   乙: ['The Connector', 'You grow by linking people and ideas.', ['Adaptability', 'Diplomacy', 'Good taste'], 'Saying no'],
   丙: ['The Spark', 'You light up a room, and a project.', ['Energy', 'Presence', 'Optimism'], 'Finishing what you start'],
   丁: ['The Guide', 'You see clearly and help others see.', ['Insight', 'Warmth', 'Focus'], 'Overthinking'],
-  戊: ['The Anchor', 'People lean on you when things shake.', ['Reliability', 'Calm', 'Responsibility'], 'Moving fast when it counts'],
+  戊: ['The Anchor', 'People lean on you when things shake.', ['Reliability', 'Composure', 'Responsibility'], 'Moving fast when it counts'],
   己: ['The Nurturer', 'You help people and projects grow.', ['Care', 'Detail', 'Patience'], 'Taking on too much'],
   庚: ['The Decider', 'You cut through and get it done.', ['Decisiveness', 'Courage', 'Fairness'], 'Softening your edges'],
   辛: ['The Craftsman', 'You polish things until they shine.', ['Precision', 'Taste', 'High standards'], 'Perfectionism'],
@@ -47,6 +48,23 @@ const STYLE_WHY = {
   lead: 'Your birthday holds a lot of {el}, the element that shapes yours. Rules, structure and people above give you a frame to rise in.',
 };
 const STYLE_EL = { self: 0, make: 1, deal: 2, lead: 3, learn: 4 }; // steps round the cycle from your own element
+// this month at work (server/month.js): what the month is about, by the role its stem plays for you
+const MONTH = {
+  lead: 'A month to step up: take on the visible task and let people see you carry it.',
+  learn: 'A month to prepare: read, ask, and get the plan right before you push it.',
+  make: 'A month to put things out: show drafts, pitch ideas, publish.',
+  deal: 'A month for results you can count: numbers, clients, pay.',
+  self: 'A month to work side by side: split the load, and keep an eye on who gets the credit.',
+};
+// the days worth keeping free: what for, and why (first when your chart backs the day for it, second when it is simply one of your stronger days)
+const DAY = {
+  report: ['Present or report', 'Your points land well with the people above you.'], report2: ['Second-best day to present', 'Your points land well with the people above you.'],
+  money: ['Talk money', 'A raise, a quote or a deal is easier to bring up.'], show: ['Show your work', 'Ideas come easily, and people are curious.'],
+};
+export const WEEK = {
+  lead: ['Meet the people above you', 'Book the review, ask for the decision.'], learn: ['Get the plan right', 'Read, ask, write it down.'],
+  make: ['Put ideas forward', 'Send the draft, call the brainstorm.'], deal: ['Talk numbers', 'Clients, quotes, budgets.'], self: ['Work with your peers', 'Split tasks, clear what is stuck.'],
+};
 // how you like to work, from the roles in your other pillars (Ten Gods, grouped in five)
 const STYLE = {
   lead: ['Leader', 'You do your best inside a structure and rise in it: managing, leading teams, public roles.'],
@@ -144,8 +162,29 @@ export async function pageCareer() {
   S.today = td;
   const member = isMember();
   track('us_career_open', { member });
-  if (S.me) store.set('sigSeen', { ...(store.get('sigSeen') || {}), career: 'v1' }); // the member card stops pointing here once you've been
+  if (S.me) store.set('sigSeen', { ...(store.get('sigSeen') || {}), career: `m${localDay().slice(0, 7)}` }); // the member card stops pointing here once you've been
   draw(career(td.chart, td.card), member);
+  if (member) monthBox();
+}
+// this month at work, and the next one
+let M = null;
+async function monthBox() {
+  const el = $('#crMon'); if (!el) return;
+  try { M = await api('GET', 'month'); } catch (e) { if ($('#crMon')) $('#crMon').innerHTML = failed(e.message); return; }
+  if (!$('#crMon')) return; if (!M.months) { $('#crMon').remove(); return; } drawMonth(Object.keys(M.months)[0]);
+}
+function drawMonth(ym) {
+  const w = M.months[ym].work, today = localDay(), at = (d) => new Date(d + 'T12:00:00'), wd = (d, s = 'long') => at(d).toLocaleDateString(LOCALE, { weekday: s }), md = (d) => at(d).toLocaleDateString(LOCALE, zh ? { month: 'long', day: 'numeric' } : { month: 'short', day: 'numeric' });
+  const span = new Intl.DateTimeFormat(LOCALE, { month: 'short', day: 'numeric' });
+  const row = (x) => `<li class="${x.date < today ? 'past' : x.date === today ? 'now' : ''} k-${x.k}"><span class="cr-date"><b>${+x.date.slice(8)}</b><small>${wd(x.date, 'short')}</small></span><div><b>${t(DAY[x.k][0])}</b><p>${x.fit ? t(DAY[x.k][1]) : t('One of your stronger days this month.')}</p></div><em>${hourRange(x.hour)}</em></li>`;
+  const slow = (x) => `<li class="slow${x.date < today ? ' past' : x.date === today ? ' now' : ''}"><span class="cr-date"><b>${+x.date.slice(8)}</b><small>${wd(x.date, 'short')}</small></span><div><b>${t('Go slow')}</b><p>${t('Leave the big talks and decisions for another day.')}</p></div></li>`;
+  // what is still to come first, what is over last
+  const days = [...w.days, ...(w.slow ? [{ k: 'slow', date: w.slow }] : [])].sort((a, b) => (a.date < today) - (b.date < today) || (a.date < b.date ? -1 : 1)).map((x) => (x.k === 'slow' ? slow(x) : row(x))).join('');
+  $('#crMon').innerHTML = `<div class="cr-mh"><h2 class="h3">${t('Your month at work')}</h2><div class="cr-mt">${Object.keys(M.months).map((m) => `<button type="button" data-m="${m}" aria-pressed="${m === ym}">${MONTHS[+m.slice(5) - 1]}</button>`).join('')}</div></div>
+    <p class="cr-mline tone-${w.tone}"><span class="cr-tone">${w.tone === 'xi' ? t('Tailwind') : w.tone === 'ji' ? t('Pace yourself') : t('Even month')}</span>${t(MONTH[w.k])}</p>
+    <ul class="cr-days">${days}</ul>
+    <h3 class="cr-wh">${t('Week by week')}</h3><ol class="cr-weeks">${[...w.weeks].sort((a, b) => (a.to < today) - (b.to < today)).map((x) => `<li class="${x.to < today ? 'past' : x.from <= today ? 'now' : ''}"><small>${x.to === x.from ? md(x.from) : zh ? `${md(x.from)}–${+x.to.slice(8)}日` : span.formatRange(at(x.from), at(x.to))}${x.from <= today && today <= x.to ? ` · ${t('this week')}` : ''}</small><div><b>${t(WEEK[x.k][0])}</b><p>${t(WEEK[x.k][1])}${x.from === x.to ? '' : ` <span>${t('Best on {day}', { day: wd(x.best) })}</span>`}</p></div></li>`).join('')}</ol>`;
+  $$('#crMon [data-m]').forEach((b) => b.addEventListener('click', () => { buzz(4); track('us_career_month', { next: b.dataset.m !== Object.keys(M.months)[0] }); drawMonth(b.dataset.m); }));
 }
 
 function draw(c, member) {
@@ -161,7 +200,9 @@ function draw(c, member) {
       <p class="cr-lab">${t('Fields')}</p><div class="cr-chips">${FIELD[f.el][0].map((x) => `<span>${t(x)}</span>`).join('')}</div>
       <p class="cr-lab">${t('Jobs')}</p><p class="cr-roles">${t(FIELD[f.el][1])}</p></div></div>`;
   const lede = `<p class="small cr-lede">${t('{list} are the elements that fuel you. Work in their fields keeps you in balance; the higher, the more it helps.', { list: c.fields.map((f) => t(f.el)).join(zh ? '、' : ', ') })}</p>`;
+  const mon = `<section class="cr-sec cr-mon" id="crMon">${loading(260)}</section>`, first = member && leads('career'); // today is about work: this month comes before who you are
   const rest = `
+    ${first ? '' : mon}
     <section class="cr-sec"><h2 class="h3">${t('Fields that suit you')}</h2>${lede}
       ${c.fields.map(field).join('')}
       ${c.avoid ? `<div class="cr-field cr-avoid" style="--c:${col(c.avoid)}"><img src="${mascot(c.avoid)}" alt="" width="64" height="64"><div><p class="cr-fh"><b>${t('Less suited')}</b><em class="cr-tag">${t(c.avoid)}</em></p>
@@ -179,10 +220,11 @@ function draw(c, member) {
         <p>${t(YEAR[y.k])}</p><p class="cr-under">${t(UNDER[y.kb])}${y.move && c.jump?.y !== y.y ? (zh ? '' : ' ') + (y.score > 0 ? t('Your work base shifts: a good year to move.') : t('Your work base shifts: if you move, plan it well.')) : ''}</p></div>`).join('')}</div>
     </section>`;
   const p = you();
-  box.innerHTML = `<div class="cr-hero" style="--c:${col(c.el)}">${p ? `<img class="cr-pic" src="${art(p)}" alt="" width="1536" height="1024">` : ''}
+  box.innerHTML = `${first ? mon : ''}<div class="cr-hero" style="--c:${col(c.el)}">${p ? `<img class="cr-pic" src="${art(p)}" alt="" width="1536" height="1024">` : ''}
       <div class="cr-hx"><p class="cr-eye">${p ? `${esc(signName(p))} · ` : ''}${t('Your talent type')}</p><h2>${t(name)}</h2><p class="cr-line">${t(line)}</p>
       <div class="cr-str">${strengths.map((s) => `<span>✦ ${t(s)}</span>`).join('')}</div><p class="cr-watch">${t('Watch out for: {x}', { x: t(watch) })}</p></div></div>
-    ${member ? rest : plusHidden() ? `<section class="cr-sec"><h2 class="h3">${t('The field that suits you best')}</h2>${field(c.fields[0], 0)}</section>` : `<section class="cr-tease"><p class="cr-t-h">${t('Four more answers are waiting')}</p>
+    ${member ? rest : plusHidden() ? `<section class="cr-sec"><h2 class="h3">${t('The field that suits you best')}</h2>${field(c.fields[0], 0)}</section>` : `<section class="cr-tease"><p class="cr-t-h">${t('Five more answers are waiting')}</p>
+      <div class="cr-t-row"><span class="cr-t-y">${+localDay().slice(5, 7)}/?</span><div><b>${t('Which day this month should you present?')}</b><small>${t('Your days to present, to talk money, and to slow down')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
       <div class="cr-t-row"><span class="cr-t-pics">${['Wood', 'Fire', 'Water'].map((e) => `<img src="${mascot(e)}" alt="" width="40" height="40">`).join('')}</span><div><b>${t('Which fields suit you best?')}</b><small>${t('Three fields, ranked, with jobs in each')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
       <div class="cr-t-row"><span class="cr-t-q">?</span><div><b>${t('What kind of worker are you?')}</b><small>${t('Leader, expert, creator, dealmaker or independent')}</small></div><i class="cr-t-lock">${LOCK}</i></div>
       <div class="cr-t-row"><span class="cr-t-y">20??</span><div><b>${t('Which year should you change jobs?')}</b><small>${t('Your best year in the next ten')}</small></div><i class="cr-t-lock">${LOCK}</i></div>

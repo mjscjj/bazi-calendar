@@ -141,7 +141,7 @@ function draw(r, fr, go) {
     $('#yrLock')?.addEventListener('click', () => { track('us_year', { step: 'lock', m }); $('#yrMore').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); });
     if (tap) { buzz(6); track('us_year', { step: 'month', m }); }
   };
-  month(top.m); $$('.yr-bars button').forEach((b) => b.addEventListener('click', () => month(+b.dataset.m, true)));
+  const asked = store.get('yearMonth'); store.del('yearMonth'); month(asked == null ? top.m : asked + 1); $$('.yr-bars button').forEach((b) => b.addEventListener('click', () => month(+b.dataset.m, true)));
   const flip = () => {
     const st = $('#yrStage'); if (st.classList.contains('up')) return;
     new Image().src = PEEK; // the share page's little helper

@@ -4,6 +4,7 @@
 // 记得住：每集结束 AI 留几条「要记住的事」和一个扣子，下一集带上。结尾画一张当天的画，带着它的标准图和上一张画去画，保证是同一只。
 import fs from 'node:fs';
 import path from 'node:path';
+import { PLAYS } from './plays.js';
 
 const SCENES = ['home', 'door', 'market', 'wreck', 'storm', 'deep', 'garden'], MOODS = ['happy', 'curious', 'scared', 'sleepy', 'proud', 'sad'];
 const PLAN = ['wear', 'breath', 'kind', 'city', 'hour', 'lot']; // 每天只邀一次，轮着来
@@ -25,6 +26,25 @@ const HEROES = {
     scenes: 'home = its attic bedroom with a round cushion bed; door = a small old blue door in an ivy-covered brick lane; market = evening market on a flat rooftop with a hedgehog shopkeeper; wreck = a dusty attic store room full of old treasure; storm = windy rooftops with flying leaves; deep = the rooftops at night under a huge moon with a path of glowing tiles; garden = its sunny balcony garden',
     breath: 'sit very still and breathe slowly until the tip of its tail stops twitching', look: 'same silver-blue short fur, green eyes, pink inner ears', limbs: 'It has paws, not hands, and moves like a cat.', world: 'a full scene of attics and rooftops' },
 };
+// 其余的宠物住进同样的三个地方：海里、池塘边、屋顶上。脸只有一种表情，心情靠动作和小记号
+const WORLD = { sea: HEROES.goldfish, pond: HEROES.turtle, roof: HEROES.russianblue }, PLACE = { sea: 'It lives in a cosy underwater cave', pond: 'It lives in a cosy hollow under willow roots at the edge of a pond, on dry land', roof: 'It lives in a cosy attic above the rooftops of an old town' };
+const LIMBS = { fish: 'It has fins, not hands.', paws: 'It has paws, not hands, and walks on the ground.', bird: 'It is a small bird: it hops and flutters, and has wings and a beak, not hands.' };
+const MORE = {
+  rabbit: ['bunny', 'pond', 'paws', 'thumps a foot when it has an opinion, hides clover everywhere and forgets where'], guineapig: ['guinea pig', 'pond', 'paws', 'squeaks before it thinks, and believes every rustle is a snack'],
+  hamster: ['hamster', 'pond', 'paws', 'keeps useful things in its cheeks and has to take them out to talk'], chinchilla: ['chinchilla', 'pond', 'paws', 'is very proud of its fluff and takes dust baths before anything important'],
+  tortoise: ['tortoise', 'pond', 'paws', 'has never been late because it never says when, and remembers everything'], gecko: ['leopard gecko', 'pond', 'paws', 'smiles all the time, also when it is cross, and is always looking for the warmest stone'],
+  bordercollie: ['border collie', 'pond', 'paws', 'makes plans for everybody and tidies pebbles into rows'], corgi: ['corgi', 'pond', 'paws', 'thinks of itself as a very large dog, and its bottom arrives a little later than the rest'],
+  pomeranian: ['pomeranian', 'pond', 'paws', 'is the size of a bun and behaves like a general'], shiba: ['shiba', 'pond', 'paws', 'refuses first and joins in a moment later, as if by accident'], golden: ['golden retriever puppy', 'pond', 'paws', 'loves everybody at once and brings a present each time, usually a stick'],
+  pug: ['pug', 'pond', 'paws', 'sighs like an old philosopher and snores in the middle of sentences'], samoyed: ['samoyed', 'pond', 'paws', 'leaves white fluff wherever it has been, so it can never keep a secret'], bichon: ['bichon', 'pond', 'paws', 'looks like a cloud and is very particular about puddles'],
+  poodle: ['poodle', 'pond', 'paws', 'has excellent manners and one very silly laugh'], husky: ['husky', 'pond', 'paws', 'tells every small thing as a grand drama, singing the best parts'],
+  orangecat: ['orange kitten', 'roof', 'paws', 'is always about to eat, and can nap on any slope'], ragdoll: ['ragdoll kitten', 'roof', 'paws', 'goes soft and flops over whenever it is pleased or does not want to go'], whitecat: ['white kitten', 'roof', 'paws', 'cannot bear a smudge and somehow always has one'],
+  siamese: ['siamese kitten', 'roof', 'paws', 'has something to say about everything, at length'], blackcat: ['black kitten', 'roof', 'paws', 'believes it is invisible at night, and is not'], bluecat: ['British blue kitten', 'roof', 'paws', 'is round, serious, and secretly loves being the pillow'],
+  budgie: ['budgie', 'roof', 'bird', 'repeats the last word it likes and collects new ones'], cockatiel: ['cockatiel', 'roof', 'bird', 'has a crest that shows what it feels before it knows it'], sparrow: ['java sparrow', 'roof', 'bird', 'is neat and tiny, and counts everything twice'],
+  koi: ['koi', 'sea', 'fish', 'moves like a small king and gets the giggles when tickled by bubbles'], betta: ['betta', 'sea', 'fish', 'makes a grand entrance every time with its long fins, then forgets why it came'],
+};
+for (const [k, [word, w, l, habit]] of Object.entries(MORE)) HEROES[k] = { ...WORLD[w], word, who: `a small round ${word}`, life: `${PLACE[w]}. It ${habit}, is brave for a few seconds at a time, and adores the user`, limbs: LIMBS[l], look: 'same body shape, colours and markings',
+  breath: { fish: WORLD.sea.breath, paws: 'sit very still and breathe slowly until its ears stop twitching', bird: 'puff up its feathers and let the air out very slowly' }[l] };
+HEROES.gecko.breath = HEROES.tortoise.breath = 'lie flat on a warm stone and breathe very slowly until its tail stops moving';
 const RULES = (lang, name, H) => `You write a tiny interactive bedtime-style story inside Flow Day, a cute daily app. The hero is the user's own companion: ${H.who}${name ? ` called "${name}"` : ''}. ${H.life}, who is right there with it and talks to it.
 
 ${name ? `Its name is exactly "${name}". Write it letter for letter like that every time, in any language: never translate it, never give it another name or nickname unless the user does.` : 'It has no name yet: just call it by what it is.'}
@@ -91,7 +111,7 @@ function makeAI({ env, fetch: fetchImpl }) {
 // 明说的几种说法，先挡一道；没说得这么直接的，由 AI 判断（mood_of_user）
 const CRISIS = /不想活|想死|去死算了|自杀|自殺|轻生|輕生|结束(我的|自己的)?生命|伤害自己|傷害自己|自残|自殘|想消失|活不下去|撑不下去|撐不下去|kill myself|suicid|end my life|want to die|hurt myself|self.?harm|don'?t want to (live|be alive)|suicidarme|matarme|no quiero vivir|quiero morir|hacerme daño/i;
 export function registerStory({ route, db, requireUser, requireSharing, HttpError, bad, limit, log, env, fetch, bjDay, nowIso, petFor, facts, rankFor }) {
-  const ai = makeAI({ env, fetch }), ref = (k) => new URL(k + '-base.webp', ART);
+  const ai = makeAI({ env, fetch }), ref = (k) => { const f = new URL(k + '-base.webp', ART); return fs.existsSync(f) ? f : new URL(`../pets/${k}.webp`, ART); };
   const dir = path.join(path.dirname(path.resolve(env.DB_PATH || 'data/app.db')), 'story'), file = (k) => path.join(dir, k + '.webp');
   const busy = new Set(), painting = new Set(), castOf = (u) => db.all('SELECT * FROM pet_story_cast WHERE user_id = ? ORDER BY id', u.id), wearOf = (u) => castOf(u).filter((x) => x.kind === 'wear' && x.pet === kindOf(u)).at(-1); // 穿戴是画在那只身上的，换了宠物就不算
   const kindOf = (u) => petFor(u).kind, heroOf = (u) => HEROES[kindOf(u)];
@@ -123,7 +143,7 @@ export function registerStory({ route, db, requireUser, requireSharing, HttpErro
   function askOf(r, k, said, first) {
     const H = HEROES[r.pet];
     const f = JSON.parse(r.plan), user = (said ? `The user just said or did: ${JSON.stringify(said)}.` : '') + (f.low ? ' The user said they are having a hard time today: stay soft.' : '') + (f.guest && k === 2 ? ` ${JSON.stringify(f.guest)} drops by in this beat.` : ''), done = JSON.parse(r.beats).some((b) => b.invite);
-    if (k === 0) return `Beat 1 of 5, the opening. ${first ? `The user has just peeked in through its window for the first time and it noticed them. Something odd has turned up in its ${H.cave}: a note with an arrow drawn on it. The line asks the user, in its own way, who or what they would like to bring along: it cannot think of anybody.` : 'Pick up from yesterday’s hook at once.'}${f.away ? ' It is away on a little trip today, carrying its bag: the episode happens on its way, not at home, and the user has come along.' : ''} End with something the user can answer. invite is false.`;
+    if (k === 0) return `Beat 1 of 5, the opening. ${f.play ? `Today opens like this: ${PLAYS[f.play]}${first ? ' The user has just peeked in through its window for the first time and it noticed them.' : ' Let yesterday’s hook come up in a word or two, no more.'}` : first ? `The user has just peeked in through its window for the first time and it noticed them. Something odd has turned up in its ${H.cave}: a note with an arrow drawn on it. The line asks the user, in its own way, who or what they would like to bring along: it cannot think of anybody.` : 'Pick up from yesterday’s hook at once.'}${f.away ? ' It is away on a little trip today, carrying its bag: the episode happens on its way, not at home, and the user has come along.' : ''} End with something the user can answer. invite is false.`;
     if (k === 4) return `${user} Beat 5 of 5, the ending. choices must be empty, invite false.`;
     return `${user} Beat ${k + 1} of 5. ${['', 'The adventure gets going; let the thread show in passing.', 'Something new and surprising turns up.', 'The best moment of the day, bigger or sillier than expected.'][k]} ${f.low ? 'invite is false.' : done ? 'The invitation has been made: invite is false.' : k === 3 ? 'The invitation has not been made yet: make it in this beat, invite is true.' : k === 2 ? 'If it fits here, make the invitation now.' : 'invite is false.'} End with something the user can answer.`;
   }
@@ -177,7 +197,7 @@ The ${H.word} is clearly the star, whole and in lively motion. ${H.limbs} No peo
   }
   const langOf = (req) => String(req.headers['x-lang'] || 'en');
   route('GET', '/api/story', async ({ req }) => { const u = requireUser(req); if (!mine(u)) return { on: false }; return { on: true, now: out(row(u)), past: past(u).slice(-60).map((x) => ({ n: x.n, title: x.title, hook: x.hook })) }; });
-  route('POST', '/api/story/start', async ({ req }) => {
+  route('POST', '/api/story/start', async ({ req, body }) => {
     const u = user(req), last = row(u), lang = langOf(req); if (last && !last.done_at && JSON.parse(last.beats).length) return { now: out(last) };
     if (last?.done_at && last.day === bjDay() && env.STORY_FREE !== '1') return { now: out(last) }; // 一天一集
     requireSharing(u, 'story'); if (!limit('story:' + u.id, 40, DAY)) throw new HttpError(429, '太频繁了，稍后再试');
@@ -185,7 +205,7 @@ The ${H.word} is clearly the star, whole and in lively motion. ${H.limbs} No peo
     if (!r) {
       db.run('DELETE FROM pet_story WHERE user_id = ? AND done_at IS NULL', u.id); // 讲到一半换了宠物：那集不要了
       const n = (last?.n || 0) + 1, away = !!db.get('SELECT 1 FROM pet_mail WHERE user_id = ? AND back_at > ?', u.id, nowIso());
-      db.run('INSERT INTO pet_story(user_id, pet, n, day, plan, created_at) VALUES(?,?,?,?,?,?)', u.id, kindOf(u), n, bjDay(), JSON.stringify({ thread: PLAN[(n - 1) % PLAN.length], facts: facts(u, lang), away, guest: castOf(u).filter((x) => x.kind === 'friend' && x.last_n <= n - 2).sort((a, b) => a.last_n - b.last_n)[0]?.name || null, city: rankFor(u, req).slice(0, 8)[(u.id + n) % 8] }), nowIso()); r = row(u);
+      db.run('INSERT INTO pet_story(user_id, pet, n, day, plan, created_at) VALUES(?,?,?,?,?,?)', u.id, kindOf(u), n, bjDay(), JSON.stringify({ play: Object.hasOwn(PLAYS, body?.play) ? body.play : null, thread: PLAN[(n - 1) % PLAN.length], facts: facts(u, lang), away, guest: castOf(u).filter((x) => x.kind === 'friend' && x.last_n <= n - 2).sort((a, b) => a.last_n - b.last_n)[0]?.name || null, city: rankFor(u, req).slice(0, 8)[(u.id + n) % 8] }), nowIso()); r = row(u);
     }
     return { now: await step(u, lang, r, null) };
   });

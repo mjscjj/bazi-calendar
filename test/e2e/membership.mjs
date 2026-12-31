@@ -48,6 +48,8 @@ async function run(lang, who) {
     await open('you', '#sig .si-row'); await p.waitForTimeout(700);
     assert.equal(await p.locator('#sig .si-song, #sig .sg-l-song').count(), 1); assert.equal(await p.locator('#sig .si-lock, #sig .si-try, #sig .sl-lock').count(), 0);
     assert.equal(await p.locator('#sig a[href="#/plus"]').count(), who === 'app' ? 0 : 1);
+    // one reason to come today, for anyone, and it leads somewhere
+    assert.equal(await p.locator('#sigLead').count(), 1); assert.ok((await p.innerText('#sigLead b')).length > 1); { const at = p.url(); await p.click('#sigLead .pl-say, button#sigLead'); await p.waitForFunction((u) => location.href !== u || !document.querySelector('#sheet').hidden || document.querySelector('dialog[open]'), at); await p.reload(); } await open('you', '#sig .si-row');
     if (who === 'app') await clean('me'); await shot('me');
 
     // Soul Music: the first song plays for everyone; the wall is for members
