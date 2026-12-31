@@ -149,7 +149,7 @@ function draw(r, fr, go) {
   $('#yrCard').addEventListener('click', flip);
   if (go && !seen) { $('#yrStage').classList.add('auto'); setTimeout(flip, reduced() ? 0 : 1500); }
   $('#yrWhy').addEventListener('click', () => why(r));
-  $('#yrShare').addEventListener('click', () => shareImage(() => drawYear(r.ten, ins, outs), `flowday-${YEAR}.jpg`, 'year', { link: shareLink(`y/${c[0]}`, 'year'), text: t('My {y} card is {card}. Which one are you?', { y: YEAR, card: name }) }));
+  $('#yrShare').addEventListener('click', () => shareImage(() => drawYear(r.ten, ins, outs), `flowday-${YEAR}.jpg`, 'year', { link: shareLink(`s/${YEAR}-${c[0]}`, 'year'), text: t('My {y} card is {card}. Which one are you?', { y: YEAR, card: name }) }));
   $('#yrJoin')?.addEventListener('click', () => { track('us_year', { step: 'signup' }); needAccount(t('See what each month of your {y} is good for.', { y: YEAR }), 'year'); });
   $$('.yr-app').forEach((a) => a.addEventListener('click', () => track('us_year', { step: 'app' })));
   track('us_year', { step: 'open', card: c[0], friend: !!fr });
@@ -175,7 +175,7 @@ const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload =
 async function drawYear(ten, ins, outs) {
   const c = CARDS[ten], SERIF = zh ? `Nunito${CJK}` : `'Instrument Serif', Nunito${CJK}`, W = 1080, H = 1920, GOLD = '#e9c87d', CREAM = '#fff4d8';
   await Promise.all(["400 100px 'Instrument Serif'", '800 40px Nunito', '700 44px Nunito'].map((f) => document.fonts.load(f)));
-  const [pc, logo] = await Promise.all([img(pic(c[0])), img('logo-96.png')]); let qr = null; try { qr = await img(`../api/qr.svg?p=${encodeURIComponent('y/' + c[0])}${lang !== 'en' ? '&lang=' + lang : ''}`); } catch {}
+  const [pc, logo] = await Promise.all([img(pic(c[0])), img('logo-96.png')]); let qr = null; try { qr = await img(`../api/qr.svg?p=${encodeURIComponent(`s/${YEAR}-${c[0]}`)}${lang !== 'en' ? '&lang=' + lang : ''}`); } catch {}
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high';
   const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); }, fit = (s, w, size, max, fam = `Nunito${CJK}`) => { do { x.font = `${w} ${size}px ${fam}`; size -= 2; } while (x.measureText(s).width > max && size > 20); };
   const bg = x.createRadialGradient(W / 2, 700, 100, W / 2, 800, 1250); bg.addColorStop(0, c[4]); bg.addColorStop(.8, c[3]); x.fillStyle = bg; x.fillRect(0, 0, W, H);

@@ -43,10 +43,11 @@ test('a shared card opens with its own picture and leads to your own card', asyn
   const small = fs.readFileSync(new URL('../public/us/js/yearcard.js', import.meta.url), 'utf8'), pair = /(..): \['([a-z]+)', '(The [^']+)'/g; // Today's line names the same card as the page
   assert.deepEqual([...small.matchAll(pair)].map((m) => m.slice(1, 4)), [...src.matchAll(pair)].map((m) => m.slice(1, 4)));
   for (const k of keys) {
-    const html = await (await fetch(`${base}/y/${k}`)).text();
+    const html = await (await fetch(`${base}/s/2027-${k}`)).text();
     assert.match(html, new RegExp(`art/year/og-${k}\\.jpg`)); assert.match(html, new RegExp(`#/year\\?c=${k}`));
     for (const f of [`${k}.webp`, `og-${k}.jpg`, `s-${k}.webp`]) assert.ok(fs.existsSync(new URL(`../public/us/art/year/${f}`, import.meta.url)), f);
   }
-  assert.equal((await fetch(`${base}/y/nothing`)).status, 404);
-  assert.equal((await fetch(`${base}/api/qr.svg?p=y/climber`)).status, 200);
+  assert.match(src, /shareLink\(`s\//); assert.match(src, /encodeURIComponent\(`s\//); // the US site's Caddy only lets listed paths through; /s/ is one of them
+  assert.equal((await fetch(`${base}/s/2027-nothing`)).status, 404);
+  assert.equal((await fetch(`${base}/api/qr.svg?p=s/2027-climber`)).status, 200);
 });

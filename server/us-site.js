@@ -480,8 +480,8 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
         if (lg === 'es') { const z = CL('es').pillars.find((y) => y.slug === m[1]) || x; return sharePage(req, `${z.name} · Flow Day`, `${z.intro} Descubre 60 retratos de la naturaleza inspirados en BaZi. ¿Cuál es el tuyo?`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, null, lg); }
         return sharePage(req, `${signName(x)} · Flow Day`, `${x.intro} Explore 60 nature portraits inspired by BaZi. Which one is yours?`, og(x.slug), `${homePath}${q}#/sign/${x.slug}`, seo?.sharePath(x.slug));
       }
-      // 我的 2027：朋友分享的那张牌（牌名和 public/us/js/year.js 的 CARDS 一致）
-      m = p.match(/^\/y\/([a-z]{3,12})\/?$/);
+      // 我的 2027：朋友分享的那张牌。放在 /s/ 下面：美国站前面的 Caddy 只放行列出来的几种路径；/y/ 是刚上线那会儿发出去的旧链接（牌名和 public/us/js/year.js 的 CARDS 一致）
+      m = p.match(/^\/(?:s\/2027-|y\/)([a-z]{3,12})\/?$/);
       if (m) {
         const y = YEAR_CARDS[m[1]]; if (!y) return null;
         const name = say(lg, y[0], y[1], y[2]);

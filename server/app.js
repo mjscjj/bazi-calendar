@@ -2057,8 +2057,8 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   // 分享卡上的二维码：只给本站的邀请链接（i/码）和画像链接（s/slug），扫码打开同一个页面
   route('GET', '/api/qr.svg', async ({ req, q }) => {
     const path = String(q.get('p') || ''), lg = String(q.get('lang') || '');
-    if (!/^(?:i\/[A-Z0-9]{3,10}|s\/[a-z0-9-]{1,40}|y\/[a-z]{3,12}|)$/.test(path) || (lg && !LANG_CODES.includes(lg))) throw new HttpError(404, 'Not found');
-    const url = publicBase(req).replace(/\/?$/, '/') + path + '?utm_source=share&utm_content=' + (path.startsWith('y/') ? 'year_qr' : 'pair_qr') + (lg && lg !== 'en' ? '&lang=' + lg : '');
+    if (!/^(?:i\/[A-Z0-9]{3,10}|s\/[a-z0-9-]{1,40}|)$/.test(path) || (lg && !LANG_CODES.includes(lg))) throw new HttpError(404, 'Not found');
+    const url = publicBase(req).replace(/\/?$/, '/') + path + '?utm_source=share&utm_content=' + (path.startsWith('s/2027-') ? 'year_qr' : 'pair_qr') + (lg && lg !== 'en' ? '&lang=' + lg : '');
     return { __raw: qrSvg(url), __type: 'image/svg+xml', __headers: { 'Cache-Control': 'public, max-age=86400' } };
   });
   route('GET', '/api/invite/:code', async ({ params }) => {
