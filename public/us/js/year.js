@@ -173,8 +173,8 @@ const appCard = () => `<div class="yr-more"><img src="art/year/lamb.webp" alt=""
 // ---------- the picture to share, 1080 × 1920 ----------
 const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 async function drawYear(ten, ins, outs) {
-  const c = CARDS[ten], SERIF = zh ? `Nunito${CJK}` : `'Instrument Serif', Nunito${CJK}`, W = 1080, H = 1920, GOLD = '#e9c87d', CREAM = '#fff4d8';
-  await Promise.all(["400 100px 'Instrument Serif'", '800 40px Nunito', '700 44px Nunito'].map((f) => document.fonts.load(f)));
+  const c = CARDS[ten], W = 1080, H = 1920, GOLD = '#e9c87d', CREAM = '#fff4d8';
+  await Promise.all(['900 96px Nunito', '800 40px Nunito', '700 44px Nunito'].map((f) => document.fonts.load(f)));
   const [pc, logo] = await Promise.all([img(pic(c[0])), img('logo-96.png')]); let qr = null; try { qr = await img(`../api/qr.svg?p=${encodeURIComponent(`s/${YEAR}-${c[0]}`)}${lang !== 'en' ? '&lang=' + lang : ''}`); } catch {}
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high';
   const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); }, fit = (s, w, size, max, fam = `Nunito${CJK}`) => { do { x.font = `${w} ${size}px ${fam}`; size -= 2; } while (x.measureText(s).width > max && size > 20); };
@@ -185,8 +185,8 @@ async function drawYear(ten, ins, outs) {
   rr(X + 8, Y + 8, CW - 16, CH - 16, 41); x.fillStyle = c[3]; x.fill();
   x.save(); rr(X + 26, Y + 26, CW - 52, CH - 52, 28); x.clip(); const iw = CW - 52; x.drawImage(pc, X + 26, Y + 26, iw, iw * 1.5);
   const g = x.createLinearGradient(0, Y + CH - 330, 0, Y + CH - 26); g.addColorStop(0, c[3] + '00'); g.addColorStop(.55, c[3]); x.fillStyle = g; x.fillRect(X + 26, Y + CH - 330, iw, 304); x.restore();
-  x.fillStyle = '#ffe7b0'; fit(t(c[1]), zh ? 900 : 400, zh ? 96 : 108, iw - 60, SERIF); if (zh) x.letterSpacing = '10px'; x.fillText(t(c[1]), W / 2 + (zh ? 5 : 0), Y + CH - 74); x.letterSpacing = '0px';
-  const n = ROMAN[KEYS.indexOf(ten)]; x.font = `400 56px 'Instrument Serif'`; const nw = x.measureText(n).width + 78; rr(W / 2 - nw / 2, Y - 32, nw, 74, 37); x.fillStyle = c[3]; x.fill(); x.lineWidth = 6; x.strokeStyle = GOLD; x.stroke(); x.fillStyle = '#ffe9b8'; x.fillText(n, W / 2, Y + 24);
+  x.fillStyle = '#ffe7b0'; fit(t(c[1]), 900, 96, iw - 60); if (zh) x.letterSpacing = '10px'; x.fillText(t(c[1]), W / 2 + (zh ? 5 : 0), Y + CH - 74); x.letterSpacing = '0px';
+  const n = ROMAN[KEYS.indexOf(ten)]; x.font = '900 46px Nunito'; const nw = x.measureText(n).width + 78; rr(W / 2 - nw / 2, Y - 32, nw, 74, 37); x.fillStyle = c[3]; x.fill(); x.lineWidth = 6; x.strokeStyle = GOLD; x.stroke(); x.fillStyle = '#ffe9b8'; x.fillText(n, W / 2, Y + 24);
   x.textAlign = 'left'; // in and out
   [[96, 'In', ins, 0], [560, 'Out', outs, 1]].forEach(([l, h, list, out]) => {
     x.fillStyle = GOLD; x.font = `800 34px Nunito${CJK}`; x.letterSpacing = zh ? '3px' : '6px'; x.fillText(t(h).toUpperCase(), l, 1392); x.letterSpacing = '0px'; x.fillStyle = 'rgba(233,200,125,.45)'; x.fillRect(l, 1412, 424, 3);
