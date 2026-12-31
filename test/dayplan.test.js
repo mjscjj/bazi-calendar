@@ -27,6 +27,10 @@ test('每天都有理由，每周至少一天小伙伴，开场不连着重复',
       const p = Object.values(l).filter((x) => x.play).map((x) => x.play); for (let k = 1; k < p.length; k++) assert.ok(!p.slice(Math.max(0, k - 10), k).includes(p[k]));
       assert.ok(Object.values(l).some((x) => x.id === 'home.buy')); assert.ok(Object.values(l).filter((x) => kind(x) === 'read').length >= 2); } }
 });
+test('同一天小伙伴说的是同一件事，逛过别的页面也不变', () => {
+  const a = layout('2027-01', { ...s, cal: { full: false }, member: false }, pals, '2027-01-20'), b = layout('2027-01', { ...s, cal: { full: false }, member: false, seen: { career: 'm2027-01' }, news: {}, shown: { 'song:2027-01': '2027-01-20' } }, [], '2027-01-20'); let n = 0;
+  for (let d = 1; d <= 31; d++) if (a[d].play && b[d].play) { n++; assert.equal(a[d].play, b[d].play); } assert.ok(n > 5);
+});
 test('词和位置', () => {
   assert.deepEqual(Object.keys(PLAY), Object.keys(PLAYS)); for (const l of ['zh', 'es', 'zh-Hant']) { const d = JSON.parse(f(`i18n/${l}.json`)); for (const k of [...Object.values(DO).flatMap((x) => x.slice(0, 2)).filter(Boolean), ...Object.values(PLAY).flat()]) assert.ok(d[k], `${l}: ${k}`); }
   for (const [id, x] of Object.entries(DO)) for (const sel of (x[3] || '').split(',').filter(Boolean)) assert.ok(f(`js/${sel === '#hsBuy' ? 'housebuy' : x[2]}.js`).includes(sel.slice(1)), `${id} ${sel}`);

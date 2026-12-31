@@ -1971,6 +1971,7 @@ button.mc-score { border:0; font-family:var(--sans); cursor:pointer; -webkit-tap
 .has-pal .st-fish.at-0 { left:58%; } .has-pal .st-fish.at-1 { left:62%; } .has-pal .st-fish.at-2 { left:66%; } .has-pal.k-turtle .st-pal.s-0 { left:1%; width:27%; }
 /* ---------- today's reason to come, on For You (js/dayplan.js): the same wide card, a button now, tall enough for its words ---------- */
 button.sg-lead { width:100%; border:0; font:inherit; text-align:left; cursor:pointer; } .sg-day { height:auto; min-height:96px; padding-top:9px; padding-bottom:9px; } .sg-day .sl-x b { word-break:keep-all; overflow-wrap:anywhere; } .sg-day .sl-x i { white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; } .sg-wait { background:rgba(255,255,255,.08); box-shadow:none; }
+@media (max-width:360px) { .pl-qs button { flex:0 1 auto; white-space:normal; text-align:left; } }
 .pl-qs button.on { background:#3a2a22; border-color:#3a2a22; color:#ffe9d2; } .pl-qs button.on:hover { background:#543c30; }
 .dp-here { animation:dpHere 1.2s ease-in-out 2; border-radius:14px; } @keyframes dpHere { 50% { box-shadow:0 0 0 5px rgba(240,176,80,.6); } }
 .tabs a.dot { position:relative; } .tabs a.dot::after { content:''; position:absolute; left:calc(50% + 9px); top:7px; width:9px; height:9px; border-radius:50%; background:#e2574c; box-shadow:0 0 0 2px var(--bg,#fbf6ec); }

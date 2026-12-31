@@ -101,7 +101,7 @@ export function layout(ym, s, pals, today) {
   }
   // 3. every week: your week at work, a friend before the weekend, your companion at least once
   const weeks = []; for (let d = 1; d <= n; d++) { const wd = (day0(at(d)) + 3) % 7; if (!weeks.length || wd === 0) weeks.push([d, d]); else weeks.at(-1)[1] = d; }
-  const kin = pals.filter((p) => p.kin), nth = (l, i) => l[(mi + i) % l.length], plays = Object.keys(PLAY); let k = 0;
+  const kin = pals.filter((p) => p.kin), nth = (l, i) => l[(mi + i) % l.length], plays = Object.keys(PLAY);
   const work = cal.months?.[ym]?.work;
   weeks.forEach(([a, b], i) => {
     const w = work?.weeks.find((x) => inM(x.from) >= a && inM(x.from) <= b); if (w && b - a > 3) put(a, { id: 'career.week', best: w.best, focus: w.k }, a, Math.min(b, a + 1), true);
@@ -112,8 +112,8 @@ export function layout(ym, s, pals, today) {
   // 4. a few things of the month, near their own date
   const rest = [!houseHidden() && [5, 'home.buy'], [10, 'read.a'], [20, 'read.b'], [28, 'read.c'], [n - 2, 'year.next'], !houseHidden() && !s.home?.read && [16, 'home.plan']].filter(Boolean);
   for (const [d, id] of rest) put(d, { id }, 1, n, true);
-  // 5. and every other day, your companion
-  for (let d = 1; d <= n; d++) { on[d] ||= { id: 'pet.play' }; if (on[d].id === 'pet.play') on[d].play = plays[(mi * 5 + k++) % plays.length]; }
+  // 5. and every other day, your companion; what it is up to goes by the date, so it stays the same all day
+  for (let d = 1; d <= n; d++) { on[d] ||= { id: 'pet.play' }; if (on[d].id === 'pet.play') on[d].play = plays[day0(at(d)) % plays.length]; }
   if (now && s.gLeft === 0 && !/\.(eve|day|money)$/.test(on[d0].id)) on[d0] = { id: 'gift.last', tag: 'due' };
   if (now && s.name?.ready && !on[d0].tag) on[d0] = { id: 'name', tag: 'new' };
   return on;
