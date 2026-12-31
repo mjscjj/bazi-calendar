@@ -1,9 +1,9 @@
-// A story a day with your companion (server/story.js; for goldfish first).
-// It is told a beat at a time on a small painted stage: the companion as it looks now, swimming in the scene. You answer by tapping or in your own words,
+// A story a day with your companion (server/story.js; for the companions in STORY_WORLD).
+// It is told a beat at a time on a small painted stage: the companion as it looks now, in its own world. You answer in your own words (whatever you make up joins the story and gets painted) or by tapping,
 // and once a day it asks you along in something it is doing itself (wearing today's color, blowing slow bubbles…): a small note under its words opens that part
 // of Flow Day. The story never waits for it, and picks up where it was when you come back.
 import { $, $$, esc, S, api, t, buzz, track, reduced, openSheet, closeSheet, toast } from './core.js';
-import { pet, petName, petPic, STORY_KINDS } from './pet.js';
+import { pet, petName, petPic, STORY_KINDS, STORY_WORLD } from './pet.js';
 import { wearHtml } from './petwear.js';
 import { allowAI } from './ai-permissions.js';
 
@@ -21,18 +21,19 @@ export function storyWindow() {
   b.innerHTML = `<img class="pk-bg" src="${art(scene)}" alt="" width="900" height="900">${petPic(pet(), 'pk-pet')}<i></i><i></i>`; b.addEventListener('click', () => (doneToday() ? book() : openStory())); h.prepend(b);
 }
 
-const art = (s) => `art/story/bg-${s}.webp`, FEEL = { happy: '♪', curious: '?', scared: '!', sleepy: 'z', proud: '✦', sad: '…' };
+const art = (s) => `art/story/bg-${STORY_WORLD[pet().kind]}${s}.webp`, FEEL = { happy: '♪', curious: '?', scared: '!', sleepy: 'z', proud: '✦', sad: '…' };
 let P = null, took = ''; // the open sheet, and what you did when it asked you along
 export async function openStory() {
   if (!(await allowAI('story'))) return;
   track('us_story', { step: 'open' });
-  P = openSheet(`<div class="st"><div class="st-stage"><img class="st-bg" src="${art('home')}" alt="" width="900" height="900"><span class="st-bub" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="st-fish"><span class="st-body"></span><em aria-hidden="true"></em></span><span class="st-pals"></span><p class="st-line" hidden></p><span class="st-dots" aria-hidden="true">${'<i></i>'.repeat(5)}</span></div>
+  P = openSheet(`<div class="st"><div class="st-stage w-${STORY_WORLD[pet().kind] || 'sea'} k-${pet().kind}"><img class="st-bg" src="${art('home')}" alt="" width="900" height="900"><span class="st-bub" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="st-fish"><span class="st-body"></span><em aria-hidden="true"></em></span><span class="st-pals"></span><p class="st-line" hidden></p><span class="st-dots" aria-hidden="true">${'<i></i>'.repeat(5)}</span></div>
     <div class="st-text" aria-live="polite"></div><div class="st-act"></div></div><button class="x" aria-label="${t('Close')}">×</button>`, 'st-panel', () => { P = null; document.dispatchEvent(new Event('storied')); });
   body('curious', null); const now = D?.now; if (now && !now.done && now.beats.length) { D.now = now; show(now); return; }
   await go('start');
 }
 async function go(path, body) {
   const p = P; $('.st-act', p).innerHTML = `<p class="st-wait"><i></i><i></i><i></i></p>`;
+  if (body?.text) { $('.st-text', p).innerHTML = `<p class="st-you">${esc(body.text)}</p><p class="st-making">${t('Making it happen…')}</p>`; p.scrollTop = 0; }
   try { const r = await api('POST', 'story/' + path, body || {}); D.now = r.now; } catch (e) { if (P === p) { if (e.code === 'ai_permission') { closeSheet(); toast(t('Couldn\'t do that. Try again.')); return; } toast(e.status === 429 ? t('That is all for today. Come back tomorrow.') : oops()); $('.st-act', p).innerHTML = `<button type="button" class="btn block">${t('Try again')}</button>`; $('.st-act .btn', p).addEventListener('click', () => go(path, body)); } return; }
   if (P !== p) return; if (D.now.care) care(); else show(D.now);
 }
@@ -44,21 +45,28 @@ function show(now) {
   stage(b);
   $$('.st-dots i', P).forEach((e, i) => e.classList.toggle('on', i < n));
   const l = $('.st-line', P); l.hidden = false; l.textContent = b.line; l.classList.remove('pop'); void l.offsetWidth; l.classList.add('pop');
-  $('.st-text', P).innerHTML = `${b.said ? `<p class="st-you">${esc(b.said)}</p>` : ''}<p class="st-nar">${esc(b.narration)}</p>`;
-  if (now.done) end(now); else talk(b);
+  $('.st-text', P).innerHTML = `${b.said ? `<p class="st-you">${esc(b.said)}</p>` : ''}${b.made ? `<p class="st-made" data-made="${b.made.id}"></p>` : ''}<p class="st-nar">${esc(b.narration)}</p>`;
+  if (b.made) { madeLine(b.made, !!ART[b.made.id]); const p = P; artOf(b.made.id, p).then((src) => { if (P === p) madeLine(b.made, true, !src); }); }
+  if (now.done) end(now); else talk(b, now);
 }
-function talk(b) {
+// what you made up is being painted, then it is on stage
+function madeLine({ id, kind, name }, done, none) { const e = $(`[data-made="${id}"]`, P); if (!e) return; if (none) { e.remove(); return; } e.classList.toggle('ok', done); e.textContent = done ? (kind === 'friend' ? t('{name} is here. You made it up!', { name }) : t('New to wear: {name}. You made it up!', { name })) : t('Painting {name}…', { name }); }
+function talk(b, now) {
   const a = $('.st-act', P), v = b.invite && ALONG()[b.invite.kind];
-  a.innerHTML = `${v ? `<button type="button" class="st-along${took ? ' ok' : ''}"><span>${v[0](b.invite)}</span><b>${v[1]}</b><u>${took ? '✓' : '›'}</u></button>` : ''}<form class="st-own"><input class="input" maxlength="80" autocomplete="off" placeholder="${esc(b.nudge || t('Or make something up…'))}" aria-label="${t('Or make something up…')}"><button class="askbox-go" aria-label="${t('Say it')}">↑</button></form><div class="st-ch"><small>${t('Or pick one')}</small>${b.choices.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div>`;
+  const hint = !D.past.length && now.beats.length === 1 ? t('A tiny dragon who sneezes glitter knocks at the door') : b.nudge; // the very first time, an example of what can be made up
+  a.innerHTML = `${v ? `<button type="button" class="st-along${took ? ' ok' : ''}"><span>${v[0](b.invite)}</span><b>${v[1]}</b><u>${took ? '✓' : '›'}</u></button>` : ''}<form class="st-own"><b class="st-turn">${t('What happens next? You write it:')}</b><span class="st-box"><textarea class="input" rows="1" maxlength="80" autocomplete="off" enterkeyhint="send" aria-label="${t('Write what happens next')}"></textarea><span class="st-ghost" aria-hidden="true">${esc(hint)}</span><button class="askbox-go" aria-label="${t('Say it')}">↑</button></span></form><div class="st-ch"><small>${t('Or pick one')}</small>${b.choices.map((c) => `<button type="button">${esc(c)}</button>`).join('')}</div>`;
   $('.st-along', a)?.addEventListener('click', () => { buzz(6); track('us_story', { step: 'along', kind: b.invite.kind }); v[2](b.invite); });
   $$('.st-ch button', a).forEach((x) => x.addEventListener('click', () => say(x.textContent)));
-  $('.st-own', a).addEventListener('submit', (e) => { e.preventDefault(); const v = $('input', a).value.trim(); if (v) say(v); });
+  const box = $('.st-own textarea', a), ghost = $('.st-ghost', a);
+  box.addEventListener('input', () => { ghost.hidden = !!box.value; box.style.height = 'auto'; box.style.height = `${box.scrollHeight}px`; });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('.st-own', a).requestSubmit(); } });
+  $('.st-own', a).addEventListener('submit', (e) => { e.preventDefault(); const v = box.value.trim(); if (v) { track('us_story', { step: 'own' }); say(v); } else box.focus(); });
 }
 // ---------- who is on stage: friends you made up, and what you put on it. Each is painted once, in the background, and stays yours ----------
 const ART = {};
 async function artOf(id, p) { for (let i = 0; i < 50 && P === p; i++) { if (ART[id]) return ART[id]; const { img, gone } = await api('GET', 'story/art/' + id).catch(() => ({})); if (img) return (ART[id] = img); if (gone) return null; await new Promise((r) => setTimeout(r, 3000)); } return null; }
 function stage(b) {
-  const p = P, box = $('.st-pals', p), want = (b.pals || []).map((x) => String(x.id));
+  $('.st-stage', P).classList.toggle('has-pal', !!b.pals?.length); const p = P, box = $('.st-pals', p), want = (b.pals || []).map((x) => String(x.id));
   $$('[data-pal]', box).forEach((e) => { if (!want.includes(e.dataset.pal)) e.remove(); });
   (b.pals || []).forEach((x, i) => { let e = $(`[data-pal="${x.id}"]`, box); if (!e) { e = document.createElement('span'); e.dataset.pal = x.id; e.className = `st-pal s-${i}`; e.innerHTML = `<i class="st-egg"></i><b>${esc(x.name)}</b>`; box.append(e); }
     if (!$('img', e)) artOf(x.id, p).then((src) => { if (!src) { if (P === p) e.classList.add('st-none'); } else if (e.isConnected && !$('img', e)) { $('i', e)?.remove(); e.insertAdjacentHTML('afterbegin', `<img src="${src}" alt="">`); buzz([6, 20, 8]); } }); });
@@ -67,8 +75,8 @@ function stage(b) {
 // how it looks now: plain, its whole body shows the feeling; dressed (by you, by a friend's gift or as a member), the face alone changes, laid over the picture of it dressed
 const MOOD = ['sad', 'sleepy', 'scared', 'proud'];
 function body(mood, w) {
-  const p = pet(), q = p.wear?.h && p.outfit === 'crown' ? { ...p, outfit: null } : p, made = w && ART[w.id], dressed = made || q.wear?.b || q.outfit, face = MOOD.includes(mood) ? `art/story/goldfish-${mood}.webp` : '', im = (src, c = '') => `<img class="${c}" src="${src}" alt="" width="640" height="640">`;
-  $('.st-body', P).innerHTML = (made ? im(made) : dressed ? petPic(q, 'st-pet', { b: q.wear?.b }) : im(face || 'art/story/goldfish-base.webp')) + (dressed && face && !w?.face ? im(face, 'st-face') : '') + (!made && q.wear?.h ? wearHtml(q.kind, q.wear.h) : '');
+  const p = pet(), q = p.wear?.h && p.outfit === 'crown' ? { ...p, outfit: null } : p, made = w && ART[w.id], dressed = made || q.wear?.b || q.outfit, face = MOOD.includes(mood) ? `art/story/${p.kind}-${mood}.webp` : '', im = (src, c = '') => `<img class="${c}" src="${src}" alt="" width="640" height="640">`;
+  $('.st-body', P).innerHTML = (made ? im(made) : dressed ? petPic(q, 'st-pet', { b: q.wear?.b }) : im(face || `art/story/${p.kind}-base.webp`)) + (dressed && face && !w?.face ? im(face, 'st-face') : '') + (!made && q.wear?.h ? wearHtml(q.kind, q.wear.h) : '');
 }
 // ---------- when someone says they do not want to live, the story stops and this takes its place ----------
 const LINES = { cn: ['12356', () => t('Mental health helpline, China')], us: ['988', () => t('Suicide & Crisis Lifeline, US: call or text, day and night')], sg: ['1767', () => t('Samaritans of Singapore, day and night')], es: ['024', () => t('Suicide helpline, Spain, day and night')], uk: ['116123', () => t('Samaritans, UK and Ireland, day and night'), '116 123'] };

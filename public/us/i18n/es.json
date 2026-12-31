@@ -3169,7 +3169,6 @@
  "Go on": "Seguir",
  "Go and see": "Ir a ver",
  "{name} found a strange note": "{name} encontró una nota rara",
- "Or make something up…": "O inventa algo…",
  "Say it": "Decirlo",
  "One of your lucky cities": "Una de tus ciudades de la suerte",
  "Painting today for you…": "Pintando el día de hoy…",
@@ -3197,5 +3196,12 @@
  "Stories with your companion": "Historias con tu compañero",
  "To write your story and paint its pictures, Flow Day sends OpenAI what you say in it, your earlier stories, the name you gave your companion, and today’s reading, lucky color and best hours. The stories and pictures are kept with your account.": "Para escribir tu historia y pintar sus dibujos, Flow Day envía a OpenAI lo que dices en ella, tus historias anteriores, el nombre que le diste a tu compañero y la lectura de hoy, tu color de la suerte y tus mejores horas. Las historias y los dibujos se guardan en tu cuenta.",
  "With your permission, OpenAI receives what you say in a story, your earlier stories, the name you gave your companion, and today’s reading, lucky color and best hours, to write the story and paint its pictures. We keep the stories and pictures with your account and delete them when you delete it. If a message sounds like you may be in danger, we show helplines and do not keep that message.": "Con tu permiso, OpenAI recibe lo que dices en una historia, tus historias anteriores, el nombre que le diste a tu compañero y la lectura de hoy, tu color de la suerte y tus mejores horas, para escribir la historia y pintar sus dibujos. Guardamos las historias y los dibujos en tu cuenta y los borramos cuando la eliminas. Si un mensaje sugiere que puedes estar en peligro, mostramos líneas de ayuda y no guardamos ese mensaje.",
- "That is all for today. Come back tomorrow.": "Eso es todo por hoy. Vuelve mañana."
+ "That is all for today. Come back tomorrow.": "Eso es todo por hoy. Vuelve mañana.",
+ "Making it happen…": "Haciendo que ocurra…",
+ "{name} is here. You made it up!": "¡{name} ya está aquí! Lo inventaste tú.",
+ "Painting {name}…": "Pintando a {name}…",
+ "A tiny dragon who sneezes glitter knocks at the door": "Un dragoncito que estornuda purpurina llama a la puerta",
+ "Write what happens next": "Escribe qué pasa ahora",
+ "New to wear: {name}. You made it up!": "Nuevo para llevar: {name}. ¡Lo inventaste tú!",
+ "What happens next? You write it:": "¿Qué pasa ahora? Escríbelo tú:"
 }

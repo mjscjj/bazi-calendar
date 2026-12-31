@@ -523,6 +523,7 @@ const COLUMNS = [
   ['users', 'pet_name', 'TEXT'], // 给它起的名字，谁都能起
   ['users', 'pet_outfit', 'TEXT'], // 会员给它换的装
   ['users', 'pet_head', 'TEXT'], ['users', 'pet_body', 'TEXT'], // 朋友送的穿戴，谁都能戴：头上一件、身上一件（server/petmail.js WEAR）
+  ['pet_story', 'pet', "TEXT NOT NULL DEFAULT 'goldfish'"], ['pet_story_cast', 'pet', "TEXT NOT NULL DEFAULT 'goldfish'"], // 那天是哪种宠物（最早只有金鱼）
   ['pet_mail', 'reply', 'INTEGER'], // 给这封信回了哪一句（0–2，词在 public/us/js/petmail.js REPLY）；没回是空的
   ['users', 'map_cities', 'TEXT'], // 旺运地图里自己加的、想看合不合的城市：编号的 JSON 数组，新加的在前，最多 12 个
 ];

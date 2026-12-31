@@ -19,7 +19,7 @@ export function petPic(p = pet(), cls = '', w = p?.wear) {
   const { h, b } = w || {}, src = b ? bodySrc(p.kind, b) : petSrc(p, p.kind, h && p.outfit === 'crown' ? null : p.outfit), img = (c) => `<img class="${c}" src="${src}" alt="" width="320" height="320">`;
   return h ? `<span class="pw-box ${cls}">${img('')}${wearHtml(p.kind, h)}</span>` : img(cls);
 }
-export const STORY_KINDS = ['goldfish']; // who has a story a day (js/story.js); also in server/story.js
+export const STORY_WORLD = { goldfish: '', turtle: 'pond-', russianblue: 'roof-' }, STORY_KINDS = Object.keys(STORY_WORLD); // who has a story a day (js/story.js) and which set of places it happens in; also HEROES in server/story.js
 export const petFace = (p = pet(), cls = 'pet-av') => (p ? petPic(p, cls) : '');
 
 // why this companion. Two parts: its nature fits your day sign (what the day stem is like, and what the day branch

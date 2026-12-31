@@ -54,7 +54,17 @@ test('画不出来最多试三次，全站一天有上限；页面不会一直�
   assert.ok(await until(async () => (await u.c('GET', 'story/pic/1')).data.gone)); assert.ok(sent.filter((x) => x.url.endsWith('/images/edits')).length <= 6); script = {};
   db.run("UPDATE pet_story_use SET n = 9999 WHERE kind = 'text'"); db.run("UPDATE pet_story SET day = '2020-01-01' WHERE user_id = ?", u.uid); assert.equal((await u.c('POST', 'story/start')).status, 429);
 });
+test('乌龟和蓝猫也有：各在自己的地方，画各用各的标准图；换了宠物，穿戴不跟过去，讲到一半的不要了', async () => {
+  db.run('DELETE FROM pet_story_use'); const asked = (w) => sent.filter((x) => x.url.endsWith('/responses')).at(-1).b.instructions.includes(w), ref = (k) => 'data:image/webp;base64,' + fs.readFileSync(new URL(`../public/us/art/story/${k}-base.webp`, import.meta.url), 'base64');
+  const t = await join('1990-02-12'); await t.c('POST', 'story/start'); assert.ok(asked('pond turtle') && asked('willow roots') && !asked('goldfish')); assert.match(sent.at(-1).b.input, /bring along/, '第一次先问想带谁来');
+  script = { newcomer: { kind: 'wear', name: '头盔', look: 'a helmet' } }; let r = (await t.turn('戴头盔')).data.now; assert.deepEqual([r.beats[1].made.kind, r.beats[1].made.name], ['wear', '头盔']); script = {};
+  await until(async () => (await t.c('GET', 'story/art/' + r.beats[1].made.id)).data.img); assert.equal(sent.filter((x) => x.url.endsWith('/images/edits')).at(-1).b.images[0].image_url, ref('turtle'));
+  const c = await join('1990-01-03'); await c.c('POST', 'story/start'); assert.ok(asked('Russian Blue') && !asked('turtle'));
+  db.run("UPDATE pet_story SET pet = 'goldfish' WHERE user_id = ?", t.uid); db.run("UPDATE pet_story_cast SET pet = 'goldfish' WHERE user_id = ?", t.uid); assert.equal((await t.c('GET', 'story')).data.now ?? null, null);
+  r = (await t.c('POST', 'story/start')).data.now; assert.deepEqual([r.n, r.beats.length, r.beats[0].wear], [1, 1, null]); assert.equal(db.get('SELECT count(*) n FROM pet_story WHERE user_id = ?', t.uid).n, 1);
+});
 test('图都在，两边的名单一样', () => {
-  const f = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'), k = (s) => s.match(/KINDS = (\[.*?\])/)[1]; assert.equal(k(f('server/story.js')), k(f('public/us/js/pet.js')));
-  for (const s of [...'home door market wreck storm deep garden'.split(' ').map((x) => 'bg-' + x), ...'base sad sleepy scared proud'.split(' ').map((x) => 'goldfish-' + x)]) assert.ok(fs.existsSync(new URL(`../public/us/art/story/${s}.webp`, import.meta.url)), s);
+  const f = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'), world = Object.fromEntries([...f('public/us/js/pet.js').match(/STORY_WORLD = \{(.*?)\}/)[1].matchAll(/(\w+): '(.*?)'/g)].map((x) => [x[1], x[2]]));
+  assert.deepEqual([...f('server/story.js').matchAll(/^  (\w+): \{ word:/gm)].map((x) => x[1]), Object.keys(world));
+  for (const [k, w] of Object.entries(world)) for (const s of [...'home door market wreck storm deep garden'.split(' ').map((x) => 'bg-' + w + x), ...'base sad sleepy scared proud'.split(' ').map((x) => `${k}-${x}`)]) assert.ok(fs.existsSync(new URL(`../public/us/art/story/${s}.webp`, import.meta.url)), s);
 });
