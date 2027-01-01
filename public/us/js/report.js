@@ -1,7 +1,7 @@
-// The year report: #/report, the written version of My 2027. Anyone with an account reads the first part free (who you
-// are, a few checks against your past, the year day by day, one month in full); the rest opens with one payment or the
-// yearly membership. The server writes it in the background (server/report.js), so this page asks how far it is and can
-// be left at any time. The words come from the server in the language it was written in; everything else here is t().
+// The year report: #/report, the written version of My 2027. It is paid for, once or with the yearly membership, and
+// nothing is written before that. The server writes it in the background (server/report.js); the first pages can be read
+// while the rest is being written, and the page can be left at any time. The words come from the server in the language
+// it was written in; everything else here is t().
 import { $, $$, esc, S, api, t, zh, lang, track, toast, you, art, loading, failed, LOCALE, MONTHS, iosApp, plusHidden, isMember } from './core.js';
 import { mid } from './artsize.js';
 import { allowAI } from './ai-permissions.js';
@@ -36,8 +36,8 @@ function draw() {
   clearTimeout(timer);
   const r = st.report;
   if (!r) return intro();
-  if (!r.open) { r.status === 'failed_free' ? broken() : writing(); } else paper(r);
-  if (['free', 'full'].includes(r.status) || (r.status === 'ready' && st.unlocked)) timer = setTimeout(poll, 5000);
+  if (!r.open) { r.status === 'failed_start' ? broken() : writing(); } else paper(r);
+  if (['start', 'full'].includes(r.status)) timer = setTimeout(poll, 5000);
 }
 async function poll() {
   if (!here() || !S.me) return;
@@ -55,12 +55,13 @@ function intro() {
   const row = (k, v, f) => `<button type="button" class="setrow rp-b" data-f="${f}"><span>${k}</span><small>${esc(v)} ›</small></button>`;
   view().innerHTML = `<div class="page rp">
     <header class="rp-hero"><img src="${pic()}" alt=""><p class="rp-ey">${t('My {y}', { y: YEAR })}</p><h1>${t('Your {y}, in full', { y: YEAR })}</h1><p class="rp-lead">${t('Written for your birthday alone: what kind of year it is, why, and how to live it month by month.')}</p></header>
-    <ul class="rp-has"><li><b>${t('Who you are')}</b>${t('What drives you, and a few checks against your past to see if we read you right.')}</li><li><b>${t('Work, money, love, rest')}</b>${t('What matters most this year, and when.')}</li><li><b>${t('All 12 months')}</b>${t('What each one is for, what to leave alone, and its best days.')}</li></ul>
+    <ul class="rp-has"><li><b>${t('Who you are')}</b>${t('What drives you, and a few checks against your past to see if we read you right.')}</li><li><b>${t('Work, money, love, rest')}</b>${t('What matters most this year, and when.')}</li><li><b>${t('All 12 months')}</b>${t('What each one is for, what to leave alone, and its best days.')}</li><li><b>${t('Your best days')}</b>${t('Your best days for interviews, signing, launches, dates, travel and moving')}</li></ul>
     ${u ? `<div class="sec-h"><h2 class="h3">${t('We write it from this')}</h2></div><div class="card linklist">${row(t('Birthday'), date(u.date, { year: 'numeric', month: 'long', day: 'numeric' }), 'date')}${row(t('Birth time'), u.time || t('Not added'), 'time')}${u.time ? row(t('Birth city'), u.city || t('Not added'), 'city') : ''}${row(t('Sex at birth'), u.gender ? (u.gender === '男' ? t('Male') : t('Female')) : t('Not added'), 'sex')}</div>
       ${missing ? `<p class="rp-note">${st.hours != null && st.hours < 10 ? t('Your birth time matters here. Depending on the hour, the advice for your year could turn around. Ask a parent or check your birth certificate if you can.') : t('A birth time makes it more exact. If you don’t know it, we can still write your report.')}</p>` : ''}${!u.gender ? `<p class="hint">${t('Sex at birth is only used to work out your ten-year chapters. Without it, that part is left out.')}</p>` : ''}` : ''}
-    ${S.me && !st.on ? `<p class="hint">${t('Reports are not available right now.')}</p>` : `<button class="btn block rp-go" id="rpGo">${t('Read the first part free')}</button><p class="hint" style="text-align:center">${t('It takes about two minutes to write. No payment needed.')}</p>`}</div>`;
+    ${S.me && !st.on ? `<p class="hint">${t('Reports are not available right now.')}</p>` : !S.me || st.unlocked ? `<button class="btn block rp-go" id="rpGo">${S.me ? t('Write my report') : t('Get my report')}</button>${S.me ? `<p class="hint" style="text-align:center">${t('Yours already. It takes about six minutes to write.')}</p>` : ''}` : plusHidden() ? '' : `<section class="rp-gate" id="rpGate"><h2>${t('Get your {y} report', { y: YEAR })}</h2><div class="plans" id="rpWays"></div><p class="hint" style="text-align:center">${t('Written for you in about six minutes, yours to keep.')}</p></section>`}</div>`;
   $$('[data-f]').forEach((b) => b.addEventListener('click', async () => { await editBirth(b.dataset.f); if (here()) pageReport(); }));
   $('#rpGo')?.addEventListener('click', () => start());
+  pay();
 }
 async function start(again) {
   if (needAccount(t('Your report is kept with your account.'), 'report')) return;
@@ -73,13 +74,13 @@ async function start(again) {
 }
 
 // ---------- while it is being written ----------
-const FREE = 6, ALL = 18; // steps the server goes through, for the bar only
-const share = () => { const r = st.report, n = r.step; return r.open ? Math.min(96, Math.round(((n - FREE) / (ALL - FREE)) * 100)) : Math.min(94, Math.round((n / FREE) * 100)); };
+const ALL = 18; // steps the server goes through, for the bar only
+const share = () => Math.min(96, Math.round((st.report.step / ALL) * 100));
 const barHtml = (title, line) => `<div class="rp-wait" role="status"><b>${title}</b><i><u id="rpBar" style="width:${Math.max(6, share())}%"></u></i><small>${line}</small></div>`;
 function bar() { const b = $('#rpBar'); if (b) b.style.width = Math.max(6, share()) + '%'; }
 function writing() {
   view().innerHTML = `<div class="page rp"><header class="rp-hero"><img src="${pic()}" alt=""><h1>${t('Your {y}, in full', { y: YEAR })}</h1></header>
-    ${barHtml(t('Writing your first part…'), t('About two minutes. You can leave this page and come back.'))}
+    ${barHtml(t('Writing your report…'), t('About six minutes in all. The first pages show up sooner. You can leave this page and come back.'))}
     ${heat(st.report)}</div>`;
   wire();
 }
@@ -146,31 +147,28 @@ function paper(r) {
     <section><h2>${t('For a tired day')}</h2><div class="rp-card"><small>${YEAR}</small><h3>${esc(o.card_title)}</h3><ol>${o.card.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div></section>
     <section><h2>${t('What to ask next')}</h2><p class="rp-sub">${t('Tap one to ask it in the chat.')}</p><div class="rp-ask">${o.ask.map((x) => `<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div></section>` : ''}
     <section id="rp-how"><h2>${t('How we worked this out')}</h2><p>${esc(o.strength)}</p><p>${pg.hour && !r.birth.city ? '' : pg.hour ? t('Your birth time was turned into true local sun time first, because the chart follows the sun and not the clock.') + ' ' : t('No birth time was given, so the hour is left out of your chart.') + ' '}${pg.agree === false ? t('We worked out your strength in two ways, and this time they disagree. Take this report as one of two possible readings.') : pg.agree ? t('We worked out your strength in two ways, and they agree.') : ''}</p><p>${t('We tested both ways against 272 charts in a classic Chinese text that says plainly whether each one is strong or weak. They agree with the book about 75 to 80 percent of the time.')}</p>
-      <p class="rp-note">${t('This is a traditional way of looking at a life. There is no scientific evidence that it predicts the future. Use it to plan and reflect; for health, money, law and big decisions, trust professionals and your own judgment.')}</p>${r.lang !== lang && r.gensLeft && !r.stale && r.status === (full ? 'done' : 'ready') ? `<p class="hint"><button class="linkbtn" id="rpAgain">${t('Write it again in this language')}</button></p>` : ''}</section></div>`;
+      <p class="rp-note">${t('This is a traditional way of looking at a life. There is no scientific evidence that it predicts the future. Use it to plan and reflect; for health, money, law and big decisions, trust professionals and your own judgment.')}</p>${r.lang !== lang && r.gensLeft && !r.stale && r.status === 'done' ? `<p class="hint"><button class="linkbtn" id="rpAgain">${t('Write it again in this language')}</button></p>` : ''}</section></div>`;
   wire();
   $('#rpAgain')?.addEventListener('click', () => start(true));
   $('#rpRetry')?.addEventListener('click', () => start());
   $('#rpIcs')?.addEventListener('click', () => ics(r, good));
   $$('[data-to]').forEach((b) => b.addEventListener('click', () => $('#' + b.dataset.to).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
   $$('[data-q]').forEach((b) => b.addEventListener('click', async () => { track('us_report', { step: 'ask' }); (await import('./chat.js')).openChat({ from: 'report', text: b.dataset.q }); }));
-  pay(r);
 }
 
-// ---------- the way to the rest ----------
+// ---------- the rest, still on its way; and paying ----------
 function next(r) {
   if (r.status === 'failed_full') return `<div class="rp-gate"><h2>${t('We couldn’t finish writing')}</h2><p>${t('Something went wrong on our side. What is already written is saved, so trying again is quick.')}</p><button class="btn block" id="rpRetry">${t('Try again')}</button></div>`;
-  if (st.unlocked || r.status === 'full') return barHtml(t('Writing the rest of your report…'), t('About five minutes. You can leave this page and come back.'));
-  if (plusHidden()) return '';
-  return `<section class="rp-gate" id="rpGate"><h2>${t('There is a lot more about your {y}', { y: YEAR })}</h2><ul><li>${t('Work, money, love, body and mind: what matters most, and when')}</li><li>${t('The other 11 months, each with what to do and what to leave')}</li><li>${t('Your best days for interviews, signing, launches, dates, travel and moving')}</li><li>${t('Who can help you, and where you are in your ten years')}</li></ul><div class="plans" id="rpWays"></div><p class="hint" style="text-align:center">${t('Written in about five minutes, yours to keep.')}</p></section>`;
+  return barHtml(t('Writing the rest of your report…'), t('About five minutes. You can leave this page and come back.'));
 }
 function pay() {
   const box = $('#rpWays'); if (!box) return;
   const o = st.offer || {}, once = iosApp() ? [] : [o.gumroad != null && { key: 'gumroad', label: t('Card or PayPal'), price: money(o.gumroad, 'USD'), note: t('One payment, yours to keep') }, o.alipay != null && { key: 'alipay', label: t('Alipay'), price: money(o.alipay, 'CNY'), note: t('One payment, yours to keep') }].filter(Boolean);
   if (zh) once.reverse();
-  box.innerHTML = once.map((w) => `<button class="card plan" data-way="${w.key}"><span class="pl-k">${t('Read it all · {way}', { way: w.label })} ›</span><span class="pl-p"><b>${w.price}</b></span><small>${w.note}</small></button>`).join('')
+  box.innerHTML = once.map((w) => `<button class="card plan" data-way="${w.key}"><span class="pl-k">${t('Get my report · {way}', { way: w.label })} ›</span><span class="pl-p"><b>${w.price}</b></span><small>${w.note}</small></button>`).join('')
     + (o.membership || S.applePurchases ? `<a class="nm-member" href="#/plus" data-up="report"><b>${isMember() ? t('Included with the yearly membership') : t('Or become a member')}</b><span>${t('The yearly membership includes this report')} ›</span></a>` : '')
     || `<p class="hint">${t('Unlocking opens soon.')}</p>`;
-  $$('[data-way]', box).forEach((b) => b.addEventListener('click', () => { const w = once.find((x) => x.key === b.dataset.way); track('us_report', { step: 'buy', way: w.key }); buyOnce(KIND, w, () => { track('us_report', { step: 'paid' }); if (here()) pageReport(); else location.hash = '#/report'; }); }));
+  $$('[data-way]', box).forEach((b) => b.addEventListener('click', async () => { const w = once.find((x) => x.key === b.dataset.way); if (!await allowAI('report') || !here()) return; track('us_report', { step: 'buy', way: w.key }); buyOnce(KIND, w, () => { track('us_report', { step: 'paid' }); if (S.me) S.me.report = true; if (here()) pageReport(); else location.hash = '#/report'; }); }));
 }
 function ics(r, good) {
   const e = (s) => s.replace(/([\\,;])/g, '\\$1').replace(/\n/g, ' '), c = (k) => k.replaceAll('-', ''), nx = (k) => new Date(Date.parse(k + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);

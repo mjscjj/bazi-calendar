@@ -1,5 +1,5 @@
-// The year report: the first part is free and written once; the rest is written only after a payment or with the yearly
-// membership, and never leaves the server before that. Days that don't fit are caught; proofreading can't slip words in.
+// The year report: nothing is written, and no model is called, before it is paid for (once, or with the yearly
+// membership). Days that don't fit are caught; proofreading can't slip words in.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -31,29 +31,25 @@ async function ping(fields) {
 const join = async (name, lang) => { const c = client(lang); assert.equal((await c('POST', '/api/auth/register', { username: name, password: 'report-pass1', agree: true, birth })).status, 200); return c; };
 const until = async (c, status) => { for (let i = 0; i < 100; i++) { const d = (await c('GET', '/api/report')).data; if (d.report?.status === status) return d; await new Promise((r) => setTimeout(r, 60)); } assert.fail('never ' + status); };
 
-test('the first part is free; the rest is not written, and not sent, until it is paid for', async () => {
+test('nothing is written before it is paid for; then it is written at once', async () => {
   const c = await join('rep@example.com');
   const none = (await c('GET', '/api/report')).data;
   assert.equal(none.report, null); assert.equal(none.offer.gumroad, 1999); assert.equal(none.unlocked, false);
   assert.ok(none.hours >= 1 && none.hours <= 12, 'no birth time: says how many hours agree');
-  assert.equal((await c('GET', '/api/me')).data.report, false);
-  await c('POST', '/api/report', {});
-  const free = await until(c, 'ready');
-  assert.equal(free.report.open.months.length, 1); assert.equal(free.report.full, undefined); assert.ok(free.report.open.past.length >= 2);
-  assert.equal(free.report.page.days.length, 365); assert.equal((await c('GET', '/api/me')).data.report, true);
-  const row = db.get('SELECT * FROM reports'); assert.equal(row.result, null); assert.ok(!JSON.parse(row.steps).topics, 'nothing paid is written for free');
-  // asking again neither starts over nor costs anything
-  await c('POST', '/api/report', {}); assert.equal(db.get('SELECT gen FROM reports').gen, 1);
+  for (const body of [{}, { again: true }]) assert.equal((await c('POST', '/api/report', body)).status, 402);
+  assert.equal(db.get('SELECT COUNT(*) n FROM reports').n, 0, 'not a word without a payment'); assert.equal((await c('GET', '/api/me')).data.report, false);
 
   const o = (await c('POST', '/api/pay/gumroad', { product: KIND })).data;
   assert.match(o.url, /\/l\/report\?/); assert.equal(o.order.amountCents, 1999);
   assert.equal(await ping({ sale_id: 'R1', 'url_params[ref]': o.order.outTradeNo, ref: o.order.outTradeNo, price: '1999' }), 200);
-  for (let i = 0; i < 100 && db.get('SELECT status FROM reports').status !== 'done'; i++) await new Promise((r) => setTimeout(r, 60));
-  assert.equal(db.get('SELECT status FROM reports').status, 'done', 'written without anyone coming back to the page');
+  for (let i = 0; i < 100 && db.get('SELECT status FROM reports')?.status !== 'done'; i++) await new Promise((r) => setTimeout(r, 60));
+  assert.equal(db.get('SELECT status FROM reports')?.status, 'done', 'written without anyone coming back to the page');
   const done = (await c('GET', '/api/report')).data;
   assert.equal(done.unlocked, true); assert.deepEqual(done.report.full.months.map((m) => m.n), Array.from({ length: 12 }, (_, i) => i + 1));
-  assert.deepEqual(done.report.full.past, free.report.open.past, 'what they read for free stays the same'); assert.equal(done.report.full.topics.length, 4);
+  assert.equal(done.report.page.days.length, 365); assert.equal((await c('GET', '/api/me')).data.report, true); assert.equal(done.report.full.topics.length, 4);
   assert.equal((await c('POST', '/api/pay/gumroad', { product: KIND })).status, 400, 'not sold twice');
+
+  await c('POST', '/api/report', {}); assert.equal(db.get('SELECT gen FROM reports').gen, 1, 'asking again does not start over');
 
   // a new birthday: it says so, and is written again for free
   await c('PUT', '/api/me/profile', { nickname: '', bio: '', birth: { ...birth, time: '10:15' } });
@@ -71,19 +67,11 @@ test('the yearly membership includes it, the monthly one does not', async () => 
   await c('POST', '/api/report', {}); const d = await until(c, 'done'); assert.equal(d.report.lang, 'zh');
 });
 
-test('the daily cap holds back free reports, never one that is paid for', async () => {
-  const d2 = openDb(':memory:'), s2 = createServer({ db: d2, gumroad: g, log: quiet, env: { BASE_PATH: '/', US_EDITION: '1', MEMBER_FOR_ALL: '1', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1', CHAT_AI: 'fake', REPORT_DAILY: '0' } }), b1 = base;
-  await new Promise((r) => s2.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${s2.address().port}`;
-  try {
-    const c = await join('cap@example.com'); assert.equal((await c('POST', '/api/report', {})).status, 429);
-    d2.run("INSERT INTO unlocks(user_id, kind, source, created_at) VALUES(?,?,'order',?)", d2.get('SELECT id FROM users').id, KIND, new Date().toISOString());
-    assert.equal((await c('POST', '/api/report', {})).status, 200); await until(c, 'done');
-  } finally { base = b1; s2.closeAllConnections?.(); s2.close(); }
-});
-
 test('closing the account takes the report with it', async () => {
   const c = await join('gone@example.com'), uid = db.get("SELECT id FROM users WHERE username = 'gone@example.com'").id;
-  await c('POST', '/api/report', {}); await until(c, 'ready');
+  db.run("INSERT INTO unlocks(user_id, kind, source, created_at) VALUES(?,?,'order',?)", uid, KIND, new Date().toISOString());
+  await c('POST', '/api/report', {}); await until(c, 'done');
+  db.run('DELETE FROM unlocks WHERE user_id = ?', uid); const off = (await c('GET', '/api/report')).data; assert.equal(off.report, null, 'refunded: closed again'); assert.equal(off.unlocked, false);
   const src = (await import('node:fs')).readFileSync(new URL('../server/app.js', import.meta.url), 'utf8'); assert.match(src, /'names', 'reports'/);
   assert.ok(db.get('SELECT 1 x FROM reports WHERE user_id = ?', uid));
 });

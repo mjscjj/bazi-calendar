@@ -1,4 +1,4 @@
-// 年运报告的写作流程。免费部分（免费看）：定调 → 你和过去、封面、一个月；付费部分：四件事、其余各月、助力 → 收尾 → 通读审稿 → 分头改 → 校对。
+// 年运报告的写作流程。先写开头（写好就能看）：定调 → 你和过去、封面、一个月；再写其余：四件事、其余各月、助力 → 收尾 → 通读审稿 → 分头改 → 校对。
 // 每一步的结果交给 save 存下来（steps），服务重启或某一步失败后接着写，不从头再来。
 import { PROMPTS } from './report-prompts.js';
 import { USES } from './report-facts.js';
@@ -71,7 +71,7 @@ export function makeReportWriter({ write, log = console }) {
     const dropBad = (months) => { for (const m of months) { const f = sheet.page.months[m.n - 1]; m.days = m.days.filter((d) => f && d.date >= f.from && d.date <= f.to && d.uses.every((u) => sheet.uses[d.date]?.includes(u))); } };
     const ctx = () => `${base}\n\n${P.dir}\n${steps.plan}`;
     return {
-      // 免费部分
+      // 开头
       async open() {
         await step('plan', `${base}\n\n${P.plan}`, null);
         const [who, front, tasted] = await Promise.all(['who', 'front', 'taste'].map((k) => step(k, `${ctx()}\n\n${P.step(P.names[k])}${ask(k)}`, SCHEMA[k](dec))));
@@ -79,7 +79,7 @@ export function makeReportWriter({ write, log = console }) {
         t2.months[0].n = taste; dropBad(t2.months);
         return proof('proof', { ...who, ...front, ...t2 });
       },
-      // 付费部分；open 是读者已经看过的免费部分
+      // 其余；open 是读者已经在看的开头
       async rest(open) {
         const c = `${ctx()}\n\n${P.fixed}\n${j(open)}`, keys = ['topics', 'months', 'rest'];
         const first = await Promise.all(keys.map((k) => step(k, `${c}\n\n${P.step(P.names[k])}${ask(k)}`, SCHEMA[k](dec))));

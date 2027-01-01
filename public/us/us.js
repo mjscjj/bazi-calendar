@@ -116,7 +116,7 @@ function render() {
   if (S.noBirth && !['terms', 'privacy'].includes(page)) page = 'needbirth';
   else if (APP.includes(page) && !you()) page = 'home';
   else if (ACCOUNT.includes(page) && !S.me) page = you() ? 'me' : 'home';
-  if ((PLUS_PAGES.includes(page) && plusHidden()) || (page === 'house' && houseHidden())) { location.replace('#/you'); return; }
+  if (((PLUS_PAGES.includes(page) || (page === 'report' && !S.me?.report)) && plusHidden()) || (page === 'house' && houseHidden())) { location.replace('#/you'); return; }
   clearUnrelatedDraft(page === 'pick' ? 'calendar' : page === 'luck' ? 'oracle' : page);
   turn++;
   let code = parts[1] || '', wait = null; // wait: this page's code is still on its way

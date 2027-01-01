@@ -89,12 +89,15 @@ async function run(lang, who) {
     if (who === 'web') { await p.click('.deep-row'); await p.waitForFunction(() => location.hash === '#/plus'); }
     if (who === 'member') { await p.click('.deep-row'); await p.waitForSelector('.deep-card'); }
 
-    // the year report: the first part is written for everyone; a yearly member reads on, the website shows one way to pay, the app says nothing
+    // the year report: paid for or not written. The website shows one price, a yearly member writes theirs, the app has no way in
     await call('PUT', 'me/ai', { feature: 'report', allow: true, userId: me.id });
-    await open('report', '#rpGo'); await clean('report start'); await shot('report-start');
-    await p.click('#rpGo'); await p.waitForSelector(who === 'member' ? '#rp-months' : '#rp-past', { timeout: 30000 }); await p.waitForTimeout(300);
-    assert.equal(await p.locator('.rp-gate').count(), who === 'web' ? 1 : 0); assert.equal(await p.locator('.rp-gate [data-way]').count(), who === 'web' ? 1 : 0);
-    await clean('report'); await shot('report'); await open('year', '#yrCard');
+    if (who === 'app') { await p.goto(`${base}/#/report`); await p.waitForFunction(() => location.hash === '#/you'); await open('year', '#yrCard'); assert.equal(await p.locator('.yr-rep').count(), 0); }
+    else {
+      await open('report', who === 'web' ? '.rp-gate [data-way]' : '#rpGo'); await shot('report-start');
+      assert.equal(await p.locator('.rp-gate [data-way]').count(), who === 'web' ? 1 : 0); assert.equal(await p.locator('#rpGo').count(), who === 'web' ? 0 : 1);
+      if (who === 'member') { await p.click('#rpGo'); await p.waitForSelector('#rp-months', { timeout: 30000 }); await shot('report'); }
+      await open('year', '#yrCard');
+    }
 
     // the membership page: three lines and two plans; the name comes with the year
     if (who === 'app') { for (const x of ['plus', 'name']) { await p.goto(`${base}/#/${x}`); await p.waitForFunction(() => location.hash === '#/you'); } }

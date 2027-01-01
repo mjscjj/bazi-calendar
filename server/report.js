@@ -1,4 +1,4 @@
-// 年运报告（My 2027 的完整报告）：免费看开头（你和过去、全年一格一天、一个月），单买或年付会员看全文。
+// 年运报告（My 2027 的完整报告）：要花钱，单买或年付会员才写，没付钱不写、不调模型。
 // 底稿在 report-facts.js，写法在 report-prompts.js，分步写作在 report-write.js；这里管接口、存取和后台写稿。
 import { factsOf } from './report-facts.js';
 import { makeReportWriter } from './report-write.js';
@@ -52,7 +52,7 @@ export function registerReport({ route, db, env, log, fetch: fetchImpl, HttpErro
   const rowOf = (uid) => db.get('SELECT * FROM reports WHERE user_id = ? AND year = ?', uid, YEAR);
   const set = (id, f) => { const k = Object.keys(f); db.run(`UPDATE reports SET ${k.map((x) => x + ' = ?').join(', ')}, updated_at = ? WHERE id = ?`, ...k.map((x) => f[x]), nowIso(), id); };
   const birthKey = (b) => JSON.stringify([b.date, b.time || null, b.zhi || null, b.gender || null, b.lng ?? null, b.tz || null]);
-  const GENS = parseInt(env.REPORT_GENS || '3', 10), DAILY = parseInt(env.REPORT_DAILY || '50', 10); // 每人最多写几次（改了出生信息要重写）；整站一天最多开几份，管住免费部分的花费，付过钱的不受限
+  const GENS = parseInt(env.REPORT_GENS || '3', 10); // 付一次最多写几次（改了出生信息要重写）
   const LIMIT = Math.max(1, parseInt(env.REPORT_CONCURRENCY || '3', 10));
   // 能看全文：单买、年付会员。Apple 年订阅生效时也能看（正式环境的会记成永久解锁；测试环境买的不记）
   function open(u) {
@@ -62,60 +62,63 @@ export function registerReport({ route, db, env, log, fetch: fetchImpl, HttpErro
     return true;
   }
 
-  // ----- 后台写稿：排队，一份一份写；status：free（在写开头）→ ready（开头好了）→ full（在写全文）→ done；出错记 failed，步骤都留着，再点一次接着写 -----
+  // ----- 后台写稿：排队，一份一份写；status：start（在写开头）→ full（开头能看了，在写其余）→ done；出错记 failed，步骤都留着，再点一次接着写 -----
   const running = new Map(), queue = [];
   const pump = () => { while (running.size < LIMIT && queue.length) { const id = queue.shift(); running.set(id, work(id).finally(() => { running.delete(id); pump(); })); } };
   const enqueue = (id) => { if (!running.has(id) && !queue.includes(id)) { queue.push(id); pump(); } };
   async function work(id) {
-    const row = db.get('SELECT * FROM reports WHERE id = ?', id); if (!row || !['free', 'full'].includes(row.status)) return;
+    const row = db.get('SELECT * FROM reports WHERE id = ?', id); if (!row || !['start', 'full'].includes(row.status)) return;
     const gen = row.gen, steps = JSON.parse(row.steps), t0 = Date.now();
     const alive = () => { const r = db.get('SELECT gen FROM reports WHERE id = ?', id); if (!r || r.gen !== gen) throw Object.assign(new Error('这一份已经换了'), { fatal: true, gone: true }); };
     try {
       const sheet = factsOf(JSON.parse(row.birth), YEAR, row.lang);
       const s = writer.session(sheet, row.lang, steps, async () => { alive(); if (!canShare({ id: row.user_id }, 'report')) throw Object.assign(new Error('收回了 AI 授权'), { fatal: true }); set(id, { steps: JSON.stringify(steps) }); });
-      if (row.status === 'free') { const o = await s.open(); alive(); set(id, { open: JSON.stringify(o), status: 'ready', error: null }); log.info(`[report] 开头写好 user=${row.user_id} ${Math.round((Date.now() - t0) / 1000)}s`); }
-      const now = db.get('SELECT * FROM reports WHERE id = ?', id);
-      if (now.status === 'ready' && now.wanted) set(id, { status: 'full' });
-      else if (now.status !== 'full') return;
-      const r = await s.rest(JSON.parse(now.open)); alive();
+      let o = row.open && JSON.parse(row.open);
+      if (!o) { o = await s.open(); alive(); set(id, { open: JSON.stringify(o), status: 'full', error: null }); log.info(`[report] 开头写好 user=${row.user_id} ${Math.round((Date.now() - t0) / 1000)}s`); }
+      const r = await s.rest(o); alive();
       set(id, { result: JSON.stringify(r), status: 'done', error: null, steps: '{}' });
       log.info(`[report] 全文写好 user=${row.user_id} ${Math.round((Date.now() - t0) / 1000)}s 累计用量 ${JSON.stringify(ai.usage || {})}`);
-    } catch (e) { if (e.gone) return; log.error(`[report] 写稿失败 user=${row.user_id}: ${e.message}`); set(id, { error: String(e.message).slice(0, 300), status: db.get('SELECT open FROM reports WHERE id = ?', id)?.open ? 'failed_full' : 'failed_free' }); }
+    } catch (e) { if (e.gone) return; log.error(`[report] 写稿失败 user=${row.user_id}: ${e.message}`); set(id, { error: String(e.message).slice(0, 300), status: db.get('SELECT open FROM reports WHERE id = ?', id)?.open ? 'failed_full' : 'failed_start' }); }
   }
-  // 付了款、或年付会员要看：接着写全文。开头还没写完的，写完自动接上
-  function wantFull(uid) {
-    const row = rowOf(uid); if (!row || !writer) return;
-    if (!row.wanted) set(row.id, { wanted: 1 });
-    if (['ready', 'failed_full'].includes(row.status)) set(row.id, { status: 'full', error: null });
-    if (row.status !== 'done' && row.status !== 'failed_free') enqueue(row.id);
+  const langOf = (x) => (LANGS.includes(x) ? x : 'en');
+  // 开一份新的，或换掉旧的重写
+  function begin(u, b, lang) {
+    const row = rowOf(u.id), t = nowIso(), { page } = factsOf(b, YEAR, lang), fields = [JSON.stringify(b), lang, JSON.stringify(page), ai.model, t, t];
+    if (row) db.run("UPDATE reports SET birth = ?, lang = ?, page = ?, model = ?, started_at = ?, updated_at = ?, status = 'start', steps = '{}', open = NULL, result = NULL, error = NULL, gen = gen + 1 WHERE id = ?", ...fields, row.id);
+    else db.run("INSERT INTO reports(user_id, year, birth, lang, page, model, started_at, updated_at, created_at, status, steps, gen) VALUES(?,?,?,?,?,?,?,?,?,'start','{}',1)", u.id, YEAR, ...fields, t);
+    enqueue(rowOf(u.id).id);
   }
-  if (writer) for (const r of db.all("SELECT id FROM reports WHERE status IN ('free', 'full')")) setTimeout(() => enqueue(r.id), 1500).unref?.(); // 服务重启时没写完的接着写
+  function retry(row) { if (row.status.startsWith('failed')) { set(row.id, { status: row.open ? 'full' : 'start', error: null }); enqueue(row.id); } }
+  // 付了款就开写，不用等人回到页面（付款前页面已经问过 AI 授权；没授权的，等人回来点）
+  function paid(uid) {
+    const u = db.get('SELECT * FROM users WHERE id = ?', uid), b = u && birthOf(u), row = rowOf(uid);
+    if (!writer || !b?.date || !canShare(u, 'report')) return;
+    if (row) retry(row); else begin(u, b, langOf(u.lang));
+  }
+  if (writer) for (const r of db.all("SELECT id FROM reports WHERE status IN ('start', 'full')")) setTimeout(() => enqueue(r.id), 1500).unref?.(); // 服务重启时没写完的接着写
 
   function out(u) {
-    const row = rowOf(u.id), full = open(u), b = birthOf(u), has = row && { lang: row.lang, status: row.status, wanted: !!row.wanted, since: row.updated_at, gensLeft: Math.max(0, GENS - row.gen), stale: !!b?.date && birthKey(b) !== birthKey(JSON.parse(row.birth)), birth: (({ date, time, zhi, gender, city }) => ({ date, time: time || null, zhi: zhi || null, gender: gender || null, city: city || null }))(JSON.parse(row.birth)) };
+    const full = open(u), row = full ? rowOf(u.id) : null, b = birthOf(u), has = row && { lang: row.lang, status: row.status, since: row.updated_at, gensLeft: Math.max(0, GENS - row.gen), stale: !!b?.date && birthKey(b) !== birthKey(JSON.parse(row.birth)), birth: (({ date, time, zhi, gender, city }) => ({ date, time: time || null, zhi: zhi || null, gender: gender || null, city: city || null }))(JSON.parse(row.birth)) };
     const steps = row ? JSON.parse(row.steps) : {};
-    if (row) Object.assign(has, { page: JSON.parse(row.page), step: Object.keys(steps).length, open: row.open ? JSON.parse(row.open) : null, ...(full && row.result ? { full: JSON.parse(row.result) } : {}) });
+    if (row) Object.assign(has, { page: JSON.parse(row.page), step: Object.keys(steps).length, open: row.open ? JSON.parse(row.open) : null, ...(row.result ? { full: JSON.parse(row.result) } : {}) });
     const hint = !row && b?.date && !b.time && !b.zhi ? factsOf(b, YEAR, 'en').page.hours : null; // 没填时辰：十二个时辰里有几个结论相同
     return { year: YEAR, on: !!writer, report: has || null, unlocked: full, offer: offer(u), hours: hint };
   }
-  route('GET', '/api/report', async ({ req }) => { const u = requireUser(req); if (open(u)) { const r = rowOf(u.id); if (r && !r.wanted) wantFull(u.id); } return out(u); });
-  // 开始写开头（免费）；again：改了出生信息或换了语言，重写一份；失败的接着写
+  route('GET', '/api/report', async ({ req }) => out(requireUser(req)));
+  // 开写（付过钱的）；again：改了出生信息或换了语言，重写一份；失败的接着写
   route('POST', '/api/report', async ({ req, body }) => {
     const u = requireUser(req), b = birthOf(u);
     if (!b?.date) throw new HttpError(409, '请先填写出生信息', { error: 'need_birth' });
     if (!writer) throw new HttpError(503, 'Reports are not available right now.');
+    if (!open(u)) throw new HttpError(402, 'This report opens with one payment or the yearly membership.', { error: 'need_pay' });
     requireSharing(u, 'report');
     if (!limit('report:' + u.id, 12, 3600000)) throw new HttpError(429, '操作太频繁，请稍后再试');
-    const row = rowOf(u.id), lang = LANGS.includes(req.headers['x-lang']) ? req.headers['x-lang'] : 'en', t = nowIso(), full = open(u);
-    if (row && !body.again) { if (row.status.startsWith('failed')) { set(row.id, { status: row.open ? 'full' : 'free', error: null }); enqueue(row.id); } return out(u); }
-    if (row && ['free', 'full'].includes(row.status)) return out(u);
+    const row = rowOf(u.id);
+    if (row && !body.again) { retry(row); return out(u); }
+    if (row && ['start', 'full'].includes(row.status)) return out(u);
     if (row && row.gen >= GENS) throw new HttpError(429, 'This report can’t be written again.', { error: 'report_limit' });
-    if (!full && db.get('SELECT COUNT(*) n FROM reports WHERE started_at > ?', t.slice(0, 10)).n >= DAILY) { log.error('[report] 今天的份数用完了'); throw new HttpError(429, 'We’ve written all the reports we can today. Please try again tomorrow.', { error: 'report_busy' }); }
-    const { page } = factsOf(b, YEAR, lang), fields = [JSON.stringify(b), lang, JSON.stringify(page), ai.model, +full, t, t];
-    if (row) db.run("UPDATE reports SET birth = ?, lang = ?, page = ?, model = ?, wanted = ?, started_at = ?, updated_at = ?, status = 'free', steps = '{}', open = NULL, result = NULL, error = NULL, gen = gen + 1 WHERE id = ?", ...fields, row.id);
-    else db.run("INSERT INTO reports(user_id, year, birth, lang, page, model, wanted, started_at, updated_at, created_at, status, steps, gen) VALUES(?,?,?,?,?,?,?,?,?,?,'free','{}',1)", u.id, YEAR, ...fields, t);
-    enqueue(rowOf(u.id).id);
+    begin(u, b, langOf(req.headers['x-lang']));
     return out(u);
   });
-  return { paid: (uid) => wantFull(uid), has: (uid) => !!db.get('SELECT 1 x FROM reports WHERE user_id = ? AND year = ?', uid, YEAR), idle: () => Promise.all(running.values()) };
+  return { paid, has: (uid) => !!db.get('SELECT 1 x FROM reports WHERE user_id = ? AND year = ?', uid, YEAR), idle: () => Promise.all(running.values()) };
 }

@@ -197,7 +197,7 @@ async function pay(plan, way, kind = 'member', onPaid = null) {
   watch(o.outTradeNo, kind, onPaid);
   if (card) {
     const tab = w; w = null; // keep the checkout tab when swapping panels
-    waitingSheet(t('Finish paying on Gumroad'), `${summary}<p class="muted">${once ? (kind === 'name' ? t('Your names unlock here as soon as Gumroad confirms the payment.') : t('We start writing the rest as soon as Gumroad confirms the payment.')) : t('Your membership starts here as soon as Gumroad confirms the payment.')}</p>
+    waitingSheet(t('Finish paying on Gumroad'), `${summary}<p class="muted">${once ? (kind === 'name' ? t('Your names unlock here as soon as Gumroad confirms the payment.') : t('We start writing as soon as Gumroad confirms the payment.')) : t('Your membership starts here as soon as Gumroad confirms the payment.')}</p>
       <a class="btn block" href="${esc(d.url)}" target="_blank" rel="noopener" style="margin-top:14px">${t('Open Gumroad checkout')}</a>`);
     if (tab && !tab.closed) tab.location.href = d.url;
     else if (!PHONE && !tab) location.href = d.url;

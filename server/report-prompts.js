@@ -42,7 +42,7 @@ Mark what you are unsure of.`,
       who: `title names the most distinctive thing about this person, in a short line. lead is the overall impression. points are the traits the chart supports; write as many as are real. elements_note is one sentence on the most telling thing about their element mix. strength explains in plain words why the chart reads as strong or gentle; the page already covers how methods were tested and the disclaimer.
 past: from the past eight years and any change of decade, choose the years with the strongest signals. Each item states one concrete thing that either happened or didn't, as a flat statement addressed to the reader. Choose what the chart supports best and skip what it doesn't. No hedging, nothing about what other people felt, nothing that happens to most people every year.`,
       front: `title: two or three short lines for the cover. Together about ten to fourteen words: the kind of line someone remembers and reads aloud to a friend. It says what kind of year this is and how to live it. overview: what kind of year it is and how it moves from beginning to end, in one to three short paragraphs.`,
-      taste: (n) => `Write only month number ${n}. This is the sample people read before they decide to buy, so make it count.`,
+      taste: (n) => `Write only month number ${n}. It is the best month of their year and the first one they read, so make it count.`,
       months: (skip) => `Write every month on the fact sheet, in order, except number ${skip}, which is already written. `,
       month: `n is the month number. Each month describes a situation that belongs only to that month, and the subjects rotate (people, money, love, home, learning, body, rest, play). Months with a turn get more words, quiet ones fewer. title is a short line. do and hold are one sentence each: one thing to do, one thing to leave alone. note is a few words such as "things shift", or empty. Don't write the month's date range in any text.
 days: pick two or three from that month's candidate days. date is copied as YYYY-MM-DD. uses may only be keys listed for that day. Weekends mostly for life, weekdays mostly for work. text says in a few words what the day is good for. In a hard month still give days, and if the report says to save big things for later, say these are for what can't wait.`,
@@ -99,7 +99,7 @@ ${lang === 'zh-Hant' ? '- 全文用繁體中文書寫，用詞照港台讀者的
       who: `title 点出这个人最特别的地方，一句短话；lead 是整体印象；points 是从盘里推出来的性格特点，有几点真东西就写几点。elements_note 用一句话说五行占比里最要紧的一点。strength 用白话说明为什么判偏旺或偏弱；算法检验和免责声明页面上已有，不用写。
 past 从「过去八年」和大运交接里挑信号强的年份，每条说一件能回答「有」或「没有」的具体事，写成陈述句；挑盘里依据最硬的说，把握小的宁可不写。用「你」开头、断定的语气，不写「我判断」，不加「可能」「很可能」，也不要写别人心里怎么想这类没法核对的事，不写大多数人每年都会遇到的事。`,
       front: `title 是封面上的两三行短句，合起来二十字上下，像一句会被人记住、愿意念给朋友听的话，说清今年是什么年、怎么过；overview 说今年是什么样的一年、从头到尾走势怎样，一到三小段。`,
-      taste: (n) => `只写第 ${n} 个月。这是读者决定买不买之前会看到的样章，要写好。`,
+      taste: (n) => `只写第 ${n} 个月。这是全年最好的一个月，也是读者最先读到的一个月，要写好。`,
       months: (skip) => `按顺序写底稿里的每个月，第 ${skip} 个月除外（已经写好）。`,
       month: `n 是月份序号。每个月写它独有的处境，主题要换着来（人、钱、感情、住处、学习、身体、休息、玩），转折大的月多写，平的月短写。title 是这个月的一句短话，十来个字；title、note、body 都不写这个月的起止日期；do 和 hold 各一句，一件该做的、一件先放着的；note 是几个字的提醒，如「有变动」「火气重」，没有就留空。
 days 从该月「候选好日子」里挑 2 到 3 天，date 照抄成 YYYY-MM-DD，uses 只能从那一天列出的键里选，周末多配生活，工作日多配工作；text 用几个字说适合做什么。费力的月份也给日子，前面如果建议大事往后放，就说明这是等不起时用的。`,
