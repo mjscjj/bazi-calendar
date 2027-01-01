@@ -9,6 +9,7 @@ import { allowAI } from './ai-permissions.js';
 import { needAccount } from './onboard.js';
 import { editBirth } from './settings.js';
 import { buyOnce } from './plus.js';
+import { hasStore, offer, yearlyPrice, BRAND } from './storekit.js';
 import { YEAR } from './yearcard.js';
 
 const KIND = 'report' + YEAR, here = () => location.hash.startsWith('#/report'), view = () => $('#view');
@@ -170,10 +171,21 @@ function pay() {
   const box = $('#rpWays'); if (!box) return;
   const o = st.offer || {}, once = iosApp() ? [] : [o.gumroad != null && { key: 'gumroad', label: t('Card or PayPal'), price: money(o.gumroad, 'USD'), note: t('One payment, yours to keep') }, o.alipay != null && { key: 'alipay', label: t('Alipay'), price: money(o.alipay, 'CNY'), note: t('One payment, yours to keep') }].filter(Boolean);
   if (zh) once.reverse();
-  box.innerHTML = once.map((w) => `<button class="card plan" data-way="${w.key}"><span class="pl-k">${t('Read it all · {way}', { way: w.label })} ›</span><span class="pl-p"><b>${w.price}</b></span><small>${w.note}</small></button>`).join('')
-    + (o.membership || S.applePurchases ? `<a class="nm-member" href="#/plus" data-up="report"><b>${isMember() ? t('Included with the yearly membership') : t('Or become a member')}</b><span>${t('The yearly membership includes this report')} ›</span></a>` : '')
-    || `<p class="hint">${t('Unlocking opens soon.')}</p>`;
-  $$('[data-way]', box).forEach((b) => b.addEventListener('click', async () => { const w = once.find((x) => x.key === b.dataset.way); if (!await allowAI('report') || !here()) return; track('us_report', { step: 'buy', way: w.key }); buyOnce(KIND, w, () => { track('us_report', { step: 'paid' }); if (S.me) S.me.report = true; if (here()) pageReport(); else location.hash = '#/report'; }); }));
+  // in the app the yearly plan is bought right here: the membership page has nothing to sell to someone who is a member already
+  const store = hasStore(), yearly = store || (!iosApp() && o.membership), member = isMember();
+  const y = o.yearly || {}, cost = store ? '' : zh && y.alipay != null ? money(y.alipay, 'CNY') : y.gumroad != null ? money(y.gumroad, 'USD') : y.alipay != null ? money(y.alipay, 'CNY') : '';
+  const go = `<span>${member ? t('Go yearly and read it all') : t('Join and read it all')}</span><em aria-hidden="true">›</em>`;
+  box.innerHTML = (yearly ? `<div class="rp-up"><div class="rp-up-top"><div class="rp-book" aria-hidden="true"><i></i><i></i><span><img src="${pic()}" alt=""><b>${YEAR}</b></span></div>
+      <div><small>✦ ${BRAND()} · ${t('Yearly')}</small><h3>${t('Your full report comes with it')}</h3><p class="rp-cost" id="rpCost"${cost ? '' : ' hidden'}>${t('{p} a year', { p: `<b>${cost}</b>` })}</p></div></div>
+      <ul><li>${t('The whole {y} report, yours to keep', { y: YEAR })}</li><li>${t('A year of everything members get')}</li></ul>
+      ${store ? `<button type="button" class="rp-up-go" id="rpYear">${go}</button>` : `<a class="rp-up-go" href="#/plus" data-up="report">${go}</a>`}
+      ${member ? `<p class="rp-plan">${t('Your membership isn’t the yearly one, so the report isn’t in it yet.')}</p>` : ''}</div>` : member ? `<p class="rp-plan">${t('Your membership isn’t the yearly one, so the report isn’t in it yet.')}</p>` : '')
+    + (once.length ? `<div class="rp-once">${yearly ? `<small>${t('Only want the report?')}</small>` : ''}${once.map((w) => `<button type="button" data-way="${w.key}"><span>${w.label}</span><b>${w.price}</b></button>`).join('')}<small>${t('One payment, yours to keep')}</small></div>` : '');
+  if (store) yearlyPrice().then((p) => { const el = $('#rpCost'); if (p && el) { $('b', el).textContent = p; el.hidden = false; } });
+  if (!once.length && !yearly) box.insertAdjacentHTML('beforeend', `<p class="hint">${iosApp() ? t('You can’t upgrade in this version of the app. Update Flow Day, then try again.') : t('Unlocking opens soon.')}</p>`);
+  const paid = () => { track('us_report', { step: 'paid' }); if (S.me) S.me.report = true; if (here()) pageReport(); else location.hash = '#/report'; };
+  $('#rpYear', box)?.addEventListener('click', async () => { if (!await allowAI('report') || !here()) return; track('us_report', { step: 'buy', way: 'apple' }); offer(paid, 'report'); });
+  $$('[data-way]', box).forEach((b) => b.addEventListener('click', async () => { const w = once.find((x) => x.key === b.dataset.way); if (!await allowAI('report') || !here()) return; track('us_report', { step: 'buy', way: w.key }); buyOnce(KIND, w, paid); }));
 }
 function ics(r, good) {
   const e = (s) => s.replace(/([\\,;])/g, '\\$1').replace(/\n/g, ' '), c = (k) => k.replaceAll('-', ''), nx = (k) => new Date(Date.parse(k + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);

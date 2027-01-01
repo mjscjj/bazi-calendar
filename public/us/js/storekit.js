@@ -14,12 +14,15 @@ const ids = {
 const label = k => (k === 'name' ? t('Your Chinese Name') : k === 'yearly' ? t('Yearly') : t('Monthly'));
 const date = value => new Date(value).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' });
 const active = m => Date.parse(m.access.memberUntil) > Date.now();
-// What was asked for is theirs: membership, or the Chinese name (bought once, or included with a yearly plan).
-const owned = (m, name) => (name ? m.nameUnlocked || m.name?.member : active(m));
+// What was asked for is theirs: membership, the Chinese name (bought once, or included with a yearly plan), or the
+// year report (here only with the yearly plan, so a member on another plan can still buy it).
+const owned = (m, what) => (what === 'report' ? m.reportUnlocked || m.report?.member : what ? m.nameUnlocked || m.name?.member : active(m));
 const owner = () => S.me?.user.id;
 const wrongAccount = () => t('This purchase is linked to a different Flow Day account. Sign in with that account.');
 const waiting = () => t('Your purchase is syncing. No need to pay again.');
 const unavailable = () => t('App Store purchases are unavailable right now.');
+// what the App Store asks for a year, in this person's currency; null when it can't say
+export const yearlyPrice = async () => { try { return (await plugin().products()).products.find(p => p.id === ids.yearly)?.displayPrice || null; } catch { return null; } };
 let listening = false,
   busy = false,
   syncing = null,
@@ -177,12 +180,13 @@ export function offer(done, name = false) {
     if (!a.enabled || a.userId !== uid) throw new Error('Unavailable');
     const { products } = await plugin().products();
     if (!panel.isConnected || uid !== owner()) return;
-    const items = (name ? ['name', 'yearly'] : ['yearly', 'monthly'])
+    const report = name === 'report', gum = report && m.orders?.some(o => o.product === 'member' && o.status === 'paid' && o.provider === 'gumroad');
+    const items = (report ? ['yearly'] : name ? ['name', 'yearly'] : ['yearly', 'monthly'])
       .map(k => ({ k, p: products.find(p => p.id === ids[k]) }))
       .filter(x => x.p?.displayPrice);
     if (!items.length) throw new Error('No products');
-    root.innerHTML = `<h2 class="h1">${name ? t('Your Chinese Name') : BRAND()}</h2>
-      <p class="muted">${name ? t('Buy it once, or get it with a yearly membership.') : t('Ask more, see everything, and get something new every month.')}</p>
+    root.innerHTML = `<h2 class="h1">${report ? t('Go yearly, read it all') : name ? t('Your Chinese Name') : BRAND()}</h2>
+      <p class="muted">${report ? t('A year of membership, with your full report. We start writing as soon as you’ve paid.') : name ? t('Buy it once, or get it with a yearly membership.') : t('Ask more, see everything, and get something new every month.')}</p>
       <fieldset aria-label="${t('Choose your plan')}">${items
         .map(
           ({ k, p }, i) => `<label>
@@ -191,6 +195,7 @@ export function offer(done, name = false) {
         <strong>${esc(p.displayPrice)}</strong></label>`,
         )
         .join('')}</fieldset>
+      ${gum ? `<p class="hint">${t('Card and PayPal payments are handled by Gumroad. To stop renewing, use “Manage membership” in your Gumroad receipt email.')}</p>` : ''}
       <button class="btn block" id="iapBuy"></button><p class="hint" role="status"></p>
       <div class="iap-links"><button class="linkbtn" id="iapRestore">${t('Restore purchases')}</button>
       <a href="#/terms">${t('Terms of Use')}</a><a href="#/privacy">${t('Privacy Policy')}</a></div>`;

@@ -2352,7 +2352,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   } });
   registerHome({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, requireSharing, chartOf, nowIso, bjDay, paidPlus, limit });
   names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, yearlyPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
-  report = registerReport({ route, db, env, log, fetch: fetchImpl, HttpError, requireUser, requireSharing, canShare, birthOf, nowIso, yearlyPlus, unlocked, grantUnlock, limit, offer: (u) => onceOffer(u, REPORT) });
+  report = registerReport({ route, db, env, log, fetch: fetchImpl, HttpError, requireUser, requireSharing, canShare, birthOf, nowIso, yearlyPlus, unlocked, grantUnlock, limit, offer: (u) => { const p = paymentOptions(); return { ...onceOffer(u, REPORT), yearly: { gumroad: p.gumroad?.yearly ?? null, alipay: p.alipay ? p.alipay.yearly.cents : null } }; } });
 
   // 订阅到手机日历：订阅链接里只有一个随机令牌，可以重置
   const publicBase = (req) => env.PUBLIC_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers['x-forwarded-host'] || req.headers.host}${BASE}`;

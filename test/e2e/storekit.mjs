@@ -31,6 +31,7 @@ try {
     ['oracle', '#moreOffer', '#moreBack'],
     ['oracle', '.deep-row', '.deep-card'],
     ['plus', '#iapOffer', '#iapManage'],
+    ['report', '#rpYear', '#rp-months'], // already a member, not on the yearly plan: the yearly plan is sold right there
   ]) {
     const p = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'UTC', userAgent });
     const errors = [];
@@ -130,10 +131,15 @@ try {
       await post('draws/today', { date, question: 'Should I take the new job?' });
       await post('draws/today/toss', { date });
     }
-    await p.goto(base + '/?lang=en#/' + page);
+    if (page === 'report') {
+      const id = db.get('SELECT MAX(id) n FROM users').n; db.run("UPDATE users SET member_until = '2099-01-01T00:00:00.000Z' WHERE id = ?", id);
+      await post('report', {}); for (let i = 0; i < 50 && db.get('SELECT status FROM reports').status !== 'ready'; i++) await new Promise(r => setTimeout(r, 200));
+    }
+    await p.goto(base + '/?lang=' + (process.env.UI_LANG && page === 'report' ? process.env.UI_LANG : 'en') + '#/' + page);
+    if (page === 'report') { await p.waitForSelector(trigger); assert.equal(await p.locator('#rpWays button, #rpWays a').count(), 1); await p.waitForFunction(() => /29\.99/.test(document.querySelector('#rpCost').innerText)); if (process.env.SHOTS) { await p.$eval('#rpGate', e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(4000); await p.screenshot({ path: process.env.SHOTS + '/report-gate.png' }); } }
     await p.click(trigger);
     await p.waitForSelector('#iapBuy');
-    assert.equal(await p.locator('.iap-panel input').count(), 2);
+    assert.equal(await p.locator('.iap-panel input').count(), page === 'report' ? 1 : 2);
     if (page === 'plus') await p.check('input[value=monthly]');
     if (process.env.SHOTS) await p.waitForTimeout(400);
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/' + page + '.png' });
