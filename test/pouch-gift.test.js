@@ -37,11 +37,25 @@ test('only paying members have a pouch to give; a friend receives it, opens it, 
   const w = (await f('GET', '/api/gifts')).data.waiting;
   assert.equal(w.length, 1); assert.deepEqual([w[0].from, w[0].note], ['Mia', 'Good luck tomorrow']);
   assert.equal((await free('POST', `/api/gifts/${w[0].id}/open`)).status, 404, 'only the one it was sent to opens it');
+  // the note can change until the friend opens it, and they see the new one
+  assert.equal(sent.mine.note, 'Good luck tomorrow'); assert.equal((await m('POST', '/api/gifts/edit', { from: ' ', note: 'x' })).status, 400, 'still needs a name');
+  assert.equal((await free('POST', '/api/gifts/edit', { from: 'Ann', note: 'x' })).status, 404, 'nothing of theirs to change');
+  const ed = (await m('POST', '/api/gifts/edit', { from: 'Mia R', note: '  Sleep   well ' + 'z'.repeat(99) })).data;
+  assert.equal(ed.mine.from, 'Mia R'); assert.ok(ed.mine.note.startsWith('Sleep well z')); assert.equal(ed.mine.note.length, 80);
+  await m('POST', '/api/gifts/edit', { from: 'Mia', note: 'Sleep well' });
+  assert.equal((await f('GET', '/api/gifts')).data.waiting[0].note, 'Sleep well');
   const o = (await f('POST', `/api/gifts/${w[0].id}/open`)).data;
+  const late = await m('POST', '/api/gifts/edit', { from: 'Mia', note: 'too late' });
+  assert.equal(late.status, 409); assert.equal(late.data.error, 'opened'); assert.equal(late.data.gifts.mine.opened, true); assert.equal(o.amulet.note, 'Sleep well');
   assert.equal(o.amulet.way, 'gift'); assert.equal(o.amulet.from, 'Mia'); assert.equal(o.gifts.waiting.length, 0);
   const shelf = (await f('GET', '/api/amulets')).data.list.find((a) => a.way === 'gift');
   assert.equal(shelf.from, 'Mia'); assert.equal(shelf.status, 'ready', 'it can be hung like any pouch');
   assert.equal((await f('POST', `/api/amulets/${shelf.id}/hang`)).status, 200);
+  // your own words on a pouch: yours only, changed or cleared any time
+  const say = (c, words) => c('POST', `/api/amulets/${shelf.id}/words`, { words }), now = async () => (await f('GET', '/api/amulets')).data.hanging;
+  assert.equal((await say(m, 'not mine')).status, 404); assert.equal((await now()).words, '');
+  assert.equal((await say(f, ' A calm  year ')).data.words, 'A calm year'); assert.equal((await now()).words, 'A calm year');
+  await say(f, 'A brave year'); assert.equal((await now()).words, 'A brave year'); await say(f, ''); assert.equal((await now()).words, '');
 });
 
 test('by link: the first one to take it gets it, never the sender; deleting the sender keeps opened gifts but drops the name', async () => {

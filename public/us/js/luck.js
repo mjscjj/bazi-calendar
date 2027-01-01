@@ -118,7 +118,8 @@ function drawGifts() {
     : m.to ? t('Sent to {name} ✦ A new one comes Monday, {date}.', { name: esc(m.to), date: next })
       : m.claimed ? t('Your friend took it ✦ A new one comes Monday, {date}.', { date: next }) : t('Your link is ready. The first friend to open it gets the pouch.');
   out.innerHTML = `<div class="gift-out${m.sent ? ' sent' : ''}"><span class="gift-pic"><img src="${GIFT}" alt="">${m.sent ? '<i>✓</i>' : ''}</span><div><small>✦ ${t('Signature · only for giving')}</small><b>${m.sent ? t('This week’s luck is on its way') : t('A pouch to give away')}</b><span>${line}</span></div>
-    ${!m.sent ? `<button type="button" class="gift-go" id="giftSend">${t('Send luck')}</button>` : m.token ? `<button type="button" class="gift-go ghost" id="giftLink">${t('Share link')}</button>` : ''}</div>`;
+    ${!m.sent ? `<button type="button" class="gift-go" id="giftSend">${t('Send luck')}</button>` : m.opened ? '' : `<span class="gift-acts">${m.token ? `<button type="button" class="gift-go" id="giftLink">${t('Share link')}</button>` : ''}<button type="button" class="gift-go ghost" id="giftEdit">${m.note ? t('Edit note') : t('Write a note')}</button></span>`}</div>`;
+  $('#giftEdit')?.addEventListener('click', editGift);
   $('#giftSend')?.addEventListener('click', sendGift);
   $('#giftLink')?.addEventListener('click', () => shareGift(m.token, m.from));
 }
@@ -151,6 +152,25 @@ function sendGift() {
       if (to == null && gifts.mine?.token) { closeSheet(); shareGift(gifts.mine.token, from); }
       else { closeSheet(); toast(t('Sent to {name} ✦', { name: gifts.mine?.to || '' })); }
     } catch (x) { btn.disabled = false; toast(say(x, t("Couldn't do that. Try again."))); }
+  });
+}
+// after it's sent: the name and the note can change until the friend opens the pouch
+function editGift() {
+  const m = gifts.mine;
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">✦ ${t('Signature · only for giving')}</p><h2 class="h2 lk-h pz-center">${m.note ? t('Change your note') : t('Write a note')}</h2>
+    <div class="gift-stage"><img src="${GIFT}" alt=""></div>
+    <p class="lk-c small">${m.token ? t('The link stays the same. You can change this until your friend opens the pouch.') : t('You can change this until your friend opens the pouch.')}</p>
+    <label class="gift-f"><span>${t('From')}</span><input id="giftFrom" maxlength="24" value="${esc(m.from || '')}" placeholder="${t('Your name')}"></label>
+    <label class="gift-f"><span>${t('A note (optional)')}</span><input id="giftNote" maxlength="80" value="${esc(m.note || '')}" placeholder="${t('Good luck tomorrow ✦')}"></label>
+    <button class="btn block lk-btn" id="giftSave">${t('Save')}</button>`, 'lkpanel pz-panel gift-panel');
+  $('#giftSave').addEventListener('click', async () => {
+    const from = $('#giftFrom').value.trim(), btn = $('#giftSave'); if (!from) { $('#giftFrom').focus(); toast(t('Add your name so they know who it’s from.')); return; }
+    btn.disabled = true;
+    try { gifts = await api('POST', 'gifts/edit', { from, note: $('#giftNote').value }); track('us_gift_edit'); closeSheet(); drawGifts(); toast(t('Your note is updated ✦')); }
+    catch (x) {
+      if (x?.data?.error !== 'opened') { btn.disabled = false; toast(t("Couldn't do that. Try again.")); return; }
+      gifts = x.data.gifts || gifts; closeSheet(); drawGifts(); toast(t('Your friend already opened it, so the note can’t change.'));
+    }
   });
 }
 // open a friend's pouch: their note first, then shake it open like your own
@@ -258,6 +278,7 @@ function pouchSheet(k, back = false) {
   openSheet(`${back ? `<button class="pz-back" id="pzBack">‹ ${t('My shelf')}</button>` : ''}<button class="x" aria-label="${t('Close')}">×</button>
     <img class="pz-big${s.on || s.n ? '' : ' used'}" src="${art(k)}" alt=""><p class="pz-name">${esc(pouchName(k))}</p><p class="lk-c"><span class="pz-tag pz-${list[0].kind}">${TAG(list[0].kind)}</span></p>${seasonOf(k) ? `<p class="lk-c">${esc(PZ().seasons[k])}<br><small>${span(seasonOf(k))}</small></p>` : ''}
     <p class="lk-c">${[s.n ? t('{n} ready', { n: s.n }) : '', s.on ? s.note.join(' · ') : '', s.used ? (s.used === 1 ? t('used {date}', { date: mdShort(last.hungDay) }) : t('{n} used', { n: s.used })) : ''].filter(Boolean).join(' · ')}</p>
+    ${list.filter((c) => c.words).slice(0, 3).map((c) => `<p class="gift-note">“${esc(c.words)}”<small>${t('You wrote this')}${c.hungDay ? ` · ${mdShort(c.hungDay)}` : ''}</small></p>`).join('')}
     ${next ? (hanging && hanging.kind !== 'holiday' ? `<p class="small lk-c">${t('One pouch hangs at a time. This one waits until the {name} comes down.', { name: esc(pouchName(hanging.design)) })}</p>` : `<button class="btn block lk-btn" id="pzHang">${t('Hang it on Today · +{n}', { n: next.bonus || 2 })}</button><p class="small lk-c">${next.kind === 'holiday' ? t('It stays until midnight, then goes back to the shelf.') : t('It stays for 24 hours, then goes back to the shelf.') + (zh ? '' : ' ') + t('Changed your mind? Take it down within 5 minutes.')}</p>`) : ''}`, 'lkpanel pz-panel');
   $('#pzHang')?.addEventListener('click', () => hang(next));
   $('#pzBack')?.addEventListener('click', shelfSheet);

@@ -936,6 +936,8 @@ test('挂福袋：挂 24 小时、只能用一次、一次一个，过期算用�
   const again = await X('POST', `/api/amulets/${x1}/hang`);
   assert.ok((await bon()) > 0, '再挂上又加回来');
   assert.equal(again.data.hanging.expiresAt, end, '再挂上还是到当天结束');
+  const since = (ms) => db.run('UPDATE amulets SET hung_at = ? WHERE id = ?', new Date(Date.now() - ms).toISOString(), x1); since(6 * 60000);
+  assert.equal((await today()).undoUntil, null); assert.equal((await X('POST', `/api/amulets/${x1}/down`)).data.error, 'too_late', '节日福袋也是过了 5 分钟不能收');
   const own = Number(db.run("INSERT INTO amulets(user_id, month, wish, way, minutes, style, look, design, created_at) VALUES(?, '2026-12', '平安', 'deed', 0, 'deed', '{}', 'cloud', '2026-11-01T00:00:00.000Z')", sid).lastInsertRowid);
   assert.equal((await X('POST', `/api/amulets/${own}/hang`)).data.hanging.id, own, '节日福袋不挡自己挂');
   // 自己挂的：5 分钟内能取下，算没挂过、加分也去掉、能再挂；过了 5 分钟就不能取了

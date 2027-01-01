@@ -1719,10 +1719,10 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   // 以前换的福袋没有款式，算成姻缘款
   const designOf = (a) => a.design || PZ.everyday['姻缘'];
   const statusOf = (a) => (!a.hung_at ? 'ready' : a.expires_at <= nowIso() ? 'used' : a.down_at ? 'ready' : 'on');
-  // 挂错了可以反悔：挂上 undo_minutes 分钟内取下，算没用过；节日福袋另有一天内随时收回
-  const undoUntil = (a) => { if (statusOf(a) !== 'on' || a.box === 'holiday') return null; const t = new Date(Date.parse(a.hung_at) + PZ.undo_minutes * 60000).toISOString(); return t > nowIso() ? t : null; };
+  // 挂错了可以反悔：挂上 undo_minutes 分钟内取下，算没用过。节日福袋自己挂上的，也是这几分钟内能收回去
+  const undoUntil = (a) => { if (statusOf(a) !== 'on') return null; const t = new Date(Date.parse(a.hung_at) + PZ.undo_minutes * 60000).toISOString(); return t > nowIso() ? t : null; };
   const giftFrom = (a) => (a.box === 'gift' ? (db.get('SELECT from_name, note FROM pouch_gifts WHERE id = ?', Number(a.box_key)) || { from_name: '', note: '' }) : null);
-  const amuletOut = (a) => ({ ...(a.box === 'gift' ? (({ from_name, note }) => ({ from: from_name, note }))(giftFrom(a)) : {}), id: a.id, month: a.month, wish: a.wish, way: a.way, minutes: a.minutes, style: a.style, look: JSON.parse(a.look), design: designOf(a), kind: KIND[designOf(a)] || 'everyday', bonus: PZ.bonus[KIND[designOf(a)] || 'everyday'] ?? PZ.bonus.everyday,
+  const amuletOut = (a) => ({ ...(a.box === 'gift' ? (({ from_name, note }) => ({ from: from_name, note }))(giftFrom(a)) : {}), id: a.id, month: a.month, wish: a.wish, way: a.way, minutes: a.minutes, style: a.style, look: JSON.parse(a.look), design: designOf(a), words: a.words || '', kind: KIND[designOf(a)] || 'everyday', bonus: PZ.bonus[KIND[designOf(a)] || 'everyday'] ?? PZ.bonus.everyday,
     status: statusOf(a), undoUntil: undoUntil(a), hungDay: a.hung_at ? bjDay(new Date(a.hung_at)) : null, expiresAt: a.expires_at || null, createdAt: a.created_at });
   // 福袋给当天运势加分：挂上的那一天（按挂上时间算），这一天挂过的福袋里取最高的一个；普通 2、节气 3、节日 2、特别款 5（content/amulets.json bonus）
   // 今天页、周条、月历、月度回顾都用它，所以同一天在哪儿看都是同一个分。返回 { 'YYYY-MM-DD': { n, design, kind } }
@@ -1789,7 +1789,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   route('POST', '/api/pouches/open', async ({ req }) => openPouch(requireUser(req)));
 
   // ----- 送好运锦囊：专属会员每周多得一个，只能送人，这一周（到周日）不送就没了、不攒到下周；对方打开就是一个福袋（照常抽款式），收纳架上记着是谁送的 -----
-  const GIFT_NAME = 24, GIFT_NOTE = 80;
+  const GIFT_NAME = 24, GIFT_NOTE = 80, oneLine = (s, max) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
   const giftWeek = (u) => { if (!paidPlus(u)) return null; db.run('INSERT OR IGNORE INTO pouch_gifts(from_id, week, created_at) VALUES(?,?,?)', u.id, monday(), nowIso()); return db.get('SELECT * FROM pouch_gifts WHERE from_id = ? AND week = ?', u.id, monday()); };
   const nameOfUser = (id) => { const f = db.get('SELECT * FROM users WHERE id = ?', id); return f ? shownName(f) : ''; };
   // 收到的、还没打开的（先到的先开）
@@ -1797,7 +1797,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   function giftState(u) {
     const g = giftWeek(u);
     return { member: paidPlus(u), next: dayAdd(monday(), 7), last: dayAdd(monday(), 6), waiting: giftsWaiting(u),
-      mine: g ? { sent: !!g.sent_at, to: g.to_id ? nameOfUser(g.to_id) : null, claimed: !!g.claimed_at, opened: !!g.amulet_id, token: g.sent_at && !g.claimed_at ? g.token : null, from: g.from_name || u.nickname || '' } : null,
+      mine: g ? { sent: !!g.sent_at, to: g.to_id ? nameOfUser(g.to_id) : null, claimed: !!g.claimed_at, opened: !!g.amulet_id, token: g.sent_at && !g.claimed_at ? g.token : null, from: g.from_name || u.nickname || '', note: g.note } : null,
       friends: g && !g.sent_at ? db.all(`SELECT CASE WHEN a = ? THEN b ELSE a END id FROM friend_links WHERE a = ? OR b = ?
         UNION SELECT invitee_id FROM invites WHERE inviter_id = ? UNION SELECT inviter_id FROM invites WHERE invitee_id = ?`, u.id, u.id, u.id, u.id, u.id)
         .map((r) => db.get("SELECT id, nickname, username FROM users WHERE id = ? AND status = 'active'", r.id)).filter(Boolean).map((f) => ({ id: f.id, name: shownName(f) })) : [] };
@@ -1809,7 +1809,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     if (!paidPlus(u)) throw new HttpError(402, '送好运锦囊是专属会员的功能', { error: 'need_plus' });
     const g = giftWeek(u);
     if (g.sent_at) throw new HttpError(409, '这周的好运锦囊已经送出去了', { error: 'sent' });
-    const from = String(body.from || '').replace(/\s+/g, ' ').trim().slice(0, GIFT_NAME), note = String(body.note || '').replace(/\s+/g, ' ').trim().slice(0, GIFT_NOTE);
+    const from = oneLine(body.from, GIFT_NAME), note = oneLine(body.note, GIFT_NOTE);
     if (!from) throw bad('写上你的名字，TA 才知道是谁送的');
     let to = null;
     if (body.to != null) {
@@ -1821,6 +1821,15 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     db.run('UPDATE pouch_gifts SET from_name = ?, note = ?, to_id = ?, token = ?, sent_at = ?, claimed_at = ? WHERE id = ?', from, note, to, crypto.randomBytes(12).toString('base64url'), nowIso(), to ? nowIso() : null, g.id);
     if (from !== u.nickname && !u.nickname) db.run('UPDATE users SET nickname = ? WHERE id = ? AND nickname = ?', from, u.id, '');
     return giftState(db.get('SELECT * FROM users WHERE id = ?', u.id));
+  });
+  // 送出以后改署名和祝福：对方打开之前都行。链接页和对方收到的那张卡读的是同一行，改完就是新的
+  route('POST', '/api/gifts/edit', async ({ req, body }) => {
+    const u = requireUser(req), g = giftWeek(u);
+    if (!g?.sent_at) throw new HttpError(404, '还没有送出去的锦囊', { error: 'no_gift' });
+    const from = oneLine(body.from, GIFT_NAME);
+    if (!from) throw bad('写上你的名字，TA 才知道是谁送的');
+    if (!db.run('UPDATE pouch_gifts SET from_name = ?, note = ? WHERE id = ? AND amulet_id IS NULL', from, oneLine(body.note, GIFT_NOTE), g.id).changes) throw new HttpError(409, '对方已经打开了，祝福不能再改', { error: 'opened', gifts: giftState(u) });
+    return giftState(u);
   });
   // 链接上的：谁送的、写了什么、领过没有（不登录也能看）
   route('GET', '/api/gifts/link/:token', async ({ params }) => {
@@ -1868,19 +1877,25 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     if (statusOf(a) !== 'ready') throw new HttpError(409, '这个福袋已经用过了', { error: 'used' });
     const cur = hangingOf(u);
     if (cur && cur.kind !== 'holiday') throw new HttpError(409, '今天已经挂着一个福袋了', { error: 'busy' });
-    if (a.down_at) db.run('UPDATE amulets SET down_at = NULL WHERE id = ?', a.id); // 收回去的节日福袋再挂上，还是到当天结束
+    if (a.down_at) db.run('UPDATE amulets SET down_at = NULL, hung_at = ? WHERE id = ?', nowIso(), a.id); // 收回去的节日福袋再挂上，还是到当天结束
     else db.run('UPDATE amulets SET hung_at = ?, expires_at = ? WHERE id = ? AND hung_at IS NULL', nowIso(), new Date(Date.now() + PZ.hang_hours * 3600000).toISOString(), a.id);
     return { hanging: hangingOf(u) };
   });
-  // 取下：节日福袋当天随时收回收纳架；其他福袋只在挂上 undo_minutes 分钟内，取下后算没挂过
+  // 取下：只在挂上 undo_minutes 分钟内。节日福袋收回收纳架，当天还能再挂；其他福袋取下后算没挂过
   route('POST', '/api/amulets/:id/down', async ({ req, params }) => {
     const u = requireUser(req);
     const a = db.get('SELECT * FROM amulets WHERE id = ? AND user_id = ?', Number(params.id), u.id);
     if (!a || statusOf(a) !== 'on') throw new HttpError(404, 'Pouch not found');
+    if (!undoUntil(a)) throw new HttpError(409, '挂上超过 5 分钟，不能取下了', { error: 'too_late' });
     if (a.box === 'holiday') db.run('UPDATE amulets SET down_at = ? WHERE id = ?', nowIso(), a.id);
-    else if (undoUntil(a)) db.run('UPDATE amulets SET hung_at = NULL, expires_at = NULL WHERE id = ?', a.id);
-    else throw new HttpError(409, '挂上超过 5 分钟，不能取下了', { error: 'too_late' });
+    else db.run('UPDATE amulets SET hung_at = NULL, expires_at = NULL WHERE id = ?', a.id);
     return { hanging: hangingOf(u) };
+  });
+  // 在自己的福袋上写一句祝福，随时能改，也能清空
+  route('POST', '/api/amulets/:id/words', async ({ req, params, body }) => {
+    const u = requireUser(req), words = oneLine(body.words, GIFT_NOTE);
+    if (!db.run('UPDATE amulets SET words = ? WHERE id = ? AND user_id = ?', words, Number(params.id), u.id).changes) throw new HttpError(404, 'Pouch not found');
+    return { words };
   });
   const luckGate = (u) => {
     if (!u.birth_date) throw new HttpError(409, '请先填写出生信息', { error: 'need_birth' });

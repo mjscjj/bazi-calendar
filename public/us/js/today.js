@@ -6,7 +6,7 @@ import { mid } from './artsize.js';
 // Yesterday's page waits at the top to be torn off — or ignored.
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, t, zh, LOCALE, byGz, signName, art, elStyle, elOf, stemOf,
-  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, openHelp, helpButton, shareLink } from './core.js';
+  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, closeSheet, openHelp, helpButton, shareLink } from './core.js';
 import { needAccount, dayJoin, dayWhy } from './onboard.js';
 import { gated, dayShut, openGate, wireJoin, LOCK } from './gate.js';
 import { yearCard, yearAgain, playYear } from './yearcard.js';
@@ -301,8 +301,7 @@ function renderBelow(x) {
     $('.askwrap', below)?.before(updates); bindAskBox(below);
     return;
   }
-  $('.pz-today', below)?.remove();
-  if (isToday && hung()) below.insertAdjacentHTML('afterbegin', hungHtml(hung(), x));
+  drawHung();
   updates.innerHTML = `
     ${isToday ? checkinHtml(td, night) : ''}
     <div id="peopleSlot"></div><div id="promoSlot"></div>
@@ -313,7 +312,6 @@ function renderBelow(x) {
     </div>`;
   if (showAsk && !ask) { bindAskBox(below); if (S.me) petStatus(); }
   if (isToday) { wireTonight(); wireCheckin(td); }
-  $('#pzDown')?.addEventListener('click', () => takeDown(hung()));
   $('#tmr')?.addEventListener('click', () => { go(addDays(today, 1), 1); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#backToday')?.addEventListener('click', () => { go(today, -1); scrollTo({ top: 0, behavior: 'smooth' }); });
   if (extrasHtml != null) { $('#peopleSlot').innerHTML = extrasHtml.people; $('#promoSlot').innerHTML = extrasHtml.promo; wireExtras(); }
@@ -321,20 +319,53 @@ function renderBelow(x) {
 
 // ---------- the lucky pouch hanging on today's card for 24 hours, and one small thing to do with it; the day you hang it gets a few points (2, 3 for a season pouch, 5 for a special one) ----------
 const hung = () => { const h = S.today?.luck?.hanging; return h && Date.parse(h.expiresAt) > Date.now() ? h : null; };
-// a holiday pouch hangs itself; you can put it away before the day is over (and hang it again from the shelf).
-// Any other pouch can come down in its first few minutes, as if it was never hung (and its points go too)
+// any pouch can come down in its first few minutes: a holiday one, which hangs itself, goes to the shelf and can be hung again that day;
+// the others are as if never hung (and their points go too). After that the button is gone
 const canUndo = (h) => h && h.undoUntil && Date.parse(h.undoUntil) > Date.now();
 async function takeDown(h) {
   if (!h) return;
   try { S.today.luck.hanging = (await api('POST', `amulets/${h.id}/down`)).hanging; track('us_luck_down', { design: h.design, kind: h.kind }); toast(h.kind === 'holiday' ? t('It’s on your shelf. You can hang it again today.') : t('It’s back on your shelf, unused.')); pageToday(sel === localDay() ? null : sel); } // the day's score loses the pouch's points, so reload it
   catch (e) { toast(e?.data?.error === 'too_late' ? t('It’s been hanging over 5 minutes, so it stays.') : t("Couldn't do that. Try again.")); }
 }
-const hangHtml = (h) => `<a class="pz-hang" href="#/oracle?tab=grow" aria-label="${esc(pouchName(h.design))}"><img src="art/luck/pouches/${h.design}.webp" alt=""><span>${timeLeft(h.expiresAt)}</span></a>`;
-function hungHtml(h, x) {
-  const P = S.C.pouches, f = P.focus[h.wish], best = x?.day ? bestHour(x.day) : null;
-  const tip = P.tips[h.design] || (f ? `${best ? f[0] + (zh ? '：' + hourRange(best.i) + '。' : ': ' + hourRange(best.i) + '. ') : ''}${f[1]}` : '');
-  const hol = h.kind === 'holiday';
-  return `<div class="card pz-today"><a href="#/oracle?tab=grow"><img src="art/luck/pouches/${h.design}.webp" alt=""><div><b>${hol ? t('Your {name} is here for the day', { name: esc(pouchName(h.design)) }) : t('Your {name} is with you', { name: esc(pouchName(h.design)) })}</b><p>${esc(tip)}</p></div></a>${hol ? `<button type="button" id="pzDown">${t('Put it on the shelf')}</button>` : canUndo(h) ? `<button type="button" id="pzDown" title="${esc(t('Within 5 minutes of hanging'))}">${t('Take it down')}</button>` : ''}</div>`;
+const hangHtml = (h) => `<button type="button" class="pz-hang" aria-label="${esc(pouchName(h.design))}"><img src="art/luck/pouches/${h.design}.webp" alt=""><span>${timeLeft(h.expiresAt)}</span></button>`;
+const pouchTip = (h) => {
+  const P = S.C.pouches, x = dayOf(localDay()), f = P.focus[h.wish], best = x?.day ? bestHour(x.day) : null;
+  return P.tips[h.design] || (f ? `${best ? f[0] + (zh ? '：' + hourRange(best.i) + '。' : ': ' + hourRange(best.i) + '. ') : ''}${f[1]}` : '');
+};
+const downHtml = (h) => (canUndo(h) ? `<button type="button" class="pz-down" title="${esc(t('Within 5 minutes of hanging'))}">${h.kind === 'holiday' ? t('Put it on the shelf') : t('Take it down')}</button>` : '');
+// the card below the day: it can be closed (kept per pouch, on this device); the pouch itself keeps hanging, and a tap on it opens the same words
+function hungHtml(h) {
+  if (store.get('pouchShut') === h.id) return '';
+  return `<div class="card pz-today"><button type="button" class="pz-shut" aria-label="${t('Close')}">×</button>
+    <div class="pz-row"><img src="art/luck/pouches/${h.design}.webp" alt=""><div><b>${h.kind === 'holiday' ? t('Your {name} is here for the day', { name: esc(pouchName(h.design)) }) : t('Your {name} is with you', { name: esc(pouchName(h.design)) })}</b><p>${esc(pouchTip(h))}</p>
+    <div class="pz-acts"><button type="button" class="pz-write">${h.words ? t('See my blessing') : t('Write a blessing')}</button>${downHtml(h)}</div></div></div></div>`;
+}
+function drawHung() {
+  $('#below .pz-today')?.remove();
+  const h = sel === localDay() && !gated() ? hung() : null; if (!h) return;
+  $('#below')?.insertAdjacentHTML('afterbegin', hungHtml(h));
+  const c = $('#below .pz-today'); if (!c) return;
+  $('.pz-shut', c).addEventListener('click', () => { store.set('pouchShut', h.id); c.remove(); toast(t('Tap the hanging pouch to open it again.')); });
+  $('.pz-row', c).addEventListener('click', (e) => { if (!e.target.closest('.pz-down')) wordsSheet(h); }); // anywhere on the card; what was written only shows inside
+  $('.pz-down', c)?.addEventListener('click', () => takeDown(h));
+}
+document.addEventListener('click', (e) => { const h = e.target.closest?.('.pz-hang') && hung(); if (h) wordsSheet(h); }); // the day card is redrawn often, so listen once here
+// what you wrote on the hanging pouch: write it, change it, or clear it
+function wordsSheet(h) {
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><img class="pz-big" src="art/luck/pouches/${h.design}.webp" alt=""><p class="pz-name">${esc(pouchName(h.design))}</p>
+    <p class="lk-c small">${esc(pouchTip(h))}</p>
+    <textarea class="input lk-text" id="pzText" maxlength="80" aria-label="${t('Write a blessing')}" placeholder="${t('A blessing for you, or for someone you love')}">${esc(h.words || '')}</textarea>
+    <button class="btn block lk-btn" id="pzSave">${t('Save')}</button>
+    <div class="pz-foot">${downHtml(h)}<a href="#/oracle?tab=grow">${t('My shelf')} ›</a></div>`, 'lkpanel pz-panel pz-wordsheet');
+  $('.pz-wordsheet .pz-down')?.addEventListener('click', () => { closeSheet(); takeDown(h); });
+  $('.pz-foot a').addEventListener('click', () => closeSheet());
+  $('#pzSave').addEventListener('click', async () => {
+    const b = $('#pzSave'), had = !!h.words; b.disabled = true;
+    try {
+      h.words = (await api('POST', `amulets/${h.id}/words`, { words: $('#pzText').value })).words;
+      track('us_pouch_words', { design: h.design, edit: had, empty: !h.words }); closeSheet(); drawHung(); toast(h.words ? t('It’s in your pouch ✦') : t('Saved'));
+    } catch { b.disabled = false; toast(t("Couldn't do that. Try again.")); }
+  });
 }
 
 // ---------- check in: how you feel (any time, up to 3 moods and what's behind them) and, from 6 PM, how the day went ----------
@@ -477,7 +508,7 @@ let lastSlot = hourNow();
 setInterval(() => { // the pouch's countdown; it comes down when its 24 hours are over
   const el = $('.pz-hang'); if (!el) return;
   const h = hung(); if (h) el.querySelector('span').textContent = timeLeft(h.expiresAt); else { renderDay(false); $('.pz-today')?.remove(); }
-  if (h && h.kind !== 'holiday' && !canUndo(h)) $('#pzDown')?.remove(); // the undo window has closed
+  if (h && !canUndo(h)) $$('.pz-down').forEach((b) => b.remove()); // the undo window has closed
 }, 30000);
 setInterval(() => {
   const s = new Date().getHours() === 23 ? 'late' : hourNow();

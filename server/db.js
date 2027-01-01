@@ -518,6 +518,7 @@ const COLUMNS = [
   ['amulets', 'down_at', 'TEXT'], // 节日福袋被用户提前收回收纳架的时刻；当天结束前还能再挂上
   ['amulets', 'box', 'TEXT'], // holiday：节日当天自动得到的，box_key 是那天的日期；lucky / turn / season 是以前的特殊盲盒（2026-12 停用），只留旧记录
   ['amulets', 'box_key', 'TEXT'],
+  ['amulets', 'words', "TEXT NOT NULL DEFAULT ''"], // 用户写在福袋上的一句祝福，随时能改
   ['users', 'amulet_credits', 'INTEGER NOT NULL DEFAULT 0'],
   ['orders', 'product', "TEXT NOT NULL DEFAULT 'member'"],
   ['orders', 'qty', 'INTEGER NOT NULL DEFAULT 1'],

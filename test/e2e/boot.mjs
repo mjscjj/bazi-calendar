@@ -41,7 +41,7 @@ try {
   { // the very first opening says what Flow Day is and stays about 3 s; later ones go at once, with your own portrait on the calendar
     const p = await open({ first: true, guest: true }); await p.goto(base + '/?lang=en', { waitUntil: 'commit' }); await p.waitForSelector('#bootHi h1'); const t0 = Date.now();
     assert.match(await p.textContent('#bootHi h1'), /guide\s*to Chinese luck/); assert.equal(await p.locator('#bootHi .bh-pic img').count(), 5); await gone(p); const ms = Date.now() - t0; assert.ok(ms > 2300 && ms < 6000, `${ms} ms`);
-    await p.reload({ waitUntil: 'commit' }); const t1 = Date.now(); await p.waitForSelector('#bootHi .bh-pic img.bh-own', { state: 'attached' }); assert.match(await p.getAttribute('#bootHi .bh-pic img.bh-own', 'src'), /jiazi/); await gone(p); assert.ok(Date.now() - t1 < 2500);
+    await p.reload({ waitUntil: 'commit' }); const t1 = Date.now(); assert.match(await (await p.waitForFunction(() => document.querySelector('#bootHi .bh-pic img.bh-own')?.getAttribute('src'))).jsonValue(), /jiazi/); /* read in one go: this screen is gone in a moment */ await gone(p); assert.ok(Date.now() - t1 < 2500);
     assert.deepEqual(p.errors, []); await p.context().close(); step('first opening');
   }
   { // a fast start: the page is not drawn before the loading picture has had its frame (the splash would lift on an empty view)
