@@ -147,8 +147,9 @@ export async function inviteSheet() {
   const p = you(), url = shareLink(`i/${code}`, 'invite');
   const text = t("I'm {sign} — {name}. What painting do we make together?", { sign: zh ? p.cn : aSign(p), name: p.name });
   track('us_invite', { sign: p.slug });
-  if (canNativeShare() && await nativeShare({ text, url })) return;
-  if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (x) { if (x.name === 'AbortError') return; } }
+  // the link alone, as in luck.js shareGift: one message, and the preview says the rest
+  if (canNativeShare() && await nativeShare({ url })) return;
+  if (navigator.share) { try { await navigator.share({ url }); return; } catch (x) { if (x.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(`${text} ${url}`); toast(t('Link copied — paste it to a friend')); } catch { prompt(t('Copy this link'), url); }
 }
 

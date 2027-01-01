@@ -79,7 +79,7 @@ try {
       await p.locator('button', { hasText: /^Invite a friend$/ }).first().click();
       await p.waitForFunction(() => calls.some((c) => c[0] === 'share'));
       const inv = await p.evaluate(() => calls.find((c) => c[0] === 'share')[1]);
-      assert.ok(inv.url.includes('/i/') && inv.text, 'invite shared natively');
+      assert.ok(inv.url.includes('/i/') && !inv.text, 'invite shared natively, as one message: the link alone');
     }
     if (!deny) {
       // nothing for sale in the app while in-app purchase is off: no way to membership, no locked buttons

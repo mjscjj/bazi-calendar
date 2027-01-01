@@ -123,11 +123,12 @@ function drawGifts() {
   $('#giftSend')?.addEventListener('click', sendGift);
   $('#giftLink')?.addEventListener('click', () => shareGift(m.token, m.from));
 }
-const giftUrl = (token) => shareLink(`?gift=${encodeURIComponent(token)}`, 'gift');
+const giftUrl = (token) => shareLink(`s/gift-${encodeURIComponent(token)}`, 'gift');
 async function shareGift(token, from) {
   const url = giftUrl(token), text = t('{name} sent you a lucky pouch on Flow Day. Open it for a little luck ✦', { name: from || t('A friend') });
   track('us_gift_link');
-  try { if (navigator.share) { await navigator.share({ text, url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+  // the link alone: text beside it goes out as a second message, and the link's preview already says who it's from
+  try { if (navigator.share) { await navigator.share({ url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(`${text} ${url}`); toast(t('Link copied. Send it to your friend.')); } catch { prompt(t('Copy this link'), url); }
 }
 // from the members' card: open the giving sheet if this week's pouch is still here, else just show the card

@@ -63,6 +63,12 @@ test('by link: the first one to take it gets it, never the sender; deleting the 
   const r = (await m('POST', '/api/gifts/send', { from: 'Leo' })).data; const tok = r.mine.token;
   assert.ok(tok);
   const pub = await fetch(`${base}/api/gifts/link/${tok}`).then((x) => x.json()); assert.deepEqual([pub.from, pub.taken], ['Leo', false]);
+  // the link's preview says who it's from (never the note), then opens the app with the gift
+  await m('POST', '/api/gifts/edit', { from: 'Leo <b>', note: 'just for you' });
+  for (const [lang, title] of [['', 'Leo &lt;b&gt; sent you a lucky pouch'], ['zh', 'Leo &lt;b&gt;送你一个好运福袋'], ['es', 'Leo &lt;b&gt; te envió una bolsita de la suerte']]) {
+    const res = await fetch(`${base}/s/gift-${tok}?utm_source=share${lang && '&lang=' + lang}`), h = await res.text();
+    assert.equal(res.status, 200); assert.ok(h.includes(`og:title" content="${title}"`), h.slice(0, 900)); assert.match(h, /og-gift\.jpg/); assert.ok(h.includes('gift=' + tok)); assert.ok(h.includes('utm_source=share')); assert.ok(!h.includes('just for you'));
+  }
   assert.equal((await m('POST', `/api/gifts/link/${tok}/claim`)).status, 409, 'not your own');
   assert.equal((await a('POST', `/api/gifts/link/${tok}/claim`)).status, 200);
   assert.equal((await b('POST', `/api/gifts/link/${tok}/claim`)).status, 409, 'already taken');

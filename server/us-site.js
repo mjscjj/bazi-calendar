@@ -487,6 +487,13 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
         const name = say(lg, y[0], y[1], y[2]);
         return sharePage(req, hz(lg, say(lg, `My 2027 card: ${name}`, `我的 2027 是「${name}」`, `Mi carta de 2027: ${name}`)), hz(lg, say(lg, 'Ten cards. One is yours. Which one are you?', '一共十张，有一张是你的。你抽到哪一张？', 'Diez cartas. Una es tuya. ¿Cuál eres tú?')), `${homePath}art/year/og-${m[1]}.jpg`, `${homePath}${q}#/year?c=${m[1]}`, null, lg);
       }
+      // 送出去的福袋：预览里写是谁送的，不写祝福（打开才看得到）；打开后还是应用里的 ?gift=
+      m = p.match(/^\/s\/gift-([A-Za-z0-9_-]{10,40})\/?$/);
+      if (m) {
+        const g = db.get('SELECT from_name FROM pouch_gifts WHERE token = ? AND sent_at IS NOT NULL', m[1]), who = g?.from_name || say(lg, 'A friend', hz(lg, '一位朋友'), 'Alguien');
+        return sharePage(req, say(lg, `${who} sent you a lucky pouch`, `${who}${hz(lg, '送你一个好运福袋')}`, `${who} te envió una bolsita de la suerte`),
+          hz(lg, say(lg, 'Shake it open and see which one you get.', '摇一摇，看看你开出哪一款。', 'Agítala y descubre cuál te toca.')), `${homePath}art/luck/og-gift.jpg`, `${homePath}${q ? q + '&' : '?'}gift=${m[1]}`, null, lg);
+      }
       m = p.match(/^\/i\/([A-Za-z0-9]{4,12})\/?$/);
       if (m) {
         const inv = db.get("SELECT * FROM users WHERE invite_code = ? AND status = 'active'", m[1].toUpperCase());
