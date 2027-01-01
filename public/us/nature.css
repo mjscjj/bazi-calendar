@@ -823,6 +823,7 @@ div.pz-today { position:relative; background:color-mix(in srgb, #fbe3cf 55%, var
 .pz-today .pz-shut { position:absolute; top:4px; right:4px; width:40px; height:40px; border:0; background:none; color:var(--ink-3); font:400 22px/1 var(--sans); cursor:pointer; }
 .pz-today .pz-row { cursor:pointer; } .pz-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; } .pz-acts button { position:relative; height:30px; padding:0 13px; border:0; border-radius:99px; background:var(--card); color:var(--ink-2); font:700 12.5px/1 var(--sans); white-space:nowrap; cursor:pointer; } .pz-acts button::after { content:""; position:absolute; inset:-6px -3px; } .pz-acts .pz-write { background:#d9733f; color:#fff; } [data-theme=dark] .pz-acts .pz-write { background:#b4562a; }
 .pz-foot button { flex:1; min-height:40px; padding:6px 10px; border:0; border-radius:99px; color:var(--ink); font:800 13px/1.2 var(--sans); cursor:pointer; }
+.pz-shelf .given img { display:block; width:100%; object-fit:contain; } .pz-shelf .given.wait { opacity:.55; }
 .pz-foot { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:12px; } .pz-foot button { background:var(--bg-2, #8881); } .pz-foot a { flex:1; padding:12px 4px; text-align:center; color:var(--ink-2); font:700 13px/1.2 var(--sans); text-decoration:none; }
 @media (prefers-reduced-motion: reduce) { .pz-shakeme, .pz-burst i, .pz-rays, .pz-reveal, .pz-hang { animation:none !important; } }
 

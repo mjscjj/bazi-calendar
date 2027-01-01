@@ -1794,10 +1794,13 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   const nameOfUser = (id) => { const f = db.get('SELECT * FROM users WHERE id = ?', id); return f ? shownName(f) : ''; };
   // 收到的、还没打开的（先到的先开）
   const giftsWaiting = (u) => db.all('SELECT id, from_name, note, sent_at FROM pouch_gifts WHERE to_id = ? AND amulet_id IS NULL ORDER BY id', u.id).map((g) => ({ id: g.id, from: g.from_name, note: g.note, at: g.sent_at }));
+  // 送出去的福袋后来怎样：谁领了、打开没有、开出哪一款
+  const givenOut = (g) => { const a = g.amulet_id && db.get('SELECT * FROM amulets WHERE id = ?', g.amulet_id); return { id: g.id, to: g.to_id ? nameOfUser(g.to_id) : null, opened: !!g.amulet_id, design: a ? designOf(a) : null, at: g.sent_at }; };
+  const giftsGiven = (u) => db.all('SELECT * FROM pouch_gifts WHERE from_id = ? AND sent_at IS NOT NULL ORDER BY id DESC LIMIT 12', u.id).map(givenOut);
   function giftState(u) {
     const g = giftWeek(u);
-    return { member: paidPlus(u), next: dayAdd(monday(), 7), last: dayAdd(monday(), 6), waiting: giftsWaiting(u),
-      mine: g ? { sent: !!g.sent_at, to: g.to_id ? nameOfUser(g.to_id) : null, claimed: !!g.claimed_at, opened: !!g.amulet_id, token: g.sent_at && !g.claimed_at ? g.token : null, from: g.from_name || u.nickname || '', note: g.note } : null,
+    return { member: paidPlus(u), next: dayAdd(monday(), 7), last: dayAdd(monday(), 6), waiting: giftsWaiting(u), given: giftsGiven(u),
+      mine: g ? { sent: !!g.sent_at, to: g.to_id ? nameOfUser(g.to_id) : null, claimed: !!g.claimed_at, opened: !!g.amulet_id, design: givenOut(g).design, token: g.sent_at && !g.claimed_at ? g.token : null, from: g.from_name || u.nickname || '', note: g.note } : null,
       friends: g && !g.sent_at ? db.all(`SELECT CASE WHEN a = ? THEN b ELSE a END id FROM friend_links WHERE a = ? OR b = ?
         UNION SELECT invitee_id FROM invites WHERE inviter_id = ? UNION SELECT inviter_id FROM invites WHERE invitee_id = ?`, u.id, u.id, u.id, u.id, u.id)
         .map((r) => db.get("SELECT id, nickname, username FROM users WHERE id = ? AND status = 'active'", r.id)).filter(Boolean).map((f) => ({ id: f.id, name: shownName(f) })) : [] };

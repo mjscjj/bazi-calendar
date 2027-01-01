@@ -115,9 +115,10 @@ function drawGifts() {
   const next = fmt(gifts.next, 'md');
   const left = Math.max(0, Math.round((Date.parse(gifts.last) - Date.parse(localDay())) / 864e5));
   const line = !m.sent ? `${t('Members get one extra pouch a week, just for giving. Send a friend some luck.')}<em class="gift-due">${left === 0 ? t('Send it today. It doesn’t carry over to next week.') : t('Send it by Sunday, {date}. It doesn’t carry over to next week.', { date: fmt(gifts.last, 'md') })}</em>`
-    : m.to ? t('Sent to {name} ✦ A new one comes Monday, {date}.', { name: esc(m.to), date: next })
+    : m.opened ? `${giftOpened({ to: m.to, design: m.design })} ${t('A new one comes Monday, {date}.', { date: next })}`
+    : m.to ? t('{name} has it, and hasn’t opened it yet.', { name: esc(m.to) })
       : m.claimed ? t('Your friend took it ✦ A new one comes Monday, {date}.', { date: next }) : t('Your link is ready. The first friend to open it gets the pouch.');
-  out.innerHTML = `<div class="gift-out${m.sent ? ' sent' : ''}"><span class="gift-pic"><img src="${GIFT}" alt="">${m.sent ? '<i>✓</i>' : ''}</span><div><small>✦ ${t('Signature · only for giving')}</small><b>${m.sent ? t('This week’s luck is on its way') : t('A pouch to give away')}</b><span>${line}</span></div>
+  out.innerHTML = `<div class="gift-out${m.sent ? ' sent' : ''}"><span class="gift-pic"><img src="${GIFT}" alt="">${m.sent ? '<i>✓</i>' : ''}</span><div><small>✦ ${t('Signature · only for giving')}</small><b>${m.opened ? t('This week’s luck has landed') : m.sent ? t('This week’s luck is on its way') : t('A pouch to give away')}</b><span>${line}</span></div>
     ${!m.sent ? `<button type="button" class="gift-go" id="giftSend">${t('Send luck')}</button>` : m.opened ? '' : `<span class="gift-acts">${m.token ? `<button type="button" class="gift-go" id="giftLink">${t('Share link')}</button>` : ''}<button type="button" class="gift-go ghost" id="giftEdit">${m.note ? t('Edit note') : t('Write a note')}</button></span>`}</div>`;
   $('#giftEdit')?.addEventListener('click', editGift);
   $('#giftSend')?.addEventListener('click', sendGift);
@@ -258,7 +259,7 @@ function shelfSheet() {
   const known = new Set([...shelf.everyday, ...shelf.season.map((x) => x.key), ...shelf.holiday.map((x) => x.key), ...shelf.lucky]), old = Object.keys(owned).filter((k) => !known.has(k));
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h2 lk-h">${t('My shelf')}</h2>
     <div class="pz-sum"><div><b>${charms.length}</b><small>${t('in all')}</small></div><div><b>${count('ready')}</b><small>${t('ready')}</small></div><div><b>${count('on')}</b><small>${t('hanging')}</small></div><div><b>${count('used')}</b><small>${t('used')}</small></div></div>
-    ${charms.some((c) => c.way === 'gift') ? fromFriends() : ''}
+    ${charms.some((c) => c.way === 'gift') ? fromFriends() : ''}${toFriends()}
     ${group(t('Everyday'), found(shelf.everyday), [...shelf.everyday, ...old].map((k) => [k, t('not found yet')]))}
     ${group(t('Micro-seasons'), found(shelf.season.map((x) => x.key)), shelf.season.map((x) => [x.key, x.now || zh ? when(x) : span(x)]), nowHtml)}
     ${group(t('Holidays'), found(shelf.holiday.map((x) => x.key)), shelf.holiday.map((x) => [x.key, x.now ? t('today') : x.date ? mdShort(x.date) : '']), `<p class="rn">${t('Open Flow Day on the day and it hangs itself on Today.')}</p>`)}
@@ -272,6 +273,15 @@ function fromFriends() {
     `<div>${esc(dname(c.design))}<small>${t('from {name}', { name: esc(c.from || t('a friend')) })}</small></div>`]);
   for (let i = 0; i < cells.length; i += 4) rows.push(`<div class="rk">${cells.slice(i, i + 4).map((x) => x[0]).join('')}</div><div class="rl">${cells.slice(i, i + 4).map((x) => x[1]).join('')}</div>`);
   return `<div class="rh"><b>${t('From friends')}</b><span>${g.length ? t('{n} received', { n: g.length }) : ''}</span></div>${g.length ? rows.join('') : `<p class="rn">${t('When a friend sends you a lucky pouch, it shows up here with their name.')}</p>`}`;
+}
+const giftOpened = (g) => (g.design ? t('{name} opened it and got a {pouch} ✦', { name: esc(g.to || t('A friend')), pouch: esc(pouchName(g.design)) }) : t('{name} opened it ✦', { name: esc(g.to || t('A friend')) }));
+// pouches you gave away: who has each one, and which one they shook out
+function toFriends() {
+  const g = gifts?.given || [], rows = []; if (!g.length) return '';
+  const cells = g.map((c) => [`<div class="given${c.opened ? '' : ' wait'}"><img src="${c.design ? art(c.design) : GIFT}" alt="" loading="lazy"></div>`,
+    `<div>${c.to ? esc(c.to) : t('By link')}<small>${c.opened ? (c.design ? t('got {pouch}', { pouch: esc(dname(c.design)) }) : t('opened')) : c.to ? t('not opened yet') : t('not taken yet')}</small></div>`]);
+  for (let i = 0; i < cells.length; i += 4) rows.push(`<div class="rk">${cells.slice(i, i + 4).map((x) => x[0]).join('')}</div><div class="rl">${cells.slice(i, i + 4).map((x) => x[1]).join('')}</div>`);
+  return `<div class="rh"><b>${t('Given to friends')}</b><span>${t('{n} sent', { n: g.length })}</span></div>${rows.join('')}`;
 }
 // tap a pouch you have: see it, and hang it on Today
 function pouchSheet(k, back = false) {

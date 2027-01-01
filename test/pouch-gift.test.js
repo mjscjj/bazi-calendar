@@ -111,3 +111,14 @@ test('every share link gives the page it jumps to its own title, on the site wit
     }
   } finally { s2.closeAllConnections?.(); s2.close(); }
 });
+
+test('the sender can see who took each pouch, and what they got once it is open', async () => {
+  const m = await person('gift-news@example.com', true), a = await person('gift-news-a@example.com');
+  const tok = (await m('POST', '/api/gifts/send', { from: 'Leo' })).data.mine.token;
+  const state = async (c = m) => { const g = (await c('GET', '/api/gifts')).data; return [g.given.map((x) => [x.to, x.opened, x.design]), g.mine?.design]; };
+  assert.deepEqual(await state(), [[[null, false, null]], null], 'nobody took it yet');
+  await a('POST', `/api/gifts/link/${tok}/claim`);
+  const [[[to, opened]]] = await state(); assert.ok(to); assert.equal(opened, false); assert.deepEqual((await state(a))[0], [], 'only what you sent yourself');
+  const id = (await a('GET', '/api/gifts')).data.waiting[0].id, o = (await a('POST', `/api/gifts/${id}/open`)).data.amulet;
+  assert.deepEqual(await state(), [[[to, true, o.design]], o.design]);
+});

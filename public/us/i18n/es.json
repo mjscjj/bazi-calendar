@@ -3456,5 +3456,17 @@
  "Your note is updated ✦": "Tu nota está actualizada ✦",
  "Your friend already opened it, so the note can’t change.": "Tu amigo ya la abrió, así que la nota no se puede cambiar.",
  "You wrote this": "Lo escribiste tú",
- "See my blessing": "Ver mi bendición"
+ "See my blessing": "Ver mi bendición",
+ "This week’s luck has landed": "La suerte de esta semana ya llegó",
+ "A new one comes Monday, {date}.": "El lunes {date} llega otra.",
+ "{name} has it, and hasn’t opened it yet.": "{name} ya la tiene y todavía no la abre.",
+ "{name} opened it and got a {pouch} ✦": "{name} la abrió y le tocó: {pouch} ✦",
+ "{name} opened it ✦": "{name} la abrió ✦",
+ "By link": "Por enlace",
+ "got {pouch}": "le tocó {pouch}",
+ "opened": "abierta",
+ "not opened yet": "sin abrir",
+ "not taken yet": "sin reclamar",
+ "Given to friends": "Para tus amigos",
+ "{n} sent": "{n} enviadas"
 }
