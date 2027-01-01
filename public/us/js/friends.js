@@ -1,7 +1,8 @@
 // Friends: your people, how each of you is doing today, and who to reach; the painting each pair makes;
 // inviting; and the pair page after opening a friend's link.
+import { byToday, reachOne, SOON } from './friendorder.js';
 import { mid } from './artsize.js';
-import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen, isMember, plusHidden, upsell } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen, isMember, plusHidden, upsell, localDay } from './core.js';
 import { sendPairCard, sendDayCard } from './share.js';
 import { needAccount } from './onboard.js';
 import { dateField, pickDate } from './pickers.js';
@@ -101,21 +102,19 @@ export async function pageFriends() {
     // the free one is used: the way to add more is membership
     if (!canKin && !isMember() && $('#kinBox')) $('#kinBox').innerHTML = upsell(t('Add up to 50 people by birthday'), 'friends');
     if (!plusHidden() && inviteDays && $('#inviteGift')) { $('#inviteGift').hidden = false; $('#inviteGift').textContent = t('When a friend joins and comes back another day, you both get {n} days of membership.', { n: inviteDays }); }
-    const list = [...kin, ...real]; // Match Profiles you added first, newest on top
+    const list = byToday([...kin, ...real]);
     const ok = list.filter((f) => f.pair);
     if (!$('#flist')) return;
     if (!ok.length && !opened.length) { $('#flist').innerHTML = emptyHtml(); return; }
-    // who to reach today: both of you strong first, then whoever is strongest
-    const ranked = ok.filter((f) => f.today).sort((a, b) => (b.today.them.k + b.today.me.k) - (a.today.them.k + a.today.me.k));
-    const top = ranked[0];
-    if (top && top.today.them.k >= 4) {
+    const top = reachOne(real, Math.floor(Date.parse(localDay()) / 864e5)); // in the server's order, so the turns don't depend on today's
+    if (top) {
       const e = pairEn(top.pair, p.stem, realName(top.name));
-      $('#reach').innerHTML = `<button class="card row-link" style="margin-top:12px" data-f="${list.indexOf(top)}"><img class="thumb" src="${e.art}" alt=""><div><p class="label">${t('Reach out today')}</p><h3 class="h3" style="margin-top:2px">${t('{name} is having a {level} day', { name: esc(nameOf(top)), level: level(top.today.them.k).word.toLowerCase() })}</h3><p class="small" style="margin:2px 0 0">${top.today.me.k >= 4 ? t('So are you — do something together.') : t('A good day to ask them for help.')}</p></div><span class="go">›</span></button>`;
+      $('#reach').innerHTML = `<button class="card reach-card" data-f="${list.indexOf(top)}"><img src="${e.art}" alt="" width="76" height="76"><span><small>${t('Reach out today')}</small><b>${t('{name} is having a {level} day', { name: esc(nameOf(top)), level: level(top.today.them.k).word.toLowerCase() })}</b><em>${top.today.me.k >= 4 ? t('So are you — do something together.') : t('A good day to ask them for help.')}</em></span><i class="go" aria-hidden="true">›</i></button>`;
     }
     $('#flist').innerHTML = (ok.length ? `<div class="card"><div class="sec-h"><h2 class="h3">${t(ok.length === 1 ? '{n} friend' : '{n} friends', { n: ok.length })}</h2></div>${ok.map((f) => { const e = pairEn(f.pair, p.stem, realName(f.name)); return `
       <button class="friend" data-f="${list.indexOf(f)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;padding-left:0;padding-right:0${f === ok[0] ? ';border-top:0' : ''}">
         <img src="${e.art}" alt="" width="56" height="56"><div><h3>${esc(nameOf(f))}<span class="kin-badge${f.kin ? '' : ' inv'}">${f.kin ? t('By birthday') : t('Joined by invite')}</span></h3><p>${esc(e.title)}</p>
-        ${f.today ? `<p class="today2"><em>${t('Today’s score')}</em>${scoreChip(t('Me'), f.today.me)}${scoreChip(nameOf(f), f.today.them)}</p>` : ''}</div>${f.gift ? `<span class="gf-mini" role="button" tabindex="0" data-g="${list.indexOf(f)}" aria-label="${t('Gift guide')}"><img src="art/luck/gift-box.webp" alt="" width="34" height="34">${f.gift.bday && f.gift.bday.in <= 14 ? `<em>${f.gift.bday.in === 0 ? t('Today') : t(f.gift.bday.in === 1 ? '{n} day' : '{n} days', { n: f.gift.bday.in })}</em>` : ''}</span>` : ''}<span class="go">›</span></button>`; }).join('')}</div>` : '') + openedHtml(opened, p, ok.length);
+        ${f.today ? `<p class="today2"><em>${t('Today’s score')}</em>${scoreChip(t('Me'), f.today.me)}${scoreChip(nameOf(f), f.today.them)}</p>` : ''}</div>${f.gift ? `<span class="gf-mini" role="button" tabindex="0" data-g="${list.indexOf(f)}" aria-label="${t('Gift guide')}"><img src="art/luck/gift-box.webp" alt="" width="34" height="34">${f.gift.bday && f.gift.bday.in <= SOON ? `<em>${f.gift.bday.in === 0 ? t('Today') : t(f.gift.bday.in === 1 ? '{n} day' : '{n} days', { n: f.gift.bday.in })}</em>` : ''}</span>` : ''}<span class="go">›</span></button>`; }).join('')}</div>` : '') + openedHtml(opened, p, ok.length);
     $$('[data-f]').forEach((b) => b.addEventListener('click', () => friendSheet(list[+b.dataset.f])));
     $$('[data-g]').forEach((b) => { const go = (e) => { e.stopPropagation(); track('us_gift_from', { at: 'list' }); openGift(list[+b.dataset.g]); }; b.addEventListener('click', go); b.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(e); }); });
     // from the birthday reminder on Today: straight to that friend's guide

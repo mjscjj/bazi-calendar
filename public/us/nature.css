@@ -1169,6 +1169,9 @@ div.pz-today { position:relative; background:color-mix(in srgb, #fbe3cf 55%, var
 /* Match Profiles: add by birthday (members) */
 .kin-add { margin-top:10px; display:flex; align-items:center; justify-content:center; gap:8px; }
 .kin-note { margin:6px 2px 0; text-align:center; }
+button.card.reach-card { display:flex; align-items:center; gap:14px; width:100%; margin-top:16px; padding:14px 16px 14px 14px; text-align:left; background:linear-gradient(120deg, #fff3dc, #fde6d6); border-color:#f3dcc0; }
+.reach-card img { flex:none; width:76px; height:76px; border-radius:18px; object-fit:cover; } .reach-card span { flex:1; min-width:0; display:grid; gap:4px; } .reach-card small { font:800 12.5px/1.3 var(--sans); color:#b4562a; } .reach-card b { font:800 17px/1.35 var(--sans); color:var(--ink); overflow-wrap:anywhere; text-wrap:balance; } .reach-card em { font:600 14px/1.45 var(--sans); color:var(--ink-2); } .reach-card .go { flex:none; font-style:normal; font-size:22px; color:#b4562a; }
+[data-theme=dark] button.card.reach-card { background:linear-gradient(120deg, #43321f, #4a2c22); border-color:#6a4a34; } [data-theme=dark] .reach-card :is(small, .go) { color:#f0a878; }
 .kin-badge { display:inline-block; vertical-align:2px; margin-left:6px; font-size:10.5px; font-weight:700; color:#9a6b1f; background:#f7ead0; padding:2px 7px; border-radius:999px; }
 .kin-del { display:block; margin:16px auto 0; color:var(--ink-3); font-size:13px; }
 [data-theme=dark] .kin-badge { color:#f0cf8e; background:rgba(240,207,142,.14); }
