@@ -196,6 +196,12 @@ addEventListener('sixty:auth', async () => { if (await loadMe() !== 'reload') { 
 
 // a friend's lucky pouch by link (?gift=…), kept until someone signs in: luck.js takes it from there
 function giftLanding() { if (new URLSearchParams(location.search).has('gift') || store.get('giftToken')) import('./js/luck.js').then((m) => m.giftLanding()).catch(() => {}); }
+// came through a share link: pv= only gave the page that link's title (server/us-site.js withPreview), so it goes from the address
+function dropPreview() {
+  const sp = new URLSearchParams(location.search); if (!sp.has('pv')) return;
+  sp.delete('pv'); const rest = sp.toString();
+  try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch {}
+}
 // back from Google, Apple or Facebook (see onboard.js): /?auth=ok|new|young|disabled|fail|cancel|exists|noemail
 function googleReturn() {
   const sp = new URLSearchParams(location.search), a = sp.get('auth'), via = sp.get('via') || '';
@@ -207,5 +213,5 @@ function googleReturn() {
 
 const firstMe = api('GET', 'me'); firstMe.catch(() => {});
 Promise.all([early(lang === 'en' ? 'content.json' : `content.${lang}.json`), loadLang(), window.fdBoot?.styles, window.fdBoot?.painted])
-  .then(async ([c]) => { S.C = c; hzWords(); if (await loadMe(firstMe) !== 'reload') { window.fdBoot?.draw(); googleReturn(); render(); resumeEmailCode(); giftLanding(); } })
+  .then(async ([c]) => { S.C = c; hzWords(); if (await loadMe(firstMe) !== 'reload') { window.fdBoot?.draw(); dropPreview(); googleReturn(); render(); resumeEmailCode(); giftLanding(); } })
   .catch(couldNotLoad);

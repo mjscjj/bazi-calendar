@@ -68,6 +68,9 @@ test('by link: the first one to take it gets it, never the sender; deleting the 
   for (const [lang, title] of [['', 'Leo &lt;b&gt; sent you a lucky pouch'], ['zh', 'Leo &lt;b&gt;送你一个好运福袋'], ['es', 'Leo &lt;b&gt; te envió una bolsita de la suerte']]) {
     const res = await fetch(`${base}/s/gift-${tok}?utm_source=share${lang && '&lang=' + lang}`), h = await res.text();
     assert.equal(res.status, 200); assert.ok(h.includes(`og:title" content="${title}"`), h.slice(0, 900)); assert.match(h, /og-gift\.jpg/); assert.ok(h.includes('gift=' + tok)); assert.ok(h.includes('utm_source=share')); assert.ok(!h.includes('just for you'));
+    // chat apps that follow the jump (WeChat) read the title of the page it lands on: the same words there
+    const to = h.match(/location\.replace\("([^"]+)"\)/)[1]; assert.ok(to.includes('pv=' + encodeURIComponent('/s/gift-' + tok)), to);
+    const page = await fetch(to).then((x) => x.text()); assert.ok(page.includes(`<title>${title}</title>`), page.match(/<title>.*/)?.[0]); assert.ok(page.includes(`og:title" content="${title}"`)); assert.match(page, /og:image" content="[^"]*og-gift\.jpg/); assert.ok(page.includes('id="view"'));
   }
   assert.equal((await m('POST', `/api/gifts/link/${tok}/claim`)).status, 409, 'not your own');
   assert.equal((await a('POST', `/api/gifts/link/${tok}/claim`)).status, 200);
@@ -92,4 +95,19 @@ test('two people who gave a pouch in the same week can both delete their account
   for (const giver of [a, b]) assert.equal((await giver('POST', '/api/me/delete', { password: 'gift-pass12' })).status, 200);
   const list = (await f('GET', '/api/amulets')).data.list.filter((x) => x.way === 'gift');
   assert.deepEqual(list.map((x) => x.from), ['', '']); // the pouches stay, without a name
+});
+
+test('every share link gives the page it jumps to its own title, on the site with its own home page too; anything else leaves the page alone', async () => {
+  const db2 = openDb(':memory:'), s2 = createServer({ db: db2, log: { info() {}, error() {} }, env: { BASE_PATH: '/', US_EDITION: '1', COOKIE_SECURE: '0', PUBLIC_URL: 'https://x.example' } });
+  await new Promise((r) => s2.listen(0, '127.0.0.1', r)); const b2 = `http://127.0.0.1:${s2.address().port}`, get = (u) => fetch(u).then((x) => x.text()), titleOf = (h) => h.match(/<title>([^<]*)/)[1];
+  try {
+    for (const root of [base, b2]) {
+      for (const p of ['/s/jiazi?lang=zh', '/s/2027-captain', '/i/NOPE99?lang=es']) {
+        const h = await get(root + p), to = h.match(/location\.replace\("([^"]+)"\)/)[1]; assert.match(to, /[?&]pv=[^#]*(#|$)/);
+        assert.equal(titleOf(await get(to.replace('https://x.example', root).split('#')[0])), titleOf(h), p);
+      }
+      const plain = await get(root + '/');
+      for (const q of ['?pv=', '?pv=/s/nope', '?pv=/admin', '?pv=%3Cb%3E', '?pv=//evil.example/s/x']) assert.equal(titleOf(await get(root + '/' + q)), titleOf(plain), q);
+    }
+  } finally { s2.closeAllConnections?.(); s2.close(); }
 });

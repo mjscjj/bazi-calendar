@@ -2826,11 +2826,13 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     try { st = fs.statSync(file); } catch { return false; }
     if (!st.isFile()) return false;
     // DEFAULT_LANG=zh（新加坡那份）：页面告诉前端，没选过语言的人先看中文
-    if (env.DEFAULT_LANG === 'zh' && file.endsWith(`${path.sep}us${path.sep}index.html`)) {
+    const usHome = file.endsWith(`${path.sep}us${path.sep}index.html`);
+    if (usHome && (env.DEFAULT_LANG === 'zh' || (usSite && /[?&]pv=/.test(req.url)))) {
       res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
       const html = fs.readFileSync(file, 'utf8');
       if (!html.includes('<html lang="en"')) log.error('[lang] public/us/index.html 里找不到 <html lang="en"，DEFAULT_LANG 没生效');
-      res.end(html.replace('<html lang="en"', '<html lang="en" data-default-lang="zh"'));
+      const page = env.DEFAULT_LANG === 'zh' ? html.replace('<html lang="en"', '<html lang="en" data-default-lang="zh"') : html;
+      res.end(usSite ? usSite.withPreview(page, req) : page);
       return true;
     }
     const etag = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
@@ -2864,7 +2866,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
         const page = usSite.seo.get(p, { signedIn: !!parseCookies(req).lrl_sid });
         if (page) {
           res.writeHead(200, { 'Content-Type': page.type, 'Cache-Control': 'no-cache' });
-          res.end(req.method === 'HEAD' ? undefined : page.body);
+          res.end(req.method === 'HEAD' ? undefined : p === '/' ? usSite.withPreview(page.body, req) : page.body);
           return;
         }
         const withoutSlash = p.slice(0, -1);

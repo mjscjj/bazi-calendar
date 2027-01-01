@@ -207,6 +207,9 @@ export function registerUsSite({ route, db, env, log, limit, bad, HttpError, has
     // og:url 写分享页自己（不是跳转后的应用地址）：Facebook 会按 og:url 重新抓取，写成首页就拿到首页的通用预览
     const self = req.sharePath || to;
     const base = publicBase(req);
+    if (req.previewOnly) return { title, desc, image: base + image, url: base.replace(/\/$/, '') + self };
+    // 有的聊天软件（微信）会跟着跳转走，标题取的是跳到的那一页的：把分享页的地址带过去（pv=），首页就用同一套标题和图（withPreview）
+    to = to.replace(/^([^?#]*)(\?[^#]*)?/, (_, path, query) => `${path}${query ? query + '&' : '?'}pv=${encodeURIComponent(self.split('?')[0])}`);
     return hz(lang, `<!doctype html><html lang="${{ zh: 'zh-CN', 'zh-Hant': 'zh-TW', es: 'es' }[lang] || 'en'}"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="${esc(desc)}">
 ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
@@ -465,6 +468,15 @@ ${canonical ? `<link rel="canonical" href="${esc(base + canonical)}">` : ''}
   return {
     ics,
     seo,
+    // 从分享链接跳来的首页（?pv=/s/…）：标题和预览换成那条分享的，其他不变
+    withPreview(html, req) {
+      const pv = new URL(req.url, 'http://x').searchParams.get('pv');
+      if (!pv || !/^\/[si]\/[\w-]{1,60}$/.test(pv)) return html;
+      const v = this.page(pv, Object.create(req, { previewOnly: { value: true } }));
+      if (!v) return html;
+      const meta = (h, k, x) => h.replace(new RegExp(`(<meta (?:property|name)="${k}" content=")[^"]*`), (_, a) => a + esc(x));
+      return [['og:title', v.title], ['og:description', v.desc], ['description', v.desc], ['og:image', v.image], ['og:url', v.url]].reduce((h, [k, x]) => meta(h, k, x), html.replace(/<title>[^<]*/, () => '<title>' + esc(v.title)));
+    },
     page(p, req) {
       // ?lang=zh：分享的人用的是中文，预览和打开后的页面都用中文
       const sp = new URL(req.url, 'http://x').searchParams, lg = LANG_CODES.includes(sp.get('lang')) ? sp.get('lang') : 'en', zh = isZh(lg);

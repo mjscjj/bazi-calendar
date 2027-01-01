@@ -39,7 +39,7 @@ test('the account keeps its language, and the Chinese calendar feed works, also 
 test('a shared sign link with ?lang=zh previews and opens in Chinese; without it, English', async () => {
   const zh = await (await fetch(base + '/s/jiazi?lang=zh')).text();
   assert.match(zh, /<html lang="zh-CN">/);
-  assert.match(zh, /\/\?lang=zh#\/sign\/jiazi/);
+  assert.match(zh, /\/\?lang=zh&pv=%2Fs%2Fjiazi#\/sign\/jiazi/);
   const en = await (await fetch(base + '/s/jiazi')).text();
   assert.match(en, /<html lang="en">/);
   assert.doesNotMatch(en, /lang=zh/);
@@ -94,7 +94,7 @@ test('share links: preview images are JPGs, and the link opens the app with its 
   const html = await (await fetch(base + '/s/jiazi?utm_source=share&utm_content=sign&lang=zh&x=1')).text();
   assert.match(html, /og:image" content="[^"]*\/api\/us\/og\/s\/jiazi\.jpg\?lang=zh"/);
   assert.match(html, /og:image:width" content="1200"/);
-  assert.match(html, /\/\?utm_source=share&amp;utm_content=sign&amp;lang=zh#\/sign\/jiazi"/, 'language and source go along; other params do not');
+  assert.match(html, /\/\?utm_source=share&amp;utm_content=sign&amp;lang=zh&amp;pv=%2Fs%2Fjiazi#\/sign\/jiazi"/, 'language and source go along; other params do not');
   assert.match(html, /og:url" content="https:\/\/flowday\.mindflow\.zone\/s\/jiazi\?utm_source=share&amp;utm_content=sign&amp;lang=zh"/, 'og:url is the share page itself, so Facebook scrapes its preview');
 });
 
