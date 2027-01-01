@@ -42,8 +42,7 @@ Mark what you are unsure of.`,
       who: `title names the most distinctive thing about this person, in a short line. lead is the overall impression. points are the traits the chart supports; write as many as are real. elements_note is one sentence on the most telling thing about their element mix. strength explains in plain words why the chart reads as strong or gentle; the page already covers how methods were tested and the disclaimer.
 past: from the past eight years and any change of decade, choose the years with the strongest signals. Each item states one concrete thing that either happened or didn't, as a flat statement addressed to the reader. Choose what the chart supports best and skip what it doesn't. No hedging, nothing about what other people felt, nothing that happens to most people every year.`,
       front: `title: two or three short lines for the cover. Together about ten to fourteen words: the kind of line someone remembers and reads aloud to a friend. It says what kind of year this is and how to live it. overview: what kind of year it is and how it moves from beginning to end, in one to three short paragraphs.`,
-      taste: (n) => `Write only month number ${n}. It is the best month of their year and the first one they read, so make it count.`,
-      months: (skip) => `Write every month on the fact sheet, in order, except number ${skip}, which is already written. `,
+      months: `Write every month on the fact sheet, in order. `,
       month: `n is the month number. Each month describes a situation that belongs only to that month, and the subjects rotate (people, money, love, home, learning, body, rest, play). Months with a turn get more words, quiet ones fewer. title is a short line. do and hold are one sentence each: one thing to do, one thing to leave alone. note is a few words such as "things shift", or empty. Don't write the month's date range in any text.
 days: pick two or three from that month's candidate days. date is copied as YYYY-MM-DD. uses may only be keys listed for that day. Weekends mostly for life, weekdays mostly for work. text says in a few words what the day is good for. In a hard month still give days, and if the report says to save big things for later, say these are for what can't wait.`,
       topics: `Cover work, money, love and wellbeing, ordered by how much each matters to this person this year. The heavy ones get more words. title is the conclusion. timeline is a few key stretches of the year with one line each, only where useful, otherwise empty. say is one sentence they could actually say out loud to someone, or an empty string. Each topic makes its own point.`,
@@ -59,7 +58,7 @@ A bold tone is not a problem. Don't ask for hedging or more length. Order by sev
     revise: (name) => `# This step: revise "${name}"\nOutput this part only, complete. Apply the notes that are right, ignore the ones that aren't, and leave what works exactly as it is. Where something repeats across parts, keep it in the one place it belongs. Name exact dates only if they are chosen in the months.\n`,
     notes: '# Review notes', dates: '# Date check',
     proof: `Below is part of a finished year report, about to go to a paying reader. Do a last proofread. Change only: grammar and typos; sentences that are unclear, tangled or sound translated (make them shorter and plainer); internal wording such as "score" or "average"; technical terms outside "why". Keep meaning, judgment and dates. Leave good sentences alone. old must be an exact sentence from the text, new is its replacement.`,
-    names: { who: 'You and your past', front: 'Cover and overview', taste: 'One month', months: 'The months', topics: 'Work, money, love, wellbeing', rest: 'Helpers and surroundings', close: 'Opening and closing notes' },
+    names: { who: 'You and your past', front: 'Cover and overview', months: 'The months', topics: 'Work, money, love, wellbeing', rest: 'Helpers and surroundings', close: 'Opening and closing notes' },
     bad: { day: (d, n) => `${d} is not in month ${n}`, use: (d, u, ok) => `${d} can't be used for "${u}"; allowed: ${ok || 'none'}`, date: (s, days) => `${s} is mentioned but isn't one of the chosen days (${days}); use one of those if it fits, or name the month`, miss: (n) => `month ${n} is missing or repeated` },
   },
   zh: {
@@ -99,8 +98,7 @@ ${lang === 'zh-Hant' ? '- 全文用繁體中文書寫，用詞照港台讀者的
       who: `title 点出这个人最特别的地方，一句短话；lead 是整体印象；points 是从盘里推出来的性格特点，有几点真东西就写几点。elements_note 用一句话说五行占比里最要紧的一点。strength 用白话说明为什么判偏旺或偏弱；算法检验和免责声明页面上已有，不用写。
 past 从「过去八年」和大运交接里挑信号强的年份，每条说一件能回答「有」或「没有」的具体事，写成陈述句；挑盘里依据最硬的说，把握小的宁可不写。用「你」开头、断定的语气，不写「我判断」，不加「可能」「很可能」，也不要写别人心里怎么想这类没法核对的事，不写大多数人每年都会遇到的事。`,
       front: `title 是封面上的两三行短句，合起来二十字上下，像一句会被人记住、愿意念给朋友听的话，说清今年是什么年、怎么过；overview 说今年是什么样的一年、从头到尾走势怎样，一到三小段。`,
-      taste: (n) => `只写第 ${n} 个月。这是全年最好的一个月，也是读者最先读到的一个月，要写好。`,
-      months: (skip) => `按顺序写底稿里的每个月，第 ${skip} 个月除外（已经写好）。`,
+      months: `按顺序写底稿里的每个月。`,
       month: `n 是月份序号。每个月写它独有的处境，主题要换着来（人、钱、感情、住处、学习、身体、休息、玩），转折大的月多写，平的月短写。title 是这个月的一句短话，十来个字；title、note、body 都不写这个月的起止日期；do 和 hold 各一句，一件该做的、一件先放着的；note 是几个字的提醒，如「有变动」「火气重」，没有就留空。
 days 从该月「候选好日子」里挑 2 到 3 天，date 照抄成 YYYY-MM-DD，uses 只能从那一天列出的键里选，周末多配生活，工作日多配工作；text 用几个字说适合做什么。费力的月份也给日子，前面如果建议大事往后放，就说明这是等不起时用的。`,
       topics: `事业、钱、感情、身心都要写到，按对这个人今年的轻重排顺序，重的多写，轻的少写。title 是结论；timeline 是几个关键时间段和一句话，用得上才给；say 是一句可以直接说出口的话，没有合适的就留空字符串。四件事各讲各的，不要都绕到同一个建议上。`,
@@ -116,7 +114,7 @@ days 从该月「候选好日子」里挑 2 到 3 天，date 照抄成 YYYY-MM-D
     revise: (name) => `# 这一步：改「${name}」\n只输出这一部分，要完整。意见对的就改，不对的不理，没问题的原样保留；几处重复时，留最该讲它的那一处。日期只用 months 里已经选中的。\n`,
     notes: '# 审稿意见', dates: '# 日子核对',
     proof: `下面是一份年运报告定稿里的一部分，马上要发给付费读者。做最后一遍校对，只改这些：病句、错字、漏字、读不通或指代不清的句子；写得绕、要读两遍才懂的句子，改短改直；「综合分」「平均分」这类内部说法，换成白话；why 以外出现的术语。意思、判断和日期不变，没问题的不动。old 必须是原文里一字不差的整句，new 是改后的整句。`,
-    names: { who: '你和你的过去', front: '封面和总览', taste: '一个月', months: '12 个月', topics: '四件事', rest: '助力和环境', close: '开头和收尾' },
+    names: { who: '你和你的过去', front: '封面和总览', months: '12 个月', topics: '四件事', rest: '助力和环境', close: '开头和收尾' },
     bad: { day: (d, n) => `${d} 不在第 ${n} 个月内`, use: (d, u, ok) => `${d} 不能用于「${u}」，可用：${ok || '无'}`, date: (s, days) => `提到 ${s}，但它不在选中的日子里（${days}）；换成其中合适的一天，或只说月份`, miss: (n) => `第 ${n} 个月缺了或重复` },
   },
 };

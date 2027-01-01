@@ -175,7 +175,7 @@ function more() {
 }
 // the written report (report.js): its way in sits right under the twelve bars, where people start asking why
 const report = () => `<a class="yr-rep" href="#/report"><img src="${art(you())}" alt=""><span><small>${t('Your {y}, in full', { y: YEAR })}</small><b>${S.me?.report ? t('Your report is here whenever you want it') : t('Which months go well, why, and how to live them')}</b>
-    ${S.me?.report ? '' : `<u><i>${t('Who you are')}</i><i>${t('Work, money, love, rest')}</i><i>${t('All 12 months')}</i><i>${t('Your best days')}</i></u>`}<em>${S.me?.report ? t('Open my report') : t('See what’s inside')} ›</em></span></a>`;
+    ${S.me?.report ? '' : `<u><i>${t('Who you are')}</i><i>${t('Work, money, love, rest')}</i><i>${t('All 12 months')}</i><i>${t('Your best days')}</i></u>`}<em>${S.me?.report ? t('Open my report') : t('Read the opening free')} ›</em></span></a>`;
 const appCard = () => `<div class="yr-more"><img src="art/year/lamb.webp" alt=""><h2>${t('Take your {y} with you', { y: YEAR })}</h2><p>${t('A note every morning: how your day looks and your best hours.')}</p><a class="btn block yr-app" href="${esc(store_())}" target="_blank" rel="noopener">${t('Get the free app')}</a></div>`;
 
 // ---------- the picture to share, 1080 × 1920 ----------

@@ -1,4 +1,4 @@
-// 年运报告的写作流程。先写开头（写好就能看）：定调 → 你和过去、封面、一个月；再写其余：四件事、其余各月、助力 → 收尾 → 通读审稿 → 分头改 → 校对。
+// 年运报告的写作流程。先写开头（写好就能看）：定调 → 你和过去、封面；再写其余：四件事、12 个月、助力 → 收尾 → 通读审稿 → 分头改 → 校对。
 // 每一步的结果交给 save 存下来（steps），服务重启或某一步失败后接着写，不从头再来。
 import { PROMPTS } from './report-prompts.js';
 import { USES } from './report-facts.js';
@@ -11,17 +11,13 @@ const MONTH = obj({ n: { type: 'integer' }, level: { type: 'string', enum: ['gre
 const SCHEMA = {
   who: () => obj({ past: arr(obj({ year: { type: 'integer' }, text: S, why: S }), 2, 4), who: obj({ title: S, lead: S, points: arr(PT, 3, 7) }), elements_note: S, strength: S }),
   front: () => obj({ title: arr(S, 2, 3), overview: arr(S, 1, 3) }),
-  taste: () => obj({ months: arr(MONTH, 1, 1) }),
-  months: () => obj({ months: arr(MONTH, 11, 11) }),
+  months: () => obj({ months: arr(MONTH, 12, 12) }),
   topics: () => obj({ topics: arr(obj({ name: { type: 'string', enum: ['work', 'money', 'love', 'wellbeing'] }, title: S, body: arr(S, 1, 5), timeline: arr(obj({ when: S, text: S }), 0, 5), say: S, why: S }), 4, 4) }),
   rest: (d) => obj({ helpers: arr(obj({ title: S, text: S }), 2, 4), colors: S, places: S, avoid: S, ...(d ? { decade: obj({ title: S, body: arr(S, 1, 3), why: S }) } : {}) }),
   close: () => obj({ words: arr(obj({ word: S, text: S }), 3, 3), do: arr(S, 2, 4), dont: arr(S, 2, 4), ask: arr(S, 2, 4), card_title: S, card: arr(S, 2, 4) }),
 };
 const FIXES = obj({ fixes: arr(obj({ old: S, new: S }), 0, 60) });
 const MON = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'] };
-
-// 先读到的那个月：全年最好的一个月
-export const tasteMonth = (page) => page.months.reduce((b, m, i) => (m.level > page.months[b].level ? i : b), 0) + 1;
 
 // 日子核对：日子在不在那个月、能不能做那件事、正文提到的日期是不是选中的
 export function checkDays(r, { page, uses }, lang, B) {
@@ -50,7 +46,7 @@ const applyFixes = (part, fixes, cjk) => fixes.reduce((p, f) => (f.old.length > 
 // write(prompt, schema|null) → 对象或文字。steps：已经写好的步骤；save(name, value) 存一步
 export function makeReportWriter({ write, log = console }) {
   const session = (sheet, lang, steps, save) => {
-    const P = PROMPTS[lang === 'zh' || lang === 'zh-Hant' ? 'zh' : 'en'], cjk = P === PROMPTS.zh, dec = !!sheet.page.decade, taste = tasteMonth(sheet.page);
+    const P = PROMPTS[lang === 'zh' || lang === 'zh-Hant' ? 'zh' : 'en'], cjk = P === PROMPTS.zh, dec = !!sheet.page.decade;
     const base = `${P.base(lang)}\n\n${P.sheet}\n${JSON.stringify(sheet.facts)}`, j = JSON.stringify;
     const step = async (name, prompt, schema) => {
       if (steps[name] !== undefined) return steps[name];
@@ -60,7 +56,7 @@ export function makeReportWriter({ write, log = console }) {
       }
       throw last;
     };
-    const ask = (k) => (k === 'taste' ? P.parts.taste(taste) + '\n' + P.parts.month : k === 'months' ? P.parts.months(taste) + P.parts.month : k === 'rest' ? P.parts.rest + (dec ? P.parts.decade : '') : P.parts[k]);
+    const ask = (k) => (k === 'months' ? P.parts.months + P.parts.month : k === 'rest' ? P.parts.rest + (dec ? P.parts.decade : '') : P.parts[k]);
     const proof = async (tag, part) => { const r = await step(tag, `${P.proof}\n\n${j(part)}`, FIXES); return applyFixes(part, r.fixes, cjk); };
     const revise = (tag, k, part, e) => step(tag, `${base}\n\n${P.body}\n${j(part)}\n\n${P.dates}\n${e.join('\n')}\n\n${P.revise(P.names[k])}${ask(k)}`, SCHEMA[k](dec));
     const fixDays = async (tag, k, part, all) => { // 日子不合规的那一部分再改一次
@@ -74,23 +70,21 @@ export function makeReportWriter({ write, log = console }) {
       // 开头
       async open() {
         await step('plan', `${base}\n\n${P.plan}`, null);
-        const [who, front, tasted] = await Promise.all(['who', 'front', 'taste'].map((k) => step(k, `${ctx()}\n\n${P.step(P.names[k])}${ask(k)}`, SCHEMA[k](dec))));
-        const t2 = await fixDays('taste2', 'taste', tasted, { ...who, ...front, ...tasted });
-        t2.months[0].n = taste; dropBad(t2.months);
-        return proof('proof', { ...who, ...front, ...t2 });
+        const [who, front] = await Promise.all(['who', 'front'].map((k) => step(k, `${ctx()}\n\n${P.step(P.names[k])}${ask(k)}`, SCHEMA[k](dec))));
+        return proof('proof', { ...who, ...front });
       },
       // 其余；open 是读者已经在看的开头
       async rest(open) {
         const c = `${ctx()}\n\n${P.fixed}\n${j(open)}`, keys = ['topics', 'months', 'rest'];
         const first = await Promise.all(keys.map((k) => step(k, `${c}\n\n${P.step(P.names[k])}${ask(k)}`, SCHEMA[k](dec))));
-        const join = (parts) => { const [topics, months, rest, close] = parts; return { ...open, ...topics, ...rest, ...close, months: [...open.months, ...months.months].sort((a, b) => a.n - b.n) }; };
+        const join = (parts) => { const [topics, months, rest, close] = parts; return { ...open, ...topics, ...rest, ...close, months: months.months.slice().sort((a, b) => a.n - b.n) }; };
         const close = await step('close', () => `${ctx()}\n\n${P.body}\n${j(join(first))}\n\n${P.step(P.names.close)}${ask('close')}`, SCHEMA.close());
         const all = [...first, close], names = [...keys, 'close'], full = join(all), errs = checkDays(full, sheet, lang, P.bad);
         const notes = await step('review', `${P.review}\n(${names.map((k) => P.names[k]).join(' / ')})\n\n${P.sheet}\n${j(sheet.facts)}\n\n${P.body}\n${j(full)}`, null);
         const second = await Promise.all(names.map((k) => step(k + '2', `${base}\n\n${P.body}\n${j(full)}\n\n${P.notes}\n${notes}${errs.length ? `\n\n${P.dates}\n${errs.join('\n')}` : ''}\n\n${P.revise(P.names[k])}${ask(k)}`, SCHEMA[k](dec))));
         second[1] = await fixDays('months3', 'months', second[1], join(second));
         // 各部分是同时改的：月份换了日子，别处可能还提着旧日子，对着定下来的日子再改一次
-        const days = [...open.months, ...second[1].months], base0 = new Set(checkDays({ months: days }, sheet, lang, P.bad));
+        const days = second[1].months, base0 = new Set(checkDays({ months: days }, sheet, lang, P.bad));
         await Promise.all([0, 2, 3].map(async (i) => {
           const e = checkDays({ ...second[i], months: days }, sheet, lang, P.bad).filter((x) => !base0.has(x));
           if (e.length) second[i] = await revise(names[i] + '3', names[i], second[i], e);
