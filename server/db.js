@@ -223,6 +223,28 @@ CREATE TABLE IF NOT EXISTS names (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+-- 年运报告：每人每年一份。birth 是写的时候的出生信息，page 是排版用的历法数据；steps 存写到一半的各步结果；
+-- open 是免费看的开头，result 是全文；wanted：要全文（已付款或年付会员）；gen：写过几次。status 见 server/report.js
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  year INTEGER NOT NULL,
+  birth TEXT NOT NULL,
+  lang TEXT NOT NULL,
+  page TEXT NOT NULL,
+  status TEXT NOT NULL,
+  steps TEXT NOT NULL DEFAULT '{}',
+  open TEXT,
+  result TEXT,
+  error TEXT,
+  wanted INTEGER NOT NULL DEFAULT 0,
+  gen INTEGER NOT NULL DEFAULT 1,
+  model TEXT,
+  started_at TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE(user_id, year)
+);
 CREATE TABLE IF NOT EXISTS feedback (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,

@@ -2,7 +2,7 @@
 // Under it: what is in and out for you, how the twelve months rise and fall, and what each month is good for.
 // Anyone can turn a card and see their year's shape with a birthday alone; one month's advice is open as a taste, the
 // other eleven open in the iPhone app or with a free account. The best day of each month is for members.
-import { $, $$, esc, S, api, store, track, toast, t, zh, lang, you, iosApp, isMember, plusHidden, reduced, buzz, sfx, loading, failed, fmt, shareLink, SITE, MONTHS, LOCALE, EL, openHelp } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, t, zh, lang, you, art, iosApp, isMember, plusHidden, reduced, buzz, sfx, loading, failed, fmt, shareLink, SITE, MONTHS, LOCALE, EL, openHelp } from './core.js';
 import { dateField, wireDateField } from './pickers.js';
 import { startReveal, needAccount } from './onboard.js';
 import { shareImage, CJK } from './share.js';
@@ -130,6 +130,7 @@ function draw(r, fr, go) {
       <div class="card yr-chart"><div class="yr-bars">${r.months.map((m) => `<button type="button" class="${m.tag}" data-m="${m.m}" aria-label="${mon(m.m)} · ${tag(m)}"><span>${m.tag === 'good' ? '<img src="art/luck/clover-full.webp" alt="">' : ''}<i style="--h:${22 + Math.round(m.v * 1.04)}px;--n:${m.m}"></i></span>${m.m}</button>`).join('')}</div>
         <div class="yr-key"><span class="good">${t('Smoothest')}</span><span>${t('In between')}</span><span class="slow">${t('Take it slower')}</span></div>
         <div class="yr-mon" id="yrMon" aria-live="polite"></div></div>
+      ${plusHidden() ? '' : report()}
       ${open ? '' : more()}${open && store_() && iphone() ? appCard() : ''}
       <p class="hint">${t('Each month is compared with your own year, not with anyone else’s. For reflection and fun, not a prediction.')}</p>
     </div></div>`;
@@ -154,6 +155,7 @@ function draw(r, fr, go) {
   $('#yrShare').addEventListener('click', () => shareImage(() => drawYear(r.ten, ins, outs), `flowday-${YEAR}.jpg`, 'year', { link: shareLink(`s/${YEAR}-${c[0]}`, 'year'), text: t('My {y} card is {card}. Which one are you?', { y: YEAR, card: name }),
     title: t('You got {a}. What will they get?', { a: name }), peek: PEEK }));
   $('#yrJoin')?.addEventListener('click', () => { track('us_year', { step: 'signup' }); needAccount(t('See what each month of your {y} is good for.', { y: YEAR }), 'year'); });
+  $('.yr-rep')?.addEventListener('click', () => track('us_year', { step: 'report' }));
   $$('.yr-app').forEach((a) => a.addEventListener('click', () => track('us_year', { step: 'app' })));
   track('us_year', { step: 'open', card: c[0], friend: !!fr });
 }
@@ -171,6 +173,9 @@ function more() {
   return `<div class="yr-more" id="yrMore"><img src="art/year/lamb.webp" alt=""><h2>${t('Want the other 11 months?')}</h2><p>${first ? t('See what each month is good for in the app. It’s free.') : t('See what each month is good for. It’s free.')}</p>
       ${first ? get + join : join + (app ? get : '')}${first ? `<small>${t('Pick the same birthday in the app and your card will be there.')}</small>` : ''}</div>`;
 }
+// the written report (report.js): its way in sits right under the twelve bars, where people start asking why
+const report = () => `<a class="yr-rep" href="#/report"><img src="${art(you())}" alt=""><span><small>${t('Your {y}, in full', { y: YEAR })}</small><b>${S.me?.report ? t('Your report is here whenever you want it') : t('Which months go well, why, and how to live them')}</b>
+    ${S.me?.report ? '' : `<u><i>${t('Who you are')}</i><i>${t('Work, money, love, rest')}</i><i>${t('All 12 months')}</i><i>${t('Your best days')}</i></u>`}<em>${S.me?.report ? t('Open my report') : t('Read the first part free')} ›</em></span></a>`;
 const appCard = () => `<div class="yr-more"><img src="art/year/lamb.webp" alt=""><h2>${t('Take your {y} with you', { y: YEAR })}</h2><p>${t('A note every morning: how your day looks and your best hours.')}</p><a class="btn block yr-app" href="${esc(store_())}" target="_blank" rel="noopener">${t('Get the free app')}</a></div>`;
 
 // ---------- the picture to share, 1080 × 1920 ----------

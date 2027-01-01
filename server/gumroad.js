@@ -1,8 +1,10 @@
 // Gumroad 代收：海外用户用外币卡或 PayPal 开会员（按月/按年自动续费）。
 // Gumroad 是卖方（merchant of record），税由它处理；我们只收它的付款通知（Ping）。
 // 配置从环境变量读：GUMROAD_PRODUCT_ID、GUMROAD_PRODUCT_URL、GUMROAD_PING_SECRET 必填，GUMROAD_ACCESS_TOKEN 用来回查订单。
+// 年运报告也是一次性商品：GUMROAD_REPORT_PRODUCT_ID、GUMROAD_REPORT_PRODUCT_URL（价格 GUMROAD_REPORT_CENTS，默认 1999）。
 // 单买的中文名是另一个一次性商品：GUMROAD_NAME_PRODUCT_ID、GUMROAD_NAME_PRODUCT_URL（价格 GUMROAD_NAME_CENTS，默认 999），没配就只能靠会员解锁。
 import crypto from 'node:crypto';
+import { KIND as REPORT } from './report.js';
 
 const MAX_SKEW_SECONDS = 300;
 
@@ -13,10 +15,14 @@ export function makeGumroad(env = process.env) {
   if (!productId || !productUrl || !secret) return null;
   const token = (env.GUMROAD_ACCESS_TOKEN || '').trim();
   const nameId = (env.GUMROAD_NAME_PRODUCT_ID || '').trim(), nameUrl = (env.GUMROAD_NAME_PRODUCT_URL || '').trim();
+  const reportId = (env.GUMROAD_REPORT_PRODUCT_ID || '').trim(), reportUrl = (env.GUMROAD_REPORT_PRODUCT_URL || '').trim();
   return {
     productId,
     // 一次性商品（不续费）：kind → { productId, url, cents }
-    once: nameId && nameUrl ? { name: { productId: nameId, url: nameUrl, cents: parseInt(env.GUMROAD_NAME_CENTS || '999', 10) } } : {},
+    once: {
+      ...(nameId && nameUrl ? { name: { productId: nameId, url: nameUrl, cents: parseInt(env.GUMROAD_NAME_CENTS || '999', 10) } } : {}),
+      ...(reportId && reportUrl ? { [REPORT]: { productId: reportId, url: reportUrl, cents: parseInt(env.GUMROAD_REPORT_CENTS || '1999', 10) } } : {}),
+    },
     // Ping 里的 product_id 是哪件商品：'member'、一次性商品的 kind，或 null（不是我们的）
     kindOf(id) { if (id && id === productId) return 'member'; for (const [k, v] of Object.entries(this.once)) if (id && id === v.productId) return k; return null; },
     // 页面上显示的价格，要和 Gumroad 后台的定价一致

@@ -27,6 +27,7 @@ import { makeAi, checkReading, checkFollow, checkLines, makeLinesWriter } from '
 import { makeChat, usContent, hourText } from './chat.js';
 import { appleIAP } from './apple-iap.js';
 import { registerNames } from './names.js';
+import { registerReport, KIND as REPORT } from './report.js';
 import { registerHome } from './home.js';
 import { petOf } from './pet.js';
 import { registerPet } from './pet.js';
@@ -231,7 +232,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     return {
       member: yearlyPlus(u),
       gumroad: !off && gumroad?.once?.[kind] ? gumroad.once[kind].cents : null,
-      alipay: !off && alipay ? settings.int(`${kind}_price_cents`) : null,
+      alipay: !off && alipay ? settings.int(kind === REPORT ? 'report_price_cents' : `${kind}_price_cents`) : null,
       membership: !off && !!(alipay || gumroad), // 能不能开会员（年付含一个中文名）
     };
   };
@@ -385,7 +386,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
 
   // Only the real provider transmits data. Grants belong to one account and one purpose.
   const externalAI = env.CHAT_AI === 'openai' && !!env.OPENAI_API_KEY;
-  const aiFeatures = ['chat', 'lot', 'recap', 'name', 'home', 'photo', 'story', ...(env.NAME_TTS === '0' ? [] : ['audio'])];
+  const aiFeatures = ['chat', 'lot', 'recap', 'name', 'home', 'photo', 'story', 'report', ...(env.NAME_TTS === '0' ? [] : ['audio'])];
   const aiPermissions = (u) => {
     if (!externalAI) return null;
     const granted = new Set(db.all('SELECT feature FROM ai_permissions WHERE user_id = ?', u.id).map(r => r.feature));
@@ -413,12 +414,13 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   // ----- 订单 -----
   // 两种商品：月度会员（加天数）、特别款御守 1 枚（加次数）。支付宝订单名里不出现命理字样
   // 问事已经包含在会员里，不再单卖；以前下的问事订单付了款照样加次数
-  const PRODUCT_NAME = { member: '月度会员', ask: '问事 1 次', amulet: '特别款御守', name: '中文名' };
-  const ONCE = ['name']; // 一次性解锁的商品：付款后在 unlocks 记一条，退款收回
+  const PRODUCT_NAME = { member: '月度会员', ask: '问事 1 次', amulet: '特别款御守', name: '中文名', [REPORT]: '年运报告' };
+  const ONCE = ['name', REPORT]; // 一次性解锁的商品：付款后在 unlocks 记一条，退款收回
   const CREDIT_COL = { ask: 'ask_credits', amulet: 'amulet_credits' };
   function product(kind, plan) {
     if (kind === 'amulet') return { kind, amountCents: settings.int('amulet_price_cents'), days: 0, subject: 'MindFlow 特别款御守' };
     if (kind === 'name') return { kind, amountCents: settings.int('name_price_cents'), days: 0, subject: 'Flow Day 中文名' };
+    if (kind === REPORT) return { kind, amountCents: settings.int('report_price_cents'), days: 0, subject: 'Flow Day 年度报告' };
     // 支付宝会员两档：月度（30 天）、年度（365 天），都是一次付清、不自动续费
     if (plan === 'yearly') return { kind: 'member', amountCents: settings.int('year_price_cents'), days: 365, subject: settings.get('year_order_subject') };
     return { kind: 'member', amountCents: settings.int('price_cents'), days: settings.int('member_days'), subject: settings.get('order_subject') };
@@ -439,6 +441,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       else if (ONCE.includes(o.product)) { if (!grantUnlock(o.user_id, o.product, 'order', o.out_trade_no)) log.error(`[pay] 重复购买 ${outTradeNo} user=${o.user_id} ${o.product} 已解锁过，需人工退款`); }
       else addMemberDays(o.user_id, o.days);
       log.info(`[pay] 已到账 ${outTradeNo} user=${o.user_id} ${o.product} ${CREDIT_COL[o.product] ? '+' + o.qty : ONCE.includes(o.product) ? '解锁' : '+' + o.days + 'd'}`);
+      if (o.product === REPORT) setTimeout(() => report?.paid(o.user_id), 0); // 付了款就接着写全文，不用等人回到页面
       return db.get('SELECT * FROM orders WHERE id = ?', o.id);
     });
   }
@@ -547,6 +550,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       if (!db.get('SELECT 1 x FROM users WHERE id = ?', o.user_id)) { log.error(`[gumroad] 账号已注销，订单 ${o.out_trade_no} 需人工处理`); return; }
       if (!grantUnlock(o.user_id, kind, 'order', o.out_trade_no)) log.error(`[pay] 重复购买 ${o.out_trade_no} sale=${saleId} user=${o.user_id} ${kind} 已解锁过，需人工退款`);
       log.info(`[gumroad] 已到账 ${o.out_trade_no} sale=${saleId} user=${o.user_id} ${kind}${test ? ' 测试单' : ''}`);
+      if (kind === REPORT) setTimeout(() => report?.paid(o.user_id), 0); // 同支付宝：付了款就接着写全文
     });
   }
 
@@ -703,6 +707,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     return uid;
   }
   // 删掉一个账号和它的全部数据（订单只解除关联，留作账目）：注销，以及刚建的号补生日时发现不满 13 岁
+  let report = null; // 年运报告（server/report.js，后面注册）
   let story = null; // 每日故事（server/story.js），注销时连画一起删
   function removeUser(uid) {
     const grants = db.all('SELECT * FROM apple_grants WHERE user_id = ?', uid);
@@ -712,7 +717,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
         db.run('DELETE FROM email_codes WHERE email = ?', email);
         db.run('DELETE FROM email_logins WHERE email = ?', email);
       }
-      for (const t of ['sessions', 'apple_grants', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'pet_mail', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'unlocks', 'kin', 'home_plans']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
+      for (const t of ['sessions', 'apple_grants', 'oauth_links', 'usage_days', 'open_days', 'plans', 'draws', 'feedback', 'ratings', 'events', 'asks', 'ask_follows', 'amulets', 'pouch_grants', 'pet_mail', 'moods', 'deeds', 'practices', 'password_resets', 'wall_tokens', 'chat_msgs', 'ext_cals', 'ext_events', 'recap_lines', 'names', 'reports', 'unlocks', 'kin', 'home_plans']) db.run(`DELETE FROM ${t} WHERE user_id = ?`, uid);
       // 送出去还没被打开的锦囊收回；已经打开的留在对方收纳架上，署名清掉
       db.run('DELETE FROM pouch_gifts WHERE (from_id = ? AND amulet_id IS NULL) OR to_id = ?', uid, uid);
       // week 换成这一行自己的编号：(from_id, week) 不能重复，不换的话同一周送过的第二个人就注销不了
@@ -812,7 +817,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     if (!u) return { user: null, pay: paymentOptions(), ...methods, ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) };
     db.run('UPDATE users SET last_seen_at = ? WHERE id = ?', nowIso(), u.id);
     inviteCodeOf(u);
-    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), ...methods, linked: oauth.linked(u.id), appleSubscription: !!u.iap?.active, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) , pet: u.birth_date ? petOf(u, chartOf(u), paidPlus(u)) : null };
+    return { user: publicUser(db.get('SELECT * FROM users WHERE id = ?', u.id)), ...methods, linked: oauth.linked(u.id), appleSubscription: !!u.iap?.active, access: access(u), unread: unreadCount(u), ...priceInfo(), planTypes: C.pick.types.map((t) => ({ name: t.name, char: t.char })) , pet: u.birth_date ? petOf(u, chartOf(u), paidPlus(u)) : null, report: !!report?.has(u.id) };
   });
   route('PUT', '/api/me/profile', async ({ req, res, body }) => {
     const u = requireUser(req);
@@ -2329,6 +2334,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   } });
   registerHome({ route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, requireSharing, chartOf, nowIso, bjDay, paidPlus, limit });
   names = registerNames({ requireSharing, route, db, env, log, fetch: fetchImpl, HttpError, bad, requireUser, chartOf, bjDay, nowIso, yearlyPlus, unlocked, grantUnlock, limit, nameOffer: (u) => onceOffer(u, 'name') });
+  report = registerReport({ route, db, env, log, fetch: fetchImpl, HttpError, requireUser, requireSharing, canShare, birthOf, nowIso, yearlyPlus, unlocked, grantUnlock, limit, offer: (u) => onceOffer(u, REPORT) });
 
   // 订阅到手机日历：订阅链接里只有一个随机令牌，可以重置
   const publicBase = (req) => env.PUBLIC_URL || `${String(req.headers['x-forwarded-proto'] || 'http').split(',')[0]}://${req.headers['x-forwarded-host'] || req.headers.host}${BASE}`;
@@ -2382,7 +2388,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const orders = db.all("SELECT * FROM orders WHERE user_id = ? AND status != 'closed' ORDER BY id DESC LIMIT 50", u.id).map((o) => orderOut(o, false));
     const pay = paymentOptions();
     if (u.iap?.active) { pay.alipay = false; pay.gumroad = null; }
-    return { access: access(u), orders, pay, apple: u.iap, userId: u.id, nameUnlocked: unlocked(u, 'name'), name: onceOffer(u, 'name'), ...priceInfo() };
+    return { access: access(u), orders, pay, apple: u.iap, userId: u.id, nameUnlocked: unlocked(u, 'name'), name: onceOffer(u, 'name'), report: onceOffer(u, REPORT), reportUnlocked: unlocked(u, REPORT), ...priceInfo() };
   });
   route('POST', '/api/pay/orders', async ({ req, ip, body }) => {
     if (env.PAY_OFF === '1') throw new HttpError(503, 'Payments are paused.');
@@ -2422,7 +2428,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     const outTradeNo = gumroadPrefix + t.replace(/\D/g, '').slice(0, 14) + String(u.id).padStart(5, '0') + crypto.randomBytes(2).toString('hex');
     if (kind !== 'member') {
       db.run("INSERT INTO orders(out_trade_no, user_id, amount_cents, days, subject, created_at, expires_at, product, qty, provider, currency) VALUES(?,?,?,0,?,?,?,?,1,'gumroad','USD')",
-        outTradeNo, u.id, gumroad.once[kind].cents, 'Flow Day Chinese name', t, addMs(t, DAY_MS), kind);
+        outTradeNo, u.id, gumroad.once[kind].cents, kind === REPORT ? 'Flow Day year report' : 'Flow Day Chinese name', t, addMs(t, DAY_MS), kind);
       return { order: orderOut(db.get('SELECT * FROM orders WHERE out_trade_no = ?', outTradeNo), false), url: gumroad.checkoutUrl({ ref: outTradeNo, kind }) };
     }
     db.run("INSERT INTO orders(out_trade_no, user_id, amount_cents, days, subject, created_at, expires_at, product, qty, provider, currency) VALUES(?,?,?,?,?,?,?,'member',1,'gumroad','USD')",
@@ -2763,6 +2769,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     if ('engine' in body && ['v1', 'v2'].includes(body.engine) && body.engine !== before.engine) { settings.set('engine', body.engine); changes.push(`打分规则 ${before.engine} → ${body.engine}`); }
     num('amulet_price_cents', 1, 100000, '特别款御守单价（分）');
     num('name_price_cents', 1, 100000, '中文名单价（分）');
+    num('report_price_cents', 1, 100000, '年度报告单价（分）');
     num('invite_cap', 0, 100, '每月邀请奖励上限');
     for (const [k, name, max] of [['order_subject', '订单名称', 60], ['year_order_subject', '年度订单名称', 60], ['disclaimer', '娱乐声明', 2000], ['terms', '用户协议', 20000], ['privacy', '隐私政策', 20000]]) {
       if (!(k in body)) continue;

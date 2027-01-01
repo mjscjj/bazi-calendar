@@ -15,7 +15,7 @@ const view = $('#view');
 const CODE = {
   today: () => import('./js/today.js'), calendar: () => import('./js/calendar.js'), oracle: () => import('./js/oracle.js'), friends: () => import('./js/friends.js'),
   me: () => import('./js/me.js'), settings: () => import('./js/settings.js'), plus: () => import('./js/plus.js'), name: () => import('./js/name.js'),
-  house: () => import('./js/house.js'), career: () => import('./js/career.js'), music: () => import('./js/music.js'), map: () => import('./js/map.js'), year: () => import('./js/year.js'),
+  house: () => import('./js/house.js'), career: () => import('./js/career.js'), music: () => import('./js/music.js'), map: () => import('./js/map.js'), year: () => import('./js/year.js'), report: () => import('./js/report.js'),
 };
 const have = {};
 let turn = 0; // which render() is the latest: code that arrives after someone has moved on draws nothing
@@ -83,7 +83,7 @@ const NO_TABS = ['home', 'reveal', 'signin', 'i', 'reset', 'mail', 'needbirth'];
 const WITH_FOOT = ['home', 'terms', 'privacy', 'sign', 'sixty', 'how'];
 let lastPath = '', firstRender = false, lastFd = 0, upFd = 0;
 // where Back goes when there is no in-app page to go back to (the page was opened from a link or a reload)
-const PARENT = { me: '#/today', settings: '#/today', recap: '#/me', lockscreen: '#/me', plus: '#/you', name: '#/you', house: '#/you', career: '#/you', music: '#/you', map: '#/you', year: '#/you', pair: '#/friends', how: '#/', sixty: '#/', terms: '#/', privacy: '#/', sign: '#/' };
+const PARENT = { me: '#/today', settings: '#/today', recap: '#/me', lockscreen: '#/me', plus: '#/you', name: '#/you', house: '#/you', career: '#/you', music: '#/you', map: '#/you', year: '#/you', report: '#/year', pair: '#/friends', how: '#/', sixty: '#/', terms: '#/', privacy: '#/', sign: '#/' };
 function backTo(page, q) {
   if (page === 'today' && q.get('d')) return '#/today';
   if (page === 'calendar' && q.get('t')) return '#/calendar';
@@ -137,6 +137,7 @@ function render() {
   else if (page === 'music') wait = open('music', (m) => m.pageMusic(q.get('m')));
   else if (page === 'map') wait = open('map', (m) => m.pageMap());
   else if (page === 'year') wait = open('year', (m) => m.pageYear(q.get('c'), q.get('go') === '1')); // My 2027: open to anyone, it asks for a birthday itself
+  else if (page === 'report') wait = open('report', (m) => m.pageReport()); // the written report of My 2027
   else if (page === 'collection') { location.replace('#/recap'); return; } // the old collection of 60 is gone; the month recap took its place
   else if (page === 'reveal') pageReveal();
   else if (page === 'signin') pageSignin(q.get('next'));

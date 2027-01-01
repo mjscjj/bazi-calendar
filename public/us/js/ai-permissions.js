@@ -11,6 +11,7 @@ function details() {
     home: [t('Floor plan reading'), t('To read your floor plan, Flow Day sends OpenAI the picture you upload. It is used once to find the rooms and furniture and is not kept.')],
     photo: [t('Photo questions'), t('To tell you if something suits you, Flow Day sends OpenAI the photo you take or choose, with your question, recent chat, nickname, chart summary and daily reading. If you ask about a gift, it also sends what suits that person. Flow Day does not keep the photo.')],
     story: [t('Stories with your companion'), t('To write your story and paint its pictures, Flow Day sends OpenAI what you say in it, your earlier stories, the name you gave your companion, and today’s reading, lucky color and best hours. The stories and pictures are kept with your account.')],
+    report: [t('Year report'), t('To write your report, Flow Day sends OpenAI your birth date, and your birth time, city and sex at birth if you added them, with the chart worked out from them. Your name and email are not sent.')],
     audio: [t('Name pronunciation'), t('To read your Chinese name aloud, Flow Day sends OpenAI the Chinese characters and their pronunciation.')],
   };
 }

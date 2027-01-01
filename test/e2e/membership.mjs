@@ -15,7 +15,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME });
 
 async function run(lang, who) {
   const db = openDb(':memory:');
-  const server = createServer({ db, gumroad: { plans: { monthly: { cents: 499 }, yearly: { cents: 2999 } }, once: { name: { cents: 999 } } }, log: { info() {}, error: console.error },
+  const server = createServer({ db, gumroad: { plans: { monthly: { cents: 499 }, yearly: { cents: 2999 } }, once: { name: { cents: 999 }, report2027: { cents: 1999 } } }, log: { info() {}, error: console.error },
     env: { US_EDITION: '1', BASE_PATH: '/', PUBLIC_URL: 'https://flowday.mindflow.zone', COOKIE_SECURE: '0', GENDER_OPTIONAL: '1', DAY_TZ: 'America/New_York', MEMBER_FOR_ALL: '1', CHAT_AI: 'fake' } });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, tag = `${lang}-${who}`;
@@ -88,6 +88,13 @@ async function run(lang, who) {
     assert.equal(await p.locator('.deep-row').count(), who === 'app' ? 0 : 1); assert.equal(await p.locator('.deep-tag').count(), who === 'web' ? 1 : 0);
     if (who === 'web') { await p.click('.deep-row'); await p.waitForFunction(() => location.hash === '#/plus'); }
     if (who === 'member') { await p.click('.deep-row'); await p.waitForSelector('.deep-card'); }
+
+    // the year report: the first part is written for everyone; a yearly member reads on, the website shows one way to pay, the app says nothing
+    await call('PUT', 'me/ai', { feature: 'report', allow: true, userId: me.id });
+    await open('report', '#rpGo'); await clean('report start'); await shot('report-start');
+    await p.click('#rpGo'); await p.waitForSelector(who === 'member' ? '#rp-months' : '#rp-past', { timeout: 30000 }); await p.waitForTimeout(300);
+    assert.equal(await p.locator('.rp-gate').count(), who === 'web' ? 1 : 0); assert.equal(await p.locator('.rp-gate [data-way]').count(), who === 'web' ? 1 : 0);
+    await clean('report'); await shot('report'); await open('year', '#yrCard');
 
     // the membership page: three lines and two plans; the name comes with the year
     if (who === 'app') { for (const x of ['plus', 'name']) { await p.goto(`${base}/#/${x}`); await p.waitForFunction(() => location.hash === '#/you'); } }

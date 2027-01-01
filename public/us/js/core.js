@@ -220,7 +220,7 @@ export class ApiError extends Error {
 export async function api(method, path, body) {
   if (method !== 'GET' && !body) body = {}; // the server only takes JSON on writes (sign out, reset link…)
   const headers = { 'X-TZ': TZ, 'X-Lang': lang, ...(body ? { 'Content-Type': 'application/json' } : {}) };
-  if (S.me && ['name', 'draws/reading', 'recap/lines', 'chat'].includes(path.split('?')[0])) {
+  if (S.me && ['name', 'report', 'draws/reading', 'recap/lines', 'chat'].includes(path.split('?')[0])) {
     headers['X-FlowDay-User'] = String(S.me.user.id);
   }
   const auth = path.startsWith('auth/') || path === 'me/ai';
