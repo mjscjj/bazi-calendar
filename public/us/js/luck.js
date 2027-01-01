@@ -7,7 +7,7 @@
 // an everyday color, this solar term's, or very rarely the Lucky Clover. Holiday pouches hang themselves on Today on the day.
 // Hang one on Today for 24 hours, once; then it turns grey on the shelf. Earned only, never sold. The server decides everything.
 // The counts come from the server (content/luck.json); the English text lives in content.json → luck.
-import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, helpButton, openHelp, t, zh, LOCALE, shareLink, store, soundOn, ac, MONTHS, plusHidden } from './core.js';
+import { $, $$, esc, S, api, track, toast, buzz, sfx, reduced, localDay, fmt, openSheet, closeSheet, helpButton, openHelp, t, zh, LOCALE, shareLink, store, soundOn, ac, MONTHS, plusHidden, unmask } from './core.js';
 import { calmSound, BREATH } from './calm.js';
 import { needAccount } from './onboard.js';
 import { seasonOf as songSeason, poemOf, elColor } from './songname.js';
@@ -140,7 +140,7 @@ function sendGift() {
   openSheet(`<button class="x" aria-label="${t('Close')}">×</button><p class="eyebrow">✦ ${t('Signature · only for giving')}</p><h2 class="h2 lk-h pz-center">${t('Send a little luck')}</h2>
     <div class="gift-stage"><img src="${GIFT}" alt=""></div>
     <p class="lk-c small">${t('Your friend shakes it open and gets a mystery pouch, with your name on it.')}</p>
-    <label class="gift-f"><span>${t('To')}</span><div class="gift-to">${fr.map((f, i) => `<button type="button" data-to="${f.id}" class="${i === 0 ? 'on' : ''}">${esc(f.name)}</button>`).join('')}<button type="button" data-to="" class="${fr.length ? '' : 'on'}">${t('Anyone, by link')}</button></div></label>
+    <label class="gift-f"><span>${t('To')}</span><div class="gift-to">${fr.map((f, i) => `<button type="button" data-to="${f.id}" class="${i === 0 ? 'on' : ''}">${esc(unmask(f.name))}</button>`).join('')}<button type="button" data-to="" class="${fr.length ? '' : 'on'}">${t('Anyone, by link')}</button></div></label>
     <label class="gift-f"><span>${t('From')}</span><input id="giftFrom" maxlength="24" value="${esc(m.from || '')}" placeholder="${t('Your name')}"></label>
     <label class="gift-f"><span>${t('A note (optional)')}</span><input id="giftNote" maxlength="80" placeholder="${t('Good luck tomorrow ✦')}"></label>
     <button class="btn block lk-btn" id="giftGo">${t('Send luck')}</button>`, 'lkpanel pz-panel gift-panel');
@@ -274,7 +274,7 @@ function fromFriends() {
   for (let i = 0; i < cells.length; i += 4) rows.push(`<div class="rk">${cells.slice(i, i + 4).map((x) => x[0]).join('')}</div><div class="rl">${cells.slice(i, i + 4).map((x) => x[1]).join('')}</div>`);
   return `<div class="rh"><b>${t('From friends')}</b><span>${g.length ? t('{n} received', { n: g.length }) : ''}</span></div>${g.length ? rows.join('') : `<p class="rn">${t('When a friend sends you a lucky pouch, it shows up here with their name.')}</p>`}`;
 }
-const giftOpened = (g) => (g.design ? t('{name} opened it and got a {pouch} ✦', { name: esc(g.to || t('A friend')), pouch: esc(pouchName(g.design)) }) : t('{name} opened it ✦', { name: esc(g.to || t('A friend')) }));
+const giftOpened = (g) => (g.design ? t('{name} opened it and got a {pouch} ✦', { name: esc(unmask(g.to) || t('A friend')), pouch: esc(pouchName(g.design)) }) : t('{name} opened it ✦', { name: esc(unmask(g.to) || t('A friend')) }));
 // pouches you gave away: who has each one, and which one they shook out
 function toFriends() {
   const g = gifts?.given || [], rows = []; if (!g.length) return '';

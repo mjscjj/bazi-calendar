@@ -229,20 +229,42 @@ function stripHtml(m, bi) {
   return `${mine ? card(mine, 0) : ''}${plusHidden() ? '' : `<a class="mp-tile more" href="#/plus" id="mpUnlock" style="--i:1"><span class="mp-locks" aria-hidden="true">${LOCK}${LOCK}${LOCK}</span><b>${total === 1 ? t('1 place is waiting') : t('{n} places are waiting', { n: total })}</b><small>${t('Unlock {brand} to see them all', { brand: BRAND() })}</small></a>`}`;
 }
 
+// ---------- the next trip: the pass at the top ----------
+// The nearest good days to set off, each with a far city that suits you. A day keeps its city (picked by the date), so the
+// pass stays put until that day has gone by, and then the next day and another city take its place.
+const dayNo = (d) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 864e5);
+function trips(m) {
+  const all = ([2, 1, 0].map((i) => m.bands[i].places).find((l) => l.length) || []).slice().sort((x, y) => y.w - x.w), fit = all.filter((p) => p.score >= 60 && p.w >= 180).slice(0, 6), pool = fit.length ? fit : all.slice(0, 1), used = new Set(); // well known, and a fair match or better
+  return m.soon.map((d) => { let k = pool.length ? dayNo(d.date) % pool.length : 0; while (pool.length > used.size && used.has(k)) k = (k + 1) % pool.length; used.add(k); return { ...d, place: pool[k] || null, left: dayNo(d.date) - dayNo(m.today) }; });
+}
+const leftWord = (n) => (n === 0 ? t('Today') : n === 1 ? t('Tomorrow') : t('In {n} days', { n }));
+const tripPass = (m, x) => `<${x.place ? 'button type="button"' : 'div'} class="tp-pass" id="tpPass"${x.place ? ` data-id="${x.place.id}"` : ''} style="--c:${x.place ? hue(x.place) : 'var(--el)'}">
+    ${x.place ? `<span class="tp-mark" aria-hidden="true">${passStub(x.place)}</span>` : ''}
+    <small>${t('Your next good day to travel')}</small>
+    <b class="tp-day">${esc(fmt(x.date, 'md'))}<i>${esc(WEEK_LONG[parse(x.date).getDay()])}</i></b><em class="tp-left">${leftWord(x.left)}</em>
+    <span class="tp-foot">${x.place ? `<span class="tp-way"><span>${esc(nameOf(m.home))}</span>${PLANE}<strong>${esc(nameOf(x.place))}</strong></span>` : ''}${x.hours[0] != null ? `<span class="tp-h">${t('Best to leave {hours}', { hours: esc(hourRange(x.hours[0])) })}</span>` : ''}</span></${x.place ? 'button' : 'div'}>`;
+function tripHtml(m) {
+  if (m.full) { const l = trips(m); return l.length ? `<section class="tp"><div id="tpBox">${tripPass(m, l[0])}</div>${l.length > 1 ? `<div class="tp-tabs">${l.map((x, i) => `<button type="button" data-t="${i}" aria-pressed="${i === 0}"><b>${esc(fmt(x.date, 'md'))}</b><small>${esc(x.place ? nameOf(x.place) : leftWord(x.left))}</small></button>`).join('')}</div>` : ''}${whenHtml(m)}</section>` : whenHtml(m); }
+  if (plusHidden() || !m.sample) return '';
+  return `<section class="tp"><a class="tp-pass locked" id="tpLock" href="#/plus" style="--c:${hue(m.sample)}"><span class="tp-mark" aria-hidden="true">${passStub(m.sample)}</span>
+    <small>${t('Your next good day to travel')}</small><b class="tp-day">${LOCK}<i>${t('For members')}</i></b>
+    <span class="tp-foot"><span class="tp-way"><span>${esc(nameOf(m.home))}</span>${PLANE}<strong>${esc(nameOf(m.sample))}</strong></span><span class="tp-h">${t('See the day and the hour')} ›</span></span></a></section>`;
+}
+
 // ---------- when to set off ----------
 function whenHtml(m) {
-  const best = m.best.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((d) => `<li><small>${esc(WEEK_LONG[parse(d.date).getDay()])}</small><b>${esc(fmt(d.date, 'md'))}</b>${d.hours.slice(0, 2).map((h) => `<span>${esc(hourRange(h))}</span>`).join('')}</li>`).join('');
   const most = Math.max(1, ...m.months.map((x) => x.days.length)), top = m.months.map((x) => x.days.length).sort((a, b) => b - a)[2] || 1;
   const bars = m.months.map((x, i) => { const n = x.days.length, hot = n >= top && n > 0; return `<button type="button" class="mp-mo${hot ? ' hot' : ''}" data-i="${i}" aria-pressed="false" aria-label="${esc(`${monthShort(x.month)}: ${n}`)}"><em>${hot ? n : ''}</em><i style="--h:${Math.round((n / most) * 100)}%"></i><small>${esc(monthShort(x.month))}</small></button>`; }).join('');
   return `<div class="card mp-when">
-    ${best ? `<p class="mp-cap">${t('The best three in the next three months')}</p><ol class="mp-best">${best}</ol>` : ''}
     <p class="mp-cap">${t('Good days to set off, month by month')}</p>
     <div class="mp-months" id="mpMonths">${bars}</div>
     <div class="mp-days" id="mpDays"></div></div>`;
 }
-function daysHtml(mo) {
+// a month's good days; the best three of the next three months carry a star
+function daysHtml(mo, best) {
   if (!mo.days.length) return `<p class="muted">${t('No stand-out days this month. Go when it suits you.')}</p>`;
-  return `<p class="mp-daysh">${esc(new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(new Date(Number(mo.month.slice(0, 4)), Number(mo.month.slice(5)) - 1, 1)))}</p><ul>${mo.days.map((d) => `<li>${esc(fmt(`${mo.month}-${String(d).padStart(2, '0')}`))}</li>`).join('')}</ul>`;
+  const days = mo.days.map((d) => `${mo.month}-${String(d).padStart(2, '0')}`), star = days.some((d) => best.has(d));
+  return `<p class="mp-daysh">${esc(new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(new Date(Number(mo.month.slice(0, 4)), Number(mo.month.slice(5)) - 1, 1)))}</p><ul>${days.map((d) => `<li${best.has(d) ? ' class="top"' : ''}>${best.has(d) ? '✦ ' : ''}${esc(fmt(d))}</li>`).join('')}</ul>${star ? `<p class="mp-star">${t('✦ Among the best three in the next three months')}</p>` : ''}`;
 }
 
 // ---------- finding a city: for where you set off from, and for the cities you want to look at ----------
@@ -296,10 +318,10 @@ export async function pageMap() {
   const main = m.dirs.filter((d) => d.rank === 0), second = m.dirs.filter((d) => d.rank === 1), el = m.lucky[0];
   const both = (ds) => dirsText(ds, ds[0]?.rank);
   const solo = !m.full && plusHidden(); // the app with nothing for sale: the one place on the map, the best city and your own, with no mention of the rest
-  const st = { band: (m.full ? null : [1, 2, 0].find((i) => inBand(m, i, m.sample))) ?? [1, 2, 0].find((i) => countOf(m, i) > 0) ?? 1 };
+  const st = { band: (m.full ? null : [2, 1, 0].find((i) => inBand(m, i, m.sample))) ?? [2, 1, 0].find((i) => countOf(m, i) > 0) ?? 2 }; // far away first
   $('.lmap').style.setProperty('--c', elColor(el)); // the page wears the colour of your first lucky element
   const reachOf = (i) => [t('within {d}', { d: far(400) }), t('{a}–{b}', { a: num(MILES ? 250 : 400), b: far(2000) }), t('over {d}', { d: far(2000) })][i];
-  $('#mpBody').innerHTML = `<div class="mp-cols"><div class="mp-left">
+  $('#mpBody').innerHTML = `<div class="mp-cols"><div class="mp-left">${tripHtml(m)}
     <div class="mp-hero" style="--c:${elColor(el)}">
       <div class="mp-stage">
         <div class="mp-map" id="mpMap"></div>
@@ -320,7 +342,7 @@ export async function pageMap() {
       ${solo ? '' : `<button type="button" class="mc-find" id="mcFind">${FIND}<span>${t('Type a city: Tokyo, Paris, Chengdu…')}</span></button>
       <div class="mc-ideas" id="mcIdeas"></div>`}
       <div class="mc-grid" id="mcGrid"></div></div>
-    ${m.full ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('When to set off')}</h2></div>${whenHtml(m)}</div>` : upsell(t('Every city that suits you, how any city sits with you, and the best days to set off'), 'map')}
+    ${m.full ? '' : upsell(t('Every city that suits you, how any city sits with you, and the best days to set off'), 'map')}
     <p class="mp-credit">${t('Map outline from Natural Earth. Cities from GeoNames (CC BY 4.0) and Wikidata. Climate zones from Beck et al. 2018 (CC BY 4.0).')}</p>
     </div></div>`;
   // why this direction: on a tap of the headline
@@ -379,10 +401,16 @@ export async function pageMap() {
     light(b.dataset.id);
     try { sheetFor((await api('GET', 'map/city?id=' + b.dataset.id)).city); track('us_map_place', { full: m.full }); } catch (x) { toast(x.message); }
   });
+  // the pass at the top: its city is lit on the map; another day brings its own city
+  const next = m.full ? trips(m) : [], lit = (x) => { if (!x?.place) return; const bi = m.bands.findIndex((b) => b.places.some((p) => p.id === x.place.id)); if (bi >= 0 && bi !== st.band) show(bi); light(x.place.id); };
+  lit(next[0]);
+  $('.tp-tabs')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (!b) return; const x = next[Number(b.dataset.t)]; $$('.tp-tabs button').forEach((y) => y.setAttribute('aria-pressed', String(y === b))); $('#tpBox').innerHTML = tripPass(m, x); lit(x); track('us_map_trip', { at: b.dataset.t }); });
+  $('#tpBox')?.addEventListener('click', async (e) => { const b = e.target.closest('button[data-id]'); if (!b) return; try { sheetFor((await api('GET', 'map/city?id=' + b.dataset.id)).city); track('us_map_trip', { at: 'city' }); } catch (x) { toast(x.message); } });
+  $('#tpLock')?.addEventListener('click', () => track('us_map_unlock', { from: 'trip' }));
   // the month strip: tap a month for its days
   if (m.full) {
-    const pickMonth = (i) => { $$('#mpMonths .mp-mo').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i))); $('#mpDays').innerHTML = daysHtml(m.months[i]); };
-    pickMonth(Math.max(0, Number($('#mpMonths .mp-mo.hot')?.dataset.i ?? 0))); // the first of the fullest months
+    const pickMonth = (i) => { $$('#mpMonths .mp-mo').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i))); $('#mpDays').innerHTML = daysHtml(m.months[i], best); }, best = new Set(m.best.map((d) => d.date));
+    pickMonth(Math.max(0, m.months.findIndex((x) => x.month === m.soon[0]?.date.slice(0, 7)))); // the month of the nearest good day
     $('#mpMonths').addEventListener('click', (e) => { const b = e.target.closest('.mp-mo'); if (b) pickMonth(Number(b.dataset.i)); });
   }
   track('us_map_open', { full: m.full, guessed: m.home.guessed });

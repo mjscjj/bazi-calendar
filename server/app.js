@@ -301,6 +301,10 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     });
   }
   const shownName = (x) => x.nickname || (x.username ? x.username.slice(0, 1) + '**' : '朋友');
+  // 我看到的朋友的名字：我起的备注名在前，没起就是 TA 自己填的
+  const notedName = (uid, fid) => db.get('SELECT name FROM friend_names WHERE user_id = ? AND friend_id = ?', uid, fid)?.name || '';
+  const areFriends = (x, y) => x !== y && !!db.get(`SELECT 1 x FROM friend_links WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)
+    UNION SELECT 1 FROM invites WHERE (inviter_id = ? AND invitee_id = ?) OR (inviter_id = ? AND invitee_id = ?)`, x, y, y, x, x, y, y, x);
   // 今天页的一次性消息：邀请生效
   function newsFor(u) {
     const out = [];
@@ -723,6 +727,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       // week 换成这一行自己的编号：(from_id, week) 不能重复，不换的话同一周送过的第二个人就注销不了
       db.run("UPDATE pouch_gifts SET from_id = 0, from_name = '', week = 'gone#' || id WHERE from_id = ?", uid);
       db.run('DELETE FROM friend_links WHERE a = ? OR b = ?', uid, uid);
+      db.run('DELETE FROM friend_names WHERE user_id = ? OR friend_id = ?', uid, uid);
       db.run('DELETE FROM invites WHERE inviter_id = ? OR invitee_id = ?', uid, uid);
       db.run('DELETE FROM invite_views WHERE inviter_id = ?', uid);
       db.run("UPDATE orders SET status = 'closed', closed_at = ? WHERE user_id = ? AND status = 'pending'", nowIso(), uid);
@@ -1791,19 +1796,19 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
   // ----- 送好运锦囊：专属会员每周多得一个，只能送人，这一周（到周日）不送就没了、不攒到下周；对方打开就是一个福袋（照常抽款式），收纳架上记着是谁送的 -----
   const GIFT_NAME = 24, GIFT_NOTE = 80, oneLine = (s, max) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
   const giftWeek = (u) => { if (!paidPlus(u)) return null; db.run('INSERT OR IGNORE INTO pouch_gifts(from_id, week, created_at) VALUES(?,?,?)', u.id, monday(), nowIso()); return db.get('SELECT * FROM pouch_gifts WHERE from_id = ? AND week = ?', u.id, monday()); };
-  const nameOfUser = (id) => { const f = db.get('SELECT * FROM users WHERE id = ?', id); return f ? shownName(f) : ''; };
+  const nameOfUser = (me, id) => { const f = db.get('SELECT * FROM users WHERE id = ?', id); return f ? notedName(me, id) || shownName(f) : ''; };
   // 收到的、还没打开的（先到的先开）
   const giftsWaiting = (u) => db.all('SELECT id, from_name, note, sent_at FROM pouch_gifts WHERE to_id = ? AND amulet_id IS NULL ORDER BY id', u.id).map((g) => ({ id: g.id, from: g.from_name, note: g.note, at: g.sent_at }));
   // 送出去的福袋后来怎样：谁领了、打开没有、开出哪一款
-  const givenOut = (g) => { const a = g.amulet_id && db.get('SELECT * FROM amulets WHERE id = ?', g.amulet_id); return { id: g.id, to: g.to_id ? nameOfUser(g.to_id) : null, opened: !!g.amulet_id, design: a ? designOf(a) : null, at: g.sent_at }; };
+  const givenOut = (g) => { const a = g.amulet_id && db.get('SELECT * FROM amulets WHERE id = ?', g.amulet_id); return { id: g.id, to: g.to_id ? nameOfUser(g.from_id, g.to_id) : null, opened: !!g.amulet_id, design: a ? designOf(a) : null, at: g.sent_at }; };
   const giftsGiven = (u) => db.all('SELECT * FROM pouch_gifts WHERE from_id = ? AND sent_at IS NOT NULL ORDER BY id DESC LIMIT 12', u.id).map(givenOut);
   function giftState(u) {
     const g = giftWeek(u);
     return { member: paidPlus(u), next: dayAdd(monday(), 7), last: dayAdd(monday(), 6), waiting: giftsWaiting(u), given: giftsGiven(u),
-      mine: g ? { sent: !!g.sent_at, to: g.to_id ? nameOfUser(g.to_id) : null, claimed: !!g.claimed_at, opened: !!g.amulet_id, design: givenOut(g).design, token: g.sent_at && !g.claimed_at ? g.token : null, from: g.from_name || u.nickname || '', note: g.note } : null,
+      mine: g ? { sent: !!g.sent_at, to: g.to_id ? nameOfUser(u.id, g.to_id) : null, claimed: !!g.claimed_at, opened: !!g.amulet_id, design: givenOut(g).design, token: g.sent_at && !g.claimed_at ? g.token : null, from: g.from_name || u.nickname || '', note: g.note } : null,
       friends: g && !g.sent_at ? db.all(`SELECT CASE WHEN a = ? THEN b ELSE a END id FROM friend_links WHERE a = ? OR b = ?
         UNION SELECT invitee_id FROM invites WHERE inviter_id = ? UNION SELECT inviter_id FROM invites WHERE invitee_id = ?`, u.id, u.id, u.id, u.id, u.id)
-        .map((r) => db.get("SELECT id, nickname, username FROM users WHERE id = ? AND status = 'active'", r.id)).filter(Boolean).map((f) => ({ id: f.id, name: shownName(f) })) : [] };
+        .map((r) => db.get("SELECT id, nickname, username FROM users WHERE id = ? AND status = 'active'", r.id)).filter(Boolean).map((f) => ({ id: f.id, name: notedName(u.id, f.id) || shownName(f) })) : [] };
   }
   route('GET', '/api/gifts', async ({ req }) => giftState(requireUser(req)));
   // 送出：给一位朋友（to），或者不给 to，拿一条链接自己发
@@ -1817,8 +1822,7 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     let to = null;
     if (body.to != null) {
       to = Number(body.to);
-      const ok = to !== u.id && db.get(`SELECT 1 x FROM friend_links WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)
-        UNION SELECT 1 FROM invites WHERE (inviter_id = ? AND invitee_id = ?) OR (inviter_id = ? AND invitee_id = ?)`, u.id, to, to, u.id, u.id, to, to, u.id);
+      const ok = areFriends(u.id, to);
       if (!ok || !db.get("SELECT 1 x FROM users WHERE id = ? AND status = 'active'", to)) throw bad('只能送给你的朋友');
     }
     db.run('UPDATE pouch_gifts SET from_name = ?, note = ?, to_id = ?, token = ?, sent_at = ?, claimed_at = ? WHERE id = ?', from, note, to, crypto.randomBytes(12).toString('base64url'), nowIso(), to ? nowIso() : null, g.id);
@@ -2138,7 +2142,8 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
       const fc = mine && f.birth_date ? chartOf(f) : null;
       // 两个人今天各自的档位（美国版「朋友的今天」）：只给 1–5 档，不给精确分数和日柱，免得被拼出生日
       const tx = fc && usToday ? dayOut(fc, usToday.y, usToday.m, usToday.d, false) : null, today = tx ? { me: usToday.me, them: { k: tx.level.k, s: tx.score } } : undefined;
-      return { name: shownName(f), src: r.src, at: r.created_at, today, pair: fc ? { ...pairOf(mine, fc), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(fc && !brief && !withDm && plus ? { gift: giftOf(fc) } : {}), ...(withDm && fc ? { id: f.id, dm: fc.dm } : {}) };
+      const noted = notedName(u.id, f.id);
+      return { name: noted || shownName(f), ...(noted ? { noted: true } : {}), ...(brief ? {} : { uid: f.id }), src: r.src, at: r.created_at, today, pair: fc ? { ...pairOf(mine, fc), ...(brief ? {} : { best: pairBest(mine, fc) }) } : null, ...(fc && !brief && !withDm && plus ? { gift: giftOf(fc) } : {}), ...(withDm && fc ? { id: f.id, dm: fc.dm } : {}) };
     }).filter(Boolean);
   }
   // 打开了我的链接、还没注册的朋友：只有两人的画和打开的日子
@@ -2252,12 +2257,19 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     // 城市指南：没开通的人只看到最合的那一座
     const guide = full ? g : { live: g.live.slice(0, 1), care: [] };
     const ideas = IDEAS.filter((p) => p.id !== home.id && !cities.some((x) => x.id === p.id)).slice(0, 6).map(placeOut); // 还没加过的几座名城，点一下就能看
-    // 什么时候出发：接下来 12 个月里每个月哪几天适合出行（这个月只算今天以后的），和未来三个月里最好的三天
+    // 什么时候出发：接下来 12 个月里每个月哪几天适合出行（这个月从今天算起），和未来三个月里最好的三天
     const months = [];
-    for (let i = 0, ym = today.slice(0, 7); i < 12; i++, ym = monthAdd(ym, 1)) months.push({ month: ym, days: tripMonth(c, key, ym).filter((d) => i > 0 || d > Number(today.slice(8))) });
+    for (let i = 0, ym = today.slice(0, 7); i < 12; i++, ym = monthAdd(ym, 1)) months.push({ month: ym, days: tripMonth(c, key, ym).filter((d) => i > 0 || d >= Number(today.slice(8))) });
     if (!full) return { full, home, lucky, dirs, mine, cities, ideas, guide, ...tease };
     const best = pickDays(c, C.pickType('出行'), C.pick.all_ji, today, '3m').picks.map((p) => ({ date: `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`, level: p.level, hours: p.hours }));
-    return { full, home, lucky, dirs, mine, cities, ideas, guide, bands, best, months };
+    // 最上面那张登机牌：从今天算起最近的三个适合出行的日子，和那天最顺的时段
+    const soon = [];
+    for (let i = 0, ym = today.slice(0, 7); i < 12 && soon.length < 3; i++, ym = monthAdd(ym, 1)) for (const d of tripMonth(c, key, ym)) {
+      if (soon.length === 3 || (i === 0 && d < Number(today.slice(8)))) continue;
+      const [y, mo] = ym.split('-').map(Number);
+      soon.push({ date: `${ym}-${String(d).padStart(2, '0')}`, hours: bestHours(dayOut(c, y, mo, d, true)).top.map((h) => h.i) });
+    }
+    return { full, home, lucky, dirs, mine, cities, ideas, guide, bands, best, months, soon, today };
   });
   route('PUT', '/api/map/home', async ({ req, body }) => {
     const u = requireUser(req), p = placeById(body.id);
@@ -2315,6 +2327,14 @@ export function createApp({ db, verifyApple, alipay, gumroad = null, env = proce
     if (!f) throw new HttpError(404, '链接已失效');
     const me = u.birth_date ? chartOf(u) : null, fc = f.birth_date ? chartOf(f) : null;
     return { name: shownName(f), pair: me && fc ? pairOf(me, fc) : null, best: me && fc ? pairBest(me, fc) : null };
+  });
+  // 给朋友起备注名（只有自己看得到）；传空就是用回 TA 自己填的名字
+  route('PUT', '/api/friends/name', async ({ req, body }) => {
+    const u = requireUser(req), id = Number(body.id), name = String(body.name || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (!areFriends(u.id, id)) throw new HttpError(404, '没有这位朋友');
+    if (name) db.run('INSERT INTO friend_names(user_id, friend_id, name) VALUES(?,?,?) ON CONFLICT(user_id, friend_id) DO UPDATE SET name = excluded.name', u.id, id, name);
+    else db.run('DELETE FROM friend_names WHERE user_id = ? AND friend_id = ?', u.id, id);
+    return { ok: true };
   });
   route('GET', '/api/me/invite', async ({ req }) => {
     const u = requireUser(req);

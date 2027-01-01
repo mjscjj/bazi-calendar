@@ -370,3 +370,6 @@ export function applyTheme() {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#1c1814' : '#F6F5F1');
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+
+// A friend who never filled in a name comes from the server as the first letter of their account (c**): "Friend C" tells them apart
+export const unmask = (n) => (/^.\*\*$/u.test(n || '') ? t('Friend {x}', { x: [...n][0].toUpperCase() }) : n || '');

@@ -57,16 +57,16 @@ function intro() {
   const u = S.me?.user.birth, missing = S.me && u && !u.time;
   const row = (k, v, f) => `<button type="button" class="setrow rp-b" data-f="${f}"><span>${k}</span><small>${esc(v)} ›</small></button>`;
   view().innerHTML = `<div class="page rp">
-    <header class="rp-hero"><img src="${pic()}" alt=""><p class="rp-ey">${t('My {y}', { y: YEAR })}</p><h1>${t('Your {y}, in full', { y: YEAR })}</h1><p class="rp-lead">${t('Written for your birthday alone: what kind of year it is, why, and how to live it month by month.')}</p></header>
+    <header class="rp-hero"><img src="${pic()}" alt=""><p class="rp-ey">${t('My {y}', { y: YEAR })}</p><h1>${t('Your {y} Deep Reading', { y: YEAR })}</h1><p class="rp-lead">${t('Written for your birthday alone: what kind of year it is, why, and how to live it month by month.')}</p></header>
     <ul class="rp-has"><li><b>${t('Who you are')}</b>${t('What drives you, and a few checks against your past to see if we read you right.')}</li><li><b>${t('Work, money, love, rest')}</b>${t('What matters most this year, and when.')}</li><li><b>${t('All 12 months')}</b>${t('What each one is for, what to leave alone, and its best days.')}</li><li><b>${t('Your best days')}</b>${t('Your best days for interviews, signing, launches, dates, travel and moving')}</li></ul>
     ${u ? `<div class="sec-h"><h2 class="h3">${t('We write it from this')}</h2></div><div class="card linklist">${row(t('Birthday'), date(u.date, { year: 'numeric', month: 'long', day: 'numeric' }), 'date')}${row(t('Birth time'), u.time || t('Not added'), 'time')}${u.time ? row(t('Birth city'), u.city || t('Not added'), 'city') : ''}${row(t('Sex at birth'), u.gender ? (u.gender === '男' ? t('Male') : t('Female')) : t('Not added'), 'sex')}</div>
       ${missing ? `<p class="rp-note">${st.hours != null && st.hours < 10 ? t('Your birth time matters here. Depending on the hour, the advice for your year could turn around. Ask a parent or check your birth certificate if you can.') : t('A birth time makes it more exact. If you don’t know it, we can still write your report.')}</p>` : ''}${!u.gender ? `<p class="hint">${t('Sex at birth is only used to work out your ten-year chapters. Without it, that part is left out.')}</p>` : ''}` : ''}
-    ${S.me && !st.on ? `<p class="hint">${t('Reports are not available right now.')}</p>` : `<button class="btn block rp-go" id="rpGo">${S.me && st.unlocked ? t('Write my report') : t('Read the opening free')}</button><p class="hint" style="text-align:center">${S.me && st.unlocked ? t('Yours already. It takes about six minutes to write.') : price() ? t('The opening is free and takes about two minutes. The full report is {p}, or comes with the yearly membership.', { p: price() }) : t('The opening is free and takes about two minutes.')}</p>`}</div>`;
+    ${S.me && !st.on ? `<p class="hint">${t('Reports are not available right now.')}</p>` : `<button class="btn block rp-go" id="rpGo">${S.me && st.unlocked ? t('Write my Deep Reading') : t('Read the opening free')}</button><p class="hint" style="text-align:center">${S.me && st.unlocked ? t('Yours already. It takes about six minutes to write.') : price() ? t('The opening is free and takes about two minutes. The full Deep Reading is {p}, or comes with the yearly membership.', { p: price() }) : t('The opening is free and takes about two minutes.')}</p>`}</div>`;
   $$('[data-f]').forEach((b) => b.addEventListener('click', async () => { await editBirth(b.dataset.f); if (here()) pageReport(); }));
   $('#rpGo')?.addEventListener('click', () => start());
 }
 async function start(again) {
-  if (needAccount(t('Your report is kept with your account.'), 'report')) return;
+  if (needAccount(t('Your Deep Reading is kept with your account.'), 'report')) return;
   if (!await allowAI('report') || !here()) return;
   const b = $('#rpGo') || $('#rpAgain'); if (b) b.disabled = true;
   try { st = await api('POST', 'report', again ? { again: true } : {}); } catch (e) { if (b) b.disabled = false; toast(e.message); return; }
@@ -81,8 +81,8 @@ const share = () => Math.min(96, Math.round((st.report.step / (st.unlocked ? ALL
 const barHtml = (title, line) => `<div class="rp-wait" role="status"><b>${title}</b><i><u id="rpBar" style="width:${Math.max(6, share())}%"></u></i><small>${line}</small></div>`;
 function bar() { const b = $('#rpBar'); if (b) b.style.width = Math.max(6, share()) + '%'; }
 function writing() {
-  view().innerHTML = `<div class="page rp"><header class="rp-hero"><img src="${pic()}" alt=""><h1>${t('Your {y}, in full', { y: YEAR })}</h1></header>
-    ${barHtml(st.unlocked ? t('Writing your report…') : t('Writing your opening…'), st.unlocked ? t('About six minutes in all. The first pages show up sooner. You can leave this page and come back.') : t('About two minutes. You can leave this page and come back.'))}
+  view().innerHTML = `<div class="page rp"><header class="rp-hero"><img src="${pic()}" alt=""><h1>${t('Your {y} Deep Reading', { y: YEAR })}</h1></header>
+    ${barHtml(st.unlocked ? t('Writing your Deep Reading…') : t('Writing your opening…'), st.unlocked ? t('About six minutes in all. The first pages show up sooner. You can leave this page and come back.') : t('About two minutes. You can leave this page and come back.'))}
     ${heat(st.report)}</div>`;
   wire();
 }
@@ -176,11 +176,11 @@ function pay() {
   const y = o.yearly || {}, cost = store ? '' : zh && y.alipay != null ? money(y.alipay, 'CNY') : y.gumroad != null ? money(y.gumroad, 'USD') : y.alipay != null ? money(y.alipay, 'CNY') : '';
   const go = `<span>${member ? t('Go yearly and read it all') : t('Join and read it all')}</span><em aria-hidden="true">›</em>`;
   box.innerHTML = (yearly ? `<div class="rp-up"><div class="rp-up-top"><div class="rp-book" aria-hidden="true"><i></i><i></i><span><img src="${pic()}" alt=""><b>${YEAR}</b></span></div>
-      <div><small>✦ ${BRAND()} · ${t('Yearly')}</small><h3>${t('Your full report comes with it')}</h3><p class="rp-cost" id="rpCost"${cost ? '' : ' hidden'}>${t('{p} a year', { p: `<b>${cost}</b>` })}</p></div></div>
-      <ul><li>${t('The whole {y} report, yours to keep', { y: YEAR })}</li><li>${t('A year of everything members get')}</li></ul>
+      <div><small>✦ ${BRAND()} · ${t('Yearly')}</small><h3>${t('Your full Deep Reading comes with it')}</h3><p class="rp-cost" id="rpCost"${cost ? '' : ' hidden'}>${t('{p} a year', { p: `<b>${cost}</b>` })}</p></div></div>
+      <ul><li>${t('The whole {y} Deep Reading, yours to keep', { y: YEAR })}</li><li>${t('A year of everything members get')}</li></ul>
       ${store ? `<button type="button" class="rp-up-go" id="rpYear">${go}</button>` : `<a class="rp-up-go" href="#/plus" data-up="report">${go}</a>`}
-      ${member ? `<p class="rp-plan">${t('Your membership isn’t the yearly one, so the report isn’t in it yet.')}</p>` : ''}</div>` : member ? `<p class="rp-plan">${t('Your membership isn’t the yearly one, so the report isn’t in it yet.')}</p>` : '')
-    + (once.length ? `<div class="rp-once">${yearly ? `<small>${t('Only want the report?')}</small>` : ''}${once.map((w) => `<button type="button" data-way="${w.key}"><span>${w.label}</span><b>${w.price}</b></button>`).join('')}<small>${t('One payment, yours to keep')}</small></div>` : '');
+      ${member ? `<p class="rp-plan">${t('Your membership isn’t the yearly one, so the Deep Reading isn’t in it yet.')}</p>` : ''}</div>` : member ? `<p class="rp-plan">${t('Your membership isn’t the yearly one, so the Deep Reading isn’t in it yet.')}</p>` : '')
+    + (once.length ? `<div class="rp-once">${yearly ? `<small>${t('Only want the Deep Reading?')}</small>` : ''}${once.map((w) => `<button type="button" data-way="${w.key}"><span>${w.label}</span><b>${w.price}</b></button>`).join('')}<small>${t('One payment, yours to keep')}</small></div>` : '');
   if (store) yearlyPrice().then((p) => { const el = $('#rpCost'); if (p && el) { $('b', el).textContent = p; el.hidden = false; } });
   if (!once.length && !yearly) box.insertAdjacentHTML('beforeend', `<p class="hint">${iosApp() ? t('You can’t upgrade in this version of the app. Update Flow Day, then try again.') : t('Unlocking opens soon.')}</p>`);
   const paid = () => { track('us_report', { step: 'paid' }); if (S.me) S.me.report = true; if (here()) pageReport(); else location.hash = '#/report'; };

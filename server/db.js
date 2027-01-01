@@ -135,6 +135,13 @@ CREATE TABLE IF NOT EXISTS friend_links (
   created_at TEXT NOT NULL,
   PRIMARY KEY (a, b)
 );
+-- 我给朋友起的备注名：只有我自己看得到
+CREATE TABLE IF NOT EXISTS friend_names (
+  user_id INTEGER NOT NULL,
+  friend_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  PRIMARY KEY (user_id, friend_id)
+);
 -- 打开了邀请链接、填生日看了两人的画、但还没注册的朋友：只记对方的日干（不存生日），注册后删掉
 CREATE TABLE IF NOT EXISTS invite_views (
   inviter_id INTEGER NOT NULL,

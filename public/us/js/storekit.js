@@ -186,7 +186,7 @@ export function offer(done, name = false) {
       .filter(x => x.p?.displayPrice);
     if (!items.length) throw new Error('No products');
     root.innerHTML = `<h2 class="h1">${report ? t('Go yearly, read it all') : name ? t('Your Chinese Name') : BRAND()}</h2>
-      <p class="muted">${report ? t('A year of membership, with your full report. We start writing as soon as you’ve paid.') : name ? t('Buy it once, or get it with a yearly membership.') : t('Ask more, see everything, and get something new every month.')}</p>
+      <p class="muted">${report ? t('A year of membership, with your full Deep Reading. We start writing as soon as you’ve paid.') : name ? t('Buy it once, or get it with a yearly membership.') : t('Ask more, see everything, and get something new every month.')}</p>
       <fieldset aria-label="${t('Choose your plan')}">${items
         .map(
           ({ k, p }, i) => `<label>

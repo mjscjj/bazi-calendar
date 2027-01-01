@@ -14,3 +14,7 @@ test('reach out to the one whose day goes best; the same score takes turns; nobo
   const tie = [f('a', 88), f('b', 88), f('c', 71)]; assert.deepEqual([0, 1, 2, 3].map((d) => reachOne(tie, d).name), ['a', 'b', 'a', 'b']);
   assert.equal(reachOne([f('c', 60), f('kin')], 1), null); assert.equal(reachOne([], 3), null);
 });
+test('someone with a name goes before someone without one, who is still shown when there is nobody else', () => {
+  const named = (x) => !/\*/.test(x.name);
+  assert.equal(reachOne([f('c**', 90), f('Ann', 72)], 0, named).name, 'Ann'); assert.equal(reachOne([f('c**', 90), f('Ann', 50)], 0, named).name, 'c**');
+});

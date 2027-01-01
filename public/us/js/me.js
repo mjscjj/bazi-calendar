@@ -70,7 +70,7 @@ function sigIcons(s, lead) {
   const dot = (k) => (s.news[k] && (k === 'read' || s.seen[k] !== s.news[k]) ? '<u></u>' : '');
   const all = [
     ['year', 'year', `<img class="si-pic" src="art/year/lamb.webp" alt="" width="46" height="46">`, t('My {y}', { y: YEAR }), ''],
-    ...(S.me?.report ? [['report', 'report', `<img class="si-pic si-rep" src="${art(you())}" alt="" width="46" height="46">`, t('My report'), '']] : []), // once they have one
+    ...(S.me?.report ? [['report', 'report', `<img class="si-pic si-rep" src="${art(you())}" alt="" width="46" height="46">`, t('Deep Reading'), '']] : []), // once they have one
     ...(zh || plusHidden() ? [] : [['name', 'name', pic('sig-name'), t('Chinese Name'), '']]),
     ['song', 'music', pic('sig-music'), t('Soul Music'), ''],
     ['map', 'map', pic('sig-map'), t('Lucky Cities'), ''],

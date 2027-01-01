@@ -2,7 +2,7 @@
 // inviting; and the pair page after opening a friend's link.
 import { byToday, reachOne, SOON } from './friendorder.js';
 import { mid } from './artsize.js';
-import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen, isMember, plusHidden, upsell, localDay } from './core.js';
+import { $, $$, esc, S, api, store, track, toast, buzz, fmt, byGz, signName, aSign, elOf, art, elStyle, level, loading, failed, openSheet, closeSheet, shareLink, ageOf, you, t, zh, lang, WEEK_LONG, EL, shishen, isMember, plusHidden, upsell, localDay, unmask } from './core.js';
 import { sendPairCard, sendDayCard } from './share.js';
 import { needAccount } from './onboard.js';
 import { dateField, pickDate } from './pickers.js';
@@ -13,7 +13,8 @@ const view = () => $('#view');
 const pairShare = () => ({ kind: 'pair', link: S.me?.user?.inviteCode ? shareLink(`i/${S.me.user.inviteCode}`, 'pair') : you() ? shareLink(`s/${you().slug}`, 'pair') : shareLink('', 'pair'),
   text: t('Every pair of signs makes its own painting. Want to see ours?') });
 const realName = (n) => (!n || /\*/.test(n) || (!zh && /[一-鿿]/.test(n)) ? '' : n); // no first name yet: the server shows a masked email
-const nameOf = (f) => realName(f.name) || t('Friend');
+const known = (f) => (f.noted ? f.name : realName(f.name)); // the name I gave them, or their own
+const nameOf = (f) => known(f) || (/\*/.test(f.name || '') ? unmask(f.name) : t('Friend'));
 const bestDate = (b) => b.date || `${b.y}-${String(b.m).padStart(2, '0')}-${String(b.d).padStart(2, '0')}`;
 // what a pair page shows. The two of you are read by the Ten Gods, but the page only says the plain name (pairRoles.role), both ways: what my friend's stem is to mine, and mine to
 // theirs (content.json pairRoles). The painting's file name holds both stems (jia-yi.webp); the one that isn't mine is theirs
@@ -78,6 +79,8 @@ function duoHtml(e, name) {
 }
 
 // today's score for each of you: a number out of 100 and the day's word (Steady, Smooth…), only for friends who signed up
+// "an excellent day" in English, and a space between a Latin name and the Chinese after it
+const dayLine = (name, word) => t('{name} is having a {level} day', { name: zh && /[\w.]$/.test(name) ? `${name} ` : name, level: word }).replace(/ a (?=excellent)/, ' an ');
 const scoreChip = (who, x) => `<span class="lv${x.k}"><i class="lvdot"></i>${esc(who)} <b>${x.s ?? ''}</b> ${level(x.k).word}</span>`;
 const scoreBox = (who, x) => `<div class="lv${x.k}"><span>${esc(who)}</span><b>${x.s ?? '–'}</b><i>${level(x.k).word}</i></div>`;
 
@@ -106,17 +109,19 @@ export async function pageFriends() {
     const ok = list.filter((f) => f.pair);
     if (!$('#flist')) return;
     if (!ok.length && !opened.length) { $('#flist').innerHTML = emptyHtml(); return; }
-    const top = reachOne(real, Math.floor(Date.parse(localDay()) / 864e5)); // in the server's order, so the turns don't depend on today's
+    const top = reachOne(real, Math.floor(Date.parse(localDay()) / 864e5), known); // in the server's order, so the turns don't depend on today's
     if (top) {
-      const e = pairEn(top.pair, p.stem, realName(top.name));
-      $('#reach').innerHTML = `<button class="card reach-card" data-f="${list.indexOf(top)}"><img src="${e.art}" alt="" width="76" height="76"><span><small>${t('Reach out today')}</small><b>${t('{name} is having a {level} day', { name: esc(nameOf(top)), level: level(top.today.them.k).word.toLowerCase() })}</b><em>${top.today.me.k >= 4 ? t('So are you — do something together.') : t('A good day to ask them for help.')}</em></span><i class="go" aria-hidden="true">›</i></button>`;
+      const e = pairEn(top.pair, p.stem, known(top));
+      $('#reach').innerHTML = `<button class="card reach-card" data-f="${list.indexOf(top)}"><img src="${e.art}" alt="" width="76" height="76"><span><small>${t('Reach out today')}</small><b>${dayLine(esc(nameOf(top)), level(top.today.them.k).word.toLowerCase())}</b><em>${!known(top) ? t('Not sure who? Open to see, and give them a name.') : top.today.me.k >= 4 ? t('So are you — do something together.') : t('A good day to ask them for help.')}</em></span><i class="go" aria-hidden="true">›</i></button>`;
     }
-    $('#flist').innerHTML = (ok.length ? `<div class="card"><div class="sec-h"><h2 class="h3">${t(ok.length === 1 ? '{n} friend' : '{n} friends', { n: ok.length })}</h2></div>${ok.map((f) => { const e = pairEn(f.pair, p.stem, realName(f.name)); return `
+    $('#flist').innerHTML = (real.length && !S.me.user.nickname ? `<button class="card fr-me" id="myName"><span><b>${t('Your friends can’t see your name yet')}</b><em>${t('Add it, so they know it’s you.')}</em></span><u>${t('Add my name')}</u></button>` : '') + (ok.length ? `<div class="card"><div class="sec-h"><h2 class="h3">${t(ok.length === 1 ? '{n} friend' : '{n} friends', { n: ok.length })}</h2></div>${ok.map((f) => { const e = pairEn(f.pair, p.stem, known(f)); return `
       <button class="friend" data-f="${list.indexOf(f)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit;padding-left:0;padding-right:0${f === ok[0] ? ';border-top:0' : ''}">
-        <img src="${e.art}" alt="" width="56" height="56"><div><h3>${esc(nameOf(f))}<span class="kin-badge${f.kin ? '' : ' inv'}">${f.kin ? t('By birthday') : t('Joined by invite')}</span></h3><p>${esc(e.title)}</p>
+        <img src="${e.art}" alt="" width="56" height="56"><div><h3>${esc(nameOf(f))}${!known(f) && f.uid ? `<span class="fr-name" role="button" tabindex="0" data-n="${list.indexOf(f)}">✎ ${t('Name them')}</span>` : `<span class="kin-badge${f.kin ? '' : ' inv'}">${f.kin ? t('By birthday') : t('Joined by invite')}</span>`}</h3><p>${esc(e.title)}</p>
         ${f.today ? `<p class="today2"><em>${t('Today’s score')}</em>${scoreChip(t('Me'), f.today.me)}${scoreChip(nameOf(f), f.today.them)}</p>` : ''}</div>${f.gift ? `<span class="gf-mini" role="button" tabindex="0" data-g="${list.indexOf(f)}" aria-label="${t('Gift guide')}"><img src="art/luck/gift-box.webp" alt="" width="34" height="34">${f.gift.bday && f.gift.bday.in <= SOON ? `<em>${f.gift.bday.in === 0 ? t('Today') : t(f.gift.bday.in === 1 ? '{n} day' : '{n} days', { n: f.gift.bday.in })}</em>` : ''}</span>` : ''}<span class="go">›</span></button>`; }).join('')}</div>` : '') + openedHtml(opened, p, ok.length);
     $$('[data-f]').forEach((b) => b.addEventListener('click', () => friendSheet(list[+b.dataset.f])));
     $$('[data-g]').forEach((b) => { const go = (e) => { e.stopPropagation(); track('us_gift_from', { at: 'list' }); openGift(list[+b.dataset.g]); }; b.addEventListener('click', go); b.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(e); }); });
+    $$('[data-n]').forEach((b) => { const go = (e) => { e.stopPropagation(); nameFriend(list[+b.dataset.n]); }; b.addEventListener('click', go); b.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(e); }); });
+    $('#myName')?.addEventListener('click', async () => { if (await askName()) pageFriends(); });
     // from the birthday reminder on Today: straight to that friend's guide
     const want = store.get('giftOpen'); if (want) { store.del('giftOpen'); const f = list.find((x) => x.kin === want && x.gift); if (f) openGift(f); }
     $$('[data-o]').forEach((b) => b.addEventListener('click', () => friendSheet({ name: '', pair: opened[+b.dataset.o].pair, opened: true })));
@@ -152,22 +157,34 @@ export async function inviteSheet() {
   try { await navigator.clipboard.writeText(`${text} ${url}`); toast(t('Link copied — paste it to a friend')); } catch { prompt(t('Copy this link'), url); }
 }
 
-// friends see your first name next to the painting: ask once, before the first invite
-function askName() {
+// one name in a small sheet; save() stores it. Resolves true once saved, false when closed
+function nameSheet({ title, hint, place, value = '', max, must = true, button, save }) {
   return new Promise((done) => {
-    openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${t('What should friends call you?')}</h2><p class="muted" style="margin:0 0 12px">${t("They'll see it next to the painting you make together.")}</p>
-      <form id="anForm"><input class="input" name="n" maxlength="12" autocomplete="given-name" placeholder="${t('Your first name')}" required><p class="err"></p><button class="btn block" type="submit" style="margin-top:10px">${t('Continue')}</button></form>`, '', () => done(false));
+    openSheet(`<button class="x" aria-label="${t('Close')}">×</button><h2 class="h1">${title}</h2><p class="muted" style="margin:0 0 12px">${hint}</p>
+      <form id="anForm"><input class="input" name="n" maxlength="${max}" autocomplete="off" placeholder="${place}" value="${esc(value)}"${must ? ' required' : ''}><p class="err"></p><button class="btn block" type="submit" style="margin-top:10px">${button}</button></form>`, '', () => done(false));
     $('#anForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      try { await api('PUT', 'me/profile', { nickname: e.target.n.value.trim(), bio: S.me.user.bio || '', birth: S.me.user.birth }); S.me.user.nickname = e.target.n.value.trim(); done(true); closeSheet(); }
+      const n = e.target.n.value.trim(); if (must && !n) return;
+      try { await save(n); done(true); closeSheet(); }
       catch (x) { e.target.querySelector('.err').textContent = x.message; }
     });
   });
 }
+// friends see your first name next to the painting: ask before the first invite, and on this page while it's missing
+const askName = () => nameSheet({ title: t('What should friends call you?'), hint: t("They'll see it next to the painting you make together."), place: t('Your first name'), max: 12, button: t('Continue'),
+  save: async (n) => { await api('PUT', 'me/profile', { nickname: n, bio: S.me.user.bio || '', birth: S.me.user.birth }); S.me.user.nickname = n; } });
+// what little I can go on to tell who a friend without a name is
+const clue = (f) => { const d = fmt(f.at.slice(0, 10), 'md'), x = /^(.)\*\*$/u.exec(f.name || '')?.[1]; return x ? t('Their account starts with “{x}” · you connected on {date}', { x: esc(x), date: d }) : t('You connected on {date}', { date: d }); };
+async function nameFriend(f) {
+  const ok = await nameSheet({ title: t('What do you call this friend?'), hint: `${known(f) ? '' : `${clue(f)}<br>`}${t('Only you can see it.')}`, place: t('Their name or a nickname'), value: known(f), max: 20, must: !f.noted, button: t('Save'),
+    save: (n) => api('PUT', 'friends/name', { id: f.uid, name: n }) });
+  if (ok) { track('us_friend_name'); toast(t('Saved')); pageFriends(); }
+}
 function friendSheet(f) {
-  const p = you(), e = pairEn(f.pair, p.stem, realName(f.name)), name = nameOf(f);
+  const p = you(), e = pairEn(f.pair, p.stem, known(f)), name = nameOf(f);
   buzz(5); track('us_friend_open');
-  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="pairhead"><p class="label">${t('You & {name}', { name: esc(name) })}</p><h2 class="h1">${esc(e.title)}</h2></div>
+  openSheet(`<button class="x" aria-label="${t('Close')}">×</button><div class="pairhead"><p class="label">${t('You & {name}', { name: esc(name) })}${f.uid && known(f) ? ` <button class="fr-name" id="fName">✎ ${t('Rename')}</button>` : ''}</p><h2 class="h1">${esc(e.title)}</h2></div>
+    ${f.uid && !known(f) ? `<button class="fr-who" id="fName"><span><b>${t('This friend hasn’t added a name')}</b><em>${clue(f)}</em></span><u>✎ ${t('Name them')}</u></button>` : ''}
     <div class="art" style="margin-top:12px"><img src="${e.art}" alt="${esc(e.name)}" width="1200" height="800"></div>
     ${duoHtml(e, name)}
     ${f.opened ? `<div class="card" style="margin-top:12px"><p class="small" style="margin:0">${t('This friend opened your link and saw this painting. Once they sign up, you’ll see their day next to yours and your best days to do things together.')}</p></div>` : ''}
@@ -178,6 +195,7 @@ function friendSheet(f) {
     ${f.pair.best ? `<button class="btn ghost block" id="fBest" style="margin-top:12px">${esc(putName(t('Send {name} our best day', { name: '{n}' }), name))}</button>` : ''}
     ${f.gift ? `<button class="gf-entry" id="fGift"><img src="art/luck/gift-box.webp" alt="" width="64" height="64"><span><em>${t('Gift guide')}</em><b>${esc(putName(t('What to give {name}', { name: '{n}' }), name))}</b><small>${t('What they like, and gifts that suit them')}</small></span><i class="go">›</i></button>` : ''}
     ${f.kin ? `<button class="linkbtn kin-del" id="fDel">${t('Remove this profile')}</button>` : ''}`);
+  $('#fName')?.addEventListener('click', () => nameFriend(f));
   $('#fDel')?.addEventListener('click', async () => {
     if (!confirm(t('Remove {name} from your Match Profiles?', { name }))) return;
     try { await api('DELETE', `kin/${f.kin}`); closeSheet(); pageFriends(); } catch (x) { toast(x.message); }
@@ -187,7 +205,7 @@ function friendSheet(f) {
   $('#fShare').addEventListener('click', () => sendTo(e, f.pair, name, f.pair.best));
 }
 
-const openGift = (f) => giftSheet(f, pairEn(f.pair, you().stem, realName(f.name)), nameOf(f));
+const openGift = (f) => giftSheet(f, pairEn(f.pair, you().stem, known(f)), nameOf(f));
 // the birthday reminder (Today, and the members' card on You): whose birthday, how soon, and one gift that suits them
 export const bdayWhen = (b) => { const name = esc(b.name); return b.in === 0 ? t('Today is {name}’s birthday', { name }) : b.in === 1 ? t('{name}’s birthday is tomorrow', { name }) : t('{name}’s birthday is in {n} days', { name, n: b.in }); };
 export const giftIdea = (el) => t(GIFTS[el].ideas[0]);
@@ -262,7 +280,7 @@ export function pagePair(code, reveal) {
   const r = store.get('reveal');
   if (!S.me && !S.guest && !r) { location.hash = `#/i/${encodeURIComponent(code)}`; return; } // no birthday yet: start from the invite
   const mineGz = you()?.cn || r?.gz, mine = mineGz ? byGz(mineGz) : null, them = pv.them ? byGz(pv.them) : null;
-  const real = realName(pv.who), e = pairEn(pv.pair, mine?.stem, real), name = real || t('Friend'), who = esc(name);
+  const real = realName(pv.who), e = pairEn(pv.pair, mine?.stem, real), name = nameOf({ name: pv.who }), who = esc(name);
   const young = !S.me && r && ageOf(r.birth.date) < 13;
   view().innerHTML = `<div class="page wide pair${reveal ? ' reveal merge' : ''}">
     <div class="pairhead"><p class="label">${t('You & {name}', { name: who })}</p><h1 class="display">${esc(e.title)}</h1></div>
@@ -272,7 +290,7 @@ export function pagePair(code, reveal) {
       <div class="btns">${S.me ? `<a class="btn block" href="#/friends">${t('See all my friends')}</a>` : young ? `<p class="hint">${t('Flow Day accounts are for ages 13 and up.')}</p>`
         : `<a class="btn block" href="#/today">${t('See my day today')}</a><button class="btn ghost block" id="pairSignup">${t('Save this painting — free account')}</button>`}
         <button class="btn ghost block" id="pairShare">${esc(putName(t('Send {name} our card', { name: '{n}' }), name))}</button></div></div></div>`;
-  $('#pairSignup')?.addEventListener('click', () => needAccount(t('Save your sign and your painting with {name} — and see their day next to yours.', { name: real || t('your friend') })));
+  $('#pairSignup')?.addEventListener('click', () => needAccount(t('Save your sign and your painting with {name} — and see their day next to yours.', { name: real || t('your friend') }), 'friends'));
   $('#pairShare').addEventListener('click', () => sendTo(e, pv.pair, name, pv.best));
   if (reveal) setTimeout(() => buzz(16), 1200);
 }

@@ -173,8 +173,8 @@ export function luckyPlaces(home, els, { lang = '', xi = els, ji = [] } = {}) {
 }
 // 没开通的人看到的：每档各有几个地方，外加一个完整的例子
 export function teaser(bands) {
-  // 例子取主方位上最值得去的那个：先看短途，再看远行，最后周边
-  const sample = [1, 2, 0].map((i) => bands[i].places.filter((p) => p.rank === 0).sort((a, b) => b.w - a.w)[0]).find(Boolean) || null;
+  // 例子取主方位上最值得去的那个：先看远行（页面默认打开的那一档），再看短途，最后周边
+  const sample = [2, 1, 0].map((i) => bands[i].places.filter((p) => p.rank === 0).sort((a, b) => b.w - a.w)[0]).find(Boolean) || null;
   return {
     sample: sample && { ...sample, w: undefined },
     bands: bands.map((b) => ({ key: b.key, min: b.min, max: b.max, count: b.places.length })),

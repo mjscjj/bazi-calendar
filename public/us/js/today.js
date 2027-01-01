@@ -6,7 +6,7 @@ import { mid } from './artsize.js';
 // Yesterday's page waits at the top to be torn off — or ignored.
 import { shareImage, drawCardPublic } from './share.js';
 import { $, $$, esc, S, api, data, sfx, store, track, toast, buzz, reduced, countUp, localDay, addDays, fmt, parse, WEEK, MONTHS, t, zh, LOCALE, byGz, signName, art, elStyle, elOf, stemOf,
-  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, closeSheet, openHelp, helpButton, shareLink } from './core.js';
+  level, theme, toneOf, toneWord, tenName, EL, pillarOf, whyList, hourRange, hourNow, ring, loading, failed, ymd, you, bestHour, worstHour, openSheet, closeSheet, openHelp, helpButton, shareLink, unmask } from './core.js';
 import { needAccount, dayJoin, dayWhy } from './onboard.js';
 import { gated, dayShut, openGate, wireJoin, LOCK } from './gate.js';
 import { yearCard, yearAgain, playYear } from './yearcard.js';
@@ -468,7 +468,7 @@ async function extras() {
   let list = [];
   if (S.me) { try { list = (await api('GET', 'friends?brief=1')).list.filter((f) => f.today && f.pair); } catch {} }
   if (run !== extrasRun || !$('#daycard')) return;
-  const name = (f) => (!zh && /[一-鿿]/.test(f.name) ? t('A friend') : f.name);
+  const name = (f) => (!f.noted && !zh && /[一-鿿]/.test(f.name) ? t('A friend') : unmask(f.name));
   let people = '';
   if (list.length) {
     const strong = list.filter((f) => f.today.them.k >= 4), both = list.filter((f) => f.today.them.k >= 4 && f.today.me.k >= 4);

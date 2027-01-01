@@ -180,5 +180,17 @@
  "A getaway: a weekend by the water, a spa day": "一次小旅行：水边的周末，或一天的水疗",
  "drinks and anything dark or moody": "酒水，还有颜色暗沉、情绪低落的东西",
  "Add up to 50 people by birthday": "按生日再加，最多 50 个人",
- "When a friend joins and comes back another day, you both get {n} days of membership.": "朋友注册后，改天再打开一次，你们各得 {n} 天会员。"
+ "When a friend joins and comes back another day, you both get {n} days of membership.": "朋友注册后，改天再打开一次，你们各得 {n} 天会员。",
+ "Friend {x}": "朋友 {x}",
+ "Not sure who? Open to see, and give them a name.": "不知道是谁？点开看看，给 TA 起个名字。",
+ "Name them": "起名字",
+ "Rename": "改名字",
+ "Your friends can’t see your name yet": "朋友还看不到你的名字",
+ "Add it, so they know it’s you.": "填上，TA 们才知道是你。",
+ "Add my name": "填名字",
+ "Their account starts with “{x}” · you connected on {date}": "账号是 {x} 开头 · {date}成为朋友",
+ "You connected on {date}": "{date}成为朋友",
+ "What do you call this friend?": "你怎么称呼这位朋友？",
+ "Only you can see it.": "只有你自己看得到。",
+ "This friend hasn’t added a name": "这位朋友没有填名字"
 }

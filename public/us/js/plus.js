@@ -47,7 +47,7 @@ export async function pagePlus() {
   const planCard = (k) => {
     const rows = options(k, ali, g).map(o => `<span class="price-row"><span>${o.label}</span><b>${o.price}</b><small>${o.note}</small></span>`).join('');
     const save = k === 'yearly' && (g ? Math.round((1 - g.yearly / (g.monthly * 12)) * 100) : ali ? Math.round((1 - ali.yearly.cents / (ali.monthly.cents * 12)) * 100) : 0);
-    return `<button class="card plan${k === 'yearly' ? ' best' : ''}" data-plan="${k}">${k === 'yearly' ? `<span class="pl-ribbon">${t('Best value')}</span>` : ''}<span class="pl-k">${k === 'yearly' ? t('Yearly') : t('Monthly')}${save > 0 ? ` <em class="pl-save">${t('Save {n}%', { n: save })}</em>` : ''}</span>${k === 'yearly' && perMonth ? `<span class="pl-per">${t('About {p} a month', { p: perMonth })}</span>` : ''}${rows}${k === 'yearly' && !zh && !m.nameUnlocked ? `<span class="pl-name">${t('Includes your Chinese name')}</span>` : ''}${k === 'yearly' && !m.reportUnlocked ? `<span class="pl-name">${t('Includes your {y} report', { y: YEAR })}</span>` : ''}</button>`;
+    return `<button class="card plan${k === 'yearly' ? ' best' : ''}" data-plan="${k}">${k === 'yearly' ? `<span class="pl-ribbon">${t('Best value')}</span>` : ''}<span class="pl-k">${k === 'yearly' ? t('Yearly') : t('Monthly')}${save > 0 ? ` <em class="pl-save">${t('Save {n}%', { n: save })}</em>` : ''}</span>${k === 'yearly' && perMonth ? `<span class="pl-per">${t('About {p} a month', { p: perMonth })}</span>` : ''}${rows}${k === 'yearly' && !zh && !m.nameUnlocked ? `<span class="pl-name">${t('Includes your Chinese name')}</span>` : ''}${k === 'yearly' && !m.reportUnlocked ? `<span class="pl-name">${t('Includes your {y} Deep Reading', { y: YEAR })}</span>` : ''}</button>`;
   };
   const plans = ali || g ? planCard('yearly') + planCard('monthly') : '';
   const paid = (m.orders || []).filter((o) => o.status === 'paid' || o.status === 'refunded' || o.status === 'test');
@@ -60,7 +60,7 @@ export async function pagePlus() {
       ${g ? `<p class="hint">${t('Card and PayPal payments are handled by Gumroad. To stop renewing, use “Manage membership” in your Gumroad receipt email.')}</p>` : ''}</div>`
       : iosApp() || m.apple?.active ? '' : `<div class="sec"><p class="hint">${t('Payments are not open yet.')}</p></div>`}
     ${onceSec(m, g, ali)}
-    ${paid.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Payments')}</h2></div><div class="card linklist">${paid.map((o) => `<div class="setrow"><span>${day(o.paidAt || o.createdAt)} · ${o.provider === 'gumroad' ? 'Gumroad' : t('Alipay')}</span><small>${money(o.amountCents, o.currency)} · ${o.product === 'name' ? t('Chinese name') : o.product.startsWith('report') ? t('Year report') : o.days >= 365 ? t('1 year') : t('{n} days', { n: o.days })}${o.status === 'refunded' ? ' · ' + t('Refunded') : o.status === 'test' ? ' · ' + t('Test purchase') : ''}</small></div>`).join('')}</div></div>` : ''}
+    ${paid.length ? `<div class="sec"><div class="sec-h"><h2 class="h3">${t('Payments')}</h2></div><div class="card linklist">${paid.map((o) => `<div class="setrow"><span>${day(o.paidAt || o.createdAt)} · ${o.provider === 'gumroad' ? 'Gumroad' : t('Alipay')}</span><small>${money(o.amountCents, o.currency)} · ${o.product === 'name' ? t('Chinese name') : o.product.startsWith('report') ? t('Deep Reading') : o.days >= 365 ? t('1 year') : t('{n} days', { n: o.days })}${o.status === 'refunded' ? ' · ' + t('Refunded') : o.status === 'test' ? ' · ' + t('Test purchase') : ''}</small></div>`).join('')}</div></div>` : ''}
     ${S.me ? `<div class="sec"><p class="hint">${t('Questions about a payment? {link}', { link: `<button class="linkbtn" id="plusFeedback">${t('Send us feedback')}</button>` })}</p></div>` : ''}
   </div>`;
   bindCard(pagePlus);
@@ -204,7 +204,7 @@ async function pay(plan, way, kind = 'member', onPaid = null) {
     return;
   }
   const scheme = 'alipays://platformapi/startapp?saId=10000007&qrcode=' + encodeURIComponent(o.qr);
-  waitingSheet(t('Pay with Alipay'), `<p class="plus-amt">${money(o.amountCents, 'CNY')}</p><p class="muted" style="text-align:center">${once ? (kind === 'name' ? t('Your Chinese name · one payment') : t('Your year report · one payment')) : o.days >= 365 ? t('1 year of membership · no renewal') : t('{n} days of membership · no renewal', { n: o.days })}</p>`
+  waitingSheet(t('Pay with Alipay'), `<p class="plus-amt">${money(o.amountCents, 'CNY')}</p><p class="muted" style="text-align:center">${once ? (kind === 'name' ? t('Your Chinese name · one payment') : t('Your Deep Reading · one payment')) : o.days >= 365 ? t('1 year of membership · no renewal') : t('{n} days of membership · no renewal', { n: o.days })}</p>`
     + (PHONE
       ? `<a class="btn block" href="${esc(scheme)}" style="margin-top:14px">${t('Open Alipay to pay')}</a><p class="hint" style="text-align:center">${t('Not opening? {link}', { link: `<a href="${esc(o.qr)}">${t('Try this link')}</a>` })}</p>`
       : `<div class="plus-qr" aria-label="${t('Alipay QR code')}">${o.qrSvg}</div><p class="hint" style="text-align:center">${t('Scan with Alipay on your phone. The code works for 10 minutes.')}</p>`));

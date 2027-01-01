@@ -122,3 +122,19 @@ test('the sender can see who took each pouch, and what they got once it is open'
   const id = (await a('GET', '/api/gifts')).data.waiting[0].id, o = (await a('POST', `/api/gifts/${id}/open`)).data.amulet;
   assert.deepEqual(await state(), [[[to, true, o.design]], o.design]);
 });
+
+test('a friend can be given a private name: only I see it, everywhere a friend is named; empty goes back; strangers refused; gone with the account', async () => {
+  const a = await person('nm-a@example.com', true), b = await person('nm-b@example.com'), x = await person('nm-x@example.com');
+  db.run('INSERT INTO friend_links(a, b, created_at) VALUES(?,?,?)', a.id, b.id, new Date().toISOString());
+  const row = async (c, q = '') => (await c('GET', '/api/friends' + q)).data.list[0];
+  assert.deepEqual([(await row(a)).name, (await row(a)).uid, (await row(a)).noted], ['n**', b.id, undefined]);
+  assert.equal((await a('PUT', '/api/friends/name', { id: x.id, name: 'X' })).status, 404); assert.equal((await a('PUT', '/api/friends/name', { id: a.id, name: 'me' })).status, 404);
+  assert.equal((await a('PUT', '/api/friends/name', { id: b.id, name: '  小美  ' })).status, 200);
+  assert.deepEqual([(await row(a)).name, (await row(a)).noted, (await row(a, '?brief=1')).name], ['小美', true, '小美']);
+  assert.equal((await a('GET', '/api/gifts')).data.friends[0].name, '小美'); assert.equal((await row(b)).name, 'n**', 'the friend sees nothing of it');
+  await a('PUT', '/api/friends/name', { id: b.id, name: 'Mei' }); assert.equal((await row(a)).name, 'Mei');
+  await a('PUT', '/api/friends/name', { id: b.id, name: '' }); assert.equal((await row(a)).name, 'n**');
+  await a('PUT', '/api/friends/name', { id: b.id, name: 'Mei' });
+  assert.equal((await b('POST', '/api/me/delete', { password: 'gift-pass12' })).status, 200);
+  assert.equal(db.get('SELECT COUNT(*) n FROM friend_names').n, 0);
+});
